@@ -47,7 +47,8 @@ header.bar{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:11px 18px 9px;
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+.brand>div{min-width:0}
 .brand .logo{
   width:37px;height:37px;border-radius:13px;flex:0 0 auto;
   background:linear-gradient(150deg,#f4faff,#dceeff 58%,#fce4ec);
@@ -55,7 +56,7 @@ header.bar{
   display:grid;place-items:center;
 }
 .brand .logo svg{display:block}
-.brand h1{margin:0;font-size:16.5px;letter-spacing:-.35px;font-weight:800;white-space:nowrap;color:var(--navy)}
+.brand h1{margin:0;font-size:16.5px;letter-spacing:-.35px;font-weight:800;white-space:nowrap;color:var(--navy);overflow:hidden;text-overflow:ellipsis}
 .brand .sub{font-size:11.5px;color:var(--navy2);letter-spacing:-.2px;margin-top:-2px}
 .spacer{flex:1}
 .sky-switch{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.72);border:1px solid var(--line);padding:3px;border-radius:999px;box-shadow:var(--shadow-sm)}
@@ -297,6 +298,7 @@ textarea#prompt::placeholder{color:#a9bbd0}
   .app{height:auto;min-height:100svh}
   header.bar{padding:8px 12px 8px;gap:6px;row-gap:6px}
   header.bar .brand{flex:1;min-width:0}
+  header.bar .spacer{display:none}
   header.bar .icon-btn{order:2}
   .sky-switch{order:3;width:100%;justify-content:center;padding:3px;gap:3px}
   .sky-switch button{flex:1;text-align:center}
@@ -439,6 +441,11 @@ textarea#prompt::placeholder{color:#a9bbd0}
 }
 @media (max-width:380px){
   .quick .q-ico{display:none}
+  .brand h1{font-size:14px}
+  .brand .logo{width:28px;height:28px}
+  .shift-pill .sp-code .lb{display:none}
+  .shift-pill{gap:4px;padding:3px 7px 3px 4px}
+  .shift-pill .sp-ico{width:19px;height:19px}
 }
 </style>
 </head>
@@ -776,15 +783,26 @@ function startOfToday(){
   const n=new Date();
   return new Date(n.getFullYear(),n.getMonth(),n.getDate());
 }
+function nextShiftFrom(base){
+  for(let i=1;i<=45;i++){
+    const dt=new Date(base.getTime()+i*86400000);
+    const c=shiftOn(dt);
+    if(c) return {dt:dt, code:c, days:i};
+  }
+  return null;
+}
 function renderShiftPill(){
   const host=$('#shiftPillTxt'); if(!host) return;
   const base=startOfToday();
   const t=shiftOn(base), n=shiftOn(new Date(base.getTime()+86400000));
-  const chip=c=>`<span class="sp-code ${codeClass(c)}">${codeLabel(c)?codeLabel(c)+' ':''}${c}</span>`;
+  const chip=c=>`<span class="sp-code ${codeClass(c)}">${codeLabel(c)?`<span class="lb">${codeLabel(c)} </span>`:''}${c}</span>`;
   let html='';
   if(t) html+=`<span class="sp-k">오늘</span>${chip(t)}`;
-  else if(n) html+=`<span class="sp-k">${mdOf(new Date(base.getTime()+86400000))}</span>${chip(n)}`;
-  else html+='<span class="sp-k">12월 근무표</span>';
+  else{
+    const nx=nextShiftFrom(base);
+    if(nx) html+=`<span class="sp-k">${mdOf(nx.dt)}</span>${chip(nx.code)}`;
+    else html+='<span class="sp-k">12월 근무표</span>';
+  }
   if(t&&n) html+=`<span class="sp-next">내일 ${n}</span>`;
   if(host.innerHTML!==html) host.innerHTML=html;
   const pill=$('#shiftPill');
