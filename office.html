@@ -944,9 +944,10 @@ function load(){
     const p=JSON.parse(raw);
     const d=defaultState();
     if(!p || typeof p!=='object') return d;
-    const st=Object.assign(d,p);
-    st.settings=Object.assign(d.settings,p.settings||{});
-    st.ui=Object.assign(d.ui,p.ui||{});
+    const st=Object.assign({},d,p);
+    /* 저장된 설정·UI에 빠진 항목이 있어도 기본값이 살아남게 새 객체로 합친다 */
+    st.settings=Object.assign({}, d.settings, p.settings||{});
+    st.ui=Object.assign({}, d.ui, p.ui||{});
     if(!Array.isArray(st.staff)||st.staff.length===0) st.staff=d.staff;
     st.staff=st.staff.slice(0,8);
     if(!Array.isArray(st.tasks)) st.tasks=[];
