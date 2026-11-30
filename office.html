@@ -76,9 +76,26 @@ main{
   flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px;
   gap:16px;padding:0 18px 18px;align-items:start;
 }
-.left-col{display:flex;flex-direction:column;gap:12px;min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:thin;padding-bottom:4px}
-.left-col::-webkit-scrollbar{width:8px}
-.left-col::-webkit-scrollbar-thumb{background:rgba(44,78,122,.16);border-radius:8px}
+.left-col{display:flex;flex-direction:column;gap:12px;min-height:0;max-height:100%;overflow-y:auto;scrollbar-width:none;padding-bottom:4px}
+/* 두 단 화면에서 가운데 스크롤바가 두 줄로 겹쳐 보이지 않게 왼쪽 열 막대는 감춘다(휠·터치 스크롤은 그대로) */
+.left-col::-webkit-scrollbar{width:0;height:0}
+@media (min-width:901px) and (max-width:1240px){
+  /* 좁은 두 단 폭에서는 바깥 여백과 열 사이 간격을 조금 줄여 캔버스에 자리를 준다 */
+  main{gap:14px;padding:0 16px 16px}
+}
+@media (min-width:901px) and (max-width:1023px){
+  /* 좁은 가로 화면(작은 노트북·분할 화면)에서 상단 한 줄이 두 줄로 접혀 내려오지 않게 */
+  .brand .sub{display:none}
+  .clock{display:none}
+  .sky-switch button{padding:5px 8px;font-size:11px}
+}
+@media (min-width:901px) and (max-height:720px){
+  /* 세로가 짧은 두 단 화면: 앱을 화면에 가두지 않고 페이지 스크롤로 내려 본다.
+     캔버스는 1100:620 비율 그대로 두어 5개 방이 좌우 잘림 없이 다 보이게 한다 */
+  .app{height:auto;min-height:100svh}
+  .left-col{overflow:visible;max-height:none;padding-bottom:0}
+  .panel{overflow:visible;padding-bottom:18px}
+}
 .stage-wrap{
   position:relative;width:100%;flex:0 0 auto;aspect-ratio:1100/620;
   border-radius:24px;overflow:hidden;
@@ -90,7 +107,7 @@ main{
 #stage.grabbing{cursor:grabbing}
 .jumpbar{
   display:flex;gap:6px;justify-content:center;margin-top:-2px;
-  padding:2px 4px 0;overflow-x:auto;scrollbar-width:none;
+  padding:2px 4px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;
 }
 .jumpbar::-webkit-scrollbar{display:none}
 .jumpbar button{
@@ -178,7 +195,7 @@ textarea#prompt::placeholder{color:#a9bbd0}
 .tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(44,78,122,.10)}
 .tabs .badge{background:var(--navy);color:#fff;font-size:10px;border-radius:999px;padding:1px 5.5px;font-weight:800}
 
-.wait-card{padding:12px 14px}
+.wait-card{padding:12px 14px;flex:0 0 auto}
 .wait-card .tag{background:var(--ice1)}
 .wait-card.has-items{border-color:var(--pink3);box-shadow:0 8px 22px rgba(227,155,176,.18)}
 .wait-empty{font-size:12px;color:var(--navy3);line-height:1.6;padding:2px 0 4px}
@@ -353,7 +370,7 @@ textarea#prompt::placeholder{color:#a9bbd0}
 .shift-pill .sp-next{font-size:10px;font-weight:800;color:var(--navy2);border-left:1px solid var(--line);padding-left:6px;margin-left:1px}
 
 .quick-bar{
-  margin-top:8px;padding:9px 10px 10px;border-radius:18px;border:1px solid var(--line2);
+  margin-top:8px;padding:9px 10px 10px;border-radius:18px;border:1px solid var(--line2);flex:0 0 auto;
   background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(247,251,255,.97));box-shadow:var(--shadow-sm);
 }
 .quick-lb{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--navy3);letter-spacing:-.1px;margin:0 2px 7px}
@@ -1014,13 +1031,16 @@ function initRuntime(){
 
 /* ---------------- camera ---------------- */
 const cam={x:W/2,y:H/2,s:1,tx:W/2,ty:H/2,ts:1,follow:'all',userMoved:false};
-let cw=800,ch=520,dpr=1;
+let cw=800,ch=520,dpr=1,lastStacked=null;
 const canvas=$('#stage'), ctx2d=canvas.getContext('2d');
 
 function computeFit(){
   const s=Math.min(cw/W,ch/H)*0.995;
   return {s, x:W/2, y:H/2};
 }
+/* 화면이 한 단(CSS 900px 이하)인지. 캔버스 폭(cw)이 아니라 창 폭으로 판단해야
+   두 단 레이아웃에서 캔버스가 좁다는 이유로 방 하나만 확대해 오른쪽 방이 잘리지 않는다. */
+function isStacked(){ return window.innerWidth<=900; }
 function focusRect(x,y,w,h,pad=14){
   const s=Math.min(cw/(w+pad*2), ch/(h+pad*2));
   return {s:clamp(s,0.18,1.9), x, y};
@@ -1030,16 +1050,21 @@ function focusRectMobile(i){
   const r=ROOMS[i];
   return focusRect(r.cx, 288, r.w+30, 556, 2);
 }
+/* 카메라 목표값: 'all'이면 5개 방 전체가 들어오는 배율, 방 번호면 그 방 */
+function targetFor(follow){
+  if(follow==='all') return computeFit();
+  const i=+follow, r=ROOMS[i];
+  if(!r) return computeFit();
+  return isStacked() ? focusRectMobile(i) : focusRect(r.cx, r.cy-6, r.w+26, r.h+8, 6);
+}
 function focusRoom(i,animate=true){
-  const r=ROOMS[i];
-  const t = cw<720 ? focusRectMobile(i) : focusRect(r.cx, r.cy-6, r.w+26, r.h+8, 6);
+  const t=targetFor(String(i));
   cam.tx=t.x; cam.ty=t.y; cam.ts=t.s; cam.follow=String(i);
   if(!animate){cam.x=t.x;cam.y=t.y;cam.s=t.s;}
   markJump(i);
 }
 function showRoom(i){
-  if(cw>=720){ if(cam.follow!=='all') focusAll(); return; }
-  const r=ROOMS[i];
+  if(!isStacked()){ if(cam.follow!=='all') focusAll(); return; }
   const t=focusRectMobile(i);
   cam.tx=t.x; cam.ty=t.y; cam.ts=t.s; cam.follow=String(i);
   markJump(i);
@@ -1055,7 +1080,7 @@ function markJump(v){
 }
 function clampCam(){
   const hw=cw/(2*cam.s), hh=ch/(2*cam.s);
-  const roomFocus = cw<720 && cam.follow!=='all';
+  const roomFocus = isStacked() && cam.follow!=='all';
   if(hw*2>=W) cam.x=W/2;
   else if(roomFocus) cam.x=clamp(cam.x, Math.min(hw,W-hw), Math.max(hw,W-hw));
   else cam.x=clamp(cam.x, hw, W-hw);
@@ -1072,13 +1097,18 @@ function resize(){
   canvas.height=Math.round(ch*dpr);
   canvas.style.width=cw+'px';
   canvas.style.height=ch+'px';
+  // 한 단 ↔ 두 단 전환(창 회전·크기 변경)이면 그 레이아웃에 맞는 기본 시점으로 되돌린다
+  const stacked=isStacked();
+  if(lastStacked!==stacked){
+    lastStacked=stacked;
+    cam.follow = stacked ? '0' : 'all';
+    cam.ready=false;
+  }
+  const t=targetFor(cam.follow);
   if(!cam.ready){
-    const t = cam.follow==='all' ? computeFit() : focusRect(ROOMS[+cam.follow]?ROOMS[+cam.follow].cx:W/2, ROOMS[+cam.follow]?ROOMS[+cam.follow].cy:W/2, ROOMS[+cam.follow]?ROOMS[+cam.follow].w+26:W, ROOMS[+cam.follow]?ROOMS[+cam.follow].h+8:H, 6);
     cam.x=t.x; cam.y=t.y; cam.s=t.s; cam.tx=t.x; cam.ty=t.y; cam.ts=t.s;
     cam.ready=true;
   }else{
-    const i=+cam.follow;
-    const t = cam.follow==='all' ? computeFit() : (ROOMS[i] ? focusRect(ROOMS[i].cx, ROOMS[i].cy-6, ROOMS[i].w+26, ROOMS[i].h+8, 6) : computeFit());
     cam.tx=t.x; cam.ty=t.y; cam.ts=t.s;
   }
   clampCam();
@@ -3065,7 +3095,7 @@ function init(){
   renderPresets();
   renderAll();
   renderShiftPill(); renderAiChips();
-  if(cw<720) focusRoom(0,false); else focusAll(false);
+  if(isStacked()) focusRoom(0,false); else focusAll(false);
   tickClock();
   requestAnimationFrame(frame);
   if(state.settings.syncOn) startSync();
