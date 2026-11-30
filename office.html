@@ -329,6 +329,117 @@ textarea#prompt::placeholder{color:#a9bbd0}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s !important}
 }
+
+/* ===== 2026-11-30 업그레이드 · 내 근무 / AI 3종 / 바로가기 ===== */
+.sp-txt{display:inline-flex;align-items:center;gap:4px}
+.shift-pill{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  background:rgba(255,255,255,.94);border-radius:999px;padding:4px 10px 4px 5px;font:inherit;
+  color:var(--navy);cursor:pointer;box-shadow:var(--shadow-sm);white-space:nowrap;line-height:1;
+}
+.shift-pill:active{transform:scale(.97)}
+.shift-pill .sp-ico{
+  width:23px;height:23px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,#f5fbff,#dceeff);border:1px solid rgba(44,78,122,.09);
+}
+.shift-pill .sp-ico svg{width:13px;height:13px;display:block}
+.shift-pill .sp-k{font-size:10px;font-weight:800;color:var(--navy3)}
+.shift-pill .sp-code{font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.shift-pill .sp-code.c-day{color:#2f5e8f}
+.shift-pill .sp-code.c-off{color:#b0697f}
+.shift-pill .sp-code.c-etc{color:#6a5b96}
+.shift-pill .sp-next{font-size:10px;font-weight:800;color:var(--navy2);border-left:1px solid var(--line);padding-left:6px;margin-left:1px}
+
+.quick-bar{
+  margin-top:8px;padding:9px 10px 10px;border-radius:18px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(247,251,255,.97));box-shadow:var(--shadow-sm);
+}
+.quick-lb{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--navy3);letter-spacing:-.1px;margin:0 2px 7px}
+.quick-lb em{font-style:normal;font-weight:700;color:#a9bbd0}
+.quick-lb::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(44,78,122,.12),rgba(44,78,122,0))}
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.quick{
+  display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 3px;
+  font:inherit;font-size:11px;font-weight:800;color:var(--navy);box-shadow:0 1px 3px rgba(44,78,122,.05);
+  transition:transform .12s,box-shadow .15s,background .15s;
+}
+.quick:hover{background:#fdfeff;box-shadow:0 4px 12px rgba(44,78,122,.10)}
+.quick:active{transform:scale(.96)}
+.quick .q-ico{width:19px;height:19px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto}
+.quick .q-ico svg{width:13px;height:13px;display:block}
+.quick[data-q="yt"] .q-ico{background:#fde9f0}
+.quick[data-q="ig"] .q-ico{background:#f2ecff}
+.quick[data-q="th"] .q-ico{background:#e6f2ff}
+.quick[data-q="nv"] .q-ico{background:#e6f7ee}
+
+.ai-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 10px}
+.ai-row .ai-lb{font-size:10.5px;font-weight:800;color:var(--navy3);margin-right:1px}
+.ai-chip{
+  display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:#fbfdff;
+  border-radius:999px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:800;color:var(--navy2);
+  cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+}
+.ai-chip .d{width:7px;height:7px;border-radius:50%;background:#c8d8e8;flex:0 0 auto}
+.ai-chip[data-ai="claude"] .d{background:#c9a27a}
+.ai-chip[data-ai="chatgpt"] .d{background:#7fb2a8}
+.ai-chip[data-ai="gemini"] .d{background:#8fb2e8}
+.ai-chip[aria-pressed="true"]{background:#fff;border-color:var(--ice4);color:var(--navy);box-shadow:0 3px 10px rgba(44,78,122,.12)}
+
+.roster-modal{width:min(520px,100%)}
+.roster-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#f7fbff,#eef7ff);border:1px solid var(--line2);border-radius:14px;padding:9px 11px;margin-bottom:10px}
+.roster-sum .rs-main{font-size:12.5px;font-weight:800;color:var(--navy)}
+.roster-sum .rs-sub{font-size:10.5px;font-weight:700;color:var(--navy2)}
+.cal-wrap{border:1px solid var(--line2);border-radius:18px;background:#fbfdff;padding:10px 8px 8px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd{text-align:center;font-size:10px;font-weight:800;color:var(--navy3);padding:0 0 4px}
+.cal-wd.is-sun{color:#c98aa0}
+.cal-wd.is-sat{color:#7fa8cf}
+.cal-cell{min-height:53px;border-radius:11px;border:1px solid rgba(44,78,122,.06);background:#fff;
+  padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.cal-cell.is-empty{background:transparent;border-color:transparent}
+.cal-cell.is-off{background:var(--ice1);border-color:#d8ecfb}
+.cal-cell.is-today{outline:2px solid var(--ice4);outline-offset:1px;box-shadow:0 4px 12px rgba(127,178,222,.22)}
+.cal-cell .cn{font-size:10.5px;font-weight:800;color:var(--navy2);font-variant-numeric:tabular-nums;line-height:1}
+.cal-cell.is-sun .cn{color:#c98aa0}
+.cal-cell.is-sat .cn{color:#7fa8cf}
+.cal-cell .code{font-size:10px;font-weight:800;padding:2px 5px;border-radius:7px;letter-spacing:-.2px;line-height:1.2}
+.cal-cell .ev-dot{position:absolute;top:3px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--pinkDeep)}
+.cal-legend .code{padding:2px 5px;border-radius:6px;font-size:9.5px;font-weight:800;letter-spacing:-.2px}
+.code.c-day{background:#eaf5ff;color:#2f5e8f;border:1px solid #cfe6fa}
+.code.c-off{background:#fdebf2;color:#a4566e;border:1px solid #f7d3e0}
+.code.c-etc{background:#f4f1fd;color:#6a5b96;border:1px solid #e3dcf8}
+.cal-legend{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;margin-top:9px;font-size:10.5px;color:var(--navy2);font-weight:700}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px}
+.cal-legend i{font-style:normal}
+.cal-legend .sw-off{width:11px;height:11px;border-radius:4px;background:var(--ice1);border:1px solid #d8ecfb;display:inline-block}
+.notice-list{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.notice{display:flex;gap:8px;align-items:flex-start;background:#fff8fb;border:1px solid #f9e2ec;border-radius:12px;padding:8px 10px;font-size:11.5px;color:#3d5d80;line-height:1.45}
+.notice .nd{font-size:10.5px;font-weight:800;color:#a4566e;background:#fdebf2;border-radius:7px;padding:2px 6px;flex:0 0 auto;white-space:nowrap}
+.notice b{color:var(--navy);font-weight:800}
+.notice .nsub{display:block;font-size:10.5px;color:var(--navy2);margin-top:1px}
+.priv-note{margin-top:11px;font-size:10.5px;color:var(--navy3);line-height:1.5}
+@media (min-width:901px){
+  .quick-bar{display:flex;align-items:center;gap:16px;padding:8px 10px 8px 14px}
+  .quick-lb{margin:0;flex:0 0 auto}
+  .quick-lb::after{display:none}
+  .quick-row{flex:1;display:flex;justify-content:flex-end;gap:8px}
+  .quick{padding:7px 16px;flex:0 0 auto}
+}
+@media (max-width:900px){
+  .shift-pill{padding:3px 8px 3px 4px}
+  .shift-pill .sp-ico{width:21px;height:21px}
+  .shift-pill .sp-next{display:none}
+  .quick-bar{padding:8px}
+  .quick{font-size:10.5px;padding:6px 2px;gap:4px}
+  .cal-cell{min-height:46px}
+  .cal-cell .code{font-size:9.5px;padding:2px 4px}
+  .roster-modal{padding:16px 14px}
+}
+@media (max-width:380px){
+  .quick .q-ico{display:none}
+}
 </style>
 </head>
 <body>
@@ -354,10 +465,21 @@ textarea#prompt::placeholder{color:#a9bbd0}
       </div>
       <div>
         <h1>클로드 가상 작업실</h1>
-        <div class="sub">일을 맡기면 직원이 사무실로 걸어가 일해요 · 클로드로 바로 연결</div>
+        <div class="sub">일을 맡기면 직원이 사무실로 걸어가 일해요 · 클로드·챗GPT·제미나이로 바로 연결</div>
       </div>
     </div>
     <div class="spacer"></div>
+    <button class="shift-pill" id="shiftPill" aria-label="내 12월 근무표 보기" title="내 12월 근무표 보기">
+      <span class="sp-ico" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#5c7a9e" stroke-width="1.3" stroke-linecap="round">
+          <rect x="2.4" y="3.6" width="11.2" height="10" rx="2.8"/>
+          <path d="M2.6 6.8h10.8"/>
+          <path d="M5.6 2.2v2.6M10.4 2.2v2.6"/>
+          <circle cx="8" cy="9.6" r="1.1" fill="#f6c9d6" stroke="none"/>
+        </svg>
+      </span>
+      <span class="sp-txt" id="shiftPillTxt"><span class="sp-k">근무 확인</span></span>
+    </button>
     <div class="clock" id="clock">--:--</div>
     <div class="sky-switch" id="skySwitch" role="group" aria-label="시간대">
       <button data-sky="auto" aria-pressed="true">자동</button>
@@ -382,6 +504,19 @@ textarea#prompt::placeholder{color:#a9bbd0}
       <button data-room="3">사랑방</button>
       <button data-room="4">놀이</button>
     </div>
+    <div class="quick-bar" aria-label="내 바로가기">
+      <div class="quick-lb">내 바로가기 <em>· 쉬는 시간에 한 번에</em></div>
+      <div class="quick-row">
+        <a class="quick" data-q="yt" href="https://www.youtube.com" target="_blank" rel="noopener" title="유튜브 열기">
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#c06b85" stroke-width="1.3"><rect x="2.1" y="4.2" width="11.8" height="7.6" rx="2.6"/><path d="M6.9 6.4l3 1.6-3 1.6z" fill="#c06b85" stroke="none"/></svg></span>유튜브</a>
+        <a class="quick" data-q="ig" href="https://www.instagram.com" target="_blank" rel="noopener" title="인스타그램 열기">
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="#8a76b8" stroke-width="1.3"><rect x="2.6" y="2.6" width="10.8" height="10.8" rx="3.5"/><circle cx="8" cy="8" r="2.6"/><circle cx="11.5" cy="4.6" r=".8" fill="#8a76b8" stroke="none"/></svg></span>인스타</a>
+        <a class="quick" data-q="th" href="https://www.threads.net" target="_blank" rel="noopener" title="스레드 열기">
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><text x="8" y="11.8" text-anchor="middle" font-size="11" font-weight="800" fill="#4f76a8" font-family="sans-serif">@</text></svg></span>스레드</a>
+        <a class="quick" data-q="nv" href="https://www.naver.com" target="_blank" rel="noopener" title="네이버 열기">
+          <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 16 16"><text x="8" y="12" text-anchor="middle" font-size="11.5" font-weight="900" fill="#3e7a62" font-family="sans-serif">N</text></svg></span>네이버</a>
+      </div>
+    </div>
     <div class="card wait-card" id="waitCard">
       <div class="wc-head">
         <h2>회의실 확인 대기 <span class="tag" id="waitCardCount">0건</span></h2>
@@ -393,12 +528,18 @@ textarea#prompt::placeholder{color:#a9bbd0}
 
     <aside class="panel">
       <div class="card">
-        <h2>일 시키기 <span class="tag">클로드로 연결</span>
-          <a class="open-link" href="https://claude.ai/new" target="_blank" rel="noopener">클로드 열기 ↗</a>
+        <h2>일 시키기 <span class="tag">AI 3종으로 연결</span>
+          <a class="open-link" id="openAiLink" href="https://claude.ai/new" target="_blank" rel="noopener">클로드 열기 ↗</a>
         </h2>
         <div class="staff-row" id="staffRow"></div>
         <textarea id="prompt" placeholder="하고 싶은 일을 적어 주세요. 예) 12월 근무표에서 야간이 몰리지 않게 다시 짜 줘"></textarea>
         <div class="preset-row" id="presetRow"></div>
+        <div class="ai-row" id="aiRow">
+          <span class="ai-lb">어디로 보낼까요</span>
+          <button class="ai-chip" data-ai="claude" aria-pressed="true"><span class="d"></span>Claude</button>
+          <button class="ai-chip" data-ai="chatgpt" aria-pressed="false"><span class="d"></span>ChatGPT</button>
+          <button class="ai-chip" data-ai="gemini" aria-pressed="false"><span class="d"></span>Gemini</button>
+        </div>
         <div class="submit-row">
           <label class="switch" title="직원의 업무 프로젝트를 프롬프트에 함께 넣어요">
             <input type="checkbox" id="includeRole" checked><span class="knob"></span>역할 넣기
@@ -418,14 +559,41 @@ textarea#prompt::placeholder{color:#a9bbd0}
 
 <div class="modal-bg" id="promptBg">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="promptTitle" style="max-width:520px">
-    <h2 id="promptTitle">클로드에 붙여넣을 지시문</h2>
-    <div class="msub">아래 글을 길게 눌러 전체 선택한 뒤 복사해서 클로드에 붙여넣으세요.</div>
+    <h2 id="promptTitle">AI에 붙여넣을 지시문</h2>
+    <div class="msub">아래 글을 길게 눌러 전체 선택한 뒤 복사해서 챗GPT·클로드·제미나이에 붙여넣으세요.</div>
     <textarea id="promptSheet" readonly style="width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;padding:11px;font:inherit;font-size:13px;line-height:1.6;background:#fbfdff;color:var(--navy);resize:vertical"></textarea>
     <div class="foot">
-      <a class="btn primary" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">클로드 열기 ↗</a>
+      <a class="btn primary" id="sheetOpenAi" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">클로드 열기 ↗</a>
       <button class="btn" id="promptCopy">다시 복사</button>
       <button class="btn" id="promptClose">닫기</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="rosterBg">
+  <div class="modal roster-modal" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+    <h2 id="rosterTitle">내 12월 근무</h2>
+    <div class="msub">2026년 12월 · 내 근무 코드만 담았어요</div>
+    <div class="roster-sum">
+      <span class="rs-main" id="rosterSumMain">12월 근무표</span>
+      <span class="rs-sub" id="rosterSumSub"></span>
+    </div>
+    <div class="cal-wrap"><div class="cal-grid" id="calGrid"></div></div>
+    <div class="cal-legend">
+      <span><i class="code c-day">DZ</i>데이</span>
+      <span><i class="code c-off">F</i>신청 오프</span>
+      <span><i class="code c-off">O</i>오프</span>
+      <span><i class="code c-etc">P Q UH G</i>근무표 코드 그대로</span>
+      <span><i class="sw-off"></i>주말·성탄</span>
+    </div>
+    <h3>12월 일정 <span class="tag">공지</span></h3>
+    <div class="notice-list">
+      <div class="notice"><span class="nd">12/1 화</span><div><b>응급간호팀 간담회</b><span class="nsub">15:00~17:00 · 조직문화개선 프로그램 (데이번 참석)</span></div></div>
+      <div class="notice"><span class="nd">12/23 수</span><div><b>외과 회식</b><span class="nsub">데이번 참석</span></div></div>
+      <div class="notice"><span class="nd">12/25 금</span><div><b>성탄절</b><span class="nsub">공휴일 · 근무는 오프(O)</span></div></div>
+    </div>
+    <div class="priv-note">🔒 이 페이지는 공개 주소에 올라가 있어서 내 근무 코드만 담았어요. 다른 선생님 이름·사번은 들어가지 않았어요.</div>
+    <div class="foot"><button class="btn" id="rosterClose">닫기</button></div>
   </div>
 </div>
 
@@ -439,9 +607,9 @@ textarea#prompt::placeholder{color:#a9bbd0}
     <h3>직원 <span class="tag">5명</span></h3>
     <div id="staffEditList"></div>
 
-    <h3>클로드 연결</h3>
+    <h3>AI 연결 <span class="tag">3종</span></h3>
     <div class="setting-row" style="border-top:0">
-      <div class="st"><b>일 시키면 클로드 새 창 열기</b><small>끄면 복사만 하고, 알림의 [클로드 열기] 버튼으로 열 수 있어요.</small></div>
+      <div class="st"><b>일 시키면 고른 AI 새 창 열기</b><small>끄면 복사만 하고, [일 시키기] 옆 AI 칩이나 알림 버튼으로 열 수 있어요.</small></div>
       <label class="switch"><input type="checkbox" id="autoOpen"><span class="knob"></span></label>
     </div>
 
@@ -584,15 +752,116 @@ const PRESETS=[
   {label:'영어 표현', staff:'s4', text:'병동에서 외국인 환자에게 쓰는 기본 영어 문장 10개를 상황별로 알려 줘. 발음도 같이 적어 줘.'}
 ];
 
+/* ===== 내 12월 근무 (세정님 개인 근무만 · 공개 배포용) ===== */
+const MY_DEC={
+  1:'DZ', 2:'DZ', 3:'DZ', 4:'F',  5:'P',  6:'Q',
+  7:'DZ', 8:'DZ', 9:'DZ', 10:'DZ',11:'UH', 12:'P', 13:'Q',
+  14:'DZ',15:'DZ',16:'DZ',17:'DZ',18:'F', 19:'P', 20:'Q',
+  21:'DZ',22:'DZ',23:'DZ',24:'F', 25:'O', 26:'P', 27:'Q',
+  28:'DZ',29:'DZ',30:'DZ',31:'G'
+};
+/* 11월 말 연속성 확인용 (근무표 11/29 Q · 11/30 DZ) */
+const MY_NOV={29:'Q',30:'DZ'};
+const DEC_EVENTS={1:'응급간호팀 간담회',23:'외과 회식',25:'성탄절'};
+function codeLabel(c){ return c==='DZ'?'데이': c==='F'?'신청 오프': c==='O'?'오프':''; }
+function codeClass(c){ return c==='DZ'?'c-day': (c==='F'||c==='O')?'c-off':'c-etc'; }
+function shiftOn(dt){
+  const y=dt.getFullYear(), m=dt.getMonth()+1, d=dt.getDate();
+  if(y===2026&&m===12) return MY_DEC[d]||null;
+  if(y===2026&&m===11) return MY_NOV[d]||null;
+  return null;
+}
+function mdOf(dt){ return `${dt.getMonth()+1}/${dt.getDate()}`; }
+function startOfToday(){
+  const n=new Date();
+  return new Date(n.getFullYear(),n.getMonth(),n.getDate());
+}
+function renderShiftPill(){
+  const host=$('#shiftPillTxt'); if(!host) return;
+  const base=startOfToday();
+  const t=shiftOn(base), n=shiftOn(new Date(base.getTime()+86400000));
+  const chip=c=>`<span class="sp-code ${codeClass(c)}">${codeLabel(c)?codeLabel(c)+' ':''}${c}</span>`;
+  let html='';
+  if(t) html+=`<span class="sp-k">오늘</span>${chip(t)}`;
+  else if(n) html+=`<span class="sp-k">${mdOf(new Date(base.getTime()+86400000))}</span>${chip(n)}`;
+  else html+='<span class="sp-k">12월 근무표</span>';
+  if(t&&n) html+=`<span class="sp-next">내일 ${n}</span>`;
+  if(host.innerHTML!==html) host.innerHTML=html;
+  const pill=$('#shiftPill');
+  if(pill) pill.title=t?`오늘 ${codeLabel(t)||'근무'} ${t} · 눌러서 12월 근무표 보기`:'내 12월 근무표 보기';
+}
+function renderRoster(){
+  const grid=$('#calGrid'); if(!grid) return;
+  const WD=['일','월','화','수','목','금','토'];
+  let h=WD.map((w,i)=>`<div class="cal-wd${i===0?' is-sun':i===6?' is-sat':''}">${w}</div>`).join('');
+  const lead=new Date(2026,11,1).getDay();
+  for(let i=0;i<lead;i++) h+='<div class="cal-cell is-empty"></div>';
+  const now=new Date();
+  const inDec=now.getFullYear()===2026&&now.getMonth()===11;
+  for(let d=1;d<=31;d++){
+    const dt=new Date(2026,11,d), wd=dt.getDay(), code=MY_DEC[d];
+    const cls=['cal-cell'];
+    if(wd===0) cls.push('is-sun');
+    if(wd===6) cls.push('is-sat');
+    if(wd===0||wd===6||d===25) cls.push('is-off');
+    if(inDec&&now.getDate()===d) cls.push('is-today');
+    h+=`<div class="${cls.join(' ')}"><span class="cn">${d}</span>`
+      + `<span class="code ${codeClass(code)}">${code}</span>`
+      + (DEC_EVENTS[d]?'<span class="ev-dot"></span>':'') + '</div>';
+  }
+  grid.innerHTML=h;
+  const cnt=k=>Object.keys(MY_DEC).filter(d=>MY_DEC[d]===k).length;
+  const day=cnt('DZ'), off=cnt('F')+cnt('O'), etc=31-day-off;
+  const base=startOfToday();
+  const t=shiftOn(base), n=shiftOn(new Date(base.getTime()+86400000));
+  const main=$('#rosterSumMain'), sub=$('#rosterSumSub');
+  if(main){
+    if(inDec&&t) main.innerHTML=`오늘 ${mdOf(base)} · ${codeLabel(t)||'근무'} ${t}`;
+    else if(t) main.innerHTML=`오늘 ${mdOf(base)} · ${codeLabel(t)||'근무'} ${t}`;
+    else if(n) main.innerHTML=`${mdOf(new Date(base.getTime()+86400000))} · ${codeLabel(n)||'근무'} ${n} 시작`;
+    else main.innerHTML='12월 내 근무표';
+  }
+  if(sub) sub.textContent=`데이 ${day}일 · 오프 ${off}일 · 그 밖 ${etc}일`;
+}
+
+/* ===== AI 3종 연결 ===== */
+const AI_TARGETS={
+  claude:{name:'클로드', url:'https://claude.ai/new'},
+  chatgpt:{name:'챗GPT', url:'https://chatgpt.com/'},
+  gemini:{name:'제미나이', url:'https://gemini.google.com/'}
+};
+function currentAi(){ const k=state.settings.ai; return AI_TARGETS[k]?k:'claude'; }
+function aiName(){ return AI_TARGETS[currentAi()].name; }
+/* 새 창으로 연다. 'noopener'를 주면 window.open이 null을 돌려줘서 열렸는지 알 수 없으므로
+   창을 먼저 열고 opener만 끊어 둔다(막혔을 때는 false를 돌려줘 알림에 링크를 띄운다). */
+function openAi(key){
+  const k=AI_TARGETS[key]?key:currentAi();
+  const url=AI_TARGETS[k].url;
+  let ok=false;
+  try{
+    const w=window.open(url,'_blank');
+    ok=!!w;
+    if(w){ try{ w.opener=null; }catch(e){} }
+  }catch(e){ ok=false; }
+  return {key:k, url:url, ok:ok};
+}
+function renderAiChips(){
+  $$('#aiRow .ai-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ai===currentAi())));
+  const link=$('#openAiLink');
+  if(link){ link.href=AI_TARGETS[currentAi()].url; link.textContent=`${aiName()} 열기 ↗`; }
+  const sh=$('#sheetOpenAi');
+  if(sh){ sh.href=AI_TARGETS[currentAi()].url; sh.textContent=`${aiName()} 열기 ↗`; }
+}
+
 const STORE_KEY='claude_office_v1';
 function defaultState(){
   return {
-    v:2,
+    v:3,
     staff: defaultStaff(),
     tasks:[],
     journal:[],
     ui:{ selectedStaff:'s1', tab:'tasks', includeRole:true },
-    settings:{ sky:'auto', autoOpen:false, syncOn:false, syncUrl:'http://localhost:3456/status' }
+    settings:{ sky:'auto', ai:'claude', autoOpen:true, syncOn:false, syncUrl:'http://localhost:3456/status' }
   };
 }
 /* old palette → new pastel palette (for saved states) */
@@ -602,19 +871,26 @@ const COLOR_MAP={
 };
 const NAME_MAP={'포도':'슈가','버터':'밀크','라떼':'라벤더'};
 function migrate(st){
-  if(st.v>=2) return st;
-  st.staff=st.staff.map((s,i)=>{
-    const d=defaultStaff()[i]||defaultStaff()[0];
-    return Object.assign({},d,{
-      name: NAME_MAP[s.name]||s.name,
-      role: s.role, project: s.project,
-      color: COLOR_MAP[s.color]||d.color,
-      acc: ACCESSORIES.some(a=>a[0]===s.acc)?s.acc:d.acc,
-      kind: s.kind||d.kind,
-      desk: typeof s.desk==='number'?s.desk:d.desk
+  if(!(st.v>=2)){
+    st.staff=st.staff.map((s,i)=>{
+      const d=defaultStaff()[i]||defaultStaff()[0];
+      return Object.assign({},d,{
+        name: NAME_MAP[s.name]||s.name,
+        role: s.role, project: s.project,
+        color: COLOR_MAP[s.color]||d.color,
+        acc: ACCESSORIES.some(a=>a[0]===s.acc)?s.acc:d.acc,
+        kind: s.kind||d.kind,
+        desk: typeof s.desk==='number'?s.desk:d.desk
+      });
     });
-  });
-  st.v=2;
+    st.v=2;
+  }
+  if(!(st.v>=3)){
+    st.settings=st.settings||{};
+    if(!AI_TARGETS[st.settings.ai]) st.settings.ai='claude';
+    st.settings.autoOpen=true;   /* 업그레이드 기본값: 일 시키면 고른 AI가 바로 열린다 */
+    st.v=3;
+  }
   return st;
 }
 function load(){
@@ -2201,7 +2477,7 @@ function activeTasks(){
 function viewTasks(){
   const list=activeTasks().sort((a,b)=>a.createdAt-b.createdAt);
   if(!list.length){
-    return `<div class="card"><div class="empty"><b>아직 맡긴 일이 없어요</b>위에서 직원을 고르고 할 일을 적어 보세요.<br>클로드로 복사되고, 직원이 사무실로 걸어가 일해요.</div></div>`;
+    return `<div class="card"><div class="empty"><b>아직 맡긴 일이 없어요</b>위에서 직원을 고르고 할 일을 적어 보세요.<br>지시문이 클립보드에 복사되고, 직원이 사무실로 걸어가 일해요.</div></div>`;
   }
   const html=list.map(t=>{
     const s=state.staff.find(x=>x.id===t.staffId)||{name:'직원',role:'',color:'#ccc'};
@@ -2219,7 +2495,7 @@ function viewTasks(){
              <button class="mini-btn done" data-act="done">완료</button>`
           : `<button class="mini-btn done" data-act="done">완료</button>
              <button class="mini-btn" data-act="back">다시 진행</button>`}
-        <a class="mini-btn go" href="https://claude.ai/new" target="_blank" rel="noopener">클로드 열기 ↗</a>
+        <a class="mini-btn go" href="${AI_TARGETS[currentAi()].url}" target="_blank" rel="noopener">${aiName()} 열기 ↗</a>
         <button class="mini-btn" data-act="copy">복사</button>
         <button class="mini-btn" data-act="del">삭제</button>
       </div>
@@ -2304,7 +2580,7 @@ function bindBodyActions(){
       const card=btn.closest('[data-task]'); if(!card) return;
       const t=state.tasks.find(x=>x.id===card.dataset.task); if(!t) return;
       const act=btn.dataset.act;
-      if(act==='copy'){ copyText(t.full||t.text).then(ok=>{ toast(ok?'클립보드에 복사했어요. 클로드에서 붙여넣기 하세요.':'복사가 막혀서 지시문을 열었어요. 길게 눌러 복사해 주세요.'); if(!ok) showPromptSheet(t.full||t.text); }); }
+      if(act==='copy'){ copyText(t.full||t.text).then(ok=>{ toast(ok?`클립보드에 복사했어요. ${aiName()}에서 붙여넣기 하세요.`:'복사가 막혀서 지시문을 열었어요. 길게 눌러 복사해 주세요.'); if(!ok) showPromptSheet(t.full||t.text); }); }
       if(act==='wait'){ setTaskStatus(t,'waiting'); }
       if(act==='done'){ setTaskStatus(t,'done'); }
       if(act==='back'){ setTaskStatus(t,'working'); }
@@ -2373,20 +2649,20 @@ function dispatch(){
   markSel();
 
   const openAuto=!!state.settings.autoOpen;
-  copyText(task.full).then(ok=>{
+  const aiKey=currentAi(), ai=AI_TARGETS[aiKey];
+  /* 복사는 같은 클릭 흐름에서 바로 시작하고, 창도 같은 클릭 흐름에서 연다(팝업 차단 방지) */
+  const copying=copyText(task.full);
+  if(openAuto) openAi(aiKey);
+  copying.then(ok=>{
     const msg = ok
-      ? `<b>${esc(s.name)}</b>${josa(s.name,'이','가')} 사무실로 갑니다. 지시문은 클립보드에 복사했어요.`
+      ? `<b>${esc(s.name)}</b>${josa(s.name,'이','가')} 사무실로 갑니다. 지시문은 클립보드에 복사했어요. <b>${ai.name}</b>에 붙여넣으세요.`
       : `<b>${esc(s.name)}</b>${josa(s.name,'이','가')} 사무실로 갑니다. 지시문을 직접 복사해 주세요.`;
-    toast(msg, {label:'클로드 열기', onClick:openClaude});
+    toast(msg, ok?{label:`${ai.name} 열기`, onClick:()=>openAi(aiKey)}:{label:'지시문 보기', onClick:()=>showPromptSheet(task.full)});
     if(!ok) showPromptSheet(task.full);
-    if(openAuto) openClaude();
   });
   saveNow();
 }
-function openClaude(){
-  try{ window.open('https://claude.ai/new','_blank','noopener'); }
-  catch(e){ location.href='https://claude.ai/new'; }
-}
+function openClaude(){ openAi(currentAi()); }
 function setTaskStatus(t,status){
   const s=state.staff.find(x=>x.id===t.staffId);
   t.status=status;
@@ -2448,7 +2724,7 @@ $('#promptCopy').addEventListener('click',async ()=>{
   const ta=$('#promptSheet');
   ta.focus(); ta.setSelectionRange(0,ta.value.length);
   const ok=await copyText(ta.value);
-  toast(ok?'복사했어요. 클로드에 붙여넣으세요.':'길게 눌러 직접 복사해 주세요.');
+  toast(ok?`복사했어요. ${aiName()}에 붙여넣으세요.`:'길게 눌러 직접 복사해 주세요.');
 });
 
 /* ---------------- toasts ---------------- */
@@ -2519,7 +2795,33 @@ function closeModal(){ $('#modalBg').classList.remove('on'); }
 $('#settingsBtn').addEventListener('click',openModal);
 $('#closeModal').addEventListener('click',closeModal);
 $('#modalBg').addEventListener('click',e=>{ if(e.target===$('#modalBg')) closeModal(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); $('#promptBg').classList.remove('on'); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); $('#promptBg').classList.remove('on'); $('#rosterBg').classList.remove('on'); } });
+
+/* ---------------- 내 근무표 · AI 칩 ---------------- */
+function openRoster(){ renderRoster(); $('#rosterBg').classList.add('on'); }
+$('#shiftPill').addEventListener('click',openRoster);
+$('#rosterClose').addEventListener('click',()=>$('#rosterBg').classList.remove('on'));
+$('#rosterBg').addEventListener('click',e=>{ if(e.target===$('#rosterBg')) $('#rosterBg').classList.remove('on'); });
+$('#aiRow').addEventListener('click',e=>{
+  const b=e.target.closest('.ai-chip'); if(!b) return;
+  const k=b.dataset.ai; if(!AI_TARGETS[k]) return;
+  state.settings.ai=k; saveNow(); renderAiChips();
+  const ta=$('#prompt'), text2=ta.value.trim();
+  const full=text2?composeFull(selectedStaff(),text2):'';
+  const copied=full?copyText(full):null;
+  const res=openAi(k);   /* 같은 클릭 흐름에서 열어야 팝업이 막히지 않아요 */
+  const nm=AI_TARGETS[k].name;
+  if(!res.ok){
+    toast(`새 창이 막혔어요. <b>${nm}</b>를 열려면 아래 버튼을 눌러 주세요.`, {label:`${nm} 열기`, onClick:()=>openAi(k)});
+    if(copied) copied.then(ok=>{ if(ok) toast('지시문은 클립보드에 복사해 두었어요.'); });
+    return;
+  }
+  if(copied){
+    copied.then(ok=>toast(ok?`지시문을 클립보드에 복사했어요. <b>${nm}</b>에 붙여넣기만 하면 돼요.`:`<b>${nm}</b>를 열었어요. 지시문은 [복사]로 직접 복사해 주세요.`));
+  } else {
+    toast(`<b>${nm}</b>를 열었어요. 할 일을 적으면 클립보드에 복사돼요.`);
+  }
+});
 
 $('#autoOpen').addEventListener('change',e=>{ state.settings.autoOpen=e.target.checked; saveNow(); });
 $('#syncOn').addEventListener('change',e=>{
@@ -2661,9 +2963,12 @@ $('#includeRole').addEventListener('change',e=>{
 });
 
 /* ---------------- clock ---------------- */
+let lastDayKey='';
 function tickClock(){
   const d=new Date();
   $('#clock').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const dk=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  if(dk!==lastDayKey){ lastDayKey=dk; renderShiftPill(); }
 }
 setInterval(tickClock,15000);
 
@@ -2681,6 +2986,7 @@ $('#skySwitch').addEventListener('click',e=>{
 function renderAll(){
   renderStaffChips(); renderTabs(); renderBody(); renderSkySwitch();
   $('#includeRole').checked=state.ui.includeRole!==false;
+  renderAiChips(); renderShiftPill();
   markSel();
 }
 
@@ -2690,6 +2996,7 @@ function init(){
   initRuntime();
   renderPresets();
   renderAll();
+  renderShiftPill(); renderAiChips();
   if(cw<720) focusRoom(0,false); else focusAll(false);
   tickClock();
   requestAnimationFrame(frame);
@@ -2701,6 +3008,8 @@ function init(){
     tasks:()=>state.tasks,
     journal:()=>state.journal,
     dispatch,
+    openRoster, renderRoster,
+    myDec:()=>MY_DEC, aiTargets:()=>AI_TARGETS, openAi,
     setStatus:(id,st)=>{const t=state.tasks.find(x=>x.id===id); if(t) setTaskStatus(t,st);},
     cam:()=>cam,
     rt:()=>Object.fromEntries(Object.entries(RT).map(([k,v])=>[k,{x:+v.x.toFixed(1),y:+v.y.toFixed(1),room:v.room,state:v.state,path:v.path.length}])),
