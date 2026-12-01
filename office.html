@@ -70,7 +70,29 @@ header.bar{
   display:grid;place-items:center;cursor:pointer;font-size:15px;color:var(--navy);box-shadow:var(--shadow-sm);
 }
 .icon-btn:active{transform:scale(.96)}
+/* 전체화면 토글 — 설정(⚙️) 옆, 파스텔 화이트 · 딥네이비 */
+.fs-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;
+  height:36px;padding:0 11px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.85);color:var(--navy);font:inherit;font-size:11.5px;font-weight:800;
+  letter-spacing:-.2px;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm);
+  transition:background .15s,border-color .15s;
+}
+.fs-btn svg{width:15px;height:15px;display:block;flex:0 0 auto}
+.fs-btn:hover{background:#f2f8ff}
+.fs-btn:active{transform:scale(.96)}
+.fs-btn:focus-visible{outline:2px solid #9cc0e8;outline-offset:2px}
+.fs-btn[aria-pressed="true"]{background:var(--ice2);border-color:var(--ice4);color:var(--navy)}
+.fs-btn .fs-ico-collapse{display:none}
+.fs-btn[aria-pressed="true"] .fs-ico-expand{display:none}
+.fs-btn[aria-pressed="true"] .fs-ico-collapse{display:block}
 .clock{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:var(--navy2);min-width:44px;text-align:right}
+/* 버튼이 하나 늘어도 상단 한 줄을 유지한다 — 브랜드가 남는 폭을 차지하고 설명은 말줄임 */
+@media (min-width:901px){
+  header.bar .brand{flex:1 1 0;min-width:0}
+  header.bar .spacer{flex:0 0 0;min-width:0}
+}
+.brand .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 main{
   flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px;
@@ -317,7 +339,9 @@ textarea#prompt::placeholder{color:#a9bbd0}
   header.bar .brand{flex:1;min-width:0}
   header.bar .spacer{display:none}
   header.bar .icon-btn{order:2}
-  .sky-switch{order:3;width:100%;justify-content:center;padding:3px;gap:3px}
+  header.bar .fs-btn{order:3;width:32px;height:32px;padding:0;border-radius:10px;margin-left:1px}
+  .fs-btn .fs-txt{display:none}
+  .sky-switch{order:3;flex:1 1 auto;width:auto;min-width:0;justify-content:center;padding:3px;gap:3px}
   .sky-switch button{flex:1;text-align:center}
   .sky-switch{padding:2px;gap:2px}
   .sky-switch button{padding:4px 7px;font-size:11px}
@@ -594,6 +618,17 @@ html.vip-open,html.vip-open body{overflow:hidden}
       <button data-sky="evening" aria-pressed="false">저녁</button>
       <button data-sky="night" aria-pressed="false">밤</button>
     </div>
+    <button class="fs-btn" id="fsBtn" type="button" aria-pressed="false" aria-label="전체화면으로 보기" title="전체화면으로 보기 — 브라우저 탭과 주소창을 가려요">
+      <svg class="fs-ico-expand" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.2 2.6H3.4a.8.8 0 0 0-.8.8v2.8"/><path d="M9.8 2.6h2.8a.8.8 0 0 1 .8.8v2.8"/>
+        <path d="M6.2 13.4H3.4a.8.8 0 0 1-.8-.8V9.8"/><path d="M9.8 13.4h2.8a.8.8 0 0 0 .8-.8V9.8"/>
+      </svg>
+      <svg class="fs-ico-collapse" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.2 6.4h2.8a.8.8 0 0 0 .8-.8V2.8"/><path d="M12.8 6.4H10a.8.8 0 0 1-.8-.8V2.8"/>
+        <path d="M3.2 9.6h2.8a.8.8 0 0 1 .8.8v2.8"/><path d="M12.8 9.6H10a.8.8 0 0 0-.8.8v2.8"/>
+      </svg>
+      <span class="fs-txt" id="fsBtnTxt">전체화면</span>
+    </button>
     <button class="icon-btn" id="settingsBtn" aria-label="설정" title="설정">⚙️</button>
   </header>
 
@@ -2924,6 +2959,52 @@ function toast(msg,action){
   function remove(){ clearTimeout(timer); if(d.parentNode){ d.style.transition='opacity .18s,transform .18s'; d.style.opacity='0'; d.style.transform='translateY(8px)'; setTimeout(()=>d.remove(),190); } }
   while(host.children.length>3) host.firstChild.remove();
 }
+
+/* ---------------- fullscreen ---------------- */
+/* 크롬 안드로이드에서는 상단 탭·주소창까지 가리는 진짜 전체화면으로 들어간다.
+   htmlpreview처럼 iframe 안에서 열린 경우 브라우저가 막을 수 있으므로, 실패하면 조용히 넘기지 않고 토스트로 알린다. */
+const fsBtn=$('#fsBtn');
+const fsRoot=document.documentElement;
+function fsElement(){
+  return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+}
+function fsRequestFn(){
+  return fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen || fsRoot.msRequestFullscreen || null;
+}
+function fsExitFn(){
+  return document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen || null;
+}
+function setFsUI(on){
+  if(!fsBtn) return;
+  fsBtn.setAttribute('aria-pressed', on?'true':'false');
+  fsBtn.setAttribute('aria-label', on?'전체화면 끄기':'전체화면으로 보기');
+  fsBtn.title = on ? '전체화면 끄기 — 원래 화면으로' : '전체화면으로 보기 — 브라우저 탭과 주소창을 가려요';
+  const t=$('#fsBtnTxt'); if(t) t.textContent = on?'원래대로':'전체화면';
+}
+['fullscreenchange','webkitfullscreenchange','msfullscreenchange'].forEach(ev=>{
+  document.addEventListener(ev, ()=>setFsUI(!!fsElement()));
+});
+function fsFail(msg){
+  toast(msg || '전체화면이 막혔어요. 이 창에서는 지원되지 않아요 — 크롬에서 같은 주소를 열어 주세요.');
+}
+async function fsToggle(){
+  if(fsElement()){
+    const exit=fsExitFn();
+    if(!exit){ fsFail('전체화면을 끝내지 못했어요. Esc 키를 눌러 보세요.'); return; }
+    try{ await exit.call(document); }
+    catch(e){ fsFail('전체화면을 끝내지 못했어요. Esc 키를 눌러 보세요.'); }
+    return;
+  }
+  const req=fsRequestFn();
+  if(!req){
+    fsFail('이 브라우저에서는 전체화면이 지원되지 않아요. 크롬에서 열면 탭과 주소창을 숨길 수 있어요.');
+    return;
+  }
+  try{ await req.call(fsRoot); }
+  catch(e){ fsFail(); }
+}
+if(fsBtn) fsBtn.addEventListener('click', fsToggle);
+setFsUI(!!fsElement());
 
 /* ---------------- settings ---------------- */
 function renderSettings(){
