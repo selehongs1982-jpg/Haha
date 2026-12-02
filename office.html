@@ -574,6 +574,7 @@ html.vip-open,html.vip-open body{overflow:hidden}
 }
 
 /* ===== 2026-12-02 · 구름이 주식 나침반 (모달 + 퀵버튼) ===== */
+.stk-staff-chip{background:linear-gradient(180deg,#ffffff,#eaf6ff)!important;border-color:#a7d3f5!important}
 .stk-pill{background:linear-gradient(180deg,#fff,#f3fbff);border-color:#d5e9f9}
 .stk-pill .sp-ico{background:linear-gradient(160deg,#f8fdff,#dceeff);border-color:rgba(44,78,122,.14);
   font-size:12.5px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -2675,6 +2676,17 @@ function avatarSvg(s){
 function renderStaffChips(){
   const host=$('#staffRow'), busy=busyStaffIds();
   host.innerHTML='';
+  const stkChip=document.createElement('button');
+  stkChip.type='button';
+  stkChip.className='staff-chip stk-staff-chip';
+  stkChip.style.setProperty('--c','#7fb2de');
+  stkChip.title='구름이의 주식 예측 나침반 열기';
+  stkChip.innerHTML=`
+    <span class="ava" style="display:grid;place-items:center;font-size:15px;background:#eef8ff">☁️</span>
+    <span class="nm">주식 나침반</span>
+    <span class="rl">바로 열기</span>`;
+  stkChip.addEventListener('click',()=>openStock());
+  host.appendChild(stkChip);
   state.staff.forEach(s=>{
     const b=document.createElement('button');
     b.className='staff-chip'+(state.ui.selectedStaff===s.id?'':'')+(busy.has(s.id)?' is-busy':'');
