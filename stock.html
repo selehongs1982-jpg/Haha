@@ -380,7 +380,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
     </div>
     <div>
       <h1>구름이의 주식 예측 나침반</h1>
-      <div class="sub" id="hdrSub">삼성전자 · SK하이닉스 · 12.02 종가</div>
+      <div class="sub" id="hdrSub">삼성전자 · SK하이닉스 · 12.03 종가</div>
     </div>
   </div>
   <div class="spacer"></div>
@@ -392,15 +392,15 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <div class="asof" role="note">
     <span class="cal">📅</span>
     <span class="tx">
-      <b>2026.12.03 아침 정세 반영</b>
-      <em>12.02 국내 종가 + 간밤 미국장까지 반영했어요 · 9시에 장이 열려요</em>
+      <b>2026.12.04 아침 업데이트</b>
+      <em>12.03 국내 종가·시간외 + 간밤 미국장까지 반영했어요 · 9시에 장이 열려요</em>
     </span>
   </div>
 
   <!-- ================= HERO ================= -->
   <section class="hero" id="hero" aria-labelledby="vTitle">
     <div class="hero-art">
-      <div class="wx-chip"><span class="e" id="wxEmoji">☀️</span><span id="wxText">맑음</span></div>
+      <div class="wx-chip"><span class="e" id="wxEmoji">☀️</span><span id="wxText">목표 코앞</span></div>
       <svg class="cloudy" id="cloudy" data-mood="sun" viewBox="0 0 240 240" role="img" aria-label="구름이 캐릭터">
         <defs>
           <linearGradient id="cg" x1=".2" y1="0" x2=".7" y2="1">
@@ -504,8 +504,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
     <div class="hero-body">
       <div class="eyebrow">구름이의 한마디 <span class="preview-chip" id="previewChip" hidden>✨ 만져보는 중</span></div>
-      <h2 id="verdictTitle" aria-live="polite"><span class="dot" id="vDot"></span><span id="vTitle">지금은 그냥 기다리자!</span></h2>
-      <p class="summary" id="vSummary">닉스가 벌어 준 +189만이 삼전 -96만을 덮어서, 합치면 +92.7만이에요. 외국인이 4일째 사는 중이라 급할 건 없어요. 다만 간밤 미국 반도체가 2.59% 빠졌으니 오늘 아침은 10분 감시 보며 지켜봐요!</p>
+      <h2 id="verdictTitle" aria-live="polite"><span class="dot" id="vDot"></span><span id="vTitle">조금 더 기다리자!</span></h2>
+      <p class="summary" id="vSummary">목표 코앞이에요! 12/3 20:00 시간외로는 +156.6만(목표의 78%), 정규장 종가로는 +166.7만이에요. 남은 건 43.4만 원! 간밤 미국 반도체가 3.90% 뛰어서 오늘 갭업 출발이 기대돼요. 다만 6거래일 연속 상승 뒤라, 목표에 닿거나 외국인이 팔로 돌아서면 바로 알려드릴게요!</p>
       <div class="hero-actions">
         <button class="btn primary" id="pokeBtn">👉 구름이 콕 찌르기</button>
         <button class="btn live" id="liveBtn">🔄 최신 시세 불러오기</button>
@@ -529,88 +529,89 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <!-- ================= 지금 상태 ================= -->
   <section class="panel on" id="panel-compass" role="tabpanel" aria-labelledby="tab-compass">
 
-    <div class="sec-head"><h3>세정님의 지금 손익</h3><span class="hint" id="dataStamp">12월 2일 정규장 종가</span></div>
+    <div class="sec-head"><h3>세정님의 지금 손익</h3><span class="hint" id="dataStamp">12월 3일 정규장 종가</span></div>
 
     <div class="stocks">
       <div class="stock">
         <div class="top">
           <span class="nm">삼성전자</span>
-          <span class="day" id="sDay">12.02 +1.19%</span>
+          <span class="day" id="sDay">12.03 +2.81%</span>
         </div>
-        <div class="price"><span id="sPrice">195,500</span><span class="w">원</span></div>
-        <div class="meta"><span>51주 · 평단 214,426 → <b id="sEval">997.1만</b></span><span class="pnl" id="sPnl">-96.5만 · -8.83%</span></div>
-        <div class="track"><i id="sBar" style="width:58.9%"></i></div>
+        <div class="price"><span id="sPrice">201,000</span><span class="w">원</span></div>
+        <div class="meta"><span>51주 · 평단 214,426 → <b id="sEval">1,025만</b></span><span class="pnl minus" id="sPnl">-68.5만 · -6.26%</span></div>
+        <div class="track"><i id="sBar" style="width:41.7%"></i></div>
       </div>
 
       <div class="stock">
         <div class="top">
           <span class="nm">SK하이닉스</span>
-          <span class="day" id="hDay">12.02 +2.46%</span>
+          <span class="day" id="hDay">12.03 +3.56%</span>
         </div>
-        <div class="price"><span id="hPrice">1,291,000</span><span class="w">원</span></div>
-        <div class="meta"><span>10주 · 평단 1,101,810 → <b id="hEval">1,291만</b></span><span class="pnl" id="hPnl">+189.2만 · +17.17%</span></div>
+        <div class="price"><span id="hPrice">1,337,000</span><span class="w">원</span></div>
+        <div class="meta"><span>10주 · 평단 1,101,810 → <b id="hEval">1,337만</b></span><span class="pnl" id="hPnl">+235.2만 · +21.35%</span></div>
         <div class="track"><i id="hBar" style="width:100%"></i></div>
       </div>
     </div>
 
     <div class="total">
       <div class="lbl">두 종목 합쳐서 지금</div>
-      <div class="num" id="totalNum"><span id="totalSign">+</span><span id="totalVal">92.7</span><small>만 원</small></div>
-      <div class="goal-line" id="goalLine">목표 +200만 원까지 <b id="goalPct">46.3%</b> 왔어요</div>
+      <div class="num" id="totalNum"><span id="totalSign">+</span><span id="totalVal">166.7</span><small>만 원</small></div>
+      <div class="goal-line" id="goalLine">목표 +200만 원까지 <b id="goalPct">83.4%</b> 왔어요</div>
 
       <div class="ledger">
         <div><span>원금</span><b>2,195만</b></div>
-        <div><span>지금 평가액</span><b id="evalTotal">2,288만</b></div>
-        <div><span>손익</span><b class="up" id="pnlTotal">+92.7만</b></div>
+        <div><span>지금 평가액</span><b id="evalTotal">2,362만</b></div>
+        <div><span>손익</span><b class="up" id="pnlTotal">+166.7만</b></div>
       </div>
 
       <div class="gauge">
         <div class="track">
           <div class="zone-neg" id="gaugeNeg"></div>
           <div class="zero" id="gaugeZero"></div>
-          <div class="fill" id="gaugeFill" style="left:56.5%;width:20.1%"></div>
-          <div class="marker" id="gaugeMarker" style="left:76.7%"><span class="bub" id="gaugeLabel">+92.7만</span><span class="pin"></span></div>
+          <div class="fill" id="gaugeFill" style="left:56.5%;width:36.2%"></div>
+          <div class="marker" id="gaugeMarker" style="left:92.8%"><span class="bub" id="gaugeLabel">+166.7만</span><span class="pin"></span></div>
         </div>
         <div class="scale"><span>-260만</span><span class="z" id="gaugeZeroLb">본전 0원</span><span>+200만 🎯</span></div>
       </div>
 
-      <p class="math-note" id="mathNote">매입가 2,195만 원(삼전 51주·닉스 10주)으로 산 걸 12.02 종가로 계산하면 +92.7만 원이에요. 닉스 +189.2만이 삼전 -96.5만을 덮었어요.</p>
+      <p class="math-note" id="mathNote">매입가 2,195만 원(삼전 51주·닉스 10주)으로 산 걸 12.03 종가로 계산하면 +166.7만 원이에요. 닉스 +235.2만이 삼전 -68.5만을 덮었어요.</p>
+      <p class="math-note" id="afterNote">📌 12/3 20:00 시간외로는 삼전 200,000원 · 닉스 1,332,000원 → 합쳐서 <b>+156.6만 원</b> (목표의 78.3%, 남은 43.4만 원)</p>
     </div>
 
     <!-- 판단 근거 -->
     <section class="card ev">
       <div class="hd">
         <h3>구름이는 왜 이렇게 봤을까?</h3>
-        <span class="hint">12.02 실제 숫자로 확인</span>
+        <span class="hint">12.03 실제 숫자로 확인</span>
       </div>
 
       <div class="ev-row">
         <span class="ev-ic">🇺🇸</span>
-        <div class="ev-t"><b>미국 반도체</b><span>필라델피아 반도체지수 9,626.80 (-2.59%) · 엔비디아 -3.00%</span></div>
-        <span class="ev-tag y">숨 고르기</span>
+        <div class="ev-t"><b>미국 반도체</b><span>필라델피아 반도체지수 10,002.30 (+3.90%) · 마이크론 +5.78% · AMD +7.14%</span></div>
+        <span class="ev-tag g">강한 바람</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">💵</span>
-        <div class="ev-t"><b>환율 · 금리 · 유가</b><span>원/달러 1,326.2원 · 미 10년 5.07% · WTI 86.41달러(+4.87%)</span></div>
+        <div class="ev-t"><b>환율 · 금리 · 유가</b><span>원/달러 1,321.3원 · 미 10년 5.07% · WTI 84.36달러(-3.0%)</span></div>
         <span class="ev-tag y">지켜봐요</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">🤝</span>
-        <div class="ev-t"><b>외국인 순매수</b><span>12.02 +9,568억 원 · 4거래일 연속 사고 있어요</span></div>
+        <div class="ev-t"><b>외국인 · 기관</b><span>12.03 외국인 +7,390억 · 기관 +7,320억 쌍끌이</span></div>
         <span class="ev-tag g">우리 편</span>
       </div>
       <div class="ev-row">
-        <span class="ev-ic">🏛️</span>
-        <div class="ev-t"><b>증안펀드 · 정책</b><span>10조 7,600억 원 바로 쓸 준비 (주가 빠질 때 사 주는 쿠션)</span></div>
-        <span class="ev-tag g">우리 편</span>
+        <span class="ev-ic">📅</span>
+        <div class="ev-t"><b>오늘 일정</b><span>밤 22:30 미국 11월 고용보고서 · 금리 방향을 가르는 숫자</span></div>
+        <span class="ev-tag y">경계</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">📈</span>
-        <div class="ev-t"><b>코스피</b><span>5,348.86 (+1.22%, +64.28) · 5거래일 연속 상승</span></div>
+        <div class="ev-t"><b>코스피</b><span>5,518.27 (+3.17%) · 코스닥 756.13 (+3.27%) · 6거래일 연속 상승</span></div>
         <span class="ev-tag g">좋아요</span>
       </div>
 
-      <div class="ev-foot">초록 3 · 노랑 2예요. 그래서 지금은 <b>팔 때가 아니라 기다릴 때</b>예요. 미국 반도체가 이틀 연속 크게 빠지거나 외국인이 팔기 시작하면 그때 다시 알려드릴게요.</div>
+      <div class="ev-foot">초록 3 · 노랑 2예요. 그래서 지금은 <b>팔 때가 아니라 목표 코앞에서 조금 더 기다릴 때</b>예요. 목표 +200만 원에 닿거나 외국인이 팔로 돌아서면 그때 바로 알려드릴게요.</div>
     </section>
 
     <section class="card calc">
@@ -620,14 +621,14 @@ svg[data-mood="goal"] .m-goal{display:inline}
       </div>
 
       <div class="srow">
-        <div class="t"><span>삼성전자</span><b id="sVal">195,500원</b></div>
-        <input type="range" id="sRange" min="170000" max="220000" step="100" value="195500" aria-label="삼성전자 가격 조절">
+        <div class="t"><span>삼성전자</span><b id="sVal">201,000원</b></div>
+        <input type="range" id="sRange" min="170000" max="220000" step="100" value="201000" aria-label="삼성전자 가격 조절">
         <div class="scale-row"><span>170,000</span><span>220,000</span></div>
       </div>
 
       <div class="srow">
-        <div class="t"><span>SK하이닉스</span><b id="hVal">1,291,000원</b></div>
-        <input type="range" id="hRange" min="1050000" max="1450000" step="1000" value="1291000" aria-label="SK하이닉스 가격 조절">
+        <div class="t"><span>SK하이닉스</span><b id="hVal">1,337,000원</b></div>
+        <input type="range" id="hRange" min="1050000" max="1450000" step="1000" value="1337000" aria-label="SK하이닉스 가격 조절">
         <div class="scale-row"><span>1,050,000</span><span>1,450,000</span></div>
       </div>
 
@@ -642,7 +643,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
       <div class="calc-out">
         <span class="l">이 가격이면</span>
-        <span class="v" id="calcPnl">+92.7만 원<small id="calcPct">46.3%</small></span>
+        <span class="v" id="calcPnl">+166.7만 원<small id="calcPct">83.4%</small></span>
       </div>
       <p class="foot">실제 돈은 오가지 않아요. 화면에서만 계산해 보는 거예요.</p>
     </section>
@@ -652,7 +653,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <section class="panel" id="panel-world" role="tabpanel" aria-labelledby="tab-world">
     <div class="wind">
       <span class="ic">🍃</span>
-      <span class="tx">간밤 미국 반도체가 2.59% 빠졌어요. 오늘은 <b>초록 2 · 노랑 2</b>, 힘 빼고 지켜보는 날이에요!</span>
+      <span class="tx">간밤 미국 반도체가 3.90% 뛰었어요. 신호등은 <b>초록 2 · 노랑 1</b>, 목표 코앞이라 힘 빼고 지켜보는 날이에요!</span>
     </div>
 
     <div class="sigs">
@@ -661,38 +662,25 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🇺🇸</div>
           <div>
             <h4>미국 AI 반도체 바람</h4>
-            <div class="sub">간밤엔 엔비디아도 -3.00%</div>
+            <div class="sub">SOX +3.90% · 마이크론 +5.78%</div>
           </div>
-          <span class="pill y">🟡 구름</span>
+          <span class="pill g">🟢 강한 바람</span>
         </div>
-        <p class="body">간밤 미국 증시에서 반도체만 따로 내렸어요. <span class="num">필라델피아 반도체지수 9,626.80 (-2.59%)</span>, 엔비디아 -3.00%, 마이크론 -1.65%예요. 다우는 +0.63% 올랐는데 반도체만 빠진 거예요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 미국에서 칩 이야기가 하루 쉬어간 거예요. 우리 회사가 나빠진 건 아니고, 내년 HBM 값이 122~150% 오른다는 전망도 그대로예요.</div>
+        <p class="body">간밤 미국에서는 반도체만 따로 뛰었어요. <span class="num">필라델피아 반도체지수 10,002.30 (+3.90%)</span>, 마이크론 +5.78%, AMD +7.14%, 우리 SK하이닉스 미국주식(ADR)도 +6.88% 올랐어요. 나스닥은 +0.34%, 다우는 -0.20%였으니 반도체가 혼자 힘을 낸 거예요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 미국에서 칩 사랑이 다시 불붙었어요. 오늘 아침 삼전·닉스도 좋은 가격에 출발할 가능성이 커요. 엔비디아만 -0.76%로 쉬었는데, 미국 상원 청문회 이야기 때문이에요.</div>
       </article>
 
       <article class="sig">
         <div class="hd">
           <div class="ico">💵</div>
           <div>
-            <h4>환율과 금리 바람</h4>
-            <div class="sub">금리 5.07% · 유가 +4.87%</div>
+            <h4>환율 · 금리 · 오늘 일정</h4>
+            <div class="sub">금리 5.07% · 밤 22:30 고용보고서</div>
           </div>
-          <span class="pill y">🟡 구름</span>
+          <span class="pill y">🟡 지켜봐요</span>
         </div>
-        <p class="body">원/달러 환율은 <span class="num">1,326.2원</span>으로 잠잠해요. 그런데 미국 10년 금리가 <span class="num">5.07%</span>까지 올랐고, 기름값(WTI)도 <span class="num">86.41달러(+4.87%)</span>로 뛰었어요. 이자와 기름값이 오르면 주식으로 오는 돈이 줄어요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 미국 이자와 기름값이 같이 올라서, 큰돈이 주식에서 조금씩 빠져나갈 수 있어요. 그래서 노란불이에요.</div>
-      </article>
-
-      <article class="sig">
-        <div class="hd">
-          <div class="ico">🌍</div>
-          <div>
-            <h4>국제 정세 &amp; 정부 정책</h4>
-            <div class="sub">10.7조 원이 바닥을 받쳐요</div>
-          </div>
-          <span class="pill g">🟢 맑음</span>
-        </div>
-        <p class="body">정부가 주가가 크게 떨어질 때 사 주는 비상금(증안펀드) <span class="num">10조 7,600억 원</span>을 바로 쓸 준비를 하고 있어요. 5거래일 연속 상승도 이 기대가 한몫했어요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 주가가 확 빠져도 정부가 사 주는 쿠션이 있어서, 바닥이 조금 든든해요.</div>
+        <p class="body">원/달러 환율은 <span class="num">1,321.3원</span>으로 안정적이고, 기름값(WTI)도 <span class="num">84.36달러(-3.0%)</span>로 내렸어요. 다만 미국 10년 금리는 <span class="num">5.07%</span>로 여전히 높고, 오늘 밤 <span class="num">22:30</span>에 미국 11월 고용보고서가 나와요. 이 숫자가 크게 나오면 금리가 더 오를 수 있어요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 환율과 기름값은 좋아졌는데, 밤에 나오는 미국 일자리 숫자가 변수예요. 그래서 오늘은 노란불이에요.</div>
       </article>
 
       <article class="sig">
@@ -700,12 +688,12 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🤝</div>
           <div>
             <h4>외국인 수급 엔진</h4>
-            <div class="sub">외국인이 사고 있는지, 팔고 있는지</div>
+            <div class="sub">외국인 +7,390억 · 기관 +7,320억</div>
           </div>
-          <span class="pill g">🟢 강한 매수</span>
+          <span class="pill g">🟢 쌍끌이 매수</span>
         </div>
-        <p class="body">외국인이 12.02에 <span class="num">+9,568억 원</span>어치를 순매수했어요. 4거래일 연속이고, 살 때 산 것보다 판 것보다 그만큼 많다는 뜻이에요. 삼전·닉스가 외국인 순매수 1·2위였어요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 큰손들이 우리 주식을 사고 있어요. 이 엔진이 돌아가는 동안은 주가가 버티기 쉬워요.</div>
+        <p class="body">12.03 하루에 외국인이 <span class="num">+7,390억 원</span>어치를 순매수했고, 기관도 +7,320억 원을 같이 샀어요(쌍끌이). 5거래일 연속이고, 살 때 산 것보다 판 것보다 그만큼 많다는 뜻이에요. 삼전·닉스가 외국인 순매수 1·2위였어요. 정부도 증안펀드 10조 7,600억 원을 바로 쓸 수 있게 준비해 두고 있어서, 크게 빠질 때 바닥을 받쳐 줘요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 외국인과 기관이 같이 우리 주식을 사고 있어요. 이 엔진이 돌아가는 동안은 주가가 버티기 쉬워요.</div>
       </article>
 
       <article class="sig" style="border-color: #c6e4fa; background: linear-gradient(180deg, #ffffff, #f0f8ff);">
@@ -726,7 +714,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
         <div class="easy"><b>한 줄 요약</b> 세정님은 가장 크고 안전한 <b>코스피 1등·2등</b>을 갖고 계셔서, 코스피 시장 전체를 끌고 가는 중심에 계신 거예요!</div>
       </article>
     </div>
-    <p class="foot">이 4개는 12월 2일 마감과 간밤 미국장 시황으로 확인한 내용이에요. 뉴스는 하루에도 바뀌니, 큰 변화가 있으면 바다가 알려줄게요.</p>
+    <p class="foot">이 신호등 3개는 12월 3일 마감(밤 8시 시간외까지)과 간밤 미국장 시황으로 확인한 내용이에요. 뉴스는 하루에도 바뀌니, 큰 변화가 있으면 바다가 알려줄게요.</p>
   </section>
 
   <!-- ================= 팔 때 기준 ================= -->
@@ -760,7 +748,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       </div>
     </div>
 
-    <div class="promise">🤍 <b>구름이의 약속:</b> 지금은 <b>본전(0원)</b>과 <b>+200만 원</b>을 알림으로 지켜보고 있어요. 마이너스일 때는 절대 “팔자”고 하지 않아요.</div>
+    <div class="promise">🤍 <b>구름이의 약속:</b> 지금은 <b>본전(0원)</b>과 <b>+200만 원</b>을 알림으로 지켜보고 있어요. 목표까지 <b>43.4만 원</b>만 남았어요. 마이너스일 때는 절대 “팔자”고 하지 않아요.</div>
 
     <p class="foot">진짜 매매는 세정님이 직접 눌러요. 이 화면은 같이 보려고 만든 참고용이에요.</p>
   </section>
@@ -777,7 +765,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
           간밤처럼 미국 반도체가 하루 내리는 건 숨 고르기일 수 있어요. 다시 올라오면 우리 삼전·닉스도 같이 기지개를 켤 가능성이 커요. 특히 <b>SK하이닉스</b>가 미국 AI 칩 바람을 더 크게 타요.<br><br>
-          다만 “오르니까 바로 팔자”는 아니에요. 목표(+200만)의 70%를 넘겼는데 미국 쪽이 아주 뜨거우면, 조금 더 타고 갈지 한 번만 더 생각해 봐요.<br><br>
+          다만 “오르니까 바로 팔자”는 아니에요. 지금 목표의 83%까지 왔는데 미국 반도체가 이렇게 뜨거우면, 목표를 찍는 순간까지 한 번만 더 타고 가는 것도 좋아요.<br><br>
           <b>구름이는 이렇게 봐요: 오르는 날은 팔지 말고, 목표에 닿는 날 팔기!</b>
         </div>
       </div>
@@ -800,7 +788,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div class="ans" id="ans3" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          좋은 방법이에요. 지금 <b>+92.7만</b>이면 <b>닉스 5주</b>를 팔아 <b>94.6만</b>쯤을 주머니에 넣고, 삼전 51주는 본전 올 때까지 두는 거예요.<br><br>
+          좋은 방법이에요. 지금 <b>+166.7만</b>이면 <b>닉스 5주</b>를 팔아 <b>117.6만</b>쯤 이익을 주머니에 넣고, 삼전 51주는 -68.5만이라 본전 올 때까지 두는 거예요.<br><br>
           마음이 불안할 때 제일 편한 선택이에요. 대신 수수료와 세금이 조금 빠지고, 남은 5주가 더 오르면 그만큼은 못 먹어요.<br><br>
           <b>“반은 안전하게, 반은 목표까지” — 구름이는 이거 괜찮다고 봐요!</b>
         </div>
@@ -811,9 +799,9 @@ svg[data-mood="goal"] .m-goal{display:inline}
   </section>
 
   <p class="foot">
-    <b>2026년 12월 3일(목) 아침 정세 반영</b> · 12.02 종가와 간밤 미국장 기준 · 만져본 가격은 저장하지 않아요<br>
+    <b>2026년 12월 4일(금) 아침 업데이트</b> · 12.03 종가·시간외와 간밤 미국장 기준 · 만져본 가격은 저장하지 않아요<br>
     이 화면은 같이 보려고 만든 참고용이에요. 진짜 매매는 꼭 세정님이 직접 결정해요 <span class="heart">🤍</span>
-    <span class="src">출처: 한국거래소·네이버금융(삼전 195,500 / 닉스 1,291,000 / 코스피 5,348.86) · 연합뉴스 마감시황(외국인 +9,568억) · 서울외환시장(환율 1,326.2원) · 미국 지수·반도체·금리·유가는 12/2(현지) 미국장 종가</span>
+    <span class="src">출처: 한국거래소·네이버금융(삼전 201,000 / 닉스 1,337,000 / 코스피 5,518.27 / 코스닥 756.13) · NXT 시간외 20:00(삼전 200,000 / 닉스 1,332,000) · 연합뉴스 마감시황(외국인 +7,390억·기관 +7,320억) · 서울외환시장(환율 1,321.3원) · 미국 지수·SOX·금리·유가는 12/3(현지) 미국장 종가</span>
   </p>
 </main>
 
@@ -823,7 +811,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 (function () {
   'use strict';
 
-  /* ---------- 기준값 (2026-12-02 정규장 종가) ---------- */
+  /* ---------- 기준값 (2026-12-03 정규장 종가) ---------- */
   var HS = 51;                 // 삼성전자 51주
   var HH = 10;                 // SK하이닉스 10주
   var COST_S = 10935730;       // 삼전 매입 기준 총액 (평단 214,426원)
@@ -831,7 +819,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
   var PRINCIPAL = COST_S + COST_H;               // 원금 2,195만 원
   var DEEP_LOSS = -Math.round(PRINCIPAL * 0.05); // 이보다 더 빠지면 숨 고르기
   var GOAL = 2000000;          // 목표 +200만 원
-  var LIVE = { s: 195500, h: 1291000 };
+  var LIVE = { s: 201000, h: 1337000 };
   var MIN = -2600000, MAX = 2000000;
 
   var state = { s: LIVE.s, h: LIVE.h, tip: 0, tab: 'compass', live: false, liveAt: '' };
@@ -847,7 +835,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
   }
   function man0(n) {
     var v = Math.abs(n) / 10000;
-    var t = (v >= 100 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ''));
+    var t = (v >= 1000 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ''));
     return (n > 0 ? '+' : n < 0 ? '-' : '') + t + '만';
   }
   function pct(n, d) {
@@ -873,18 +861,25 @@ svg[data-mood="goal"] .m-goal{display:inline}
         summary: '목표 +200만 원을 딱 찍었어요! 여기서 욕심을 조금만 부리면 다시 내려갈 수 있어요. 한 번에 다 팔거나, 반만 팔고 나머지는 여유 있게 두는 것도 좋아요.'
       };
     }
-    if (p >= GOAL * 0.7) {
+    if (p >= GOAL * 0.75) {
+      return {
+        key: 'near', tone: 'green', mood: 'sun', wx: '☀️', wxText: '목표 코앞',
+        title: '조금 더 기다리자!',
+        summary: '목표 코앞이에요! 12/3 20:00 시간외로는 +156.6만(목표의 78%), 정규장 종가로는 +166.7만이에요. 남은 건 43.4만 원! 간밤 미국 반도체가 3.90% 뛰어서 오늘 갭업 출발이 기대돼요. 다만 6거래일 연속 상승 뒤라, 목표에 닿거나 외국인이 팔로 돌아서면 바로 알려드릴게요!'
+      };
+    }
+    if (p >= GOAL * 0.5) {
       return {
         key: 'ready', tone: 'green', mood: 'sun', wx: '☀️', wxText: '맑음',
         title: '슬슬 팔 준비!',
-        summary: '목표의 70% 넘게 왔어요. 손가락을 팔 버튼 위에 올려 두세요. 미국 반도체 바람이 꺾이거나 외국인이 팔기 시작하면, 그때가 팔 때예요.'
+        summary: '목표의 절반 넘게 왔어요. 손가락을 팔 버튼 위에 올려 두세요. 미국 반도체 바람이 꺾이거나 외국인이 팔기 시작하면, 그때가 팔 때예요.'
       };
     }
     if (p >= 300000) {
       return {
         key: 'wait', tone: 'green', mood: 'sun', wx: '☀️', wxText: '맑음',
         title: '지금은 그냥 기다리자!',
-        summary: '닉스가 벌어 준 +189만이 삼전 -96만을 덮어서, 합치면 +92.7만이에요. 외국인이 4일째 사는 중이라 급할 건 없어요. 다만 간밤 미국 반도체가 2.59% 빠졌으니 오늘 아침은 10분 감시 보며 지켜봐요!'
+        summary: '아직 목표까지는 조금 남았어요. 외국인이 사는 동안은 급할 게 없어요. 미국 반도체가 꺾이거나 외국인이 팔기 시작하면 그때 알려드릴게요!'
       };
     }
     if (p > 100000) {
@@ -977,7 +972,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
     var av = Math.abs(c.total) / 10000;
     el.totalSign.textContent = c.total >= 0 ? '+' : '-';
-    el.totalVal.textContent = av >= 100 ? String(Math.round(av)) : av.toFixed(1).replace(/\.0$/, '');
+    el.totalVal.textContent = av >= 1000 ? String(Math.round(av)) : av.toFixed(1).replace(/\.0$/, '');
     el.totalNum.className = 'num' + (c.total < 0 ? ' minus' : '');
 
     var evalTotal = PRINCIPAL + c.total;
@@ -1110,7 +1105,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       render();
       toast('최신 시세로 다시 계산했어요 · 삼전 ' + nf(s) + ' / 닉스 ' + nf(h), 3200);
     }).catch(function () {
-      toast('지금은 실시간 연결이 안 돼서 12월 2일 종가로 보여드려요', 3200);
+      toast('지금은 실시간 연결이 안 돼서 12월 3일 종가로 보여드려요', 3200);
     }).then(function () {
       liveBtn.disabled = false;
       liveBtn.textContent = label;
@@ -1138,10 +1133,10 @@ svg[data-mood="goal"] .m-goal{display:inline}
   });
 
   $('goalBtn').addEventListener('click', function () {
-    state.s = 215960;
-    state.h = 1294000;
+    state.s = 205000;
+    state.h = 1350000;
     render();
-    toast('삼전 215,960원 · 닉스 1,294,000원이면 목표(+200만) 도착!');
+    toast('삼전 205,000원 · 닉스 1,350,000원이면 목표(+200만) 도착!');
   });
 
   $('resetBtn').addEventListener('click', function () {
