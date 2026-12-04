@@ -370,7 +370,6 @@ svg[data-mood="goal"] .m-goal{display:inline}
   .gauge .fill,.gauge .marker{transition:none}
 }
 </style>
-</head>
 <body>
 
 <header class="bar">
@@ -380,7 +379,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
     </div>
     <div>
       <h1>구름이의 주식 예측 나침반</h1>
-      <div class="sub" id="hdrSub">삼성전자 · SK하이닉스 · 12.03 종가</div>
+      <div class="sub" id="hdrSub">삼성전자 · LG전자 · 12.04 종가</div>
     </div>
   </div>
   <div class="spacer"></div>
@@ -392,15 +391,15 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <div class="asof" role="note">
     <span class="cal">📅</span>
     <span class="tx">
-      <b>2026.12.04 아침 업데이트</b>
-      <em>12.03 국내 종가·시간외 + 간밤 미국장까지 반영했어요 · 9시에 장이 열려요</em>
+      <b>2026.12.05(토) 아침 업데이트</b>
+      <em id="asofNote">12.04 국내 종가·시간외 + 간밤 미국장까지 반영했어요 · 주말 휴장, 다음 개장은 12.07(월)</em>
     </span>
   </div>
 
   <!-- ================= HERO ================= -->
   <section class="hero" id="hero" aria-labelledby="vTitle">
     <div class="hero-art">
-      <div class="wx-chip"><span class="e" id="wxEmoji">☀️</span><span id="wxText">목표 코앞</span></div>
+      <div class="wx-chip"><span class="e" id="wxEmoji">☁️</span><span id="wxText">주말 휴장</span></div>
       <svg class="cloudy" id="cloudy" data-mood="sun" viewBox="0 0 240 240" role="img" aria-label="구름이 캐릭터">
         <defs>
           <linearGradient id="cg" x1=".2" y1="0" x2=".7" y2="1">
@@ -504,8 +503,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
     <div class="hero-body">
       <div class="eyebrow">구름이의 한마디 <span class="preview-chip" id="previewChip" hidden>✨ 만져보는 중</span></div>
-      <h2 id="verdictTitle" aria-live="polite"><span class="dot" id="vDot"></span><span id="vTitle">조금 더 기다리자!</span></h2>
-      <p class="summary" id="vSummary">목표 코앞이에요! 12/3 20:00 시간외로는 +156.6만(목표의 78%), 정규장 종가로는 +166.7만이에요. 남은 건 43.4만 원! 간밤 미국 반도체가 3.90% 뛰어서 오늘 갭업 출발이 기대돼요. 다만 6거래일 연속 상승 뒤라, 목표에 닿거나 외국인이 팔로 돌아서면 바로 알려드릴게요!</p>
+      <h2 id="verdictTitle" aria-live="polite"><span class="dot" id="vDot"></span><span id="vTitle">주말엔 쉬어가요!</span></h2>
+      <p class="summary" id="vSummary">주말 휴장이에요. 월요일 장 초반 추가 하락을 조심해요! 하이닉스(133.5만 원에 익절)는 월요일 외국인이 돌아설 때까지 기다리고, 삼전은 본전까지 차분히 들고 가요. LG전자도 반등을 기다려요.</p>
       <div class="hero-actions">
         <button class="btn primary" id="pokeBtn">👉 구름이 콕 찌르기</button>
         <button class="btn live" id="liveBtn">🔄 최신 시세 불러오기</button>
@@ -513,7 +512,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       </div>
       <div class="tipbox">
         <span class="lb">구름이의 오늘 팁</span>
-        <p id="tipText">차트를 1분마다 보면 마음만 급해져요. 하루 두 번이면 충분해요!</p>
+        <p id="tipText">주말엔 장이 쉬어요. 화면을 꺼 두는 것도 투자예요 ☕</p>
       </div>
     </div>
   </section>
@@ -529,89 +528,99 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <!-- ================= 지금 상태 ================= -->
   <section class="panel on" id="panel-compass" role="tabpanel" aria-labelledby="tab-compass">
 
-    <div class="sec-head"><h3>세정님의 지금 손익</h3><span class="hint" id="dataStamp">12월 3일 정규장 종가</span></div>
+    <div class="sec-head"><h3>세정님의 지금 손익</h3><span class="hint" id="dataStamp">12월 4일 정규장 종가</span></div>
 
     <div class="stocks">
       <div class="stock">
         <div class="top">
           <span class="nm">삼성전자</span>
-          <span class="day" id="sDay">12.03 +2.81%</span>
+          <span class="day down" id="sDay">12.04 -6.07%</span>
         </div>
-        <div class="price"><span id="sPrice">201,000</span><span class="w">원</span></div>
-        <div class="meta"><span>51주 · 평단 214,426 → <b id="sEval">1,025만</b></span><span class="pnl minus" id="sPnl">-68.5만 · -6.26%</span></div>
-        <div class="track"><i id="sBar" style="width:41.7%"></i></div>
+        <div class="price"><span id="sPrice">188,800</span><span class="w">원</span></div>
+        <div class="meta"><span>51주 · 평단 214,426 → <b id="sEval">962.9만</b></span><span class="pnl minus" id="sPnl">-130.7만 · -11.95%</span></div>
+        <div class="track"><i id="sBar" class="minus" style="width:79.7%"></i></div>
       </div>
 
       <div class="stock">
         <div class="top">
-          <span class="nm">SK하이닉스</span>
-          <span class="day" id="hDay">12.03 +3.56%</span>
+          <span class="nm">LG전자 <span style="font-size:9.5px;font-weight:800;color:#5B7695;background:#F0F5FC;border-radius:6px;padding:1px 5px">ISA</span></span>
+          <span class="day down" id="lDay">12.04 -7.01%</span>
         </div>
-        <div class="price"><span id="hPrice">1,337,000</span><span class="w">원</span></div>
-        <div class="meta"><span>10주 · 평단 1,101,810 → <b id="hEval">1,337만</b></span><span class="pnl" id="hPnl">+235.2만 · +21.35%</span></div>
-        <div class="track"><i id="hBar" style="width:100%"></i></div>
+        <div class="price"><span id="lPrice">152,500</span><span class="w">원</span></div>
+        <div class="meta"><span>15주 · 평단 369,833 → <b id="lEval">228.8만</b></span><span class="pnl minus" id="lPnl">-326.0만 · -58.77%</span></div>
+        <div class="track"><i id="lBar" class="minus" style="width:100%"></i></div>
       </div>
     </div>
 
+    <div class="stock" style="margin-top:9px;background:linear-gradient(180deg,#fffdf9,#fff6f9);border-style:dashed;border-color:rgba(227,155,176,.45)">
+      <div class="top">
+        <span class="nm">SK하이닉스 <span style="font-size:9.5px;font-weight:800;color:#a8687c;background:rgba(246,201,214,.35);border-radius:999px;padding:1px 6px">0주 · 익절 완료</span></span>
+        <span class="day down" id="hDay" style="color:#a8687c;background:rgba(246,201,214,.28)">12.04 -6.28%</span>
+      </div>
+      <div class="price"><span id="hPrice">1,253,000</span><span class="w">원</span></div>
+      <div class="meta"><span>12/04 133.5만 원에 전량 익절 · <b style="color:#b3798b">+233만 원 확정</b></span><span class="pnl" style="color:#a8687c">재매수 감시 중</span></div>
+    </div>
+    <p class="math-note" style="margin:7px 3px 0">☁️ 하이닉스는 <b>127만 원 아래</b>로 오고, 외국인이 사는 쪽으로 돌아서는 게 같이 보이면 다시 살지 볼게요. 미국 반도체가 -6.40% 빠진 날이라 월요일 수급 확인 전엔 관망이에요.</p>
+
     <div class="total">
-      <div class="lbl">두 종목 합쳐서 지금</div>
-      <div class="num" id="totalNum"><span id="totalSign">+</span><span id="totalVal">166.7</span><small>만 원</small></div>
-      <div class="goal-line" id="goalLine">목표 +200만 원까지 <b id="goalPct">83.4%</b> 왔어요</div>
+      <div class="lbl">삼전 + LG 합쳐서 지금</div>
+      <div class="num minus" id="totalNum"><span id="totalSign">-</span><span id="totalVal">456.7</span><small>만 원</small></div>
+      <div class="goal-line" id="goalLine">본전까지 <b>456.7만 원</b> 남았어요</div>
 
       <div class="ledger">
-        <div><span>원금</span><b>2,195만</b></div>
-        <div><span>지금 평가액</span><b id="evalTotal">2,362만</b></div>
-        <div><span>손익</span><b class="up" id="pnlTotal">+166.7만</b></div>
+        <div><span>원금</span><b>1,648만</b></div>
+        <div><span>지금 평가액</span><b id="evalTotal">1,192만</b></div>
+        <div><span>손익</span><b class="down" id="pnlTotal">-456.7만</b></div>
       </div>
 
       <div class="gauge">
         <div class="track">
-          <div class="zone-neg" id="gaugeNeg"></div>
-          <div class="zero" id="gaugeZero"></div>
-          <div class="fill" id="gaugeFill" style="left:56.5%;width:36.2%"></div>
-          <div class="marker" id="gaugeMarker" style="left:92.8%"><span class="bub" id="gaugeLabel">+166.7만</span><span class="pin"></span></div>
+          <div class="zone-neg" id="gaugeNeg" style="width:75%"></div>
+          <div class="zero" id="gaugeZero" style="left:75%"></div>
+          <div class="fill neg" id="gaugeFill" style="left:17.9%;width:57.1%"></div>
+          <div class="marker" id="gaugeMarker" style="left:17.9%"><span class="bub" id="gaugeLabel">-456.7만</span><span class="pin"></span></div>
         </div>
-        <div class="scale"><span>-260만</span><span class="z" id="gaugeZeroLb">본전 0원</span><span>+200만 🎯</span></div>
+        <div class="scale"><span>-600만</span><span class="z" id="gaugeZeroLb" style="left:75%">본전 0원</span><span>+200만 🎯</span></div>
       </div>
 
-      <p class="math-note" id="mathNote">매입가 2,195만 원(삼전 51주·닉스 10주)으로 산 걸 12.03 종가로 계산하면 +166.7만 원이에요. 닉스 +235.2만이 삼전 -68.5만을 덮었어요.</p>
-      <p class="math-note" id="afterNote">📌 12/3 20:00 시간외로는 삼전 200,000원 · 닉스 1,332,000원 → 합쳐서 <b>+156.6만 원</b> (목표의 78.3%, 남은 43.4만 원)</p>
+      <p class="math-note" id="mathNote">매입가 1,648만 원(삼전 51주·LG 15주)으로 산 걸 12.04 종가로 계산하면 -456.7만 원이에요. 삼전 -130.7만, LG -326.0만이에요.</p>
+      <p class="math-note" id="afterNote">📌 12/04 20:00 시간외로는 삼전 190,900원 · LG 154,000원 → 합쳐서 <b>-443.7만 원</b> (-26.92%)</p>
     </div>
 
     <!-- 판단 근거 -->
     <section class="card ev">
       <div class="hd">
         <h3>구름이는 왜 이렇게 봤을까?</h3>
-        <span class="hint">12.03 실제 숫자로 확인</span>
+        <span class="hint">12.04 실제 숫자로 확인</span>
       </div>
 
       <div class="ev-row">
         <span class="ev-ic">🇺🇸</span>
-        <div class="ev-t"><b>미국 반도체</b><span>필라델피아 반도체지수 10,002.30 (+3.90%) · 마이크론 +5.78% · AMD +7.14%</span></div>
-        <span class="ev-tag g">강한 바람</span>
+        <div class="ev-t"><b>미국 반도체</b><span>필라델피아 반도체지수 9,362.48 (-6.40%) · 엔비디아 -7.81% · AMD -8.01%</span></div>
+        <span class="ev-tag r">찬바람</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">💵</span>
-        <div class="ev-t"><b>환율 · 금리 · 유가</b><span>원/달러 1,321.3원 · 미 10년 5.07% · WTI 84.36달러(-3.0%)</span></div>
-        <span class="ev-tag y">지켜봐요</span>
-      </div>
-      <div class="ev-row">
-        <span class="ev-ic">🤝</span>
-        <div class="ev-t"><b>외국인 · 기관</b><span>12.03 외국인 +7,390억 · 기관 +7,320억 쌍끌이</span></div>
-        <span class="ev-tag g">우리 편</span>
-      </div>
-      <div class="ev-row">
-        <span class="ev-ic">📅</span>
-        <div class="ev-t"><b>오늘 일정</b><span>밤 22:30 미국 11월 고용보고서 · 금리 방향을 가르는 숫자</span></div>
+        <div class="ev-t"><b>일자리 · 금리 · 환율</b><span>미 11월 고용 -6,000명(예상 +8.6만~9만) · 12월 FOMC 인상 확률 94.9% · 원/달러 1,322.70원</span></div>
         <span class="ev-tag y">경계</span>
       </div>
       <div class="ev-row">
+        <span class="ev-ic">🤝</span>
+        <div class="ev-t"><b>외국인 · 기관</b><span id="fxForeign">12.04 외국인 -1조 3,378억 순매도 · 14:43 매도 사이드카</span></div>
+        <span class="ev-tag r">팔고 있어요</span>
+      </div>
+      <div class="ev-row">
+        <span class="ev-ic">📅</span>
+        <div class="ev-t"><b>다음 일정</b><span>12.07(월) 9시 개장 · 주말 사이 미국장 한 번 더 · 월요일 외국인 수급이 핵심</span></div>
+        <span class="ev-tag y">준비</span>
+      </div>
+      <div class="ev-row">
         <span class="ev-ic">📈</span>
-        <div class="ev-t"><b>코스피</b><span>5,518.27 (+3.17%) · 코스닥 756.13 (+3.27%) · 6거래일 연속 상승</span></div>
-        <span class="ev-tag g">좋아요</span>
+        <div class="ev-t"><b>코스피</b><span id="fxKospi">5,241.55 (-5.01%) · 코스닥 711.39 (-5.92%)</span></div>
+        <span class="ev-tag r">많이 내렸어요</span>
       </div>
 
-      <div class="ev-foot">초록 3 · 노랑 2예요. 그래서 지금은 <b>팔 때가 아니라 목표 코앞에서 조금 더 기다릴 때</b>예요. 목표 +200만 원에 닿거나 외국인이 팔로 돌아서면 그때 바로 알려드릴게요.</div>
+      <div class="ev-foot">빨강 3 · 노랑 2예요. 그래서 지금은 <b>팔 때가 아니라 주말에 힘 빼고 쉬는 때</b>예요. 월요일에 외국인이 돌아서는지, 하이닉스를 다시 살 만큼 빠지는지 그때 알려드릴게요.</div>
     </section>
 
     <section class="card calc">
@@ -621,15 +630,15 @@ svg[data-mood="goal"] .m-goal{display:inline}
       </div>
 
       <div class="srow">
-        <div class="t"><span>삼성전자</span><b id="sVal">201,000원</b></div>
-        <input type="range" id="sRange" min="170000" max="220000" step="100" value="201000" aria-label="삼성전자 가격 조절">
-        <div class="scale-row"><span>170,000</span><span>220,000</span></div>
+        <div class="t"><span>삼성전자</span><b id="sVal">188,800원</b></div>
+        <input type="range" id="sRange" min="150000" max="230000" step="100" value="188800" aria-label="삼성전자 가격 조절">
+        <div class="scale-row"><span id="sRangeMin">150,000</span><span id="sRangeMax">230,000</span></div>
       </div>
 
       <div class="srow">
-        <div class="t"><span>SK하이닉스</span><b id="hVal">1,337,000원</b></div>
-        <input type="range" id="hRange" min="1050000" max="1450000" step="1000" value="1337000" aria-label="SK하이닉스 가격 조절">
-        <div class="scale-row"><span>1,050,000</span><span>1,450,000</span></div>
+        <div class="t"><span>LG전자</span><b id="lVal">152,500원</b></div>
+        <input type="range" id="lRange" min="100000" max="260000" step="500" value="152500" aria-label="LG전자 가격 조절">
+        <div class="scale-row"><span id="lRangeMin">100,000</span><span id="lRangeMax">260,000</span></div>
       </div>
 
       <div class="chips">
@@ -638,12 +647,12 @@ svg[data-mood="goal"] .m-goal{display:inline}
         <button class="chip" data-f="1">오늘 가격</button>
         <button class="chip" data-f="1.02">+2%</button>
         <button class="chip" data-f="1.05">+5%</button>
-        <button class="chip goal" id="goalBtn">목표 가격 보기 🎯</button>
+        <button class="chip goal" id="goalBtn">본전 가격 보기 🎯</button>
       </div>
 
       <div class="calc-out">
         <span class="l">이 가격이면</span>
-        <span class="v" id="calcPnl">+166.7만 원<small id="calcPct">83.4%</small></span>
+        <span class="v" id="calcPnl">-456.7만 원<small>0.0%</small></span>
       </div>
       <p class="foot">실제 돈은 오가지 않아요. 화면에서만 계산해 보는 거예요.</p>
     </section>
@@ -652,8 +661,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <!-- ================= 세계 신호등 ================= -->
   <section class="panel" id="panel-world" role="tabpanel" aria-labelledby="tab-world">
     <div class="wind">
-      <span class="ic">🍃</span>
-      <span class="tx">간밤 미국 반도체가 3.90% 뛰었어요. 신호등은 <b>초록 2 · 노랑 1</b>, 목표 코앞이라 힘 빼고 지켜보는 날이에요!</span>
+      <span class="ic">🌧️</span>
+      <span class="tx">간밤 미국 반도체가 6.40% 빠졌어요(엔비디아 -7.81%). 신호등은 <b>빨강 3 · 노랑 1</b>, 주말엔 아무것도 하지 않는 게 제일이에요!</span>
     </div>
 
     <div class="sigs">
@@ -662,25 +671,25 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🇺🇸</div>
           <div>
             <h4>미국 AI 반도체 바람</h4>
-            <div class="sub">SOX +3.90% · 마이크론 +5.78%</div>
+            <div class="sub">SOX -6.40% · 엔비디아 -7.81%</div>
           </div>
-          <span class="pill g">🟢 강한 바람</span>
+          <span class="pill r">🔴 찬바람</span>
         </div>
-        <p class="body">간밤 미국에서는 반도체만 따로 뛰었어요. <span class="num">필라델피아 반도체지수 10,002.30 (+3.90%)</span>, 마이크론 +5.78%, AMD +7.14%, 우리 SK하이닉스 미국주식(ADR)도 +6.88% 올랐어요. 나스닥은 +0.34%, 다우는 -0.20%였으니 반도체가 혼자 힘을 낸 거예요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 미국에서 칩 사랑이 다시 불붙었어요. 오늘 아침 삼전·닉스도 좋은 가격에 출발할 가능성이 커요. 엔비디아만 -0.76%로 쉬었는데, 미국 상원 청문회 이야기 때문이에요.</div>
+        <p class="body">간밤 미국에서는 반도체가 크게 밀렸어요. <span class="num">필라델피아 반도체지수 9,362.48 (-6.40%)</span>, 엔비디아 <span class="num">-7.81%</span>(SEC 10-Q 제출 지연 보도), AMD -8.01%, 브로드컴 -7.82%, 마이크론 -4.47%, TSMC 미국주식 -4.69%예요. 나스닥 -2.37%, 다우 -0.77%로 시장 전체가 같이 내렸어요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 미국에서 반도체를 팔아치운 거예요. 월요일 우리 삼전·LG도 출발이 무거울 수 있어요. 다만 하루 만에 6% 넘게 빠진 건 지나친 반응일 수도 있으니, 월요일 외국인 수급을 보고 판단해요.</div>
       </article>
 
       <article class="sig">
         <div class="hd">
           <div class="ico">💵</div>
           <div>
-            <h4>환율 · 금리 · 오늘 일정</h4>
-            <div class="sub">금리 5.07% · 밤 22:30 고용보고서</div>
+            <h4>일자리 · 금리 · 환율</h4>
+            <div class="sub">고용 -6,000명 · 인상 확률 94.9%</div>
           </div>
-          <span class="pill y">🟡 지켜봐요</span>
+          <span class="pill y">🟡 경계</span>
         </div>
-        <p class="body">원/달러 환율은 <span class="num">1,321.3원</span>으로 안정적이고, 기름값(WTI)도 <span class="num">84.36달러(-3.0%)</span>로 내렸어요. 다만 미국 10년 금리는 <span class="num">5.07%</span>로 여전히 높고, 오늘 밤 <span class="num">22:30</span>에 미국 11월 고용보고서가 나와요. 이 숫자가 크게 나오면 금리가 더 오를 수 있어요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 환율과 기름값은 좋아졌는데, 밤에 나오는 미국 일자리 숫자가 변수예요. 그래서 오늘은 노란불이에요.</div>
+        <p class="body">미국 11월 고용보고서가 나왔는데 <span class="num">비농업 일자리 -6,000명</span>으로 예상(+8.6만~9만 명)보다 훨씬 나빴어요. 실업률은 <span class="num">4.0%</span>예요. 이 숫자 때문에 금리 방향이 흔들려서 12월 FOMC 25bp 인상 확률이 <span class="num">94.9%</span>까지 올랐어요. 원/달러는 <span class="num">1,322.70원</span>(+1.4원)이에요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 미국 일자리가 줄어서 '금리를 어떻게 할까' 부담이 커진 상태예요. 금리 이야기가 커지면 주식으로 오는 돈이 줄어요. 그래서 노란불이에요.</div>
       </article>
 
       <article class="sig">
@@ -688,12 +697,12 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🤝</div>
           <div>
             <h4>외국인 수급 엔진</h4>
-            <div class="sub">외국인 +7,390억 · 기관 +7,320억</div>
+            <div class="sub">외국인 -1조 3,378억 · 매도 사이드카</div>
           </div>
-          <span class="pill g">🟢 쌍끌이 매수</span>
+          <span class="pill r">🔴 팔고 있어요</span>
         </div>
-        <p class="body">12.03 하루에 외국인이 <span class="num">+7,390억 원</span>어치를 순매수했고, 기관도 +7,320억 원을 같이 샀어요(쌍끌이). 5거래일 연속이고, 살 때 산 것보다 판 것보다 그만큼 많다는 뜻이에요. 삼전·닉스가 외국인 순매수 1·2위였어요. 정부도 증안펀드 10조 7,600억 원을 바로 쓸 수 있게 준비해 두고 있어서, 크게 빠질 때 바닥을 받쳐 줘요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 외국인과 기관이 같이 우리 주식을 사고 있어요. 이 엔진이 돌아가는 동안은 주가가 버티기 쉬워요.</div>
+        <p class="body">12.04 하루에 외국인이 <span class="num">-1조 3,378억 원</span>어치를 순매도했어요. 오후 <span class="num">2시 43분</span>엔 매도 사이드카까지 걸렸어요(프로그램 매도 주문이 잠시 멈추는 장치). 코스피는 <span class="num">5,241.55 (-5.01%)</span>, 코스닥은 <span class="num">711.39 (-5.92%)</span>로 마쳤어요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 큰손이 팔기 시작했어요. 이 엔진이 다시 사는 쪽으로 돌아서는지가 월요일의 핵심이에요. 그때까지는 새로 사지 않고 지켜봐요.</div>
       </article>
 
       <article class="sig" style="border-color: #c6e4fa; background: linear-gradient(180deg, #ffffff, #f0f8ff);">
@@ -707,48 +716,48 @@ svg[data-mood="goal"] .m-goal{display:inline}
         </div>
         <p class="body" style="line-height:1.65; color:var(--navy);">
           • <b>코스피(KOSPI) = 1부 리그 (대기업 백화점)</b><br>
-          삼성전자, SK하이닉스, 현대차 같은 덩치 크고 탄탄한 대기업들이 모여 있어요. 세정님의 삼전·닉스가 바로 <b>코스피의 1등·2등 대장주</b>예요!<br><br>
+          삼성전자, SK하이닉스, 현대차 같은 덩치 크고 탄탄한 대기업들이 모여 있어요. 세정님의 삼전·LG전자가 바로 <b>코스피 대장주</b>예요!<br><br>
           • <b>코스닥(KOSDAQ) = 2부 리그 (젊은 벤처시장)</b><br>
           바이오, 게임, AI 등 젊고 빠른 중소·벤처기업들이 모여 있어요. 오를 때도 화끈하지만 내릴 때도 출렁거림이 커요.
         </p>
-        <div class="easy"><b>한 줄 요약</b> 세정님은 가장 크고 안전한 <b>코스피 1등·2등</b>을 갖고 계셔서, 코스피 시장 전체를 끌고 가는 중심에 계신 거예요!</div>
+        <div class="easy"><b>한 줄 요약</b> 세정님은 가장 크고 안전한 <b>코스피 대장주</b>를 갖고 계셔서, 코스피 시장 전체를 끌고 가는 중심에 계신 거예요!</div>
       </article>
     </div>
-    <p class="foot">이 신호등 3개는 12월 3일 마감(밤 8시 시간외까지)과 간밤 미국장 시황으로 확인한 내용이에요. 뉴스는 하루에도 바뀌니, 큰 변화가 있으면 바다가 알려줄게요.</p>
+    <p class="foot">이 신호등 3개는 12월 4일 마감(밤 8시 시간외까지)과 간밤 미국장 시황으로 확인한 내용이에요. 뉴스는 하루에도 바뀌니, 큰 변화가 있으면 바다가 알려줄게요.</p>
   </section>
 
   <!-- ================= 팔 때 기준 ================= -->
   <section class="panel" id="panel-sell" role="tabpanel" aria-labelledby="tab-sell">
-    <div class="sec-head"><h3>이 셋 중 하나가 오면 팔아요</h3><span class="hint">구름이와 바다가 같이 정한 규칙</span></div>
+    <div class="sec-head"><h3>지금의 세 가지 약속</h3><span class="hint">구름이와 바다가 같이 정한 규칙</span></div>
 
     <div class="sell">
       <div class="n">🎯</div>
       <div>
-        <div class="when">1번 · 목표 +200만 원을 찍었을 때</div>
-        <div class="do">욕심부리지 말고 익절!</div>
-        <div class="why">여기서 욕심을 조금만 부리면 다시 내려갈 수 있어요. <b>목표를 지키는 게 제일 중요해요.</b></div>
-      </div>
-    </div>
-
-    <div class="sell">
-      <div class="n">🏃</div>
-      <div>
-        <div class="when">2번 · 외국인이 파는 쪽으로 돌아섰을 때</div>
-        <div class="do">엔진 꺼졌으니 탈출!</div>
-        <div class="why">우리 주식을 사 주던 큰손이 떠나면 같이 내려가요. <b>2~3일 연속으로 파는지</b> 보고 판단해요.</div>
+        <div class="when">1번 · 삼성전자가 본전(214,426원)에 닿았을 때</div>
+        <div class="do">그때 익절·교체를 상의!</div>
+        <div class="why">본전까지 <b>130.7만 원</b> 남았어요. 여기 닿으면 욕심내지 말고 한 번 쉬어가는 게 좋아요.</div>
       </div>
     </div>
 
     <div class="sell pink">
       <div class="n">🛡️</div>
       <div>
-        <div class="when">3번 · 수익이 본전 앞(+10만 원)까지 떨어질 때</div>
-        <div class="do">원금 사수 위해 매도!</div>
-        <div class="why">이익이 거의 다 없어질 때가 제일 아까워요. <b>그 선에 닿기 전에</b> 지켜요.</div>
+        <div class="when">2번 · 마이너스일 때는 팔지 않아요</div>
+        <div class="do">세정님 규칙, 그대로!</div>
+        <div class="why">삼전 -11.95%, LG -58.77%예요. 지금 파는 건 손실을 확정하는 거라, <b>반등을 기다려요.</b></div>
       </div>
     </div>
 
-    <div class="promise">🤍 <b>구름이의 약속:</b> 지금은 <b>본전(0원)</b>과 <b>+200만 원</b>을 알림으로 지켜보고 있어요. 목표까지 <b>43.4만 원</b>만 남았어요. 마이너스일 때는 절대 “팔자”고 하지 않아요.</div>
+    <div class="sell">
+      <div class="n">🏃</div>
+      <div>
+        <div class="when">3번 · 외국인이 다시 사는 쪽으로 돌아설 때</div>
+        <div class="do">하이닉스 재매수 검토!</div>
+        <div class="why">127만 원 아래로 오고 외국인 순매수 전환이 <b>같이</b> 보이면, 반씩 나눠 사는 걸로 해요.</div>
+      </div>
+    </div>
+
+    <div class="promise">🤍 <b>구름이의 약속:</b> 월요일 장 초반 추가 하락이 와도 파는 쪽으로 성급히 움직이지 않아요. 외국인이 돌아서거나 삼전이 본전에 닿으면 그때 바로 알려드릴게요.</div>
 
     <p class="foot">진짜 매매는 세정님이 직접 눌러요. 이 화면은 같이 보려고 만든 참고용이에요.</p>
   </section>
@@ -759,38 +768,38 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
     <div class="qa-list">
       <button class="qa" aria-expanded="false" aria-controls="ans1" data-ans="ans1">
-        <span class="qe">🇺🇸</span><span>내일 미국 반도체가 오르면?</span><span class="chev">›</span>
+        <span class="qe">🇺🇸</span><span>월요일 또 빠지면 어쩌지?</span><span class="chev">›</span>
       </button>
       <div class="ans" id="ans1" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          간밤처럼 미국 반도체가 하루 내리는 건 숨 고르기일 수 있어요. 다시 올라오면 우리 삼전·닉스도 같이 기지개를 켤 가능성이 커요. 특히 <b>SK하이닉스</b>가 미국 AI 칩 바람을 더 크게 타요.<br><br>
-          다만 “오르니까 바로 팔자”는 아니에요. 지금 목표의 83%까지 왔는데 미국 반도체가 이렇게 뜨거우면, 목표를 찍는 순간까지 한 번만 더 타고 가는 것도 좋아요.<br><br>
-          <b>구름이는 이렇게 봐요: 오르는 날은 팔지 말고, 목표에 닿는 날 팔기!</b>
+          주말 사이에 미국장이 한 번 더 있어요. 간밤 미국 반도체 -6.40%는 하루 만에 다 반영된 숫자라, 월요일 아침 시초가만 보고 성급히 팔지는 않아요.<br><br>
+          <b>삼전은 본전까지 차분히 들고 가고</b>, 장 초반에 더 빠지면 그때 외국인이 파는지 사는지를 먼저 봐요. 마이너스에서 파는 건 세정님 규칙에 없어요.<br><br>
+          <b>구름이는 이렇게 봐요: 월요일 9시에 시초가부터 보고, 급하면 바다가 전화로 알려줄게요!</b>
         </div>
       </div>
 
       <button class="qa" aria-expanded="false" aria-controls="ans2" data-ans="ans2">
-        <span class="qe">🏃</span><span>외국인이 갑자기 팔면?</span><span class="chev">›</span>
+        <span class="qe">🏃</span><span>하이닉스 다시 사도 될까?</span><span class="chev">›</span>
       </button>
       <div class="ans" id="ans2" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          그게 제일 무서운 신호예요. 우리 주식을 사 주던 큰손이 돌아서는 거니까요.<br><br>
-          하루 이틀 파는 건 숨 고르기일 수 있어요. 그래서 <b>2~3일 연속으로 파는지</b>, 삼전·닉스가 <b>같이</b> 내려가는지를 봐요.<br><br>
-          진짜로 돌아섰으면 이익을 챙겨서 내려와요. <b>+10만까지 내려오면 고민하지 말고 원금부터 지켜요.</b>
+          133.5만 원에 파신 건 잘한 거예요. 지금은 1,253,000원이라 <b>127만 원 감시선</b>과는 아직 조금 떨어져 있어요.<br><br>
+          다시 살 때는 두 가지가 같이 보여야 해요. <b>① 127만 원 아래</b>이고, <b>② 외국인이 사는 쪽으로 돌아섰을 때</b>예요. 미국 반도체가 -6.40% 빠진 다음이라 첫날은 관망하고, 반씩 나눠 사는 게 안전해요.<br><br>
+          <b>먼저 산 뒤에 더 빠지면 마음이 급해지니, 한 번에 다 사지 않아요.</b>
         </div>
       </div>
 
       <button class="qa" aria-expanded="false" aria-controls="ans3" data-ans="ans3">
-        <span class="qe">🤔</span><span>지금 반만 파는 건 어때?</span><span class="chev">›</span>
+        <span class="qe">🤔</span><span>LG전자는 어떻게 할까?</span><span class="chev">›</span>
       </button>
       <div class="ans" id="ans3" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          좋은 방법이에요. 지금 <b>+166.7만</b>이면 <b>닉스 5주</b>를 팔아 <b>117.6만</b>쯤 이익을 주머니에 넣고, 삼전 51주는 -68.5만이라 본전 올 때까지 두는 거예요.<br><br>
-          마음이 불안할 때 제일 편한 선택이에요. 대신 수수료와 세금이 조금 빠지고, 남은 5주가 더 오르면 그만큼은 못 먹어요.<br><br>
-          <b>“반은 안전하게, 반은 목표까지” — 구름이는 이거 괜찮다고 봐요!</b>
+          LG전자는 평단 369,833원인데 지금 152,500원이라 <b>-58.77%</b>예요. 반등이 오래 걸릴 수 있어요.<br><br>
+          ISA 계좌라 세금에서 조금 유리하니, 급하게 정리하기보다 <b>19만 원 위로 반등할 때</b> 정리 시점을 같이 보는 게 좋아요. 지금 손절은 세정님 규칙에도 없어요.<br><br>
+          <b>“LG는 반등 기다리기, 삼전은 본전 기다리기” — 구름이는 이렇게 봐요!</b>
         </div>
       </div>
     </div>
@@ -799,9 +808,9 @@ svg[data-mood="goal"] .m-goal{display:inline}
   </section>
 
   <p class="foot">
-    <b>2026년 12월 4일(금) 아침 업데이트</b> · 12.03 종가·시간외와 간밤 미국장 기준 · 만져본 가격은 저장하지 않아요<br>
+    <b>2026년 12월 5일(토) 아침 업데이트</b> · 12.04 종가·시간외와 간밤 미국장 기준 · 만져본 가격은 저장하지 않아요<br>
     이 화면은 같이 보려고 만든 참고용이에요. 진짜 매매는 꼭 세정님이 직접 결정해요 <span class="heart">🤍</span>
-    <span class="src">출처: 한국거래소·네이버금융(삼전 201,000 / 닉스 1,337,000 / 코스피 5,518.27 / 코스닥 756.13) · NXT 시간외 20:00(삼전 200,000 / 닉스 1,332,000) · 연합뉴스 마감시황(외국인 +7,390억·기관 +7,320억) · 서울외환시장(환율 1,321.3원) · 미국 지수·SOX·금리·유가는 12/3(현지) 미국장 종가</span>
+    <span class="src">출처: 한국거래소·네이버금융(삼전 188,800 / LG 152,500 / 닉스 1,253,000 / 코스피 5,241.55 / 코스닥 711.39) · 12/04 20:00 시간외(삼전 190,900 / LG 154,000 / 닉스 1,268,000) · 연합뉴스 마감시황(외국인 -1조 3,378억) · 미국 지수·SOX·금리·고용은 12/04(현지) 미국장 종가</span>
   </p>
 </main>
 
@@ -811,18 +820,37 @@ svg[data-mood="goal"] .m-goal{display:inline}
 (function () {
   'use strict';
 
-  /* ---------- 기준값 (2026-12-03 정규장 종가) ---------- */
-  var HS = 51;                 // 삼성전자 51주
-  var HH = 10;                 // SK하이닉스 10주
-  var COST_S = 10935730;       // 삼전 매입 기준 총액 (평단 214,426원)
-  var COST_H = 11018104;       // 닉스 매입 기준 총액 (평단 1,101,810원)
-  var PRINCIPAL = COST_S + COST_H;               // 원금 2,195만 원
-  var DEEP_LOSS = -Math.round(PRINCIPAL * 0.05); // 이보다 더 빠지면 숨 고르기
-  var GOAL = 2000000;          // 목표 +200만 원
-  var LIVE = { s: 201000, h: 1337000 };
-  var MIN = -2600000, MAX = 2000000;
+  /* ---------- 기준값 ----------
+     window.initialData = /api/load 결과가 있으면 그 값을 쓰고, 없으면 아래 기본값
+     (2026-12-04 정규장 종가 · 삼성전자 51주 · LG전자 15주(ISA) · SK하이닉스 0주) */
+  var BOOT = (window.initialData && typeof window.initialData === 'object') ? window.initialData : {};
+  var FB = (BOOT.fallback && typeof BOOT.fallback === 'object') ? BOOT.fallback : {};
 
-  var state = { s: LIVE.s, h: LIVE.h, tip: 0, tab: 'compass', live: false, liveAt: '' };
+  function num(v, d) {
+    var n = (typeof v === 'number') ? v : parseFloat(v);
+    return (typeof n === 'number' && isFinite(n) && n !== 0) ? n : d;
+  }
+
+  var HOLD = (BOOT.holdings && typeof BOOT.holdings === 'object') ? BOOT.holdings : {};
+  var HS = num(HOLD.samsung && HOLD.samsung.shares, 51);       // 삼성전자 51주
+  var COST_S = num(HOLD.samsung && HOLD.samsung.cost, 10935730);
+  var HL = num(HOLD.lg && HOLD.lg.shares, 15);                 // LG전자 15주 (ISA)
+  var COST_L = num(HOLD.lg && HOLD.lg.cost, 5547501);
+  var PRINCIPAL = num(BOOT.principal, COST_S + COST_L);        // 원금 1,648만 원
+  var GOAL = num(BOOT.goal, 2000000);                          // 목표 +200만 원
+
+  var FB_S = num(FB.samsung, 188800);      // 12.04 정규장 종가
+  var FB_L = num(FB.lg, 152500);
+  var FB_H = num(FB.hynix, 1253000);       // 0주 — 재매수 감시용
+
+  var LIVE = { s: FB_S, l: FB_L, h: FB_H };
+  var MIN = -6000000, MAX = GOAL;
+
+  var state = {
+    s: LIVE.s, l: LIVE.l, h: LIVE.h, tip: 0, tab: 'compass',
+    live: false, liveAt: '', session: '',
+    dayS: null, dayL: null, dayH: null
+  };
 
   function $(id) { return document.getElementById(id); }
 
@@ -830,7 +858,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
   function man(n, dec) {
     var v = Math.abs(n) / 10000;
     var d = (dec != null) ? dec : (v >= 1000 ? 0 : 1);
-    var t = v.toFixed(d).replace(/\.0+$/, '');
+    var t = v.toFixed(d);
     return (n > 0 ? '+' : n < 0 ? '-' : '') + t + '만';
   }
   function man0(n) {
@@ -838,18 +866,22 @@ svg[data-mood="goal"] .m-goal{display:inline}
     var t = (v >= 1000 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, ''));
     return (n > 0 ? '+' : n < 0 ? '-' : '') + t + '만';
   }
+  function manAbs(n) {
+    var v = Math.abs(n) / 10000;
+    return (v >= 1000 ? String(Math.round(v)) : v.toFixed(1).replace(/\.0$/, '')) + '만';
+  }
   function pct(n, d) {
-    var v = n.toFixed(d == null ? 2 : d);
+    var v = Number(n).toFixed(d == null ? 2 : d);
     return (n > 0 ? '+' : '') + v + '%';
   }
   function evalMan(n) {
     var v = n / 10000;
     return (v >= 1000 ? nf(Math.round(v)) : v.toFixed(1).replace(/\.0$/, '')) + '만';
   }
-  function calc(s, h) {
+  function calc(s, l) {
     var sg = HS * s - COST_S;
-    var hg = HH * h - COST_H;
-    return { sg: sg, hg: hg, total: Math.round(sg + hg) };
+    var lg = HL * l - COST_L;
+    return { sg: sg, lg: lg, total: Math.round(sg + lg) };
   }
 
   /* ---------- 구름이 판단 ---------- */
@@ -861,88 +893,73 @@ svg[data-mood="goal"] .m-goal{display:inline}
         summary: '목표 +200만 원을 딱 찍었어요! 여기서 욕심을 조금만 부리면 다시 내려갈 수 있어요. 한 번에 다 팔거나, 반만 팔고 나머지는 여유 있게 두는 것도 좋아요.'
       };
     }
-    if (p >= GOAL * 0.75) {
-      return {
-        key: 'near', tone: 'green', mood: 'sun', wx: '☀️', wxText: '목표 코앞',
-        title: '조금 더 기다리자!',
-        summary: '목표 코앞이에요! 12/3 20:00 시간외로는 +156.6만(목표의 78%), 정규장 종가로는 +166.7만이에요. 남은 건 43.4만 원! 간밤 미국 반도체가 3.90% 뛰어서 오늘 갭업 출발이 기대돼요. 다만 6거래일 연속 상승 뒤라, 목표에 닿거나 외국인이 팔로 돌아서면 바로 알려드릴게요!'
-      };
-    }
     if (p >= GOAL * 0.5) {
       return {
-        key: 'ready', tone: 'green', mood: 'sun', wx: '☀️', wxText: '맑음',
+        key: 'half', tone: 'green', mood: 'sun', wx: '☀️', wxText: '목표 절반',
         title: '슬슬 팔 준비!',
-        summary: '목표의 절반 넘게 왔어요. 손가락을 팔 버튼 위에 올려 두세요. 미국 반도체 바람이 꺾이거나 외국인이 팔기 시작하면, 그때가 팔 때예요.'
-      };
-    }
-    if (p >= 300000) {
-      return {
-        key: 'wait', tone: 'green', mood: 'sun', wx: '☀️', wxText: '맑음',
-        title: '지금은 그냥 기다리자!',
-        summary: '아직 목표까지는 조금 남았어요. 외국인이 사는 동안은 급할 게 없어요. 미국 반도체가 꺾이거나 외국인이 팔기 시작하면 그때 알려드릴게요!'
-      };
-    }
-    if (p > 100000) {
-      return {
-        key: 'hold', tone: 'amber', mood: 'partly', wx: '⛅', wxText: '구름 조금',
-        title: '안심하고 버티기!',
-        summary: '아직 본전 위에서 놀고 있어요. 마음은 편히 두되, +10만 원 선까지 내려오면 원금을 지키러 나올 준비만 해 두세요.'
+        summary: '목표의 절반 넘게 왔어요. 미국 반도체가 꺾이거나 외국인이 팔기 시작하면, 그때가 팔 때예요.'
       };
     }
     if (p > 0) {
       return {
-        key: 'guard', tone: 'pink', mood: 'cloudy', wx: '☁️', wxText: '흐림',
-        title: '본전 사수 모드!',
-        summary: '이익이 거의 다 사라졌어요. 여기서 조금만 더 내려가면 정해 둔 선(+10만)에 닿아요. 그 전에 팔아서 원금을 지켜요.'
+        key: 'up', tone: 'green', mood: 'sun', wx: '☀️', wxText: '본전 위',
+        title: '조금 더 기다리자!',
+        summary: '본전 위에서 놀고 있어요. 마음은 편히 두고, 목표나 외국인 수급이 바뀌는지 지켜봐요.'
       };
     }
-    if (p > DEEP_LOSS) {
+    if (p > -1000000) {
       return {
-        key: 'loss', tone: 'red', mood: 'rain', wx: '🌧️', wxText: '비',
-        title: '지금은 팔지 마!',
-        summary: '마이너스에서는 파는 게 아니에요. 하루 이틀 내리는 건 숨 고르기일 수 있어요. 본전에 다시 오면 그때 웃으면서 보면 돼요.'
+        key: 'near0', tone: 'amber', mood: 'partly', wx: '⛅', wxText: '본전 코앞',
+        title: '본전이 코앞이에요!',
+        summary: '본전까지 조금만 남았어요. 여기서 욕심내지 말고, 본전에 닿으면 한 번 쉬어가는 것도 좋아요.'
+      };
+    }
+    if (p > -3000000) {
+      return {
+        key: 'hold', tone: 'amber', mood: 'partly', wx: '⛅', wxText: '숨 고르기',
+        title: '차분히 들고 가요!',
+        summary: '아직 마이너스지만 급하게 팔 때는 아니에요. 세정님 규칙대로 마이너스에서는 팔지 않고, 외국인이 돌아서는지 지켜봐요.'
       };
     }
     return {
-      key: 'deep', tone: 'red', mood: 'rain', wx: '⛈️', wxText: '비바람',
-      title: '일단 숨 고르기',
-      summary: '많이 흔들렸어요. 급하게 손절하지 말고, 조금씩 오르면 본전부터 확인해요. 세정님 규칙은 마이너스에선 팔지 않는 거예요.'
+      key: 'weekend', tone: 'amber', mood: 'cloudy', wx: '☁️', wxText: '주말 휴장',
+      title: '주말엔 쉬어가요!',
+      summary: '주말 휴장이에요. 월요일 장 초반 추가 하락을 조심해요! 하이닉스(133.5만 원에 익절)는 월요일 외국인이 돌아설 때까지 기다리고, 삼전은 본전까지 차분히 들고 가요. LG전자도 반등을 기다려요.'
     };
   }
 
   /* ---------- 팁 ---------- */
   var TIPS = [
-    '차트를 1분마다 보면 마음만 급해져요. 하루 두 번이면 충분해요!',
-    '목표를 향해 조금씩 걷는 중이에요. 서두르지 않아도 돼요 🐾',
-    '외국인이 사는 동안은 바람이 우리 쪽이에요. 등만 맡기고 있어요.',
-    '팔까 고민될 땐 “내일 더 오르면 어쩌지”보다 “지금 만족해?”를 먼저 물어봐요.',
-    '본전보다 위에 있다는 것만으로도 잘하고 있는 거예요.',
+    '주말엔 장이 쉬어요. 화면을 꺼 두는 것도 투자예요 ☕',
+    '마이너스에서는 팔지 않는다 — 세정님 규칙, 오늘도 그대로예요.',
+    '하이닉스는 이미 +233만 원을 챙겼어요. 그건 없어지지 않아요 🐾',
+    '월요일 9시 시초가부터 보고, 급하게 움직이면 바다가 알려줄게요.',
+    'LG전자는 반등을 기다리는 중이에요. 조급해하지 않아도 돼요.',
     '뉴스가 무서워도 하루 등락은 원래 출렁여요. 크게 보면 작은 파도예요.',
-    '목표를 넘긴 날엔 욕심내지 말고 한 번 쉬어가요. 그게 제일 어려운 일이에요.',
-    '돈은 세정님 편이에요. 급하게 서두르지만 않으면 돼요.',
-    '오늘은 손대지 말고 따뜻한 차 한 잔 마셔요 ☕',
-    '삼전은 조용하고 닉스는 활발해요. 성격이 달라서 같이 보면 재밌어요.'
+    '외국인이 다시 사는 쪽으로 돌아서는지가 다음 주의 핵심이에요.',
+    '돈은 세정님 편이에요. 급하게 서두르지만 않으면 돼요.'
   ];
 
   /* ---------- 그리기 ---------- */
   var el = {
     cloudy: $('cloudy'), vTitle: $('vTitle'), vSummary: $('vSummary'), vDot: $('vDot'),
     wxEmoji: $('wxEmoji'), wxText: $('wxText'), previewChip: $('previewChip'), resetBtn: $('resetBtn'),
-    sPrice: $('sPrice'), hPrice: $('hPrice'), sEval: $('sEval'), hEval: $('hEval'),
-    sPnl: $('sPnl'), hPnl: $('hPnl'), sBar: $('sBar'), hBar: $('hBar'),
-    sDay: $('sDay'), hDay: $('hDay'),
+    sPrice: $('sPrice'), lPrice: $('lPrice'), hPrice: $('hPrice'),
+    sEval: $('sEval'), lEval: $('lEval'),
+    sPnl: $('sPnl'), lPnl: $('lPnl'), sBar: $('sBar'), lBar: $('lBar'),
+    sDay: $('sDay'), lDay: $('lDay'), hDay: $('hDay'),
     totalNum: $('totalNum'), totalSign: $('totalSign'), totalVal: $('totalVal'), goalLine: $('goalLine'),
     evalTotal: $('evalTotal'), pnlTotal: $('pnlTotal'),
     fill: $('gaugeFill'), marker: $('gaugeMarker'), gaugeLabel: $('gaugeLabel'),
     neg: $('gaugeNeg'), zero: $('gaugeZero'), zeroLb: $('gaugeZeroLb'), mathNote: $('mathNote'),
-    sRange: $('sRange'), hRange: $('hRange'), sVal: $('sVal'), hVal: $('hVal'),
-    calcPnl: $('calcPnl'), calcPct: $('calcPct'), dataStamp: $('dataStamp'), hdrSub: $('hdrSub')
+    sRange: $('sRange'), lRange: $('lRange'), sVal: $('sVal'), lVal: $('lVal'),
+    calcPnl: $('calcPnl'), dataStamp: $('dataStamp'), hdrSub: $('hdrSub')
   };
 
   function render() {
-    var c = calc(state.s, state.h);
+    var c = calc(state.s, state.l);
     var v = verdict(c.total);
-    var preview = (state.s !== LIVE.s || state.h !== LIVE.h);
+    var preview = (state.s !== LIVE.s || state.l !== LIVE.l);
 
     el.cloudy.setAttribute('data-mood', v.mood);
     el.vTitle.textContent = v.title;
@@ -954,21 +971,22 @@ svg[data-mood="goal"] .m-goal{display:inline}
     el.resetBtn.hidden = !preview;
 
     var sPctVal = (state.s * HS / COST_S - 1) * 100;
-    var hPctVal = (state.h * HH / COST_H - 1) * 100;
+    var lPctVal = (state.l * HL / COST_L - 1) * 100;
     el.sPrice.textContent = nf(state.s);
+    el.lPrice.textContent = nf(state.l);
     el.hPrice.textContent = nf(state.h);
     el.sEval.textContent = evalMan(HS * state.s);
-    el.hEval.textContent = evalMan(HH * state.h);
+    el.lEval.textContent = evalMan(HL * state.l);
     el.sPnl.textContent = man(c.sg) + ' · ' + pct(sPctVal);
-    el.hPnl.textContent = man(c.hg) + ' · ' + pct(hPctVal);
+    el.lPnl.textContent = man(c.lg) + ' · ' + pct(lPctVal);
     el.sPnl.className = 'pnl' + (c.sg < 0 ? ' minus' : '');
-    el.hPnl.className = 'pnl' + (c.hg < 0 ? ' minus' : '');
+    el.lPnl.className = 'pnl' + (c.lg < 0 ? ' minus' : '');
     el.sBar.className = (c.sg < 0 ? 'minus' : '');
-    el.hBar.className = (c.hg < 0 ? 'minus' : '');
+    el.lBar.className = (c.lg < 0 ? 'minus' : '');
     el.sBar.style.width = Math.max(3, Math.min(100, Math.abs(sPctVal) / 15 * 100)) + '%';
-    el.hBar.style.width = Math.max(3, Math.min(100, Math.abs(hPctVal) / 15 * 100)) + '%';
+    el.lBar.style.width = Math.max(3, Math.min(100, Math.abs(lPctVal) / 15 * 100)) + '%';
     el.sDay.hidden = preview;
-    el.hDay.hidden = preview;
+    el.lDay.hidden = preview;
 
     var av = Math.abs(c.total) / 10000;
     el.totalSign.textContent = c.total >= 0 ? '+' : '-';
@@ -982,7 +1000,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
     var gp = Math.max(0, Math.min(999, c.total / GOAL * 100));
     if (c.total < 0) {
-      el.goalLine.innerHTML = '본전까지 <b>' + man0(-c.total) + ' 원</b> 남았어요';
+      el.goalLine.innerHTML = '본전까지 <b>' + manAbs(-c.total) + ' 원</b> 남았어요';
     } else if (c.total >= GOAL) {
       el.goalLine.innerHTML = '목표를 넘었어요! <b>' + gp.toFixed(1) + '%</b> 달성 🎉';
     } else {
@@ -1000,13 +1018,13 @@ svg[data-mood="goal"] .m-goal{display:inline}
     el.marker.style.left = Math.max(5, Math.min(95, pos)) + '%';
     el.gaugeLabel.textContent = man0(c.total);
 
-    el.mathNote.textContent = '매입가 2,195만 원(삼전 51주·닉스 10주)으로 산 걸 지금 가격으로 계산하면 '
-      + man0(c.total) + ' 원이에요. 닉스 ' + man0(c.hg) + ', 삼전 ' + man0(c.sg) + '예요.';
+    el.mathNote.textContent = '매입가 1,648만 원(삼전 51주·LG 15주)으로 산 걸 지금 가격으로 계산하면 '
+      + man0(c.total) + ' 원(' + pct(c.total / PRINCIPAL * 100) + ')이에요. 삼전 ' + man(c.sg) + ', LG ' + man(c.lg) + '예요.';
 
     el.sVal.textContent = nf(state.s) + '원';
-    el.hVal.textContent = nf(state.h) + '원';
+    el.lVal.textContent = nf(state.l) + '원';
     el.sRange.value = state.s;
-    el.hRange.value = state.h;
+    el.lRange.value = state.l;
     el.calcPnl.innerHTML = man0(c.total) + ' 원<small>' + gp.toFixed(1) + '%</small>';
     el.calcPnl.style.color = c.total < 0 ? 'var(--red)' : 'var(--navy)';
   }
@@ -1069,7 +1087,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
       var d = (j.datas && j.datas[0]) || j;
       var price = parseInt(String(d.closePrice || '').replace(/[^\d]/g, ''), 10);
       if (!price) throw new Error('no-price');
-      return { price: price, at: d.localTradedAt || '' };
+      var ch = d.fluctuationsRatio != null ? parseFloat(String(d.fluctuationsRatio).replace(/[^\d.\-]/g, '')) : null;
+      return { price: price, pct: (isFinite(ch) ? ch : null), at: d.localTradedAt || '' };
     }
     var tries = PROXIES.map(function (mk) {
       return timeoutFetch(mk(url)).then(parse);
@@ -1086,39 +1105,51 @@ svg[data-mood="goal"] .m-goal{display:inline}
     var d = new Date();
     return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
+  function sane(v, base) { return v > base * 0.6 && v < base * 1.6; }
+  function applyQuote(s, l, h, at, ps, pl, ph) {
+    if (!sane(s, LIVE.s) || !sane(l, LIVE.l) || !sane(h, LIVE.h)) throw new Error('implausible');
+    LIVE.s = s; LIVE.l = l; LIVE.h = h;
+    state.s = s; state.l = l; state.h = h;
+    state.live = true;
+    state.liveAt = at || stampNow();
+    if (ps != null) state.dayS = { pct: ps };
+    if (pl != null) state.dayL = { pct: pl };
+    if (ph != null) state.dayH = { pct: ph };
+    render();
+    if (state.dayS) { el.sDay.hidden = false; el.sDay.textContent = '지금 ' + pct(state.dayS.pct); el.sDay.className = 'day' + (state.dayS.pct < 0 ? ' down' : ''); }
+    if (state.dayL) { el.lDay.hidden = false; el.lDay.textContent = '지금 ' + pct(state.dayL.pct); el.lDay.className = 'day' + (state.dayL.pct < 0 ? ' down' : ''); }
+    if (state.dayH) { el.hDay.hidden = false; el.hDay.textContent = '지금 ' + pct(state.dayH.pct); el.hDay.className = 'day' + (state.dayH.pct < 0 ? ' down' : ''); }
+    el.dataStamp.textContent = '실시간 ' + state.liveAt + ' 시세';
+    el.hdrSub.textContent = '삼성전자 · LG전자 · ' + state.liveAt + ' 시세';
+    var an = $('asofNote');
+    if (an) an.textContent = state.liveAt + ' 시세를 반영했어요 · 주말 휴장, 다음 개장은 12.07(월)';
+  }
   var liveBtn = $('liveBtn');
   liveBtn.addEventListener('click', function () {
     if (liveBtn.disabled) return;
     var label = liveBtn.textContent;
     liveBtn.disabled = true;
     liveBtn.textContent = '⏳ 시세 확인 중…';
-    Promise.all([getQuote('005930'), getQuote('000660')]).then(function (rs) {
-      var s = rs[0].price, h = rs[1].price;
-      if (s < LIVE.s * 0.6 || s > LIVE.s * 1.6 || h < LIVE.h * 0.6 || h > LIVE.h * 1.6) {
-        throw new Error('implausible');
-      }
-      LIVE.s = s; LIVE.h = h;
-      state.s = s; state.h = h;
-      state.live = true; state.liveAt = stampNow();
-      el.dataStamp.textContent = '실시간 ' + state.liveAt + ' 시세';
-      el.hdrSub.textContent = '삼성전자 · SK하이닉스 · ' + state.liveAt + ' 시세';
-      render();
-      toast('최신 시세로 다시 계산했어요 · 삼전 ' + nf(s) + ' / 닉스 ' + nf(h), 3200);
+    Promise.all([getQuote('005930'), getQuote('066570'), getQuote('000660')]).then(function (rs) {
+      applyQuote(rs[0].price, rs[1].price, rs[2].price, rs[0].at,
+                 rs[0].pct, rs[1].pct, rs[2].pct);
+      toast('최신 시세로 다시 계산했어요 · 삼전 ' + nf(state.s) + ' / LG ' + nf(state.l), 3200);
     }).catch(function () {
-      toast('지금은 실시간 연결이 안 돼서 12월 3일 종가로 보여드려요', 3200);
+      toast('지금은 실시간 연결이 안 돼서 12월 4일 종가로 보여드려요', 3200);
     }).then(function () {
       liveBtn.disabled = false;
       liveBtn.textContent = label;
     });
   });
 
+
   /* ---------- 계산기 ---------- */
   el.sRange.addEventListener('input', function () {
     state.s = parseInt(this.value, 10);
     render();
   });
-  el.hRange.addEventListener('input', function () {
-    state.h = parseInt(this.value, 10);
+  el.lRange.addEventListener('input', function () {
+    state.l = parseInt(this.value, 10);
     render();
   });
 
@@ -1126,27 +1157,28 @@ svg[data-mood="goal"] .m-goal{display:inline}
     b.addEventListener('click', function () {
       var f = parseFloat(b.getAttribute('data-f'));
       state.s = Math.round(LIVE.s * f / 100) * 100;
-      state.h = Math.round(LIVE.h * f / 1000) * 1000;
+      state.l = Math.round(LIVE.l * f / 500) * 500;
       render();
       if (f !== 1) toast('두 종목을 ' + (f > 1 ? '+' : '') + Math.round((f - 1) * 100) + '% 움직여 봤어요');
     });
   });
 
   $('goalBtn').addEventListener('click', function () {
-    state.s = 205000;
-    state.h = 1350000;
+    state.s = 214500;
+    state.l = 370000;
     render();
-    toast('삼전 205,000원 · 닉스 1,350,000원이면 목표(+200만) 도착!');
+    toast('삼전 214,500원 · LG 370,000원이면 거의 본전이에요!');
   });
 
   $('resetBtn').addEventListener('click', function () {
     state.s = LIVE.s;
-    state.h = LIVE.h;
+    state.l = LIVE.l;
     render();
     toast(state.live ? '최근 시세로 돌아왔어요' : '오늘 종가로 돌아왔어요');
   });
 
   /* ---------- 탭 ---------- */
+
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   function setTab(name) {
     state.tab = name;
@@ -1188,60 +1220,27 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
   /* ---------- 전체화면 ---------- */
   var fsBtn = $('fsBtn');
-  function fsState() {
-    var on = !!document.fullscreenElement;
-    $('fsLabel').textContent = on ? '나가기' : '전체화면';
-    $('fsIcon').textContent = on ? '⤡' : '⛶';
-    fsBtn.setAttribute('aria-label', on ? '전체화면 나가기' : '전체화면으로 보기');
-  }
-  fsBtn.addEventListener('click', function () {
-    if (!document.fullscreenElement) {
-      var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-      if (p && p.catch) {
-        p.catch(function () { toast('크롬 오른쪽 위 ⋮ → “전체 화면”을 눌러도 돼요'); });
-      } else if (!document.documentElement.requestFullscreen) {
-        toast('크롬 오른쪽 위 ⋮ → “전체 화면”을 눌러도 돼요');
-      }
-    } else if (document.exitFullscreen) {
-      document.exitFullscreen();
+  if (fsBtn) {
+    function fsState() {
+      var on = !!document.fullscreenElement;
+      $('fsLabel').textContent = on ? '나가기' : '전체화면';
+      $('fsIcon').textContent = on ? '⤡' : '⛶';
+      fsBtn.setAttribute('aria-label', on ? '전체화면 나가기' : '전체화면으로 보기');
     }
-  });
-  document.addEventListener('fullscreenchange', fsState);
-
-  /* ---------- PWA ---------- */
-  (function pwa() {
-    try {
-      var mf = {
-        name: '구름이의 주식 예측 나침반',
-        short_name: '구름이 나침반',
-        description: '삼성전자·SK하이닉스를 쉬운 말로 보는 구름이의 나침반',
-        start_url: '.',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#F7FBFF',
-        theme_color: '#FAFCFF',
-        lang: 'ko',
-        icons: [{
-          src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-            "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#F9FDFF'/><stop offset='1' stop-color='#DCEFFF'/></linearGradient></defs><rect width='512' height='512' rx='120' fill='url(#g)'/><g fill='#fff' stroke='#dbebf8' stroke-width='3'><circle cx='170' cy='280' r='72'/><circle cx='256' cy='228' r='86'/><circle cx='330' cy='292' r='66'/><rect x='130' y='286' width='252' height='86' rx='43'/></g><circle cx='232' cy='300' r='12' fill='#33465f'/><circle cx='292' cy='300' r='12' fill='#33465f'/><path d='M244 330q18 20 36 0' stroke='#33465f' stroke-width='9' fill='none' stroke-linecap='round'/><ellipse cx='200' cy='334' rx='16' ry='9' fill='#fbc3d2' opacity='.9'/><ellipse cx='324' cy='334' rx='16' ry='9' fill='#fbc3d2' opacity='.9'/></svg>"
-          ),
-          sizes: '512x512',
-          type: 'image/svg+xml',
-          purpose: 'any'
-        }]
-      };
-      var l = document.createElement('link');
-      l.rel = 'manifest';
-      l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(mf));
-      document.head.appendChild(l);
-
-      var ic = document.createElement('link');
-      ic.rel = 'apple-touch-icon';
-      ic.sizes = '180x180';
-      ic.href = mf.icons[0].src;
-      document.head.appendChild(ic);
-    } catch (e) {}
-  })();
+    fsBtn.addEventListener('click', function () {
+      if (!document.fullscreenElement) {
+        var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        if (p && p.catch) {
+          p.catch(function () { toast('크롬 오른쪽 위 ⋮ → “전체 화면”을 눌러도 돼요'); });
+        } else if (!document.documentElement.requestFullscreen) {
+          toast('크롬 오른쪽 위 ⋮ → “전체 화면”을 눌러도 돼요');
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    document.addEventListener('fullscreenchange', fsState);
+  }
 
   /* ---------- 시작 ---------- */
   try {
@@ -1251,6 +1250,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
   render();
   setTab(state.tab);
+
 })();
 </script>
 </body>
