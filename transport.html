@@ -780,6 +780,15 @@
     { label: "추가", phone: "" }
   ];
 
+  function escapeHtml(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function loadSlots() {
     var slots = [];
     for (var i = 0; i < 4; i++) {
