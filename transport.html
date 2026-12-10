@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>103병동 이송 콜</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --surface-2: #eef2f7;
+    --border: #dce3ee;
+    --text: #111827;
+    --muted: #5b677a;
+    --accent: #0f62fe;
+    --accent-soft: #e8f0ff;
+    --urgent: #dc2626;
+    --urgent-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --ok: #059669;
+    --ok-soft: #d1fae5;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b111a;
+      --surface: #131c29;
+      --surface-2: #1b2738;
+      --border: #263549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #4d8dff;
+      --accent-soft: #172a4a;
+      --urgent: #f87171;
+      --urgent-soft: #3b1519;
+      --warn: #fbbf24;
+      --warn-soft: #3b2a10;
+      --ok: #34d399;
+      --ok-soft: #0e3326;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+  }
+
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Status strip */
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .stat-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .stat-num.waiting { color: var(--urgent); }
+  .stat-num.progress { color: var(--accent); }
+  .stat-num.done { color: var(--ok); }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .layout.two-col {
+      grid-template-columns: 380px 1fr;
+      align-items: start;
+    }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .privacy-note {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 12px 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .field-label:first-of-type { margin-top: 2px; }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .chip.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .chip.urgent-chip.selected {
+    background: var(--urgent-soft);
+    border-color: var(--urgent);
+    color: var(--urgent);
+  }
+
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .method-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .method-btn.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 13px 16px;
+    cursor: pointer;
+  }
+  .submit-btn.urgent-mode {
+    background: var(--urgent);
+  }
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* Driver toolbar */
+  .driver-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .driver-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 180px;
+  }
+  .driver-bar input {
+    max-width: 140px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn.on {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  /* Board header & filter tabs */
+  .board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    min-width: 0;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .board-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* Call cards */
+  .call-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .call-card {
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    background: var(--surface);
+    border-radius: 13px;
+    padding: 12px 13px;
+  }
+  .call-card.status-waiting { border-left-color: var(--warn); }
+  .call-card.status-waiting.is-urgent {
+    border-left-color: var(--urgent);
+    background: linear-gradient(90deg, var(--urgent-soft) 0%, var(--surface) 28%);
+  }
+  .call-card.status-in_progress { border-left-color: var(--accent); }
+  .call-card.status-done {
+    border-left-color: var(--ok);
+    opacity: 0.72;
+  }
+
+  .call-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .call-route {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .call-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-waiting { background: var(--warn-soft); color: var(--warn); }
+  .badge-urgent { background: var(--urgent); color: #fff; }
+  .badge-progress { background: var(--accent-soft); color: var(--accent); }
+  .badge-done { background: var(--ok-soft); color: var(--ok); }
+
+  .call-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .meta-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .call-note {
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-bottom: 8px;
+  }
+
+  .call-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .act-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .act-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    flex: 1;
+  }
+  .act-btn.finish {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+    flex: 1;
+  }
+  .act-btn.danger {
+    color: var(--urgent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    z-index: 99;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .driver-phone-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 11px;
+    margin-bottom: 12px;
+  }
+  .driver-phone-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .call-link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+    text-decoration: none;
+    background: var(--ok);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .call-link-btn.disabled {
+    background: var(--border);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .driver-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .driver-slot-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .driver-slot-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .driver-slot-btn.empty {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  .driver-slot-label {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .driver-slot-num {
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .driver-slot-btn.active .driver-slot-label {
+    color: var(--accent);
+  }
+  .driver-edit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .driver-edit-item {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .driver-edit-item input.slot-label-in {
+    flex: 0 0 84px;
+    min-width: 0;
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+  .driver-edit-item input.slot-phone-in {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .hidden { display: none !important; }
+
+  .web-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🚑</div>
+      <div>
+        <div class="brand-title">103병동 환자 이송 콜</div>
+        <div class="brand-sub" id="syncLabel">PC 웹 버전 · 이 브라우저에 저장</div>
+      </div>
+    </div>
+    <div class="mode-switch" role="tablist" aria-label="화면 모드">
+      <button type="button" class="mode-btn active" id="modeWardBtn">👩‍⚕️ 병동 요청</button>
+      <button type="button" class="mode-btn" id="modeDriverBtn">🚑 기사님 화면</button>
+    </div>
+  </div>
+
+  <div class="web-note">💾 PC 웹 버전 · 이 브라우저에 저장되며 대리 전화는 피클 앱에서 사용 가능</div>
+
+  <div class="summary-strip">
+    <div class="stat-box">
+      <span class="stat-label">대기중</span>
+      <span class="stat-num waiting" id="cntWaiting">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">이송중</span>
+      <span class="stat-num progress" id="cntProgress">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">오늘 완료</span>
+      <span class="stat-num done" id="cntDone">0</span>
+    </div>
+  </div>
+
+  <div class="driver-bar hidden" id="driverBar">
+    <div class="driver-bar-left">
+      <span style="font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;">내 이름</span>
+      <input type="text" id="driverNameInput" placeholder="예: 김기사 / 1팀" maxlength="16" />
+    </div>
+    <button type="button" class="pill-btn" id="soundToggleBtn">🔔 새 콜 알림음 꺼짐</button>
+  </div>
+
+  <div class="layout two-col" id="mainLayout">
+    <!-- Ward Request Form -->
+    <section class="panel" id="wardFormPanel">
+      <div class="privacy-note">⚠️ 환자 성함·등록번호는 입력 금지! 호실·목적지만 선택하세요.</div>
+
+      <div class="driver-phone-box">
+        <div class="field-label" style="margin:0 0 6px;">
+          <span>📞 이송기사 바로 전화 (시간대별 4명)</span>
+          <button type="button" class="pill-btn" id="editPhoneBtn" style="padding:3px 8px;font-size:11px;">번호 관리</button>
+        </div>
+        <div class="driver-slot-grid" id="driverSlotGrid"></div>
+        <div class="driver-phone-row" id="phoneCallRow">
+          <a id="callDriverLink" class="call-link-btn" href="tel:01026530171">📞 직접 전화</a>
+        </div>
+        <div class="hidden" id="phoneEditRow">
+          <div class="driver-edit-list" id="driverEditList"></div>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+            <button type="button" class="act-btn primary" id="savePhoneBtn" style="padding:8px 16px;">4개 번호 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-label">
+        <span>출발 호실</span>
+        <span style="font-weight:600;color:var(--accent);">103병동</span>
+      </div>
+      <div class="input-row">
+        <input type="text" id="roomInput" placeholder="예: 12호, 중환자실 앞" maxlength="18" />
+      </div>
+      <div class="chips" id="roomChips"></div>
+
+      <div class="field-label"><span>도착 목적지</span></div>
+      <div class="input-row">
+        <input type="text" id="destInput" placeholder="목적지 선택 또는 직접 입력" maxlength="25" />
+      </div>
+      <div class="chips" id="destChips"></div>
+
+      <div class="field-label"><span>이송 수단</span></div>
+      <div class="method-grid" id="methodGrid">
+        <button type="button" class="method-btn selected" data-val="침대">🛏️ 침대</button>
+        <button type="button" class="method-btn" data-val="휠체어">♿ 휠체어</button>
+        <button type="button" class="method-btn" data-val="도보 동행">🚶 도보</button>
+      </div>
+
+      <div class="field-label"><span>긴급 · 동반 사항</span></div>
+      <div class="chips" id="tagChips">
+        <button type="button" class="chip urgent-chip" id="urgentBtn">🚨 긴급 콜</button>
+        <button type="button" class="chip" data-tag="산소(O₂)">산소(O₂)</button>
+        <button type="button" class="chip" data-tag="수액/폴대">수액/폴대</button>
+        <button type="button" class="chip" data-tag="격리주의">격리주의</button>
+      </div>
+
+      <div class="field-label"><span>메모 (선택)</span></div>
+      <input type="text" id="noteInput" placeholder="예: 보호자 동행, 엘리베이터 앞 대기" maxlength="60" />
+
+      <button type="button" class="submit-btn" id="submitCallBtn">🚑 이송기사 콜 올리기</button>
+    </section>
+
+    <!-- Live Call Board -->
+    <section class="panel">
+      <div class="board-head">
+        <div class="filter-tabs" id="filterTabs">
+          <button type="button" class="tab-btn active" data-filter="active">진행중</button>
+          <button type="button" class="tab-btn" data-filter="waiting">대기</button>
+          <button type="button" class="tab-btn" data-filter="in_progress">이송중</button>
+          <button type="button" class="tab-btn" data-filter="done">완료</button>
+        </div>
+        <div class="board-actions">
+          <button type="button" class="pill-btn" id="refreshBtn">🔄 새로고침</button>
+          <button type="button" class="pill-btn hidden" id="clearDoneBtn">완료 비우기</button>
+        </div>
+      </div>
+
+      <div class="call-list" id="callList"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  // PC 웹 버전: 서버 없이 이 브라우저의 localStorage에서 불러옵니다.
+  var initialCalls = [];
+
+  var state = {
+    mode: sessionStorage.getItem("transport_mode") || "ward",
+    driverName: sessionStorage.getItem("transport_driver_name") || "",
+    soundOn: sessionStorage.getItem("transport_sound") === "1",
+    filter: "active",
+    calls: initialCalls,
+    selectedMethod: "침대",
+    urgent: false,
+    selectedTags: {},
+    confirmCancelId: null,
+    lastWaitingIds: null
+  };
+
+  var quickRooms = ["1호", "2호", "3호", "5호", "6호", "8호", "10호", "12호", "15호", "18호", "20호"];
+  var quickDests = ["CT실", "MRI실", "X-ray", "초음파실", "내시경실", "수술실", "중환자실", "응급실", "투석실", "물리치료실"];
+
+  var elModeWard = document.getElementById("modeWardBtn");
+  var elModeDriver = document.getElementById("modeDriverBtn");
+  var elDriverBar = document.getElementById("driverBar");
+  var elDriverName = document.getElementById("driverNameInput");
+  var elSoundBtn = document.getElementById("soundToggleBtn");
+  var elWardPanel = document.getElementById("wardFormPanel");
+  var elMainLayout = document.getElementById("mainLayout");
+  var elRoomInput = document.getElementById("roomInput");
+  var elDestInput = document.getElementById("destInput");
+  var elNoteInput = document.getElementById("noteInput");
+  var elSubmitBtn = document.getElementById("submitCallBtn");
+  var elCallList = document.getElementById("callList");
+  var elClearDoneBtn = document.getElementById("clearDoneBtn");
+  var elToast = document.getElementById("toast");
+  var elCallDriverLink = document.getElementById("callDriverLink");
+  var elEditPhoneBtn = document.getElementById("editPhoneBtn");
+  var elPhoneEditRow = document.getElementById("phoneEditRow");
+  var elDriverSlotGrid = document.getElementById("driverSlotGrid");
+  var elDriverEditList = document.getElementById("driverEditList");
+  var elSavePhoneBtn = document.getElementById("savePhoneBtn");
+  var DEFAULT_SLOTS = [
+    { label: "오전", phone: "01026530171" },
+    { label: "오후", phone: "" },
+    { label: "야간", phone: "" },
+    { label: "추가", phone: "" }
+  ];
+
+  function loadSlots() {
+    var slots = [];
+    for (var i = 0; i < 4; i++) {
+      var raw = localStorage.getItem("transport_driver_slot_" + (i + 1));
+      if (raw) {
+        try {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            slots.push({
+              label: String(parsed.label || DEFAULT_SLOTS[i].label),
+              phone: String(parsed.phone || "")
+            });
+            continue;
+          }
+        } catch (e) {}
+      }
+      if (i === 0) {
+        var legacy = localStorage.getItem("transport_driver_phone") || DEFAULT_SLOTS[0].phone;
+        slots.push({ label: DEFAULT_SLOTS[0].label, phone: legacy });
+      } else {
+        slots.push({ label: DEFAULT_SLOTS[i].label, phone: DEFAULT_SLOTS[i].phone });
+      }
+    }
+    return slots;
+  }
+
+  function getSelectedSlotIdx() {
+    var idx = parseInt(localStorage.getItem("transport_driver_selected") || "0", 10);
+    return (idx >= 0 && idx < 4) ? idx : 0;
+  }
+
+  function formatPhoneDisplay(p) {
+    var d = String(p || "").replace(/[^0-9]/g, "");
+    if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    return p || "미등록";
+  }
+
+  function renderDriverPhone() {
+    var slots = loadSlots();
+    var selIdx = getSelectedSlotIdx();
+    elDriverSlotGrid.innerHTML = "";
+    slots.forEach(function (s, idx) {
+      var digits = s.phone.replace(/[^0-9]/g, "");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "driver-slot-btn" + (idx === selIdx ? " active" : "") + (!digits ? " empty" : "");
+      btn.innerHTML =
+        '<span class="driver-slot-label">' + escapeHtml(s.label || ("기사 " + (idx + 1))) + '</span>' +
+        '<span class="driver-slot-num">' + escapeHtml(digits ? formatPhoneDisplay(s.phone) : "번호 미등록") + '</span>';
+      btn.addEventListener("click", function () {
+        localStorage.setItem("transport_driver_selected", String(idx));
+        if (digits) {
+          localStorage.setItem("transport_driver_phone", digits);
+        } else {
+          localStorage.setItem("transport_driver_phone", "");
+        }
+        renderDriverPhone();
+      });
+      elDriverSlotGrid.appendChild(btn);
+    });
+
+    var current = slots[selIdx] || slots[0];
+    var curDigits = (current.phone || "").replace(/[^0-9]/g, "");
+    if (curDigits) {
+      elCallDriverLink.href = "tel:" + curDigits;
+      elCallDriverLink.classList.remove("disabled");
+      elCallDriverLink.textContent = "📞 " + (current.label || "직접") + " 전화";
+    } else {
+      elCallDriverLink.href = "#";
+      elCallDriverLink.classList.add("disabled");
+      elCallDriverLink.textContent = "📞 번호 미등록";
+    }
+  }
+
+  function renderDriverEditInputs() {
+    var slots = loadSlots();
+    elDriverEditList.innerHTML = "";
+    slots.forEach(function (s, idx) {
+      var row = document.createElement("div");
+      row.className = "driver-edit-item";
+      row.innerHTML =
+        '<input type="text" class="slot-label-in" data-idx="' + idx + '" placeholder="시간대/이름" maxlength="12" value="' + escapeHtml(s.label) + '" />' +
+        '<input type="text" class="slot-phone-in" data-idx="' + idx + '" inputmode="tel" placeholder="예: 010-1234-5678" maxlength="20" value="' + escapeHtml(s.phone) + '" />';
+      elDriverEditList.appendChild(row);
+    });
+  }
+
+  elEditPhoneBtn.addEventListener("click", function () {
+    var isHidden = elPhoneEditRow.classList.contains("hidden");
+    if (isHidden) renderDriverEditInputs();
+    elPhoneEditRow.classList.toggle("hidden", !isHidden);
+    elEditPhoneBtn.textContent = isHidden ? "닫기" : "번호 관리";
+  });
+
+  elSavePhoneBtn.addEventListener("click", function () {
+    var labelInputs = elDriverEditList.querySelectorAll(".slot-label-in");
+    var phoneInputs = elDriverEditList.querySelectorAll(".slot-phone-in");
+    for (var i = 0; i < 4; i++) {
+      var lbl = (labelInputs[i].value || "").trim() || DEFAULT_SLOTS[i].label;
+      var ph = (phoneInputs[i].value || "").trim().replace(/[^0-9]/g, "");
+      localStorage.setItem("transport_driver_slot_" + (i + 1), JSON.stringify({ label: lbl, phone: ph }));
+    }
+    var selIdx = getSelectedSlotIdx();
+    var selRaw = localStorage.getItem("transport_driver_slot_" + (selIdx + 1));
+    if (selRaw) {
+      try {
+        var selObj = JSON.parse(selRaw);
+        localStorage.setItem("transport_driver_phone", selObj.phone || "");
+      } catch (e) {}
+    }
+    elPhoneEditRow.classList.add("hidden");
+    elEditPhoneBtn.textContent = "번호 관리";
+    renderDriverPhone();
+    showToast("기사님 번호 4개를 저장했어요");
+  });
+
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () {
+      elToast.classList.remove("show");
+    }, 2000);
+  }
+
+  function playChime() {
+    if (!state.soundOn) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      var ctx = new AC();
+      [880, 1174].forEach(function (freq, idx) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.14);
+        osc.stop(ctx.currentTime + idx * 0.14 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function initChips() {
+    var rc = document.getElementById("roomChips");
+    quickRooms.forEach(function (r) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = r;
+      b.addEventListener("click", function () {
+        elRoomInput.value = r;
+        highlightRoomChips();
+      });
+      rc.appendChild(b);
+    });
+
+    var dc = document.getElementById("destChips");
+    quickDests.forEach(function (d) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = d;
+      b.addEventListener("click", function () {
+        elDestInput.value = d;
+        highlightDestChips();
+      });
+      dc.appendChild(b);
+    });
+  }
+
+  function highlightRoomChips() {
+    var val = elRoomInput.value.trim();
+    document.querySelectorAll("#roomChips .chip").forEach(function (c) {
+      c.classList.toggle("selected", c.textContent === val);
+    });
+  }
+
+  function highlightDestChips() {
+    var val = elDestInput.value.trim();
+    document.querySelectorAll("#destChips .chip").forEach(function (c) {
+      c.classList.toggle("selected", c.textContent === val);
+    });
+  }
+
+  elRoomInput.addEventListener("input", highlightRoomChips);
+  elDestInput.addEventListener("input", highlightDestChips);
+
+  document.querySelectorAll("#methodGrid .method-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.selectedMethod = btn.getAttribute("data-val");
+      document.querySelectorAll("#methodGrid .method-btn").forEach(function (b) {
+        b.classList.toggle("selected", b === btn);
+      });
+    });
+  });
+
+  document.getElementById("urgentBtn").addEventListener("click", function () {
+    state.urgent = !state.urgent;
+    this.classList.toggle("selected", state.urgent);
+    elSubmitBtn.classList.toggle("urgent-mode", state.urgent);
+    elSubmitBtn.textContent = state.urgent ? "🚨 긴급 이송기사 콜 올리기" : "🚑 이송기사 콜 올리기";
+  });
+
+  document.querySelectorAll("#tagChips .chip[data-tag]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var tag = btn.getAttribute("data-tag");
+      state.selectedTags[tag] = !state.selectedTags[tag];
+      btn.classList.toggle("selected", !!state.selectedTags[tag]);
+    });
+  });
+
+  function setMode(mode) {
+    state.mode = mode;
+    sessionStorage.setItem("transport_mode", mode);
+    var isDriver = mode === "driver";
+    elModeWard.classList.toggle("active", !isDriver);
+    elModeDriver.classList.toggle("active", isDriver);
+    elWardPanel.classList.toggle("hidden", isDriver);
+    elDriverBar.classList.toggle("hidden", !isDriver);
+    elMainLayout.classList.toggle("two-col", !isDriver);
+    renderCalls();
+  }
+
+  elModeWard.addEventListener("click", function () { setMode("ward"); });
+  elModeDriver.addEventListener("click", function () { setMode("driver"); });
+
+  elDriverName.value = state.driverName;
+  elDriverName.addEventListener("input", function () {
+    state.driverName = elDriverName.value.trim();
+    sessionStorage.setItem("transport_driver_name", state.driverName);
+  });
+
+  function renderSoundBtn() {
+    elSoundBtn.textContent = state.soundOn ? "🔔 새 콜 알림음 켜짐" : "🔔 새 콜 알림음 꺼짐";
+    elSoundBtn.classList.toggle("on", state.soundOn);
+  }
+  elSoundBtn.addEventListener("click", function () {
+    state.soundOn = !state.soundOn;
+    sessionStorage.setItem("transport_sound", state.soundOn ? "1" : "0");
+    renderSoundBtn();
+    if (state.soundOn) playChime();
+  });
+
+  document.querySelectorAll("#filterTabs .tab-btn").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      state.filter = tab.getAttribute("data-filter");
+      document.querySelectorAll("#filterTabs .tab-btn").forEach(function (t) {
+        t.classList.toggle("active", t === tab);
+      });
+      renderCalls();
+    });
+  });
+
+  function toggleCopyBox(card, c) {
+    var existing = card.querySelector(".copy-box");
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    var prefix = c.urgent ? "[긴급] 안녕하세요, " : "안녕하세요, ";
+    var line = prefix + c.ward + " 간호사 측에서 이송 요청을 전달드립니다. " + c.room + "에서 " + c.destination + "로 " + c.method + " 이송 요청인데";
+    if (c.tags) line += " (" + c.tags + ")";
+    if (c.note) line += " [" + c.note + "]";
+    line += ", 지금 가능하실까요?";
+    var box = document.createElement("div");
+    box.className = "call-note copy-box";
+    box.style.marginTop = "8px";
+    box.style.marginBottom = "0";
+    box.style.userSelect = "text";
+    box.style.webkitUserSelect = "text";
+    box.textContent = line;
+    card.appendChild(box);
+    var copied = false;
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(box);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      if (document.execCommand && document.execCommand("copy")) {
+        copied = true;
+      }
+    } catch (e) {}
+    if (copied) {
+      showToast("복사됐어요! (길게 눌러도 복사 가능)");
+    } else {
+      showToast("문구를 길게 눌러 복사하세요");
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     저장 방식: 이 브라우저의 localStorage (서버 없음)
+     기존 미니앱의 api/calls 서버 API와 같은 규칙·순서를 그대로 따릅니다.
+     --------------------------------------------------------------- */
+  var STORE_KEY = "ward103_transport_calls_v1";
+
+  function readStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeStore(all) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(all));
+      return "";
+    } catch (e) {
+      return "이 브라우저에 저장하지 못했어요. 저장 공간을 확인해 주세요.";
+    }
+  }
+
+  function nextId(all) {
+    var max = 0;
+    all.forEach(function (c) {
+      var n = parseInt(c.id, 10);
+      if (!isNaN(n) && n > max) max = n;
+    });
+    return max + 1;
+  }
+
+  function nowHM() {
+    var d = new Date();
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+
+  function statusRank(s) {
+    if (s === "waiting") return 0;
+    if (s === "in_progress") return 1;
+    return 2;
+  }
+
+  function publicCalls(all) {
+    var list = all.filter(function (c) { return c && c.status !== "deleted"; });
+    list.sort(function (a, b) {
+      var d = statusRank(a.status) - statusRank(b.status);
+      if (d) return d;
+      if (!!a.urgent !== !!b.urgent) return a.urgent ? -1 : 1;
+      return (b.id || 0) - (a.id || 0);
+    });
+    return list.slice(0, 80);
+  }
+
+  function findStored(all, id) {
+    var found = null;
+    all.forEach(function (c) {
+      if (String(c.id) === String(id)) found = c;
+    });
+    return found;
+  }
+
+  function commit(all, checkNew) {
+    var err = writeStore(all);
+    updateCalls(publicCalls(all), checkNew === true);
+    return err;
+  }
+
+  function createCall(payload) {
+    var room = String(payload.room || "").trim();
+    var dest = String(payload.destination || "").trim();
+    if (!room || !dest) return "호실과 목적지를 입력해 주세요.";
+    var all = readStore();
+    all.push({
+      id: nextId(all),
+      ward: String(payload.ward || "103병동").slice(0, 20),
+      room: room.slice(0, 20),
+      destination: dest.slice(0, 30),
+      method: String(payload.method || "침대").slice(0, 20),
+      urgent: !!payload.urgent,
+      tags: String(payload.tags || "").slice(0, 60),
+      note: String(payload.note || "").slice(0, 80),
+      status: "waiting",
+      driver_name: "",
+      created_at: nowHM(),
+      accepted_at: "",
+      completed_at: ""
+    });
+    return commit(all, true);
+  }
+
+  function acceptCall(id, driverName) {
+    var all = readStore();
+    var target = findStored(all, id);
+    if (!target || target.status !== "waiting") {
+      commit(all, false);
+      return "이미 수락되었거나 취소된 요청입니다.";
+    }
+    target.status = "in_progress";
+    target.driver_name = String(driverName || "").slice(0, 20) || "이송기사";
+    target.accepted_at = nowHM();
+    return commit(all, false);
+  }
+
+  function completeCall(id) {
+    var all = readStore();
+    var target = findStored(all, id);
+    if (!target || (target.status !== "waiting" && target.status !== "in_progress")) {
+      commit(all, false);
+      return "완료 처리할 수 없는 상태입니다.";
+    }
+    target.status = "done";
+    target.completed_at = nowHM();
+    return commit(all, false);
+  }
+
+  function cancelCall(id) {
+    var all = readStore();
+    var target = findStored(all, id);
+    if (target) target.status = "deleted";
+    return commit(all, false);
+  }
+
+  function clearDoneCalls() {
+    var all = readStore();
+    all.forEach(function (c) {
+      if (c.status === "done") c.status = "deleted";
+    });
+    return commit(all, false);
+  }
+
+  function updateCalls(nextCalls, checkNew) {
+    var waitingIds = {};
+    nextCalls.forEach(function (c) {
+      if (c.status === "waiting") waitingIds[c.id] = true;
+    });
+    if (checkNew && state.lastWaitingIds !== null) {
+      var hasNew = Object.keys(waitingIds).some(function (id) {
+        return !state.lastWaitingIds[id];
+      });
+      if (hasNew && state.mode === "driver") {
+        playChime();
+        showToast("새 이송 요청이 들어왔어요!");
+      }
+    }
+    state.lastWaitingIds = waitingIds;
+    state.calls = nextCalls;
+    renderCalls();
+  }
+
+  function refreshFromStore(checkNew) {
+    updateCalls(publicCalls(readStore()), checkNew === true);
+  }
+
+  function renderCalls() {
+    var w = 0, p = 0, d = 0;
+    state.calls.forEach(function (c) {
+      if (c.status === "waiting") w++;
+      else if (c.status === "in_progress") p++;
+      else if (c.status === "done") d++;
+    });
+    document.getElementById("cntWaiting").textContent = String(w);
+    document.getElementById("cntProgress").textContent = String(p);
+    document.getElementById("cntDone").textContent = String(d);
+    elClearDoneBtn.classList.toggle("hidden", !(state.filter === "done" && d > 0));
+
+    var filtered = state.calls.filter(function (c) {
+      if (state.filter === "active") return c.status === "waiting" || c.status === "in_progress";
+      return c.status === state.filter;
+    });
+
+    elCallList.innerHTML = "";
+    if (filtered.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = state.filter === "done" ? "완료된 이송 내역이 없어요." : "지금 대기 중이거나 이송 중인 콜이 없어요.";
+      elCallList.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "call-card status-" + c.status + (c.urgent ? " is-urgent" : "");
+
+      var top = document.createElement("div");
+      top.className = "call-top";
+
+      var route = document.createElement("div");
+      route.className = "call-route";
+      route.textContent = c.ward + " " + c.room + " → " + c.destination;
+      top.appendChild(route);
+
+      var badge = document.createElement("span");
+      badge.className = "call-badge";
+      if (c.status === "waiting") {
+        badge.classList.add(c.urgent ? "badge-urgent" : "badge-waiting");
+        badge.textContent = c.urgent ? "🚨 긴급 대기" : "대기중";
+      } else if (c.status === "in_progress") {
+        badge.classList.add("badge-progress");
+        badge.textContent = "이송중";
+      } else {
+        badge.classList.add("badge-done");
+        badge.textContent = "완료";
+      }
+      top.appendChild(badge);
+      card.appendChild(top);
+
+      var meta = document.createElement("div");
+      meta.className = "call-meta";
+
+      var mPill = document.createElement("span");
+      mPill.className = "meta-pill";
+      mPill.textContent = c.method;
+      meta.appendChild(mPill);
+
+      if (c.tags) {
+        c.tags.split(" · ").forEach(function (tg) {
+          if (!tg) return;
+          var tp = document.createElement("span");
+          tp.className = "meta-pill";
+          tp.textContent = tg;
+          meta.appendChild(tp);
+        });
+      }
+
+      var timeSpan = document.createElement("span");
+      var timeText = "요청 " + c.created_at;
+      if (c.driver_name) timeText += " · " + c.driver_name + (c.accepted_at ? " (" + c.accepted_at + " 수락)" : "");
+      if (c.completed_at) timeText += " · " + c.completed_at + " 완료";
+      timeSpan.textContent = timeText;
+      meta.appendChild(timeSpan);
+      card.appendChild(meta);
+
+      if (c.note) {
+        var noteEl = document.createElement("div");
+        noteEl.className = "call-note";
+        noteEl.textContent = c.note;
+        card.appendChild(noteEl);
+      }
+
+      var btns = document.createElement("div");
+      btns.className = "call-btns";
+
+      if (c.status === "waiting") {
+        var acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.className = "act-btn primary";
+        acceptBtn.textContent = state.mode === "driver" ? "✅ 내가 갈게요 (수락)" : "기사 수락 처리";
+        acceptBtn.addEventListener("click", function () {
+          var err = acceptCall(c.id, state.driverName || "이송기사");
+          showToast(err || "이송을 수락했어요");
+        });
+        btns.appendChild(acceptBtn);
+      } else if (c.status === "in_progress") {
+        var doneBtn = document.createElement("button");
+        doneBtn.type = "button";
+        doneBtn.className = "act-btn finish";
+        doneBtn.textContent = "🏁 이송 완료";
+        doneBtn.addEventListener("click", function () {
+          var err = completeCall(c.id);
+          showToast(err || "이송 완료 처리됐어요");
+        });
+        btns.appendChild(doneBtn);
+      }
+
+      var copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "act-btn";
+      copyBtn.textContent = "📋 문자 문구";
+      copyBtn.addEventListener("click", function () { toggleCopyBox(card, c); });
+      btns.appendChild(copyBtn);
+
+      if (c.status !== "done") {
+        var cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "act-btn danger";
+        var armed = state.confirmCancelId === c.id;
+        cancelBtn.textContent = armed ? "정말 취소?" : "취소";
+        cancelBtn.addEventListener("click", function () {
+          if (state.confirmCancelId !== c.id) {
+            state.confirmCancelId = c.id;
+            renderCalls();
+            return;
+          }
+          state.confirmCancelId = null;
+          var err = cancelCall(c.id);
+          showToast(err || "요청을 취소했어요");
+        });
+        btns.appendChild(cancelBtn);
+      }
+
+      card.appendChild(btns);
+      elCallList.appendChild(card);
+    });
+  }
+
+  elSubmitBtn.addEventListener("click", function () {
+    var room = elRoomInput.value.trim();
+    var dest = elDestInput.value.trim();
+    if (!room) {
+      showToast("출발 호실을 선택하거나 입력해 주세요");
+      elRoomInput.focus();
+      return;
+    }
+    if (!dest) {
+      showToast("도착 목적지를 선택하거나 입력해 주세요");
+      elDestInput.focus();
+      return;
+    }
+    var tags = Object.keys(state.selectedTags).filter(function (k) { return state.selectedTags[k]; }).join(" · ");
+    elSubmitBtn.disabled = true;
+    var err = createCall({
+      ward: "103병동",
+      room: room,
+      destination: dest,
+      method: state.selectedMethod,
+      urgent: state.urgent,
+      tags: tags,
+      note: elNoteInput.value.trim()
+    });
+    elSubmitBtn.disabled = false;
+    if (err) {
+      showToast(err);
+      return;
+    }
+    elRoomInput.value = "";
+    elDestInput.value = "";
+    elNoteInput.value = "";
+    state.urgent = false;
+    state.selectedTags = {};
+    document.getElementById("urgentBtn").classList.remove("selected");
+    document.querySelectorAll("#tagChips .chip[data-tag]").forEach(function (b) { b.classList.remove("selected"); });
+    elSubmitBtn.classList.remove("urgent-mode");
+    elSubmitBtn.textContent = "🚑 이송기사 콜 올리기";
+    highlightRoomChips();
+    highlightDestChips();
+    showToast("이송기사 콜을 올렸어요!");
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", function () {
+    refreshFromStore(true);
+    showToast("저장된 최신 상태로 새로고침했어요");
+  });
+
+  elClearDoneBtn.addEventListener("click", function () {
+    var err = clearDoneCalls();
+    showToast(err || "완료 내역을 비웠어요");
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") refreshFromStore(true);
+  });
+
+  // 다른 탭·창에서 상태가 바뀌면 이 화면도 맞춥니다.
+  window.addEventListener("storage", function (e) {
+    if (e.key === STORE_KEY || e.key === null) refreshFromStore(true);
+  });
+
+  setInterval(function () {
+    if (document.visibilityState === "visible") refreshFromStore(true);
+  }, 5000);
+
+  initChips();
+  renderDriverPhone();
+  renderSoundBtn();
+  setMode(state.mode);
+  refreshFromStore(false);
+})();
+</script>
+</body>
+</html>
