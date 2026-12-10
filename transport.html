@@ -1229,7 +1229,10 @@
   }
 
   function refreshFromStore(checkNew) {
-    updateCalls(publicCalls(readStore()), checkNew === true);
+    var next = publicCalls(readStore());
+    // 저장된 내용이 그대로면 다시 그리지 않습니다 (보고 있던 카드·문자 문구가 닫히지 않도록).
+    if (JSON.stringify(next) === JSON.stringify(state.calls)) return;
+    updateCalls(next, checkNew === true);
   }
 
   function renderCalls() {
