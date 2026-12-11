@@ -379,7 +379,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
     </div>
     <div>
       <h1>구름이의 주식 예측 나침반</h1>
-      <div class="sub" id="hdrSub">삼성전자 · LG전자 · 12.10 종가 · 12/11(금) 개장 전</div>
+      <div class="sub" id="hdrSub">삼성전자 · LG전자 · 12.11 시간외 · 12/14 개장</div>
     </div>
   </div>
   <div class="spacer"></div>
@@ -391,8 +391,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <div class="asof" role="note">
     <span class="cal">📅</span>
     <span class="tx">
-      <b>2026.12.11(금) 아침 업데이트</b>
-      <em id="asofNote">12/11(금) 아침 정세 반영 · 12.10 종가·시간외 + 간밤 미국장(나스닥 -3.03%·SOX -4.69%) · 09:00 국내장 개장</em>
+      <b>2026.12.12(토) 아침 업데이트</b>
+      <em id="asofNote">12/12(토) 정세 반영 · 12.11 종가·20:00 시간외 + 간밤 미국장(나스닥 +1.09%·SOX +4.24%) · 오늘은 휴장, 12/14(월) 09:00 개장</em>
     </span>
   </div>
 
@@ -504,7 +504,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
     <div class="hero-body">
       <div class="eyebrow">구름이의 한마디 <span class="preview-chip" id="previewChip" hidden>✨ 만져보는 중</span></div>
       <h2 id="verdictTitle" aria-live="polite"><span class="dot" id="vDot"></span><span id="vTitle">지금 안 돼, 대기해!</span></h2>
-      <p class="summary" id="vSummary">간밤 미국은 나스닥 -3.03%·반도체 -4.69%로 하루 만에 크게 빠졌어요. 근원 서비스 물가가 안 잡혀 1월 금리 인상 우려가 커졌고, 엔스케일 AI 데이터센터 공사 중단에 엔비디아 10-Q 리스크까지 겹쳤어요. 오늘 장 초반 저점을 확인하기 전엔 사지 말고 대기해요! 삼전 51주는 물타기 없이 보유, LG전자 15주는 반등 대기, 하이닉스는 외국인 매도가 멈추고 저점이 확인되면 반씩 봐요.</p>
+      <p class="summary" id="vSummary">간밤 미국 반도체가 SOX +4.24%로 크게 반등하고(30종목 전원 상승) 유가도 -5.8% 빠져서, 월요일 갭업 출발이 기대돼요. 그런데 어제 국내는 코스피 -5.36%로 무너졌고 외국인은 6거래일째 2조 6,909억을 팔았어요. 12/14 오라클 실적·하이닉스 자사주 매입 종료(12/15)도 있어서, 월요일 외국인 수급이 돌아서는지 확인 전엔 추격 매수는 안 돼요, 대기해요! 삼전 51주는 물타기 없이 보유, LG전자 15주는 반등 대기, 하이닉스는 수급 확인 뒤 반씩 봐요.</p>
       <div class="hero-actions">
         <button class="btn primary" id="pokeBtn">👉 구름이 콕 찌르기</button>
         <button class="btn live" id="liveBtn">🔄 최신 시세 불러오기</button>
@@ -512,7 +512,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       </div>
       <div class="tipbox">
         <span class="lb">구름이의 오늘 팁</span>
-        <p id="tipText">오늘 09:00 국내장이 열려요. 간밤 미국 반도체 급락으로 출발이 무거울 수 있으니, 9시 수급부터 봐요. 12:00 한은 동향·14:00 한은 세미나도 있어요 ☕</p>
+        <p id="tipText">오늘은 토요일이라 국내장이 쉬어요. 간밤 미국 반도체는 +4.24% 반등했고 유가는 -5.8% 빠졌어요. 월요일 09:00 개장 때 외국인 수급부터 봐요 ☕</p>
       </div>
     </div>
   </section>
@@ -528,26 +528,26 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <!-- ================= 지금 상태 ================= -->
   <section class="panel on" id="panel-compass" role="tabpanel" aria-labelledby="tab-compass">
 
-    <div class="sec-head"><h3>세정님의 지금 손익</h3><span class="hint" id="dataStamp">12월 10일(목) 정규장 종가 · 12/11(금) 개장 전</span></div>
+    <div class="sec-head"><h3>세정님의 지금 손익</h3><span class="hint" id="dataStamp">12월 11일(금) 정규장 종가·20:00 시간외 · 12/14(월) 개장 전</span></div>
 
     <div class="stocks">
       <div class="stock">
         <div class="top">
           <span class="nm">삼성전자</span>
-          <span class="day" id="sDay">12.10 +2.36%</span>
+          <span class="day down" id="sDay">12.11 -3.96%</span>
         </div>
-        <div class="price"><span id="sPrice">186,700</span><span class="w">원</span></div>
-        <div class="meta"><span>51주 · 평단 214,426 → <b id="sEval">952.2만</b></span><span class="pnl minus" id="sPnl">-141.4만 · -12.93%</span></div>
-        <div class="track"><i id="sBar" class="minus" style="width:86.2%"></i></div>
+        <div class="price"><span id="sPrice">179,500</span><span class="w">원</span></div>
+        <div class="meta"><span>51주 · 평단 214,426 → <b id="sEval">915.5만</b></span><span class="pnl minus" id="sPnl">-178.1만 · -16.29%</span></div>
+        <div class="track"><i id="sBar" class="minus" style="width:100%"></i></div>
       </div>
 
       <div class="stock">
         <div class="top">
           <span class="nm">LG전자 <span style="font-size:9.5px;font-weight:800;color:#5B7695;background:#F0F5FC;border-radius:6px;padding:1px 5px">ISA</span></span>
-          <span class="day" id="lDay">12.10 +2.75%</span>
+          <span class="day down" id="lDay">12.11 -4.58%</span>
         </div>
-        <div class="price"><span id="lPrice">153,100</span><span class="w">원</span></div>
-        <div class="meta"><span>15주 · 평단 369,833 → <b id="lEval">229.7만</b></span><span class="pnl minus" id="lPnl">-325.1만 · -58.60%</span></div>
+        <div class="price"><span id="lPrice">147,900</span><span class="w">원</span></div>
+        <div class="meta"><span>15주 · 평단 369,833 → <b id="lEval">221.8만</b></span><span class="pnl minus" id="lPnl">-332.9만 · -60.01%</span></div>
         <div class="track"><i id="lBar" class="minus" style="width:100%"></i></div>
       </div>
     </div>
@@ -555,82 +555,82 @@ svg[data-mood="goal"] .m-goal{display:inline}
     <div class="stock" style="margin-top:9px;background:linear-gradient(180deg,#fffdf9,#fff6f9);border-style:dashed;border-color:rgba(227,155,176,.45)">
       <div class="top">
         <span class="nm">SK하이닉스 <span style="font-size:9.5px;font-weight:800;color:#a8687c;background:rgba(246,201,214,.35);border-radius:999px;padding:1px 6px">0주 · 익절 완료</span></span>
-        <span class="day" id="hDay" style="color:#a8687c;background:rgba(246,201,214,.28)">12.10 +1.95%</span>
+        <span class="day" id="hDay" style="color:#a8687c;background:rgba(246,201,214,.28)">12.11 -5.84%</span>
       </div>
-      <div class="price"><span id="hPrice">1,253,000</span><span class="w">원</span></div>
+      <div class="price"><span id="hPrice">1,194,000</span><span class="w">원</span></div>
       <div class="meta"><span>12/04 133.5만 원에 전량 익절 · <b style="color:#b3798b">+233만 원 확정</b></span><span class="pnl" style="color:#a8687c">재매수 감시 중</span></div>
     </div>
-    <p class="math-note" style="margin:7px 3px 0">☁️ 하이닉스는 12/10 <b>1,253,000원</b>(+1.95%)으로 올랐고, 밤 8시 시간외는 1,252,000원이에요. 다만 간밤 미국 ADR이 <b>-6.85%</b> 빠졌고, 받쳐 주던 자사주 매입(계획의 85% 소진)이 12/15께 끝나요. <b>127만 원 이하 + 외국인 매수 전환</b>이 같이 보이면 분할로 봐요.</p>
+    <p class="math-note" style="margin:7px 3px 0">☁️ 하이닉스는 12/11 <b>1,165,000원</b>(-8.12%)까지 밀렸다가, 밤 8시 시간외에서 <b>1,194,000원</b>(-5.84%)으로 되올랐어요. 간밤 미국 ADR은 <b>+3.10%</b> 반등했지만, 받쳐 주던 자사주 2차 매입(20조 원)이 이르면 12/15 끝나요. <b>127만 원 이하 + 외국인 매수 전환</b>이 같이 보이면 월요일부터 반씩 봐요.</p>
 
     <div class="total">
       <div class="lbl">삼전 + LG 합쳐서 지금</div>
-      <div class="num minus" id="totalNum"><span id="totalSign">-</span><span id="totalVal">466.5</span><small>만 원</small></div>
-      <div class="goal-line" id="goalLine">본전까지 <b>466.5만 원</b> 남았어요</div>
+      <div class="num minus" id="totalNum"><span id="totalSign">-</span><span id="totalVal">511</span><small>만 원</small></div>
+      <div class="goal-line" id="goalLine">본전까지 <b>511만 원</b> 남았어요</div>
 
       <div class="ledger">
         <div><span>원금</span><b>1,648만</b></div>
-        <div><span>지금 평가액</span><b id="evalTotal">1,182만</b></div>
-        <div><span>손익</span><b class="down" id="pnlTotal">-466.5만</b></div>
+        <div><span>지금 평가액</span><b id="evalTotal">1,137만</b></div>
+        <div><span>손익</span><b class="down" id="pnlTotal">-511만</b></div>
       </div>
 
       <div class="gauge">
         <div class="track">
           <div class="zone-neg" id="gaugeNeg" style="width:75%"></div>
           <div class="zero" id="gaugeZero" style="left:75%"></div>
-          <div class="fill neg" id="gaugeFill" style="left:16.7%;width:58.3%"></div>
-          <div class="marker" id="gaugeMarker" style="left:16.7%"><span class="bub" id="gaugeLabel">-466.5만</span><span class="pin"></span></div>
+          <div class="fill neg" id="gaugeFill" style="left:11.1%;width:63.9%"></div>
+          <div class="marker" id="gaugeMarker" style="left:11.1%"><span class="bub" id="gaugeLabel">-511만</span><span class="pin"></span></div>
         </div>
         <div class="scale"><span>-600만</span><span class="z" id="gaugeZeroLb" style="left:75%">본전 0원</span><span>+200만 🎯</span></div>
       </div>
 
-      <p class="math-note" id="mathNote">매입가 1,648만 원(삼전 51주·LG 15주)으로 산 걸 12.10 종가로 계산하면 -466.5만 원이에요. 삼전 -141.4만, LG -325.1만이에요.</p>
-      <p class="math-note" id="afterNote">📌 12/10 20:00 시간외도 삼전 186,700원 · LG 153,100원으로 같아서 <b>-466.5만 원</b> (-28.30%)이에요</p>
+      <p class="math-note" id="mathNote">매입가 1,648만 원(삼전 51주·LG 15주)으로 산 걸 12.11 20:00 시간외로 계산하면 -511만 원이에요. 삼전 -178.1만, LG -332.9만이에요.</p>
+      <p class="math-note" id="afterNote">📌 12/11 정규장 종가(삼전 175,900원 · LG 145,700원)로는 <b>-532.7만 원</b> (-32.32%)까지 빠졌다가, 시간외에서 이만큼 되올랐어요</p>
     </div>
 
     <!-- 판단 근거 -->
     <section class="card ev">
       <div class="hd">
         <h3>구름이는 왜 이렇게 봤을까?</h3>
-        <span class="hint">12.10 마감 + 간밤 미국장으로 확인</span>
+        <span class="hint">12.11 마감 + 간밤 미국장으로 확인</span>
       </div>
 
       <div class="ev-row">
         <span class="ev-ic">🇺🇸</span>
-        <div class="ev-t"><b>미국 반도체</b><span>필라델피아 반도체 8,794.95 (-4.69%) · 엔비디아 125.57 (-5.46%) · 마이크론 709.77 (-3.97%) · 브로드컴 322.66 (+1.99%)</span></div>
-        <span class="ev-tag r">하루 만에 급락</span>
+        <div class="ev-t"><b>미국 반도체</b><span>필라델피아 반도체 9,167.84 (+4.24%, 30종목 전원 상승) · 엔비디아 127.53 (+1.56%) · 마이크론 756.75 (+6.62%) · 브로드컴 +8.72%</span></div>
+        <span class="ev-tag g">하루 만에 반등</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">💵</span>
-        <div class="ev-t"><b>미국 금리 · 환율</b><span>11월 CPI 예상 부합(전년비 +3.7%)이나 근원 서비스 물가 경직 · 1월 인상 확률 75.8~80% · 10년물 4.923% · 원/달러 역외 1,329~1,331원</span></div>
-        <span class="ev-tag r">긴축·강달러</span>
+        <div class="ev-t"><b>미국 금리 · 환율</b><span>10년물 4.895%(-3.4bp) · 2년물 4.763% · 1월 인상 확률 77~80% · 달러인덱스 105.6(21개월 최고) · 원/달러 야간 1,326.0원</span></div>
+        <span class="ev-tag y">금리 숨 고르기</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">🤝</span>
-        <div class="ev-t"><b>외국인 · 기관</b><span id="fxForeign">12.10 코스피 외국인 -4,568억(5일째) · 기관 +2,079억 · 개인 -6,914억 · 기타법인 +9,439억</span></div>
-        <span class="ev-tag r">닷새째 팔아요</span>
+        <div class="ev-t"><b>외국인 · 기관</b><span id="fxForeign">12.11 코스피 외국인 -2조 6,909억(6일째) · 기관 -5,391억 · 개인 +2조 3,548억 · 기타법인 +8,761억</span></div>
+        <span class="ev-tag r">엿새째 팔아요</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">🇰🇷</span>
-        <div class="ev-t"><b>반도체 재료</b><span>엔스케일 AI 데이터센터 공사 중단 · 하이닉스 ADR -6.85% · 외국인 하이닉스 -4,352억 / 삼성전자 +485억 순매수 전환</span></div>
-        <span class="ev-tag r">AI 자금난</span>
+        <div class="ev-t"><b>반도체 재료</b><span>유가 -5.8% 급락 · 하이닉스 ADR +3.10% · 외국인 하이닉스 -9,371억 / 삼성전자 -9,262억 · AI 데이터센터 업체는 여전히 약세</span></div>
+        <span class="ev-tag g">물가 부담 완화</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">📅</span>
-        <div class="ev-t"><b>오늘 일정</b><span>12:00 한은 국제금융·외환시장 동향 · 14:00 한은·대한상의 AI 세미나 · 15:00 BoK 이슈노트 · 내일 14:00 미국 셧다운 시한</span></div>
+        <div class="ev-t"><b>다음 주 일정</b><span>오늘·내일 국내 휴장 · 12/14(월) 09:00 개장 · 12/14 오라클 실적 · 12/15 미국 11월 PPI · 12/17 마이크론 실적</span></div>
         <span class="ev-tag y">변동성 주의</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">📈</span>
-        <div class="ev-t"><b>코스피</b><span id="fxKospi">5,351.09 (+1.71%) · 코스닥 733.78 (+1.26%)</span></div>
-        <span class="ev-tag g">어제는 올랐어요</span>
+        <div class="ev-t"><b>코스피</b><span id="fxKospi">5,064.32 (-5.36%) · 코스닥 707.88 (-3.53%) · 매도 사이드카 발동</span></div>
+        <span class="ev-tag r">검은 금요일</span>
       </div>
       <div class="ev-row">
         <span class="ev-ic">🌙</span>
-        <div class="ev-t"><b>위험 지표 · 원자재</b><span>VIX 25.99 · 달러인덱스 105.39 (+0.70%, 작년 4월 이후 최고) · 금 3,696.94 (-3.60%) · 브렌트 89.81달러</span></div>
-        <span class="ev-tag r">위험 커짐</span>
+        <div class="ev-t"><b>위험 지표 · 원자재</b><span>WTI 77.20달러 (-5.8%, 4개월 최저) · 브렌트 84.77달러 (-6.0%) · 달러인덱스 105.6 (21개월 최고) · 달러-엔 161.60엔</span></div>
+        <span class="ev-tag g">유가 급락</span>
       </div>
 
-      <div class="ev-foot">초록 1 · 노랑 2 · 빨강 4예요. 어제 국내는 올랐지만 간밤 미국이 3%대 급락했고, 1월 금리 인상 우려와 AI 데이터센터 자금난까지 겹쳤어요. 오늘은 <b>장 초반 저점을 확인하기 전엔 사지 않는 때</b>예요. 삼전 51주는 물타기 없이 보유하고, LG전자는 반등을 기다리며, 하이닉스는 외국인 매도가 멈추고 저점이 잡히는지부터 확인해요.</div>
+      <div class="ev-foot">초록 3 · 노랑 2 · 빨강 2예요. 간밤 미국 반도체가 +4.24% 반등하고 유가가 5.8% 빠져 물가 부담이 줄었어요. 그래도 어제 국내는 -5.36%로 무너졌고 외국인은 6일째 2조 6,909억을 팔았어요. <b>월요일 갭업이 와도 외국인 수급이 돌아서는지 확인 전엔 추격 매수는 안 돼요.</b> 삼전 51주는 물타기 없이 보유, LG전자는 반등 대기, 하이닉스는 자사주 매입이 끝나는 12/15 이후 수급을 보고 반씩 봐요.</div>
     </section>
 
     <section class="card calc">
@@ -640,14 +640,14 @@ svg[data-mood="goal"] .m-goal{display:inline}
       </div>
 
       <div class="srow">
-        <div class="t"><span>삼성전자</span><b id="sVal">186,700원</b></div>
-        <input type="range" id="sRange" min="150000" max="230000" step="100" value="186700" aria-label="삼성전자 가격 조절">
+        <div class="t"><span>삼성전자</span><b id="sVal">179,500원</b></div>
+        <input type="range" id="sRange" min="150000" max="230000" step="100" value="179500" aria-label="삼성전자 가격 조절">
         <div class="scale-row"><span id="sRangeMin">150,000</span><span id="sRangeMax">230,000</span></div>
       </div>
 
       <div class="srow">
-        <div class="t"><span>LG전자</span><b id="lVal">153,100원</b></div>
-        <input type="range" id="lRange" min="100000" max="260000" step="500" value="153100" aria-label="LG전자 가격 조절">
+        <div class="t"><span>LG전자</span><b id="lVal">147,900원</b></div>
+        <input type="range" id="lRange" min="100000" max="260000" step="500" value="147900" aria-label="LG전자 가격 조절">
         <div class="scale-row"><span id="lRangeMin">100,000</span><span id="lRangeMax">260,000</span></div>
       </div>
 
@@ -662,7 +662,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
       <div class="calc-out">
         <span class="l">이 가격이면</span>
-        <span class="v" id="calcPnl">-466.5만 원<small>0.0%</small></span>
+        <span class="v" id="calcPnl">-511만 원<small>0.0%</small></span>
       </div>
       <p class="foot">실제 돈은 오가지 않아요. 화면에서만 계산해 보는 거예요.</p>
     </section>
@@ -671,8 +671,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
   <!-- ================= 세계 신호등 ================= -->
   <section class="panel" id="panel-world" role="tabpanel" aria-labelledby="tab-world">
     <div class="wind">
-      <span class="ic">⛈️</span>
-      <span class="tx">간밤 미국은 <b>나스닥 -3.03%·SOX -4.69%</b>로 급락했어요. 근원 서비스 물가가 안 잡혀 <b>1월 금리 인상 우려</b>가 커졌고, 엔스케일 데이터센터 공사 중단·엔비디아 10-Q 리스크까지 겹쳤어요. 오늘은 <b>저점 확인 전엔 사지 않아요!</b></span>
+      <span class="ic">⛅</span>
+      <span class="tx">간밤 미국 반도체가 <b>SOX +4.24%</b>로 크게 반등했어요(30종목 전원 상승). 유가도 <b>-5.8%</b> 빠져 물가·금리 부담이 줄었어요. 다만 어제 국내는 <b>-5.36%</b>, 외국인은 <b>6일째 매도</b>예요. 월요일 수급 확인 전엔 <b>추격 매수는 안 돼요!</b></span>
     </div>
 
     <div class="sigs">
@@ -681,12 +681,12 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🇺🇸</div>
           <div>
             <h4>미국 AI 반도체 바람</h4>
-            <div class="sub">SOX -4.69% · 엔비디아 -5.46% · 마이크론 -3.97%</div>
+            <div class="sub">SOX +4.24% · 엔비디아 +1.56% · 마이크론 +6.62%</div>
           </div>
-          <span class="pill r">🔴 하루 만에 급락</span>
+          <span class="pill g">🟢 하루 만에 반등</span>
         </div>
-        <p class="body">12/10(현지) 미국은 <span class="num">나스닥 23,334.34 (-3.03%)</span>, S&amp;P500 7,046.57 (-2.91%), 다우 49,148.59 (-3.13%)로 급락했어요. 11개 업종이 전부, 다우 30개 종목이 전부 내렸고 11/5 이후 가장 큰 낙폭이에요. <span class="num">필라델피아 반도체지수 8,794.95 (-4.69%)</span>, 엔비디아 <span class="num">125.57 (-5.46%)</span>, 마이크론 <span class="num">709.77 (-3.97%)</span>, AMD -5.70%였고 브로드컴만 322.66 (+1.99%)로 올랐어요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 하루 전 반등(+3.29%)을 그대로 되돌린 거예요. 어제 국내가 오른 건 미국장이 열리기 전 일이라, 오늘 우리 시장은 이 급락을 뒤늦게 반영할 수 있어요. 그래서 아침엔 추격 매수 금지예요.</div>
+        <p class="body">12/11(현지) 미국은 <span class="num">나스닥 23,587.96 (+1.09%)</span>, S&amp;P500 7,066.17 (+0.28%), 다우 48,993.88 (-0.31%)로 엇갈렸는데, 반도체만 크게 올랐어요. <span class="num">필라델피아 반도체지수 9,167.84 (+4.24%)</span>로 30개 구성종목이 전부 상승했고, 엔비디아 <span class="num">127.53 (+1.56%)</span>, 마이크론 <span class="num">756.75 (+6.62%)</span>, 브로드컴 +8.72%, AMD +3.15%, ASML +5.30%예요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 전날 급락(-4.69%)을 하루 만에 되돌린 거예요. 미국 반도체가 살아나면 우리 삼전·하이닉스도 월요일에 갭업으로 출발할 수 있어요. 다만 한 주 동안은 3대 지수가 모두 내렸으니, 하루 반등만 보고 추격하지는 않아요.</div>
       </article>
 
       <article class="sig">
@@ -694,12 +694,12 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">💵</div>
           <div>
             <h4>물가 · 금리</h4>
-            <div class="sub">11월 CPI 예상 부합(전년비 +3.7%) · 1월 인상 확률 75.8~80%</div>
+            <div class="sub">10년물 4.895% · 1월 인상 확률 77~80% · 유가 -5.8%</div>
           </div>
-          <span class="pill r">🔴 긴축 경계</span>
+          <span class="pill y">🟡 부담은 줄었어요</span>
         </div>
-        <p class="body">미국 11월 CPI는 <span class="num">전월비 -0.1% · 전년비 +3.7%</span>로 예상을 맞췄어요. 그런데 집세(+0.4%)·가정내 식품(+0.6%)·항공료(전년비 +29.7%)가 끈적해서, 시장은 <span class="num">1월 26~27일 FOMC 인상 확률 75.8~80%</span>로 보고 있어요. 10년물은 <span class="num">4.923%</span>, 달러인덱스는 <span class="num">105.39 (+0.70%)</span>로 작년 4월 이후 최고, 원/달러 역외는 <span class="num">1,329~1,331원</span>이에요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 물가 숫자는 예상대로였는데, 잘 안 내려가는 항목(집세·서비스) 때문에 "1월에 또 올린다"는 쪽에 돈이 몰렸어요. 금리와 달러가 같이 오르면 우리 증시엔 부담이에요. 그래서 빨간불이에요.</div>
+        <p class="body">미국 10년물 금리는 <span class="num">4.895%</span>로 3.4bp 내렸고 2년물은 4.763%예요. 유가가 <span class="num">WTI 77.20달러 (-5.8%)</span>로 4개월 최저까지 빠지면서 물가 부담이 줄었어요. 다만 1월 26~27일 FOMC 인상 확률은 <span class="num">77~80%</span>로 여전히 높고, 달러인덱스는 <span class="num">105.6</span>으로 21개월 최고, 원/달러는 주간 종가 1,327.7원에서 야간 <span class="num">1,326.0원</span>으로 내려왔어요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 기름값이 크게 빠지면 물가가 내려가고, 그러면 금리 인상 압력도 줄어요. 그래서 어제보다는 부담이 덜해졌어요. 다만 1월에 금리를 올릴 가능성은 아직 80% 가까이 남아 있어서 노란불이에요.</div>
       </article>
 
       <article class="sig">
@@ -707,12 +707,12 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🤝</div>
           <div>
             <h4>외국인 수급 엔진</h4>
-            <div class="sub">외국인 -4,568억(5일째) · 기관 +2,079억 · 개인 -6,914억</div>
+            <div class="sub">외국인 -2조 6,909억(6일째) · 기관 -5,391억 · 개인 +2조 3,548억</div>
           </div>
-          <span class="pill r">🔴 닷새째 팔아요</span>
+          <span class="pill r">🔴 엿새째 팔아요</span>
         </div>
-        <p class="body">12.10 하루에 외국인은 코스피에서 <span class="num">-4,568억 원</span>어치를 닷새째 순매도했어요(KRX·연합 기준). 개인도 <span class="num">-6,914억 원</span>을 팔았고, 기관이 <span class="num">+2,079억 원</span>, 기타법인(SK하이닉스 자사주)이 <span class="num">+9,439억 원</span>을 사면서 지수를 받쳤어요. 코스피는 <span class="num">5,351.09 (+1.71%)</span>, 코스닥은 <span class="num">733.78 (+1.26%)</span>로 올랐어요. 종목별로는 삼성전자 +485억(5일 만의 매수 전환), LG전자 +897억, SK하이닉스 -4,352억이에요.</p>
-        <div class="easy"><b>쉽게 말하면</b> 어제는 기관과 회사(자사주)가 지수를 받아 올렸어요. 다만 큰손은 아직 팔고 있고, 하이닉스는 외국인이 4,352억이나 팔았어요. 자사주 매입도 12/15께 끝나니, 외국인이 돌아서는지 확인하기 전엔 하이닉스 재매수는 미뤄요.</div>
+        <p class="body">12.11 하루에 외국인은 코스피에서 <span class="num">-2조 6,909억 원</span>어치를 엿새째 순매도했어요(KRX·연합 기준). 기관도 <span class="num">-5,391억 원</span>을 팔았고, 개인이 <span class="num">+2조 3,548억 원</span>, 기타법인(SK하이닉스 자사주)이 <span class="num">+8,761억 원</span>을 사며 낙폭을 막았어요. 코스피는 <span class="num">5,064.32 (-5.36%)</span>, 코스닥은 <span class="num">707.88 (-3.53%)</span>로 무너졌고 09:07 매도 사이드카가 발동됐어요. 종목별로는 SK하이닉스 -9,371억, 삼성전자 -9,262억이에요.</p>
+        <div class="easy"><b>쉽게 말하면</b> 큰손이 6일 내리 팔고 있어요. 6거래일 동안 외국인이 판 6조 7,892억 중 절반이 넘는 3조 7,271억이 하이닉스예요. 월요일 외국인이 사는 쪽으로 돌아서는지가 이번 주의 핵심이에요.</div>
       </article>
 
       <article class="sig" style="border-color: rgba(227,155,176,.45); background: linear-gradient(180deg,#fffdf9,#fff7fa);">
@@ -720,18 +720,18 @@ svg[data-mood="goal"] .m-goal{display:inline}
           <div class="ico">🗞️</div>
           <div>
             <h4>오늘 새로 나온 소식</h4>
-            <div class="sub">엔스케일 공사 중단 · 엔비디아 10-Q · 하이닉스 자사주 12/15 종료 임박</div>
+            <div class="sub">반도체 반등 · 유가 급락 · 외국인 6일째 매도 · 하이닉스 자사주 12/15 종료 임박</div>
           </div>
-          <span class="pill y">🟡 불안한 재료</span>
+          <span class="pill y">🟡 재료는 섞여요</span>
         </div>
         <p class="body">
-          ① <b>엔스케일(Nscale)이 웨스트버지니아 AI 데이터센터 공사를 중단</b>했어요. 전력·골조 105억 달러, GPU·서버 최대 220억 달러 조달이 지연되고 엔비디아 신용보증 협상도 교착이에요. 앤트로픽 450억 달러 계약의 핵심이라 AI 투자 자금난 공포로 번졌어요.<br>
-          ② <b>엔비디아 10-Q가 또 늦어졌어요.</b> 위험요인에 "젠슨 황 CEO 상실"까지 넣었고, 대만 고객 수출통제 관련 "상당한 규모 벌금 가능성"도 공시했어요. 같은 날 젠슨 황은 미 하원 정보위 비공개 청문회에 나왔어요.<br>
-          ③ <b>SK하이닉스 자사주 매입이 12/15께 끝나요.</b> 계획 1,492만주 중 85%(1,265만주)를 이미 샀고 잔여 227만주예요. 하루 8,000억 원대 매수 수요가 사라지는 셈이에요.<br>
-          ④ <b>트럼프 전 대통령</b>은 "연준이 증시를 1,500포인트, 2조3천억 달러 떨어뜨렸다"고 했어요(트루스소셜).<br>
-          ⑤ <b>오늘 일정</b>: 12:00 한은 국제금융·외환시장 동향 · 14:00 한은·대한상의 AI 세미나 · 15:00 BoK 이슈노트 · 내일 14:00 미국 정부 셧다운 시한이에요.
+          ① <b>간밤 미국 반도체가 크게 반등</b>했어요. SOX +4.24%로 30개 구성종목이 전부 올랐고, 브로드컴이 실적·가이던스 호조로 +8.72%, 마이크론 +6.62%, 엔비디아 +1.56%예요.<br>
+          ② <b>국제유가가 4개월 최저로 급락</b>했어요. WTI 77.20달러(-5.8%), 브렌트 84.77달러(-6.0%)로, 미 하원의 이란 군사작전 제한 결의안 통과와 중동 긴장 완화 기대가 배경이에요.<br>
+          ③ <b>AI 자금조달 우려는 남아 있어요.</b> 반등에도 코어위브 -7.24%, 네비우스 -6.58%로 AI 데이터센터 업체들은 약했어요(엔스케일 공사 중단 여파).<br>
+          ④ <b>SK하이닉스 자사주 2차 매입(20조 원)이 이르면 12/15 끝나요.</b> 1차가 끝난 다음 날(10/22) 주가가 -5.49%였던 전례가 있어 수급 공백을 조심해야 해요.<br>
+          ⑤ <b>다음 주 일정</b>: 12/14(월) 09:00 국내 개장 · 12/14 오라클 실적·G20 계기 미·중 정상회담 · 12/15 미국 11월 PPI · 12/17 마이크론 실적이에요.
         </p>
-        <div class="easy"><b>쉽게 말하면</b> AI 데이터센터 돈줄이 막힐 수 있다는 이야기(엔스케일)와 엔비디아 리스크가 반도체를 흔들었어요. 하이닉스를 받쳐 주던 자사주 매입도 곧 끝나요. 오늘은 사기보다 지켜보는 날이에요.</div>
+        <div class="easy"><b>쉽게 말하면</b> 반도체에 좋은 소식(미국 반등·유가 급락)과 무서운 소식(외국인 6일째 매도·AI 자금난)이 같이 있어요. 월요일 아침에 좋게 출발해도 외국인이 파는지 사는지를 먼저 봐요.</div>
       </article>
 
       <article class="sig" style="border-color: #c6e4fa; background: linear-gradient(180deg, #ffffff, #f0f8ff);">
@@ -752,7 +752,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
         <div class="easy"><b>한 줄 요약</b> 세정님은 가장 크고 안전한 <b>코스피 대장주</b>를 갖고 계셔서, 코스피 시장 전체를 끌고 가는 중심에 계신 거예요!</div>
       </article>
     </div>
-    <p class="foot">이 신호등과 소식은 12월 10일 국내 마감(밤 8시 시간외까지)과 12월 10일(현지) 미국장·오늘 아침 소식으로 확인한 내용이에요. 뉴스는 하루에도 바뀌니, 큰 변화가 있으면 바다가 알려줄게요.</p>
+    <p class="foot">이 신호등과 소식은 12월 11일 국내 마감(밤 8시 시간외까지)과 12월 11일(현지) 미국장·오늘 아침 소식으로 확인한 내용이에요. 뉴스는 하루에도 바뀌니, 큰 변화가 있으면 바다가 알려줄게요.</p>
   </section>
 
   <!-- ================= 팔 때 기준 ================= -->
@@ -764,7 +764,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div>
         <div class="when">1번 · 삼성전자가 본전(214,426원)에 닿았을 때</div>
         <div class="do">그때 익절·교체를 상의!</div>
-        <div class="why">본전까지 <b>141.4만 원</b> 남았어요. 여기 닿으면 욕심내지 말고 한 번 쉬어가는 게 좋아요.</div>
+        <div class="why">본전까지 <b>178.1만 원</b> 남았어요. 여기 닿으면 욕심내지 말고 한 번 쉬어가는 게 좋아요.</div>
       </div>
     </div>
 
@@ -773,7 +773,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div>
         <div class="when">2번 · 마이너스일 때는 팔지 않아요</div>
         <div class="do">세정님 규칙, 그대로!</div>
-        <div class="why">삼전 -12.93%, LG -58.60%예요. 지금 파는 건 손실을 확정하는 거라, <b>반등을 기다려요.</b></div>
+        <div class="why">삼전 -16.29%, LG -60.01%예요. 지금 파는 건 손실을 확정하는 거라, <b>반등을 기다려요.</b></div>
       </div>
     </div>
 
@@ -782,7 +782,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div>
         <div class="when">3번 · 외국인이 다시 사는 쪽으로 돌아설 때</div>
         <div class="do">하이닉스 재매수 검토!</div>
-        <div class="why">지금 1,253,000원(시간외 1,252,000원)이라 127만 원 아래예요. 다만 간밤 ADR이 -6.85% 빠졌고 외국인은 4,352억을 팔았어요. 저점 확인과 외국인 순매수 전환이 <b>같이</b> 보이면 반씩 나눠 사는 걸로 해요.</div>
+        <div class="why">지금 1,194,000원이라 127만 원 아래예요. 간밤 ADR은 +3.10% 반등했지만 외국인은 12/11에 9,371억을 팔았어요. 자사주 매입이 끝나는 12/15 이후, 외국인 순매수 전환이 <b>같이</b> 확인되면 반씩 나눠 사는 걸로 해요.</div>
       </div>
     </div>
 
@@ -802,9 +802,9 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div class="ans" id="ans1" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          간밤 미국이 나스닥 -3.03%·반도체 -4.69%로 급락했어요(엔비디아 -5.46%, 하이닉스 ADR -6.85%). 물가 때문에 1월 금리 인상 우려가 커진 데다 AI 데이터센터 공사 중단까지 겹쳤어요.<br><br>
-          <b>오늘 09:00 국내장이 크게 출렁일 수 있어요.</b> 장 초반에 더 빠지면 그때 외국인이 파는지 사는지를 먼저 봐요. 마이너스에서 파는 건 세정님 규칙에 없으니, 떨어져도 팔지 않아요.<br><br>
-          <b>구름이는 이렇게 봐요: 오늘은 사지 말고 대기, 9시 수급부터 보고, 급한 일이 생기면 바다가 전화로 알려줄게요!</b>
+          간밤 미국 반도체는 SOX +4.24%로 크게 반등했어요(마이크론 +6.62%, 브로드컴 +8.72%). 유가도 -5.8% 빠져서 물가·금리 부담이 조금 줄었어요.<br><br>
+          <b>오늘과 내일은 국내 휴장이라, 다음은 12/14(월) 09:00이에요.</b> 갭업으로 출발해도 외국인이 파는지 사는지부터 봐요. 마이너스에서 파는 건 세정님 규칙에 없으니, 떨어져도 팔지 않아요.<br><br>
+          <b>구름이는 이렇게 봐요: 월요일도 사지 말고 대기, 9시 수급부터 보고, 급한 일이 생기면 바다가 전화로 알려줄게요!</b>
         </div>
       </div>
 
@@ -814,8 +814,8 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div class="ans" id="ans2" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          133.5만 원에 파신 건 잘한 거예요. 12/10에는 1,253,000원(+1.95%)으로 올랐지만 여전히 <b>127만 원 아래</b>예요. 다만 간밤 미국 ADR이 <b>-6.85%</b> 빠져서 오늘 아침은 아래로 출발할 수 있어요.<br><br>
-          다시 살 때는 세 가지가 같이 보여야 해요. <b>① 127만 원 이하</b>, <b>② 외국인이 사는 쪽으로 돌아섰을 때</b>(어제는 4,352억 순매도), <b>③ 오늘 저점이 확인됐을 때</b>예요. 받쳐 주던 자사주 매입도 12/15께 끝나니 서두르지 않아요. 반씩 나눠 사는 게 안전해요.<br><br>
+          133.5만 원에 파신 건 잘한 거예요. 12/11에는 1,165,000원(-8.12%)까지 밀렸다가 시간외에서 1,194,000원으로 되올랐어요. 여전히 <b>127만 원 아래</b>이고, 간밤 미국 ADR은 <b>+3.10%</b> 반등했어요.<br><br>
+          다시 살 때는 세 가지가 같이 보여야 해요. <b>① 127만 원 이하</b>, <b>② 외국인이 사는 쪽으로 돌아섰을 때</b>(12/11에도 9,371억 순매도), <b>③ 자사주 매입이 끝난 12/15 이후 저점이 확인됐을 때</b>예요. 1차 매입이 끝난 다음 날(10/22) -5.49% 빠진 전례가 있으니 서두르지 않아요. 반씩 나눠 사는 게 안전해요.<br><br>
           <b>먼저 산 뒤에 더 빠지면 마음이 급해지니, 한 번에 다 사지 않아요.</b>
         </div>
       </div>
@@ -826,7 +826,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
       <div class="ans" id="ans3" hidden>
         <div class="bubble">
           <div class="who">☁️ 구름이</div>
-          LG전자는 평단 369,833원인데 지금 153,100원이라 <b>-58.60%</b>예요. 어제 +2.75% 올랐고 외국인도 897억 순매수했어요. 다만 반등이 오래 걸릴 수 있어요.<br><br>
+          LG전자는 평단 369,833원인데 지금 147,900원(시간외)이라 <b>-60.01%</b>예요. 12/11 정규장에서 -6.00% 빠졌어요. 반등이 오래 걸릴 수 있어요.<br><br>
           ISA 계좌라 세금에서 조금 유리하니, 급하게 정리하기보다 <b>19만 원 위로 반등할 때</b> 정리 시점을 같이 보는 게 좋아요. 지금 손절은 세정님 규칙에도 없어요.<br><br>
           <b>“LG는 반등 기다리기, 삼전은 본전 기다리기” — 구름이는 이렇게 봐요!</b>
         </div>
@@ -837,9 +837,9 @@ svg[data-mood="goal"] .m-goal{display:inline}
   </section>
 
   <p class="foot">
-    <b>2026년 12월 11일(금) 아침 업데이트 · 12/11(금) 아침 정세 반영</b> · 12.10 종가·시간외와 간밤 미국장 소식 기준 · 만져본 가격은 저장하지 않아요<br>
+    <b>2026년 12월 12일(토) 아침 업데이트 · 12/12(토) 정세 반영</b> · 12.11 종가·시간외와 간밤 미국장 소식 기준 · 만져본 가격은 저장하지 않아요<br>
     이 화면은 같이 보려고 만든 참고용이에요. 진짜 매매는 꼭 세정님이 직접 결정해요 <span class="heart">🤍</span>
-    <span class="src">출처: 한국거래소·네이버금융(삼전 186,700 / LG 153,100 / 닉스 1,253,000 / 코스피 5,351.09 / 코스닥 733.78) · 12/10 20:00 시간외(삼전 186,700 / LG 153,100 / 닉스 1,252,000) · 외국인 -4,568억·기관 +2,079억·개인 -6,914억(KRX) · 미국 지수·SOX는 12/10(현지) 미국장 종가(나스닥 23,334.34 -3.03% / S&amp;P500 7,046.57 -2.91% / 다우 49,148.59 -3.13% / SOX 8,794.95 -4.69%) · 엔비디아 125.57(-5.46%)·마이크론 709.77(-3.97%)·브로드컴 322.66(+1.99%) · 미국 11월 CPI 전년비 +3.7%·1월 인상 확률 75.8~80% · 10년물 4.923% · 달러인덱스 105.39 · 원/달러 역외 1,329~1,331원 · SK하이닉스 ADR -6.85% · SK하이닉스 자사주 12/15께 종료 전망 · 엔스케일 AI 데이터센터 공사 중단</span>
+    <span class="src">출처: 한국거래소·네이버금융(삼전 175,900 / LG 145,700 / 닉스 1,165,000 / 코스피 5,064.32 / 코스닥 707.88) · 12/11 20:00 시간외(삼전 179,500 / LG 147,900 / 닉스 1,194,000) · 외국인 -2조 6,909억·기관 -5,391억·개인 +2조 3,548억(KRX) · 미국 지수·SOX는 12/11(현지) 미국장 종가(나스닥 23,587.96 +1.09% / S&amp;P500 7,066.17 +0.28% / 다우 48,993.88 -0.31% / SOX 9,167.84 +4.24%) · 엔비디아 127.53(+1.56%)·마이크론 756.75(+6.62%)·브로드컴 +8.72%·AMD +3.15% · WTI 77.20달러(-5.8%)·브렌트 84.77달러(-6.0%) · 미 10년물 4.895% · 달러인덱스 105.6 · 원/달러 야간 1,326.0원 · SK하이닉스 ADR +3.10% · SK하이닉스 자사주 2차 매입 12/15께 종료 전망</span>
   </p>
 </main>
 
@@ -851,7 +851,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
 
   /* ---------- 기준값 ----------
      window.initialData = /api/load 결과가 있으면 그 값을 쓰고, 없으면 아래 기본값
-     (2026-12-10 정규장 종가 · 삼성전자 51주 · LG전자 15주(ISA) · SK하이닉스 0주) */
+     (2026-12-11 20:00 시간외 최종 · 삼성전자 51주 · LG전자 15주(ISA) · SK하이닉스 0주) */
   var BOOT = (window.initialData && typeof window.initialData === 'object') ? window.initialData : {};
   var FB = (BOOT.fallback && typeof BOOT.fallback === 'object') ? BOOT.fallback : {};
 
@@ -868,9 +868,9 @@ svg[data-mood="goal"] .m-goal{display:inline}
   var PRINCIPAL = num(BOOT.principal, COST_S + COST_L);        // 원금 1,648만 원
   var GOAL = num(BOOT.goal, 2000000);                          // 목표 +200만 원
 
-  var FB_S = num(FB.samsung, 186700);      // 12.10 정규장 종가
-  var FB_L = num(FB.lg, 153100);
-  var FB_H = num(FB.hynix, 1253000);       // 0주 — 재매수 감시용
+  var FB_S = num(FB.samsung, 179500);      // 12.11 20:00 시간외 최종
+  var FB_L = num(FB.lg, 147900);
+  var FB_H = num(FB.hynix, 1194000);       // 0주 — 재매수 감시용
 
   var LIVE = { s: FB_S, l: FB_L, h: FB_H };
   var MIN = -6000000, MAX = GOAL;
@@ -953,20 +953,20 @@ svg[data-mood="goal"] .m-goal{display:inline}
     return {
       key: 'wait', tone: 'amber', mood: 'partly', wx: '⏸️', wxText: '대기',
       title: '지금 안 돼, 대기해!',
-      summary: '간밤 미국은 나스닥 -3.03%·반도체 -4.69%로 하루 만에 크게 빠졌어요. 근원 서비스 물가가 안 잡혀 1월 금리 인상 우려가 커졌고, 엔스케일 AI 데이터센터 공사 중단에 엔비디아 10-Q 리스크까지 겹쳤어요. 오늘 장 초반 저점을 확인하기 전엔 사지 말고 대기해요! 삼전 51주는 물타기 없이 보유, LG전자 15주는 반등 대기, 하이닉스는 외국인 매도가 멈추고 저점이 확인되면 반씩 봐요.'
+      summary: '간밤 미국 반도체가 SOX +4.24%로 크게 반등하고(30종목 전원 상승) 유가도 -5.8% 빠져서, 월요일 갭업 출발이 기대돼요. 그런데 어제 국내는 코스피 -5.36%로 무너졌고 외국인은 6거래일째 2조 6,909억을 팔았어요. 12/14 오라클 실적·하이닉스 자사주 매입 종료(12/15)도 있어서, 월요일 외국인 수급이 돌아서는지 확인 전엔 추격 매수는 안 돼요, 대기해요! 삼전 51주는 물타기 없이 보유, LG전자 15주는 반등 대기, 하이닉스는 수급 확인 뒤 반씩 봐요.'
     };
   }
 
   /* ---------- 팁 ---------- */
   var TIPS = [
-    '오늘 09:00 국내장이 열려요. 간밤 미국 급락 여파로 9시 수급부터 봐요 ☕',
+    '오늘·내일은 국내 휴장이에요. 다음 개장은 12/14(월) 09:00이에요 ☕',
     '마이너스에서는 팔지 않는다 — 세정님 규칙, 오늘도 그대로예요.',
     '하이닉스는 이미 +233만 원을 챙겼어요. 그건 없어지지 않아요 🐾',
-    '오늘은 12:00 한은 동향·14:00 한은 세미나가 있어요.',
+    '간밤 미국 반도체가 +4.24% 반등했어요. 월요일 갭업이 기대돼요.',
     'LG전자는 반등을 기다리는 중이에요. 조급해하지 않아도 돼요.',
     '뉴스가 무서워도 하루 등락은 원래 출렁여요. 크게 보면 작은 파도예요.',
-    '하이닉스 자사주 매입이 12/15께 끝나요. 그 뒤 수급을 같이 봐요.',
-    '돈은 세정님 편이에요. 급하게 서두르지만 않으면 돼요.'
+    '외국인이 6일째 팔고 있어요. 월요일 수급 전환이 이번 주 핵심이에요.',
+    '하이닉스 자사주 매입이 12/15께 끝나요. 그 뒤 수급을 같이 봐요.'
   ];
 
   /* ---------- 그리기 ---------- */
@@ -1084,7 +1084,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
     }, 150);
   });
 
-  /* ---------- 최신 시세 (네이버 → 프록시 → 실패 시 종가 유지) ---------- */
+  /* ---------- 최신 시세 (네이버 → 프록시 → 실패 시 12.11 시간외 종가 유지) ---------- */
   var QUOTE = 'https://polling.finance.naver.com/api/realtime/domestic/stock/';
   var PROXIES = [
     function (u) { return u; },
@@ -1151,7 +1151,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
     el.dataStamp.textContent = '실시간 ' + state.liveAt + ' 시세';
     el.hdrSub.textContent = '삼성전자 · LG전자 · ' + state.liveAt + ' 시세';
     var an = $('asofNote');
-    if (an) an.textContent = state.liveAt + ' 시세를 반영했어요 · 12/11(금) 장중 시세';
+    if (an) an.textContent = state.liveAt + ' 시세를 반영했어요 · 12/14(월) 장중 시세';
   }
   var liveBtn = $('liveBtn');
   liveBtn.addEventListener('click', function () {
@@ -1164,7 +1164,7 @@ svg[data-mood="goal"] .m-goal{display:inline}
                  rs[0].pct, rs[1].pct, rs[2].pct);
       toast('최신 시세로 다시 계산했어요 · 삼전 ' + nf(state.s) + ' / LG ' + nf(state.l), 3200);
     }).catch(function () {
-      toast('지금은 실시간 연결이 안 돼서 12월 10일 종가로 보여드려요', 3200);
+      toast('지금은 실시간 연결이 안 돼서 12월 11일 시간외 종가로 보여드려요', 3200);
     }).then(function () {
       liveBtn.disabled = false;
       liveBtn.textContent = label;
