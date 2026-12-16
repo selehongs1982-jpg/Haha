@@ -101,7 +101,15 @@
     box-shadow:0 6px 14px rgba(47,127,240,.28);
   }
   .brand h1{font-size:16px;margin:0;letter-spacing:-.3px;font-weight:800;}
-  .brand .sub{margin:1px 0 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  @media (max-width:430px){ .brand h1{font-size:15px;} }
+  @media (max-width:380px){
+    .brand{gap:8px;}
+    .brand-badge{width:34px;height:34px;flex:0 0 34px;border-radius:11px;font-size:16px;}
+    .brand h1{font-size:14.5px;}
+    .topbar-actions{gap:5px;}
+  }
+  .brand .sub{margin:1px 0 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;}
+  .brand .sub #modeLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block;}
   .dot.off{background:var(--amber);}
   .dot.saving{background:var(--amber);animation:dotsave 1s ease-in-out infinite;}
@@ -110,7 +118,7 @@
   .topbar-actions{margin-left:auto;display:flex;gap:6px;}
   .icon-btn{
     border:1px solid var(--border);background:var(--surface);border-radius:12px;
-    padding:8px 10px;font-size:14px;box-shadow:var(--shadow);line-height:1;
+    padding:8px 8px;font-size:14px;box-shadow:var(--shadow);line-height:1;
   }
   .icon-btn:active{transform:scale(.96);}
   .icon-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -121,7 +129,10 @@
     box-shadow:var(--shadow);
   }
   .me-chip b{color:var(--text);font-weight:700;}
-  #btnMe{white-space:nowrap;max-width:104px;overflow:hidden;text-overflow:ellipsis;}
+  #btnMe{white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;}
+  .team-btn{white-space:nowrap;font-size:12px;font-weight:800;padding:8px 6px;letter-spacing:-.2px;min-width:30px;}
+  .team-btn.empty{padding:8px 4px;font-size:11.5px;min-width:26px;}
+  .team-btn.has-team{font-weight:900;}
 
   /* ── 배너 ── */
   .banner{
@@ -207,6 +218,17 @@
   .btn:disabled{opacity:.5;cursor:default;}
   .count{font-size:12px;color:var(--muted);font-weight:700;}
 
+  /* 카드 관리 액션 줄 — 접히지 않고 항상 보임 */
+  .card-actions{
+    display:flex;align-items:center;gap:4px;flex-wrap:wrap;row-gap:5px;
+    margin-top:10px;padding:5px 6px;border:1px dashed var(--border-strong);
+    border-radius:12px;background:var(--surface-2);
+  }
+  .card-actions .btn.sm{padding:4px 6px;font-size:11.5px;border-radius:8px;}
+  .card-actions .act-lbl{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.2px;margin-right:1px;}
+  .card-actions .btn.ghost{color:var(--text);opacity:.82;}
+  .card-actions .btn.ghost:active{opacity:1;}
+  @media (prefers-color-scheme: dark){ .card-actions .btn.ghost{color:var(--text);} }
   .ack-panel{margin-top:11px;border-top:1px dashed var(--border);padding-top:10px;display:none;}
   .ack-panel.open{display:block;}
   .ack-row{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px;font-size:12px;}
@@ -488,8 +510,11 @@
   .duty-who{display:flex;gap:5px;flex-wrap:wrap;line-height:1.55;}
   .duty-who .nm{
     background:var(--surface);border:1px solid var(--border);border-radius:999px;
-    padding:2px 9px;font-size:12.5px;font-weight:700;
+    padding:2px 9px;font-size:12.5px;font-weight:700;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
   }
+  .duty-who .nm:active{transform:scale(.97);}
+  .duty-who .nm .team-add{font-size:9.5px;font-weight:800;color:var(--muted);margin-left:3px;opacity:.9;}
   .duty-who .nm.me{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
   .duty-who .nm.ok{border-color:var(--mint);background:var(--mint-soft);color:#0f6b4f;}
   .duty-who .nm.wait{border-color:#F1E0B4;}
@@ -560,6 +585,26 @@
     padding:4px 7px;font-size:12px;font-weight:700;color:var(--text);
   }
   .team-opt{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);font-weight:700;}
+  /* 팀 고르기 모달 — 큰 칩 6개 */
+  .team-pick-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;}
+  .team-pick-chips button{
+    border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);
+    border-radius:14px;padding:14px 6px;font-size:13.5px;font-weight:800;line-height:1.15;
+  }
+  .team-pick-chips button.on{box-shadow:inset 0 0 0 2px var(--text);}
+  .team-pick-chips button:active{transform:scale(.97);}
+  .team-pick-chips button.tb-a{background:#ffe0ea;color:#be185d;border-color:#ffc3d7;}
+  .team-pick-chips button.tb-b{background:#dff3fd;color:#0369a1;border-color:#bae6fd;}
+  .team-pick-chips button.tb-c{background:#d9f7ec;color:#047857;border-color:#a7f3d0;}
+  .team-pick-chips button.tb-d{background:#fdf3c4;color:#a16207;border-color:#fde68a;}
+  .team-pick-chips button.tb-e{background:#ece4fd;color:#6d28d9;border-color:#ddd6fe;}
+  @media screen and (prefers-color-scheme: dark){
+    .team-pick-chips button.tb-a{background:#3e1a22;color:#fda4af;border-color:#5d2b36;}
+    .team-pick-chips button.tb-b{background:#132c3a;color:#7dd3fc;border-color:#1e4a5c;}
+    .team-pick-chips button.tb-c{background:#102f27;color:#6ee7b7;border-color:#1b4a3c;}
+    .team-pick-chips button.tb-d{background:#3d2f0e;color:#fcd34d;border-color:#5a4a12;}
+    .team-pick-chips button.tb-e{background:#241d3d;color:#c4b5fd;border-color:#3b2f63;}
+  }
 
   /* ── 🖨️ 한 장 출력 · 📦 보관함 바 ── */
   .quickbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 2px 10px;}
@@ -656,6 +701,7 @@
     </div>
     <div class="topbar-actions">
       <button class="icon-btn" id="btnMe" title="내 이름">🙋</button>
+      <button class="icon-btn team-btn" id="btnMyTeam" title="내 팀 정하기">🏷️ 팀</button>
       <button class="icon-btn" id="btnRefresh" title="새로고침">🔄</button>
       <button class="icon-btn" id="btnAdmin" title="관리자 모드">🔒</button>
     </div>
@@ -825,7 +871,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "1.9";
+const APP_VERSION = "1.9.1";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -947,6 +993,43 @@ async function teamWrite(name, team){
   const msg = t ? (nm + ' 님 팀 ' + t + '로 정했어요') : (nm + ' 님 팀을 지웠어요');
   if (rec) return write('updateNotice', {id:rec.id, type:'head', title:TEAM_TAG, body:body, pinned:false}, msg);
   return write('addNotice', {type:'head', title:TEAM_TAG, body:body, pinned:false}, msg);
+}
+
+/* 🏷️ 팀 고르기 모달 — 누구나 자기 팀·동료 팀을 한 번에 바꿉니다 */
+function openTeamPicker(name){
+  const nm = String(name === undefined || name === null ? '' : name).trim();
+  if (!nm){
+    toast('내 이름을 먼저 골라 주세요', 'err');
+    ensureMe(true);
+    return;
+  }
+  let cur = teamOf(nm);
+  const chips = el('div', {class:'team-pick-chips'});
+  const paint = () => {
+    chips.textContent = '';
+    [['', '팀 없음']].concat(TEAMS.map(t => [t, '팀 ' + t])).forEach(pair => {
+      const v = pair[0];
+      chips.append(el('button', {type:'button',
+        class:'team-pick-btn' + (v ? ' tb-' + v.toLowerCase() : '') + (cur === v ? ' on' : ''),
+        'data-team':v, 'aria-pressed': cur === v ? 'true' : 'false', text:pair[1],
+        onclick: async () => {
+          if (v === cur){ closeModal(); return; }
+          cur = v;
+          paint();
+          const ok = await teamWrite(nm, v);
+          if (ok) closeModal();
+        }}));
+    });
+  };
+  paint();
+  openModal({
+    title:'🏷️ 팀 정하기 — ' + teamText(nm),
+    body: el('div', {},
+      el('p', {class:'help', style:{marginTop:0}, text:'누르면 바로 저장돼요. 팀은 보드 전체에서 이름 앞 색 배지로 보입니다.'}),
+      chips
+    ),
+    actions:[{label:'닫기'}]
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2107,8 +2190,22 @@ function updateChrome(){
   }
   $('#btnAdmin').classList.toggle('active', state.admin);
   $('#btnAdmin').textContent = state.admin ? '🔓' : '🔒';
-  $('#btnMe').textContent = state.me ? ('🙋 ' + teamText(state.me)) : '🙋';
+  /* 이름 버튼은 이름만 — 팀은 바로 옆 [🏷️ 팀] 버튼에 표시 (좁은 폰에서도 제목이 잘리지 않게) */
+  $('#btnMe').textContent = state.me ? ('🙋 ' + state.me) : '🙋';
   $('#btnMe').style.fontSize = state.me ? '12px' : '14px';
+  $('#btnMe').title = state.me ? ('내 이름: ' + teamText(state.me)) : '내 이름';
+  const teamBtn = $('#btnMyTeam');
+  if (teamBtn){
+    const myTeam = state.me ? teamOf(state.me) : '';
+    TEAMS.forEach(t => teamBtn.classList.remove('tb-' + t.toLowerCase()));
+    teamBtn.classList.toggle('has-team', !!myTeam);
+    teamBtn.classList.toggle('empty', !myTeam);
+    if (myTeam) teamBtn.classList.add('tb-' + myTeam.toLowerCase());
+    teamBtn.textContent = myTeam ? myTeam : '＋팀';
+    teamBtn.title = !state.me ? '내 이름을 먼저 골라 주세요'
+      : (myTeam ? ('내 팀 ' + myTeam + ' — 눌러서 바꾸기') : '내 팀 정하기 (누구나 바꿀 수 있어요)');
+    teamBtn.setAttribute('aria-label', teamBtn.title);
+  }
 
   const unread = state.me ? activeNotices('head').filter(n => !iAcked(n.id)).length : 0;
   const badge = $('#badgeNotice');
@@ -2272,12 +2369,16 @@ function renderDuty(){
       const mineOut = normNameKey(nm) === normNameKey(state.me) && !!normNameKey(state.me);
       const got = doneOf(nm);
       const ok = dayNotes.length > 0 && got === dayNotes.length;
-      const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (dayNotes.length && !ok ? ' wait' : '')});
+      const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (dayNotes.length && !ok ? ' wait' : ''),
+        role:'button', tabindex:'0', title: nm + ' 팀 바꾸기 (누구나 가능)',
+        onclick: () => openTeamPicker(nm),
+        onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openTeamPicker(nm); } }});
       chip.append(teamChipName(nm));
       if (dayNotes.length){
         chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
           text: ok ? ' ✅' : (' ⏳' + (got ? ' ' + got + '/' + dayNotes.length : ''))}));
       }
+      if (!teamOf(nm)) chip.append(el('span', {class:'team-add', text:'+팀'}));
       who.append(chip);
     });
     row.append(who);
@@ -2414,6 +2515,19 @@ function noticeCard(n){
   foot.append(copyBtn(noticeCopyText(n)));
   card.append(foot);
 
+  const cardActions = el('div', {class:'card-actions'});
+  if (state.admin){
+    cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
+    cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
+      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '상단에 고정했어요')}));
+    cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
+    cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+      onclick: () => openArchiveModal(n)}));
+    cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+      onclick: () => openPurgeConfirm(n)}));
+  }
+  if (cardActions.childNodes.length) card.append(cardActions);
+
   const panel = el('div', {class:'ack-panel' + (state.openPanels[n.id] ? ' open' : '')});
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
@@ -2443,15 +2557,6 @@ function noticeCard(n){
           }}]
         });
       }}));
-  }
-  if (state.admin){
-    adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
-      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '상단에 고정했어요')}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
-    adminRow.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
-      onclick: () => openArchiveModal(n)}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
-      onclick: () => openPurgeConfirm(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
@@ -2655,6 +2760,7 @@ function canManageHandover(n){
   const a = handoverAuthor(n);
   return !!a && !!state.me && a === state.me;
 }
+function canManageSupply(n){ return canManageHandover(n); }
 
 function renderHandoverList(){
   const root = $('#handoverList');
@@ -2742,6 +2848,19 @@ function handoverCard(n){
   foot.append(copyBtn(handoverCopyText(n)));
   card.append(foot);
 
+  const cardActions = el('div', {class:'card-actions'});
+  if (canManageHandover(n)){
+    cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
+    cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
+      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+    cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openHandoverForm(n)}));
+    cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+      onclick: () => openArchiveModal(n)}));
+    cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+      onclick: () => openPurgeConfirm(n)}));
+  }
+  if (cardActions.childNodes.length) card.append(cardActions);
+
   const panel = el('div', {class:'ack-panel' + (state.openPanels[n.id] ? ' open' : '')});
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
@@ -2769,15 +2888,6 @@ function handoverCard(n){
           }}]
         });
       }}));
-  }
-  if (canManageHandover(n)){
-    adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
-      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openHandoverForm(n)}));
-    adminRow.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
-      onclick: () => openArchiveModal(n)}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
-      onclick: () => openPurgeConfirm(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
@@ -2940,6 +3050,19 @@ function supplyCard(n){
   foot.append(copyBtn(supplyCopyText(n)));
   card.append(foot);
 
+  const cardActions = el('div', {class:'card-actions'});
+  if (canManageSupply(n)){
+    cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
+    cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
+      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+    cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openSupplyForm(n)}));
+    cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+      onclick: () => openArchiveModal(n)}));
+    cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+      onclick: () => openPurgeConfirm(n)}));
+  }
+  if (cardActions.childNodes.length) card.append(cardActions);
+
   const panel = el('div', {class:'ack-panel' + (state.openPanels[n.id] ? ' open' : '')});
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
@@ -2962,15 +3085,6 @@ function supplyCard(n){
           closeModal(); await write('unack', {noticeId:n.id, name:state.me}, '확인을 취소했어요');
         }}]
       })}));
-  }
-  if (canManageHandover(n)){
-    adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
-      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openSupplyForm(n)}));
-    adminRow.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
-      onclick: () => openArchiveModal(n)}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
-      onclick: () => openPurgeConfirm(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
@@ -3508,7 +3622,7 @@ function renderSettings(){
   const nurseCard = el('div', {class:'set-card'});
   const list = nurseNames();
   nurseCard.append(el('h3', {}, el('span', {text:'👩‍⚕️'}), el('span', {text:'간호사 명단 (' + list.length + '명)'})));
-  nurseCard.append(el('p', {class:'desc', text:'이 명단으로 「누가 확인했고 누가 아직 안 봤는지」를 셉니다. 이름은 동일하게 적어주세요. 🏷️ 팀(A~E)을 정하면 이름 앞에 색 배지가 붙어 보드 전체에 표시돼요.'}));
+  nurseCard.append(el('p', {class:'desc', text:'이 명단으로 「누가 확인했고 누가 아직 안 봤는지」를 셉니다. 이름은 동일하게 적어주세요. 🏷️ 팀(A~E)은 선생님 누구나 정할 수 있고, 정하면 이름 앞에 색 배지가 붙어 보드 전체에 표시돼요.'}));
   const nameIn = el('input', {class:'field', id:'nurseInput', placeholder:'이름 추가 (예: 박지연)'});
   nurseCard.append(el('div', {class:'row'}, nameIn,
     el('button', {class:'btn sm primary', text:'추가', onclick: async () => {
@@ -3533,17 +3647,13 @@ function renderSettings(){
       })}) : null
     );
     const bot = el('div', {class:'row', style:{gap:'6px', margin:'0 0 8px 0'}});
-    if (state.admin){
-      const sel = el('select', {class:'team-pick', 'data-nurse':nm, 'aria-label':nm + ' 팀', id:'teamSel-' + nm});
-      [['', '팀 없음']].concat(TEAMS.map(t => [t, '팀 ' + t])).forEach(pair => {
-        sel.append(el('option', {value:pair[0], text:pair[1]}));
-      });
-      sel.value = curTeam;
-      sel.addEventListener('change', () => { teamWrite(nm, sel.value); });
-      bot.append(el('span', {class:'team-opt', text:'🏷️ 팀'}), sel);
-    } else if (curTeam){
-      bot.append(el('span', {class:'team-opt'}, '🏷️ ', teamBadge(nm), '팀 ' + curTeam));
-    }
+    const sel = el('select', {class:'team-pick', 'data-nurse':nm, 'aria-label':nm + ' 팀', id:'teamSel-' + nm});
+    [['', '팀 없음']].concat(TEAMS.map(t => [t, '팀 ' + t])).forEach(pair => {
+      sel.append(el('option', {value:pair[0], text:pair[1]}));
+    });
+    sel.value = curTeam;
+    sel.addEventListener('change', () => { teamWrite(nm, sel.value); });
+    bot.append(el('span', {class:'team-opt', text:'🏷️ 팀'}), sel);
     nl.append(el('div', {style:{borderBottom:'1px solid var(--border)'}}, top, bot.childNodes.length ? bot : null));
   });
   nurseCard.append(nl);
@@ -3561,6 +3671,7 @@ function renderSettings(){
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
     el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기)으로 그날 것만 모아 볼 수 있어요. 내용 창 위의 색 버튼·이모지로 중요 부분을 강조하세요.'}),
     el('p', {text:'• [🗓 월간 근무표 등록]에 엑셀을 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보입니다.'}),
+    el('p', {text:'• 🏷️ 팀(A~E)은 관리자 없이 누구나 정할 수 있어요. 위쪽 [🏷️ 팀] 버튼으로 내 팀을, 근무 배너에서 이름을 눌러 동료 팀을 바로 바꿀 수 있습니다.'}),
     el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
     el('p', {text:'• 글자는 카드에서 길게 눌러 선택·복사할 수 있고, 카드마다 [📋 복사] 버튼으로 내용을 통째로 복사해 카톡에 붙여넣을 수 있어요.'}),
     el('p', {style:{color:'var(--danger)', fontWeight:'700'}, text:'• 환자 성함·등록번호·상세 진단명은 적지 마세요. 호실과 초성(예: 103-02호 김OO)으로만 적습니다.'}),
@@ -4755,6 +4866,10 @@ function bind(){
   bindSearch('#supplySearch', '#supplySearchClear', 'supplyQuery', renderSupplyList);
   bindSearch('#reportSearch', '#reportSearchClear', 'reportQuery', renderReportList);
   $('#btnMe').addEventListener('click', () => ensureMe(true));
+  $('#btnMyTeam').addEventListener('click', () => {
+    if (!state.me){ ensureMe(true); return; }
+    openTeamPicker(state.me);
+  });
   $('#btnAdmin').addEventListener('click', toggleAdmin);
   $('#fab').addEventListener('click', () => {
     if (state.view === 'notice'){
