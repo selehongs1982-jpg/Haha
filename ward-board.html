@@ -3,62 +3,69 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#eef6fd" />
+<meta name="theme-color" content="#fff4f7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <title>103병동 공지·보고</title>
 <style>
   :root{
-    --bg:#f2f7fc;
-    --bg-2:#e9f2fb;
+    /* 파스텔 핑크 배경 + 하늘·노랑·코랄 포인트 */
+    --bg:#fff4f7;
+    --bg-2:#fdeef6;
     --surface:#ffffff;
-    --surface-2:#f6fafe;
-    --border:#dfeaf5;
-    --border-strong:#c9dbec;
-    --text:#122a44;
-    --muted:#62788f;
-    --accent:#2f7ff0;
-    --accent-deep:#1f61c6;
-    --accent-soft:#e7f1ff;
-    --mint:#0ea886;
-    --mint-soft:#e0f7f0;
-    --amber:#d68910;
-    --amber-soft:#fdf1d8;
-    --pink:#e05a94;
-    --pink-soft:#fdeaf2;
-    --violet:#7a5cf0;
-    --violet-soft:#efeaff;
-    --danger:#d64545;
-    --danger-soft:#fdeaea;
-    --shadow:0 4px 16px rgba(24,62,105,.07);
-    --shadow-lg:0 12px 36px rgba(24,62,105,.16);
+    --surface-2:#fff7fa;
+    --border:#fad4e0;
+    --border-strong:#f3c2d3;
+    --text:#3d2b38;
+    --muted:#8d7489;
+    --accent:#38bdf8;
+    --accent-deep:#0284c7;
+    --accent-soft:#e6f6fe;
+    --mint:#10b981;
+    --mint-soft:#d9f7ec;
+    --amber:#d97706;
+    --amber-soft:#fdf3c4;
+    --pink:#fb7185;
+    --pink-soft:#ffe3e8;
+    --violet:#0ea5e9;
+    --violet-soft:#dff3fd;
+    --danger:#f43f5e;
+    --danger-soft:#ffdfe4;
+    --sky-1:#bae6fd;
+    --yellow-1:#fef08a;
+    --coral-1:#fecdd3;
+    --shadow:0 4px 16px rgba(214,122,158,.10);
+    --shadow-lg:0 12px 36px rgba(214,122,158,.20);
     --radius:18px;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0d1622;
-      --bg-2:#0a121c;
-      --surface:#152232;
-      --surface-2:#1b2b3d;
-      --border:#25384e;
-      --border-strong:#31485f;
-      --text:#eaf2fb;
-      --muted:#9bb0c6;
-      --accent:#5b9dff;
-      --accent-deep:#8bbaff;
-      --accent-soft:#172a45;
-      --mint:#34d3ac;
-      --mint-soft:#10352c;
-      --amber:#f0b445;
-      --amber-soft:#3a2c10;
-      --pink:#f381b2;
-      --pink-soft:#3a1b28;
-      --violet:#a28dff;
-      --violet-soft:#241d44;
-      --danger:#f28b8b;
-      --danger-soft:#3a1a1a;
-      --shadow:0 4px 16px rgba(0,0,0,.35);
-      --shadow-lg:0 14px 40px rgba(0,0,0,.5);
+      --bg:#1a1016;
+      --bg-2:#150d12;
+      --surface:#261a22;
+      --surface-2:#2f212b;
+      --border:#432c39;
+      --border-strong:#573a49;
+      --text:#f7eaf1;
+      --muted:#c1a4b3;
+      --accent:#7dd3fc;
+      --accent-deep:#bae6fd;
+      --accent-soft:#16323f;
+      --mint:#6ee7b7;
+      --mint-soft:#102f27;
+      --amber:#fcd34d;
+      --amber-soft:#3d2f0e;
+      --pink:#fda4af;
+      --pink-soft:#3e1a22;
+      --violet:#7dd3fc;
+      --violet-soft:#132c3a;
+      --danger:#fda4af;
+      --danger-soft:#3e1a22;
+      --sky-1:#1d4e63;
+      --yellow-1:#4a3a08;
+      --coral-1:#4a1d25;
+      --shadow:0 4px 16px rgba(0,0,0,.38);
+      --shadow-lg:0 14px 40px rgba(0,0,0,.55);
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -71,10 +78,14 @@
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
     font-size:15px;
+    /* 모든 글자 선택·복사 허용 */
+    -webkit-user-select:text;
+    user-select:text;
   }
+  button,.tabbar,.seg,.keypad,.name-chips{-webkit-user-select:none;user-select:none;}
   button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;}
-  input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;}
-  ::selection{background:var(--accent-soft);}
+  input,textarea,select{font-family:inherit;font-size:inherit;color:inherit;-webkit-user-select:text;user-select:text;}
+  ::selection{background:#ffe0ea;color:#3d2b38;}
 
   .app{max-width:760px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom));}
 
@@ -85,7 +96,7 @@
   .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .brand-badge{
     width:40px;height:40px;flex:0 0 40px;border-radius:13px;
-    background:linear-gradient(145deg,var(--accent),#63b3f7);
+    background:linear-gradient(145deg,#f9a8d4,#bae6fd);
     display:grid;place-items:center;font-size:19px;
     box-shadow:0 6px 14px rgba(47,127,240,.28);
   }
@@ -112,11 +123,11 @@
   /* ── 배너 ── */
   .banner{
     display:flex;gap:8px;align-items:flex-start;
-    background:var(--accent-soft);border:1px solid #cfe2ff;color:var(--accent-deep);
+    background:var(--accent-soft);border:1px solid #bae6fd;color:var(--accent-deep);
     border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin:0 0 10px;
   }
-  @media (prefers-color-scheme: dark){ .banner{border-color:#254a78;} .banner.warn{color:var(--amber); border-color:#4a3a16;} }
-  .banner.warn{background:var(--amber-soft);border-color:#f2ddb0;color:#8a5b06;}
+  @media (prefers-color-scheme: dark){ .banner{border-color:#1e4a5c;} .banner.warn{color:var(--amber); border-color:#4a3a16;} }
+  .banner.warn{background:var(--amber-soft);border-color:#fde68a;color:#96620a;}
   .banner .x{margin-left:auto;background:none;border:0;color:inherit;opacity:.6;font-size:15px;padding:0 2px;}
   .banner .txt{flex:1 1 auto;min-width:0;}
   .banner button.link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-weight:700;white-space:nowrap;flex:0 0 auto;}
@@ -147,8 +158,8 @@
     background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
     padding:14px;margin-bottom:10px;box-shadow:var(--shadow);position:relative;
   }
-  .card.pinned{border-color:#cfe2ff;background:linear-gradient(180deg,var(--accent-soft),var(--surface) 60%);}
-  @media (prefers-color-scheme: dark){ .card.pinned{border-color:#2b4c78;} }
+  .card.pinned{border-color:#fde68a;background:linear-gradient(180deg,#fffbe8,var(--surface) 62%);}
+  @media (prefers-color-scheme: dark){ .card.pinned{border-color:#5a4a12;background:linear-gradient(180deg,#2a2410,var(--surface) 62%);} }
   .card-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
   .grow{flex:1 1 auto;}
   .badge{
@@ -156,13 +167,18 @@
     padding:3px 8px;font-size:11.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
   }
   .b-part{background:var(--violet-soft);color:var(--violet);}
-  .b-head{background:var(--accent-soft);color:var(--accent-deep);}
+  .b-head{background:var(--amber-soft);color:var(--amber);}
   .b-vip{background:var(--pink-soft);color:var(--pink);}
   .b-pressure{background:var(--amber-soft);color:var(--amber);}
   .b-complain{background:var(--violet-soft);color:var(--violet);}
   .b-fall{background:var(--accent-soft);color:var(--accent-deep);}
   .b-bleed{background:var(--danger-soft);color:var(--danger);}
   .b-etc{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);}
+  .b-supply-borrow{background:var(--accent-soft);color:var(--accent-deep);}
+  .b-supply-lend{background:var(--amber-soft);color:var(--amber);}
+  .b-supply-fix{background:var(--danger-soft);color:var(--danger);}
+  .btn.copy{border:1px solid var(--border);background:var(--surface);color:var(--muted);font-weight:700;padding:5px 9px;font-size:11.5px;border-radius:9px;gap:4px;}
+  .btn.copy:active{background:var(--surface-2);}
   .pin{font-size:12px;}
   .time{font-size:11.5px;color:var(--muted);white-space:nowrap;}
   .title{margin:0 0 5px;font-size:15.5px;font-weight:800;letter-spacing:-.3px;line-height:1.4;}
@@ -178,12 +194,12 @@
     transition:.14s;
   }
   .btn:active{transform:scale(.97);}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(47,127,240,.24);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#083344;box-shadow:0 6px 14px rgba(56,189,248,.28);font-weight:800;}
   .btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-deep);}
   .btn.mint{background:var(--mint-soft);border-color:transparent;color:var(--mint);}
   .btn.done{background:var(--mint-soft);border-color:transparent;color:var(--mint);}
   .btn.ghost{background:transparent;border-color:transparent;color:var(--muted);font-weight:600;padding:6px 8px;font-size:12.5px;}
-  .btn.danger{color:var(--danger);border-color:#f3cfcf;background:var(--danger-soft);}
+  .btn.danger{color:var(--danger);border-color:#fecdd3;background:var(--danger-soft);}
   .btn.sm{padding:5px 9px;font-size:12px;border-radius:9px;}
   .btn:disabled{opacity:.5;cursor:default;}
   .count{font-size:12px;color:var(--muted);font-weight:700;}
@@ -201,7 +217,29 @@
   .chip.ok{background:var(--mint-soft);border-color:transparent;color:var(--mint);}
   .chip.no{background:var(--surface-2);border-color:var(--border);color:var(--muted);}
   .chip.me{outline:2px solid var(--accent);outline-offset:1px;}
+  .chip.author{background:var(--violet-soft);border-color:transparent;color:var(--violet);font-weight:700;}
   .empty-note{font-size:12px;color:var(--muted);}
+  .qbox{
+    margin:9px 0 0;padding:10px 12px;border-radius:13px;
+    background:var(--amber-soft);border:1px solid #fde68a;
+  }
+  @media (prefers-color-scheme: dark){ .qbox{border-color:#5a4a12;} }
+  .qtag{font-size:11.5px;font-weight:800;color:var(--amber);letter-spacing:-.2px;}
+  .qtext{margin:4px 0 0;font-size:13.5px;font-weight:700;line-height:1.45;white-space:pre-wrap;word-break:break-word;}
+  .answer-note{
+    margin:8px 0 0;padding:8px 11px;border-radius:11px;
+    background:var(--accent-soft);border:1px solid #bae6fd;color:var(--accent-deep);
+    font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;
+  }
+  @media (prefers-color-scheme: dark){ .answer-note{border-color:#1e4a5c;} }
+  .answer-note b{font-weight:800;margin-right:2px;}
+  .ans-list{margin-top:8px;display:flex;flex-direction:column;gap:5px;}
+  .ans-head{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:2px;}
+  .ans-row{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.45;}
+  .ans-who{flex:0 0 auto;font-weight:800;color:var(--accent-deep);}
+  .ans-text{flex:1 1 auto;min-width:0;white-space:pre-wrap;word-break:break-word;color:var(--text);}
+  .who{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;}
+  .who .lbl-mini{font-size:11px;color:var(--muted);font-weight:700;}
 
   .status-pill{
     display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;
@@ -212,13 +250,13 @@
   .s-done{background:var(--mint-soft);color:var(--mint);}
 
   .progress{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:8px 0 6px;border:1px solid var(--border);}
-  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#6cc0f8);border-radius:999px;transition:width .3s;}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,#7dd3fc,#bae6fd);border-radius:999px;transition:width .3s;}
 
   /* ── 현황 뷰 ── */
-  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
-  .sum-cell{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 6px;text-align:center;box-shadow:var(--shadow);}
-  .sum-cell b{display:block;font-size:19px;letter-spacing:-.5px;}
-  .sum-cell span{font-size:11px;color:var(--muted);font-weight:600;}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
+  .sum-cell{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center;box-shadow:var(--shadow);}
+  .sum-cell b{display:block;font-size:17px;letter-spacing:-.5px;line-height:1.25;}
+  .sum-cell span{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:-.2px;}
   .sec-title{display:flex;align-items:center;gap:7px;margin:18px 2px 8px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:-.2px;}
   .sec-title .line{flex:1;height:1px;background:var(--border);}
   .nurse-row{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid var(--border);}
@@ -282,7 +320,7 @@
   .fab{
     position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:41;
     border:0;border-radius:999px;padding:13px 18px;font-size:14px;font-weight:800;color:#fff;
-    background:linear-gradient(140deg,var(--accent),#5aa9f5);
+    background:linear-gradient(140deg,#7dd3fc,#38bdf8);color:#083344;
     box-shadow:0 10px 24px rgba(47,127,240,.36);display:none;align-items:center;gap:6px;
   }
   .fab.show{display:inline-flex;}
@@ -312,7 +350,7 @@
   .lbl:first-of-type{margin-top:0;}
   .opt-sel{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:2px;}
   .opt-sel button{border:1px solid var(--border-strong);background:var(--surface);border-radius:11px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--muted);}
-  .opt-sel button.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .opt-sel button.on{background:var(--accent);border-color:var(--accent);color:#083344;font-weight:800;}
   .hint{font-size:11.5px;color:var(--muted);margin:2px 0 0;line-height:1.5;}
   .check-row{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:10px 0 0;}
   .check-row input{width:18px;height:18px;accent-color:var(--accent);}
@@ -325,10 +363,10 @@
   /* ── 잠금 화면 ── */
   .lock{
     position:fixed;inset:0;z-index:90;display:none;
-    background:linear-gradient(160deg,#eaf4ff,#f7fbff 60%,#eef7f4);
+    background:linear-gradient(160deg,#fff4f7,#fdf2fa 60%,#f0f9ff);
     align-items:center;justify-content:center;padding:24px;
   }
-  @media (prefers-color-scheme: dark){ .lock{background:linear-gradient(160deg,#0d1a28,#101e2e);} }
+  @media (prefers-color-scheme: dark){ .lock{background:linear-gradient(160deg,#1a1016,#140c12);} }
   .lock.show{display:flex;}
   .lock-box{width:100%;max-width:330px;text-align:center;}
   .lock-box .lb{width:58px;height:58px;border-radius:18px;background:var(--surface);display:grid;place-items:center;font-size:26px;margin:0 auto 12px;box-shadow:var(--shadow);}
@@ -344,10 +382,59 @@
   .shake{animation:shake .32s;}
   @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 
+  /* ── 검색 ── */
+  .searchbar{
+    display:flex;align-items:center;gap:8px;background:var(--surface);
+    border:1px solid var(--border-strong);border-radius:13px;padding:8px 11px;
+    margin:0 0 8px;box-shadow:var(--shadow);
+  }
+  .searchbar .ico{font-size:14px;line-height:1;flex:0 0 auto;opacity:.75;}
+  .searchbar input{
+    flex:1 1 auto;min-width:0;border:0;background:transparent;outline:none;
+    font-size:13.5px;padding:3px 0;color:var(--text);
+  }
+  .searchbar input::placeholder{color:var(--muted);}
+  .searchbar .x{
+    border:0;background:var(--surface-2);border-radius:999px;width:22px;height:22px;
+    font-size:11px;color:var(--muted);display:grid;place-items:center;padding:0;flex:0 0 auto;
+  }
+  .searchbar .x[hidden]{display:none;}
+  .search-sum{font-size:11.5px;color:var(--muted);margin:0 2px 8px;font-weight:600;}
+
+  /* ── 입장 승인 게이트 ── */
+  .gate{
+    position:fixed;inset:0;z-index:95;display:none;overflow:auto;
+    background:linear-gradient(165deg,#fff4f7,#fdf2fa 55%,#f0f9ff);
+    padding:26px 18px calc(26px + env(safe-area-inset-bottom));
+  }
+  @media (prefers-color-scheme: dark){ .gate{background:linear-gradient(165deg,#1a1016,#140c12);} }
+  .gate.show{display:block;}
+  .gate-in{max-width:420px;margin:0 auto;}
+  .gate-in .gb{
+    width:62px;height:62px;border-radius:19px;background:var(--surface);display:grid;place-items:center;
+    font-size:28px;margin:12px auto 14px;box-shadow:var(--shadow);
+  }
+  .gate-in h2{margin:0 0 6px;font-size:19px;text-align:center;letter-spacing:-.4px;}
+  .gate-in .lead{margin:0 0 16px;font-size:13px;color:var(--muted);text-align:center;line-height:1.55;}
+  .gate-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px;}
+  .gate-card h3{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--muted);}
+  .name-chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .name-chips button{
+    border:1px solid var(--border-strong);background:var(--surface-2);border-radius:999px;
+    padding:9px 14px;font-size:14px;font-weight:700;
+  }
+  .name-chips button:active{transform:scale(.97);}
+  .gate-foot{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px;}
+  .gate-foot .btn{font-size:12.5px;padding:7px 11px;}
+  .gate-btn-big{width:100%;justify-content:center;padding:13px;font-size:14.5px;border-radius:14px;}
+  .pend-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .pend-row:last-child{border-bottom:0;}
+  .pend-row .nm{flex:1 1 auto;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
   /* ── 토스트 ── */
   #toastRoot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw;}
   .toast{
-    background:rgba(18,42,68,.94);color:#fff;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:600;
+    background:rgba(61,43,56,.94);color:#fff;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:600;
     box-shadow:var(--shadow-lg);animation:toastIn .2s ease-out;max-width:90vw;text-align:center;
   }
   .toast.err{background:rgba(190,44,44,.96);}
@@ -383,8 +470,23 @@
   <div id="bannerRoot"></div>
 
   <main>
-    <!-- 공지 -->
+    <!-- 공지 (관리자만 작성) -->
     <section class="view active" id="view-notice">
+      <div class="banner" id="noticeAdminBanner">
+        <span>📣</span>
+        <span class="txt"><b>공지는 관리자만</b> 쓸 수 있어요. 선생님은 읽고 <b>확인</b>만 눌러 주세요. 자유롭게 남길 내용은 <b>🔄 인수인계</b> 탭에 적어주세요.</span>
+        <button class="link" data-go="handover">인수인계 열기</button>
+      </div>
+      <div class="banner" id="noticeAdminTip" style="display:none">
+        <span>🔑</span>
+        <span class="txt">관리자 모드입니다. 오른쪽 아래 <b>[＋ 공지 쓰기]</b>로 공지를 올리고, 카드에서 수정·고정·보관할 수 있어요.</span>
+      </div>
+      <div class="searchbar">
+        <span class="ico">🔍</span>
+        <input id="noticeSearch" type="search" placeholder="제목·내용으로 검색 (보관한 글도 찾아요)" autocomplete="off" />
+        <button class="x" id="noticeSearchClear" hidden>✕</button>
+      </div>
+      <div class="search-sum" id="noticeSearchSum" hidden></div>
       <div class="seg" id="noticeSeg">
         <button data-f="all" class="on">전체</button>
         <button data-f="important">📌 필독</button>
@@ -394,12 +496,62 @@
       <div id="noticeList"></div>
     </section>
 
+    <!-- 인수인계 (누구나 작성) -->
+    <section class="view" id="view-handover">
+      <div class="banner">
+        <span>🔄</span>
+        <span class="txt">선생님 <b>누구나</b> 인계할 내용을 남길 수 있어요. 내 이름으로 기록되고, 다른 선생님도 보고 <b>확인</b>을 눌러요. 내가 쓴 글은 고치거나 지울 수 있어요.</span>
+      </div>
+      <div class="searchbar">
+        <span class="ico">🔍</span>
+        <input id="handoverSearch" type="search" placeholder="제목·내용·작성자로 검색 (보관한 글도)" autocomplete="off" />
+        <button class="x" id="handoverSearchClear" hidden>✕</button>
+      </div>
+      <div class="search-sum" id="handoverSearchSum" hidden></div>
+      <div class="seg" id="handoverSeg">
+        <button data-f="all" class="on">전체</button>
+        <button data-f="pinned">📌 고정</button>
+        <button data-f="mine">🙋 내가 쓴</button>
+        <button data-f="unread">🙋 내 미확인</button>
+      </div>
+      <div id="handoverList"></div>
+    </section>
+
+    <!-- 물품관리 (누구나 작성) -->
+    <section class="view" id="view-supply">
+      <div class="banner">
+        <span>🧰</span>
+        <span class="txt"><b>빌린 물품 · 빌려준 물품 · 수리 필요</b>를 적어 두는 칸이에요. 선생님 누구나 적고 고칠 수 있고, 다른 선생님은 <b>확인</b>만 눌러 주세요.</span>
+      </div>
+      <div class="searchbar">
+        <span class="ico">🔍</span>
+        <input id="supplySearch" type="search" placeholder="물품 이름·내용·작성자로 검색 (보관한 글도)" autocomplete="off" />
+        <button class="x" id="supplySearchClear" hidden>✕</button>
+      </div>
+      <div class="search-sum" id="supplySearchSum" hidden></div>
+      <div class="seg wrap" id="supplySeg">
+        <button data-f="all" class="on">전체</button>
+        <button data-f="빌린물품">📥 빌린 물품</button>
+        <button data-f="빌려준물품">📤 빌려준 물품</button>
+        <button data-f="수리필요">🛠 수리 필요</button>
+        <button data-f="mine">🙋 내가 쓴</button>
+        <button data-f="unread">🙋 내 미확인</button>
+      </div>
+      <div id="supplyList"></div>
+    </section>
+
     <!-- 전달·보고 -->
     <section class="view" id="view-report">
       <div class="banner" id="privacyBanner">
         <span>🔐</span>
         <span>환자 성함·등록번호 등 <b>식별 정보 대신 호실·초성</b> 위주로 적어주세요. (예: <b>103-05호 김OO</b>)</span>
       </div>
+      <div class="searchbar">
+        <span class="ico">🔍</span>
+        <input id="reportSearch" type="search" placeholder="호실·분류·작성자·내용으로 검색" autocomplete="off" />
+        <button class="x" id="reportSearchClear" hidden>✕</button>
+      </div>
+      <div class="search-sum" id="reportSearchSum" hidden></div>
       <div class="seg wrap" id="reportSeg">
         <button data-f="all" class="on">전체</button>
         <button data-f="VIP">💎 VIP</button>
@@ -426,7 +578,9 @@
 
   <nav class="tabbar" id="tabbar">
     <button data-v="notice" class="on"><span class="ic">📣</span>공지<span class="tab-badge" id="badgeNotice" hidden>0</span></button>
+    <button data-v="handover"><span class="ic">🔄</span>인수인계<span class="tab-badge" id="badgeHandover" hidden>0</span></button>
     <button data-v="report"><span class="ic">📝</span>전달·보고</button>
+    <button data-v="supply"><span class="ic">🧰</span>물품관리<span class="tab-badge" id="badgeSupply" hidden>0</span></button>
     <button data-v="status"><span class="ic">📊</span>확인현황</button>
   </nav>
 
@@ -435,6 +589,10 @@
 
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
+
+<div class="gate" id="gateScreen">
+  <div class="gate-in" id="gateRoot"></div>
+</div>
 
 <div class="lock" id="lockScreen">
   <div class="lock-box" id="lockBox">
@@ -454,7 +612,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.5";
 const AUTO_REFRESH_MS = 15000;
 
 const K = {
@@ -472,6 +630,16 @@ const CAT_CLASS = {VIP:'b-vip','욕창':'b-pressure','낙상':'b-fall','일혈':
 const CAT_ICON = {VIP:'💎','욕창':'🩹','낙상':'🩼','일혈':'🩸','민원':'💬','기타':'📌'};
 const STATUS_FLOW = ['접수','확인완료','처리완료'];
 const STATUS_CLASS = {'접수':'s-received','확인완료':'s-checked','처리완료':'s-done'};
+/* 공지 = type 'head' (관리자만 작성) / 인수인계 = type 'part' (누구나 작성) — 구글 시트 스키마 그대로 사용 */
+const KIND = {notice:'head', handover:'part'};
+/* 🧰 물품관리 = type 'part' + 제목 앞 [물품:분류] 접두사 — 시트·Apps Script를 그대로 씁니다 */
+const SUPPLY_CATS = ['빌린물품','빌려준물품','수리필요'];
+const SUPPLY_META = {
+  '빌린물품':   {icon:'📥', label:'빌린 물품',   cls:'b-supply-borrow'},
+  '빌려준물품': {icon:'📤', label:'빌려준 물품', cls:'b-supply-lend'},
+  '수리필요':   {icon:'🛠', label:'수리 필요',   cls:'b-supply-fix'}
+};
+const SUPPLY_TAG_RE = /^\s*\[물품:([^\]]*)\]\s*/;
 
 /* ═══════════════════════════════════════════════════════════
    1. 작은 도우미
@@ -518,6 +686,136 @@ function toast(msg, kind){
 }
 function uniq(arr){ return Array.from(new Set(arr)); }
 
+/* ── 인수인계 작성자 ──
+   구글 시트 notices 시트에는 작성자 칸이 없어서(수정·재배포 없이 쓰기 위해)
+   본문 첫 줄에 「작성자: 이름」 형식으로 기록하고, 화면에서는 이름표로 떼어 보여줍니다. */
+const AUTHOR_RE = /^\s*(?:작성자|쓴\s*사람)\s*[:：]\s*(.+?)\s*$/;
+function splitAuthor(body){
+  const text = String(body === undefined || body === null ? '' : body);
+  const lines = text.split('\n');
+  const m = lines.length ? AUTHOR_RE.exec(lines[0]) : null;
+  if (!m) return {author:'', body:text};
+  return {author: m[1].replace(/\s*선생님$/, '').trim(), body: lines.slice(1).join('\n').replace(/^\n+/, '')};
+}
+function composeHandoverBody(author, text){
+  const a = String(author || '').trim();
+  const t = String(text || '').replace(/^\n+/, '');
+  if (!a) return t;
+  return '작성자: ' + a + (t ? '\n' + t : '');
+}
+/* ── 확인 질문 · 답변 ──
+   질문은 body 끝에 \n\n[[Q]]질문 으로 저장하고(시트 스키마 그대로),
+   답변은 acks.name 에 「이름||답변」 으로 저장합니다. */
+const Q_DELIM = '[[Q]]';
+function splitQuestion(body){
+  const text = String(body === undefined || body === null ? '' : body);
+  const i = text.indexOf(Q_DELIM);
+  if (i < 0) return {body: text, question: ''};
+  return {body: text.slice(0, i).replace(/\n+$/, ''), question: text.slice(i + Q_DELIM.length).trim()};
+}
+function composeBodyWithQuestion(body, q){
+  const b = String(body === undefined || body === null ? '' : body).replace(/\s+$/, '');
+  const qq = String(q || '').trim();
+  if (!qq) return b;
+  return (b ? b + '\n\n' + Q_DELIM + qq : Q_DELIM + qq);
+}
+const ANSWER_SEP = '||';
+const ANSWER_MAX = 300;
+function splitAckName(raw){
+  const s = String(raw === undefined || raw === null ? '' : raw);
+  const i = s.indexOf(ANSWER_SEP);
+  if (i < 0) return {name: s.trim(), answer: ''};
+  return {name: s.slice(0, i).trim(), answer: s.slice(i + ANSWER_SEP.length).trim()};
+}
+function ackRecord(noticeId, name){
+  return state.data.acks.find(a => a.noticeId === noticeId && a.name === name);
+}
+function ackAnswerOf(noticeId, name){
+  const a = ackRecord(noticeId, name);
+  return a ? (a.answer || '') : '';
+}
+function ackAnswers(noticeId){
+  return state.data.acks.filter(a => a.noticeId === noticeId && a.answer);
+}
+function firstLine(s, max){
+  const t = String(s || '').trim().split('\n')[0].trim();
+  const n = max || 60;
+  return t.length > n ? t.slice(0, n) + '…' : t;
+}
+/* 제목이 본문 첫 줄과 같으면 본문에서 가린다(자동 제목으로 인한 중복 방지) */
+function restOfBody(title, body){
+  let b = String(body || '');
+  const t = String(title || '').trim();
+  if (t && b.trim().split('\n')[0].trim() === t){
+    const i = b.indexOf('\n');
+    b = i >= 0 ? b.slice(i + 1) : '';
+  }
+  return b.replace(/^\n+/, '');
+}
+
+/* ── 보관(지운 글) ──
+   시트 스키마를 바꿀 수 없어서, 지울 때 deleteNotice 대신 updateNotice로
+   제목 앞에 「[보관] 」을 붙여 둔다. 목록에서는 숨고, 검색하면 다시 나온다. */
+const ARCHIVE_TAG = '[보관]';
+function isArchived(n){ return String((n && n.title) || '').indexOf(ARCHIVE_TAG) === 0; }
+function stripArchive(title){
+  let t = String(title || '').trim();
+  while (t.indexOf(ARCHIVE_TAG) === 0) t = t.slice(ARCHIVE_TAG.length).trim();
+  return t;
+}
+function archiveTitle(title){ return isArchived({title:title}) ? String(title) : ARCHIVE_TAG + ' ' + String(title || '').trim(); }
+
+/* ── 물품관리 제목 규칙 ──
+   type은 'part'로 두고 제목 앞에 [물품:빌린물품] 같은 꼬리표를 붙여 구분합니다.
+   보관하면 [보관] [물품:수리필요] 제목 처럼 앞에 하나 더 붙습니다. */
+function supplyCatOf(n){
+  const t = stripArchive((n && n.title) || '');
+  const m = SUPPLY_TAG_RE.exec(t);
+  if (!m) return '';
+  const c = m[1].trim();
+  return SUPPLY_CATS.indexOf(c) >= 0 ? c : SUPPLY_CATS[0];
+}
+function isSupply(n){ return !!supplyCatOf(n); }
+function supplyBaseTitle(n){ return stripArchive(n.title).replace(SUPPLY_TAG_RE, '').trim(); }
+function baseTitle(n){ return isSupply(n) ? supplyBaseTitle(n) : stripArchive(n.title); }
+function buildPartTitle(base, cat, archived){
+  let t = String(base || '').trim();
+  if (cat) t = '[물품:' + cat + '] ' + t;
+  if (archived) t = ARCHIVE_TAG + ' ' + t;
+  return t;
+}
+
+/* ── 검색 ── */
+function matchNotice(n, q){
+  const t = String(q || '').toLowerCase().trim();
+  if (!t) return true;
+  const meta = splitAuthor(n.body);
+  const cat = supplyCatOf(n);
+  const hay = [baseTitle(n), meta.body, meta.author, cat ? (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) : ''].join('\n').toLowerCase();
+  return hay.indexOf(t) >= 0;
+}
+function matchReport(r, q){
+  const t = String(q || '').toLowerCase().trim();
+  if (!t) return true;
+  const hay = [r.category, r.room, r.patient, r.body, r.reporter, r.status].join('\n').toLowerCase();
+  return hay.indexOf(t) >= 0;
+}
+/* 검색 결과 요약줄 */
+function paintSearchSum(sumEl, q, list){
+  if (!sumEl) return;
+  if (!q){ sumEl.hidden = true; sumEl.textContent = ''; return; }
+  const arch = list.filter(isArchived).length;
+  sumEl.hidden = false;
+  sumEl.textContent = '🔍 「' + q + '」 ' + list.length + '건' + (arch ? ' · 보관된 글 ' + arch + '건 포함' : '');
+}
+
+/* ── 입장 승인 (nurses 명단에서 ⏳ 접두사 = 승인 대기) ── */
+const PENDING_PREFIX = '⏳';
+function approvedNurses(){ return state.data.nurses.filter(n => String(n).indexOf(PENDING_PREFIX) !== 0); }
+function pendingNurses(){ return state.data.nurses.filter(n => String(n).indexOf(PENDING_PREFIX) === 0).map(n => String(n).slice(PENDING_PREFIX.length).trim()).filter(Boolean); }
+function isApproved(name){ return !!name && approvedNurses().indexOf(name) >= 0; }
+function isPendingName(name){ return !!name && pendingNurses().indexOf(name) >= 0; }
+
 function emptyData(){ return {notices:[], acks:[], reports:[], nurses:[], settings:{}}; }
 
 function normalize(raw){
@@ -533,12 +831,18 @@ function normalize(raw){
     createdAt: n.createdAt || n.created_at || nowIso(),
     updatedAt: n.updatedAt || n.createdAt || nowIso()
   }));
-  d.acks = arr(raw.acks).map(a => ({
-    id: String(a.id || newId()),
-    noticeId: String(a.noticeId || a.notice_id || ''),
-    name: String(a.name || '').trim(),
-    at: a.at || nowIso()
-  })).filter(a => a.noticeId && a.name);
+  d.acks = arr(raw.acks).map(a => {
+    const rawName = String(a.name || a.raw || '').trim();
+    const sp = splitAckName(rawName);
+    return {
+      id: String(a.id || newId()),
+      noticeId: String(a.noticeId || a.notice_id || ''),
+      raw: rawName,
+      name: sp.name,
+      answer: sp.answer,
+      at: a.at || nowIso()
+    };
+  }).filter(a => a.noticeId && a.name);
   d.reports = arr(raw.reports).map(r => ({
     id: String(r.id || newId()),
     category: CATS.indexOf(r.category) >= 0 ? r.category : '기타',
@@ -550,7 +854,10 @@ function normalize(raw){
     createdAt: r.createdAt || nowIso(),
     updatedAt: r.updatedAt || r.createdAt || nowIso()
   }));
-  d.nurses = uniq(arr(raw.nurses).map(n => typeof n === 'string' ? n : String((n && n.name) || '')).map(s => s.trim()).filter(Boolean));
+  d.nurses = uniq(arr(raw.nurses).map(n => typeof n === 'string' ? n : String((n && n.name) || ''))
+    .map(s => s.trim())
+    .map(s => s.indexOf('||') >= 0 ? splitAckName(s).name : s)   /* 답변 꼬리표가 붙은 이름 정리 */
+    .filter(Boolean));
   const st = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
   d.settings = {pin: String(st.pin || ''), adminPin: String(st.adminPin || ''), noticeHint: String(st.noticeHint || '')};
   return d;
@@ -573,7 +880,14 @@ const state = {
   view: 'notice',
   sub: 'board',
   noticeFilter: 'all',
+  handoverFilter: 'all',
+  supplyFilter: 'all',
   reportFilter: 'all',
+  noticeQuery: '',
+  handoverQuery: '',
+  supplyQuery: '',
+  reportQuery: '',
+  gateInput: '',
   openPanels: {},
   unlocked: false,
   ready: false
@@ -626,14 +940,29 @@ function seedData(){
         createdAt: iso(220), updatedAt: iso(220) },
       { id:n2, type:'head', title:'연말 인수인계 정비 및 욕창 발생 보고 철저히 부탁드립니다', pinned:true,
         body:'12월 마지막 주 인수인계가 길어지지 않도록 근무조별 인계 메모를 미리 정리해 주세요.\n\n욕창은 발생 즉시 보고창에 호실·단계 위주로 올려 주시면 제가 바로 확인하겠습니다. 감사합니다!',
-        createdAt: iso(95), updatedAt: iso(95) }
+        createdAt: iso(95), updatedAt: iso(95) },
+      { id:'seed-part-1', type:'part', title:'103-05호 수술 후 야간 관찰', pinned:false,
+        body:'작성자: 박지연\n16시 수술 후 복귀. 활력을 1시간 간격으로 보고, 배액관 50mL 확인했어요. 야간에 한 번 더 측정 부탁드려요.',
+        createdAt: iso(55), updatedAt: iso(55) },
+      { id:'seed-part-2', type:'part', title:'수액 세트 재고 3개 남음', pinned:false,
+        body:'작성자: 최유진\n수액 세트 재고가 3개 남았어요. 내일 오전에 청구 넣어 놓겠습니다.',
+        createdAt: iso(140), updatedAt: iso(140) },
+      { id:'seed-sup-1', type:'part', title:'[물품:빌린물품] 103-05호 휠체어 1대', pinned:false,
+        body:'작성자: 이수민\n5호실에서 휠체어 1대 빌려 썼어요. 내일 오전까지 5호실 옆에 세워 두겠습니다.',
+        createdAt: iso(30), updatedAt: iso(30) },
+      { id:'seed-sup-2', type:'part', title:'[물품:수리필요] 103-07호 침상 난간 손잡이', pinned:false,
+        body:'작성자: 최유진\n7호실 침상 난간 손잡이가 헐거워요. 흔들려서 잡으면 위험할 것 같아요. 시설팀 확인 부탁드립니다.',
+        createdAt: iso(200), updatedAt: iso(200) }
     ],
     acks: [
       { id:'a1', noticeId:n2, name:'박지연', at: iso(80) },
       { id:'a2', noticeId:n2, name:'이수민', at: iso(70) },
       { id:'a3', noticeId:n2, name:'최유진', at: iso(30) },
       { id:'a4', noticeId:n1, name:'박지연', at: iso(200) },
-      { id:'a5', noticeId:n1, name:'정하나', at: iso(150) }
+      { id:'a5', noticeId:n1, name:'정하나', at: iso(150) },
+      { id:'a6', noticeId:'seed-part-1', name:'이수민', at: iso(45) },
+      { id:'a7', noticeId:'seed-part-1', name:'김세정', at: iso(40) },
+      { id:'a8', noticeId:'seed-sup-2', name:'박지연', at: iso(120) }
     ],
     reports: [
       { id:'r1', category:'VIP', room:'103-02호', patient:'김OO', reporter:'이수민',
@@ -681,16 +1010,21 @@ function localCall(action, p){
       d.acks = d.acks.filter(a => a.noticeId !== p.id);
       break;
     case 'ack': {
-      const name = String(p.name||'').trim(); const nid = String(p.noticeId||'');
-      if (!name || !nid) throw new Error('이름과 공지가 필요해요');
-      if (!d.acks.some(a => a.noticeId === nid && a.name === name))
-        d.acks.push({id:newId(), noticeId:nid, name:name, at:nowIso()});
-      addNurseLocal(name);
+      const raw = String(p.name||'').trim(); const nid = String(p.noticeId||'');
+      const sp = splitAckName(raw);
+      if (!sp.name || !nid) throw new Error('이름과 공지가 필요해요');
+      const hit = d.acks.find(a => a.noticeId === nid && a.name === sp.name);
+      if (hit){ hit.raw = raw; hit.answer = sp.answer; hit.at = nowIso(); }
+      else d.acks.push({id:newId(), noticeId:nid, raw:raw, name:sp.name, answer:sp.answer, at:nowIso()});
+      addNurseLocal(sp.name);
       break;
     }
-    case 'unack':
-      d.acks = d.acks.filter(a => !(a.noticeId === p.noticeId && a.name === p.name));
+    case 'unack': {
+      const raw = String(p.name || '').trim();
+      const sp = splitAckName(raw);
+      d.acks = d.acks.filter(a => !(a.noticeId === p.noticeId && (a.name === sp.name || a.raw === raw)));
       break;
+    }
     case 'addReport':
       d.reports.unshift({ id:newId(),
         category: CATS.indexOf(p.category) >= 0 ? p.category : '기타',
@@ -842,12 +1176,16 @@ async function write(action, payload, okMsg){
 /* ═══════════════════════════════════════════════════════════
    5. 계산
    ═══════════════════════════════════════════════════════════ */
-function sortedNotices(){
-  return state.data.notices.slice().sort((a,b) => {
+function sortedNotices(kind){
+  const want = kind === 'part' ? 'part' : 'head';
+  return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want).sort((a,b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0);
   });
 }
+function noticesOf(kind){ return sortedNotices(kind); }
+/* 보관([보관] 제목)된 글을 뺀 실제 목록 */
+function activeNotices(kind){ return sortedNotices(kind).filter(n => !isArchived(n)); }
 function ackNames(noticeId){
   return uniq(state.data.acks.filter(a => a.noticeId === noticeId).map(a => a.name));
 }
@@ -855,7 +1193,7 @@ function iAcked(noticeId){
   return !!state.me && state.data.acks.some(a => a.noticeId === noticeId && a.name === state.me);
 }
 function nurseNames(){
-  const list = state.data.nurses.slice();
+  const list = approvedNurses().slice();
   if (state.me && list.indexOf(state.me) < 0) list.push(state.me);
   state.data.acks.forEach(a => { if (list.indexOf(a.name) < 0) list.push(a.name); });
   return list;
@@ -865,19 +1203,27 @@ function pendingNames(noticeId){
   return nurseNames().filter(n => done.indexOf(n) < 0);
 }
 function stats(){
-  const notices = state.data.notices;
+  const notices = activeNotices('head');
+  const handovers = activeNotices('part').filter(n => !isSupply(n));
+  const supplies = activeNotices('part').filter(n => isSupply(n));
   const totalCells = notices.length * nurseNames().length;
   let doneCells = 0;
   notices.forEach(n => { doneCells += Math.min(ackNames(n.id).length, nurseNames().length); });
   const rate = totalCells ? Math.round(doneCells / totalCells * 100) : 0;
   const openReports = state.data.reports.filter(r => r.status !== '처리완료').length;
-  return {notices: notices.length, nurses: nurseNames().length, doneCells, totalCells, rate, openReports};
+  const unreadHandovers = handovers.filter(n => state.me ? !iAcked(n.id) : false).length;
+  const myUnread = state.me
+    ? notices.concat(handovers, supplies).filter(n => !iAcked(n.id)).length
+    : 0;
+  const pendingCount = pendingNurses().length;
+  return {notices: notices.length, handovers: handovers.length, supplies: supplies.length,
+    unreadHandovers, myUnread, pendingCount, nurses: nurseNames().length, doneCells, totalCells, rate, openReports};
 }
 
 /* ═══════════════════════════════════════════════════════════
    6. 화면: 공통
    ═══════════════════════════════════════════════════════════ */
-const TAB_LABEL = {notice:'공지', report:'전달·보고', status:'확인현황'};
+const TAB_LABEL = {notice:'공지', handover:'인수인계', report:'전달·보고', supply:'물품관리', status:'확인현황'};
 const SUB_LABEL = {board:'미확인 현황', settings:'명단·설정'};
 
 function updateChrome(){
@@ -899,13 +1245,36 @@ function updateChrome(){
   $('#btnMe').textContent = state.me ? ('🙋 ' + state.me) : '🙋';
   $('#btnMe').style.fontSize = state.me ? '12px' : '14px';
 
-  const unread = state.me ? state.data.notices.filter(n => !iAcked(n.id)).length : 0;
+  const unread = state.me ? activeNotices('head').filter(n => !iAcked(n.id)).length : 0;
   const badge = $('#badgeNotice');
   badge.hidden = unread === 0;
   badge.textContent = unread > 9 ? '9+' : String(unread);
 
+  const parts = activeNotices('part');
+  const unreadH = state.me ? parts.filter(n => !isSupply(n) && !iAcked(n.id)).length : 0;
+  const badgeH = $('#badgeHandover');
+  if (badgeH){
+    badgeH.hidden = unreadH === 0;
+    badgeH.textContent = unreadH > 9 ? '9+' : String(unreadH);
+  }
+  const unreadS = state.me ? parts.filter(n => isSupply(n) && !iAcked(n.id)).length : 0;
+  const badgeS = $('#badgeSupply');
+  if (badgeS){
+    badgeS.hidden = unreadS === 0;
+    badgeS.textContent = unreadS > 9 ? '9+' : String(unreadS);
+  }
+
+  const nb = $('#noticeAdminBanner'), nt = $('#noticeAdminTip');
+  if (nb) nb.style.display = state.admin ? 'none' : '';
+  if (nt) nt.style.display = state.admin ? '' : 'none';
+
   const fab = $('#fab');
-  if (state.view === 'notice' && state.admin){ fab.classList.add('show'); fab.textContent = '＋ 공지 쓰기'; }
+  if (state.view === 'notice'){
+    if (state.admin){ fab.classList.add('show'); fab.textContent = '＋ 공지 쓰기'; }
+    else fab.classList.remove('show');
+  }
+  else if (state.view === 'handover'){ fab.classList.add('show'); fab.textContent = '＋ 인수인계 적기'; }
+  else if (state.view === 'supply'){ fab.classList.add('show'); fab.textContent = '＋ 물품 적기'; }
   else if (state.view === 'report'){ fab.classList.add('show'); fab.textContent = '＋ 전달 남기기'; }
   else fab.classList.remove('show');
 
@@ -970,17 +1339,22 @@ function renderNoticeList(){
     for (let i=0;i<3;i++) root.append(el('div', {class:'skel'}));
     return;
   }
-  let list = sortedNotices();
+  const q = String(state.noticeQuery || '').trim();
+  let list = sortedNotices('head');
+  if (q) list = list.filter(n => matchNotice(n, q));
+  else list = list.filter(n => !isArchived(n));
   const f = state.noticeFilter;
   if (f === 'important') list = list.filter(n => n.pinned);
-  else if (f === 'normal') list = list.filter(n => !n.pinned);
-  else if (f === 'unread') list = list.filter(n => !iAcked(n.id));
+  else if (f === 'normal') list = list.filter(n => !n.pinned && !isArchived(n));
+  else if (f === 'unread') list = list.filter(n => !iAcked(n.id) && !isArchived(n));
+  paintSearchSum($('#noticeSearchSum'), q, list);
 
   if (!list.length){
     root.append(el('div', {class:'card center'},
-      el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text:'📭'}),
-      el('p', {class:'body muted', text: f === 'unread' ? '확인하지 않은 공지가 없어요. 모두 확인하셨습니다 👏' : (f === 'important' ? '필독으로 고정한 공지가 없어요.' : '아직 공지가 없어요.')}),
-      state.admin ? el('p', {class:'small muted mt8', text:'오른쪽 아래 [+ 공지 쓰기] 버튼으로 새 공지를 올려 주세요.'}) : null
+      el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text: q ? '🔍' : '📭'}),
+      el('p', {class:'body muted', text: q ? ('「' + q + '」에 맞는 공지를 찾지 못했어요.') : (f === 'unread' ? '확인하지 않은 공지가 없어요. 모두 확인하셨습니다 👏' : (f === 'important' ? '필독으로 고정한 공지가 없어요.' : '아직 공지가 없어요.'))}),
+      state.admin ? el('p', {class:'small muted mt8', text:'오른쪽 아래 [+ 공지 쓰기] 버튼으로 새 공지를 올려 주세요.'})
+                  : el('p', {class:'small muted mt8', text:'공지는 관리자(수간호사)만 올립니다. 선생님이 남길 인계 내용은 [🔄 인수인계] 탭에 적어 주세요.'})
     ));
     return;
   }
@@ -988,14 +1362,321 @@ function renderNoticeList(){
 }
 
 function noticeCard(n){
-  const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '')});
+  const archived = isArchived(n);
+  const qa = splitQuestion(n.body);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
   const head = el('div', {class:'card-head'});
-  if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+  if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
   card.append(head);
-  card.append(el('h3', {class:'title', text: n.title || '(제목 없음)'}));
-  if (n.body) card.append(el('p', {class:'body', text: n.body}));
+  card.append(el('h3', {class:'title', text: stripArchive(n.title) || '(제목 없음)'}));
+  if (qa.body) card.append(el('p', {class:'body', text: qa.body}));
+  if (qa.question) card.append(questionBox(qa.question));
+  const myAnswer = (!archived && state.me) ? ackAnswerOf(n.id, state.me) : '';
+  if (myAnswer) card.append(el('div', {class:'answer-note'}, el('b', {text:'내 답변 '}), myAnswer));
+
+  if (archived){
+    const f2 = el('div', {class:'card-foot'});
+    f2.append(el('span', {class:'count', text:'지운 글 · 검색창에서만 보여요'}));
+    f2.append(copyBtn(noticeCopyText(n)));
+    if (state.admin){
+      f2.append(el('button', {class:'btn soft sm', text:'♻️ 복구', onclick: () => restoreNotice(n)}));
+      f2.append(el('button', {class:'btn ghost sm', text:'🗑 완전 삭제', onclick: () => confirmPurgeNotice(n)}));
+    }
+    card.append(f2);
+    return card;
+  }
+
+  const done = ackNames(n.id);
+  const pend = pendingNames(n.id);
+  const mine = iAcked(n.id);
+  const totalColleagues = nurseNames().length;
+
+  const foot = el('div', {class:'card-foot'});
+  if (mine){
+    foot.append(el('button', {class:'btn done', text:'✔ 확인했어요',
+      onclick: () => toast('이미 확인하셨어요. 감사합니다!')}));
+  } else if (qa.question){
+    foot.append(el('button', {class:'btn primary', text:'✍️ 답변하고 확인',
+      onclick: () => openAnswerModal(n)}));
+  } else {
+    foot.append(el('button', {class:'btn primary', text:'✅ 확인했어요',
+      onclick: () => doAck(n.id)}));
+  }
+  foot.append(el('span', {class:'count', text: '확인 ' + done.length + (totalColleagues ? '/' + totalColleagues : '')}));
+  foot.append(el('button', {class:'btn ghost', text: (state.openPanels[n.id] ? '접기 ▴' : '누가 봤나 ▾'),
+    onclick: () => { state.openPanels[n.id] = !state.openPanels[n.id]; renderAll(); }}));
+  foot.append(copyBtn(noticeCopyText(n)));
+  card.append(foot);
+
+  const panel = el('div', {class:'ack-panel' + (state.openPanels[n.id] ? ' open' : '')});
+  panel.append(el('div', {class:'ack-row'},
+    el('span', {class:'ack-label', text:'확인'}),
+    el('div', {class:'chips'}, done.length
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : ''), text: nm}))
+      : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])
+  ));
+  panel.append(el('div', {class:'ack-row'},
+    el('span', {class:'ack-label', text:'미확인'}),
+    el('div', {class:'chips'}, pend.length
+      ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+      : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
+  ));
+  panel.append(answerList(n.id));
+
+  const adminRow = el('div', {style:{display:'flex', gap:'6px', flexWrap:'wrap', marginTop:'8px'}});
+  if (mine){
+    adminRow.append(el('button', {class:'btn ghost', text:'내 확인 취소',
+      onclick: () => {
+        openModal({
+          title:'확인 취소',
+          body: el('p', {class:'help', text:'이 공지의 확인 표시를 지울까요? 다시 [확인했어요]를 누를 수 있어요.'}),
+          actions:[{label:'취소'}, {label:'취소하기', kind:'danger', onClick: async () => {
+            closeModal();
+            const rec = ackRecord(n.id, state.me);
+            if (await write('unack', {noticeId:n.id, name: rec ? rec.raw : state.me}, '확인을 취소했어요')) return;
+          }}]
+        });
+      }}));
+  }
+  if (state.admin){
+    adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
+      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '상단에 고정했어요')}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제',
+      onclick: () => confirmDeleteNotice(n)}));
+  }
+  if (adminRow.childNodes.length) panel.append(adminRow);
+  card.append(panel);
+  return card;
+}
+
+async function doAck(noticeId){
+  if (!state.me){ await ensureMe(); if (!state.me) return; }
+  const prev = ackRecord(noticeId, state.me);
+  if (prev && prev.answer) await write('unack', {noticeId: noticeId, name: prev.raw});
+  await write('ack', {noticeId: noticeId, name: state.me}, state.me + ' 님 확인 완료!');
+}
+
+/* 확인 질문 박스 */
+function questionBox(question){
+  return el('div', {class:'qbox'},
+    el('span', {class:'qtag', text:'❓ 확인 질문'}),
+    el('p', {class:'qtext', text: question})
+  );
+}
+
+/* 확인한 선생님들의 답변 모아 보기 */
+function answerList(noticeId){
+  const rows = ackAnswers(noticeId);
+  const box = el('div', {class:'ans-list'});
+  if (!rows.length) return box;
+  box.append(el('div', {class:'ans-head', text:'✍️ 확인 답변'}));
+  rows.forEach(a => {
+    box.append(el('div', {class:'ans-row'},
+      el('span', {class:'ans-who', text: a.name + (a.name === state.me ? ' (나)' : '')}),
+      el('span', {class:'ans-text', text: a.answer})
+    ));
+  });
+  return box;
+}
+
+/* 답변 모달 → 답변을 적어야 확인 완료 */
+function openAnswerModal(n){
+  if (!state.me){ ensureMe().then(() => { if (state.me) openAnswerModal(n); }); return; }
+  const q = splitQuestion(n.body).question;
+  const ta = el('textarea', {class:'field', placeholder:'답변을 적어주세요. (예: 3층 물품실 선반)', maxlength:String(ANSWER_MAX)});
+  const prev = ackAnswerOf(n.id, state.me);
+  if (prev) ta.value = prev;
+  openModal({
+    title:'답변하고 확인',
+    body: el('div', {},
+      el('p', {class:'hint', style:{marginTop:0, marginBottom:'6px'}, text:'「' + stripArchive(n.title) + '」'}),
+      questionBox(q),
+      el('span', {class:'lbl', text:'내 답변'}),
+      ta,
+      el('p', {class:'hint', text:'답변을 적어야 확인으로 기록돼요. (' + ANSWER_MAX + '자까지)'})
+    ),
+    actions:[
+      {label:'취소'},
+      {label:'답변하고 확인', kind:'primary', onClick: async () => {
+        const v = ta.value.trim();
+        if (!v){ toast('답변을 적어주세요', 'err'); ta.focus(); return; }
+        closeModal();
+        await ackWithAnswer(n.id, v);
+      }}
+    ]
+  });
+}
+
+async function ackWithAnswer(noticeId, answer){
+  if (!state.me){ await ensureMe(); if (!state.me) return; }
+  const raw = state.me + ANSWER_SEP + String(answer).slice(0, ANSWER_MAX);
+  const prev = ackRecord(noticeId, state.me);
+  if (prev && prev.raw !== raw) await write('unack', {noticeId: noticeId, name: prev.raw});
+  const ok = await write('ack', {noticeId: noticeId, name: raw}, state.me + ' 님 확인 완료!');
+  if (ok) cleanupJunkNurse(raw);
+  return ok;
+}
+
+/* Apps Script의 ack가 acks.name을 명단에도 넣기 때문에, 「이름||답변」이 명단에 남으면 지운다 */
+async function cleanupJunkNurse(raw){
+  if (String(raw).indexOf(ANSWER_SEP) < 0) return;
+  if (!isRemote()) return;
+  try { await api('deleteNurse', {name: raw}); await refresh(true); } catch(e){}
+}
+
+function confirmDeleteNotice(n){ confirmArchive(n, '공지 보관', '이 공지를'); }
+
+/* 보관 확인 모달 (공지·인수인계·물품 공통) */
+function confirmArchive(n, title, what){
+  openModal({
+    title: title + ' (목록에서 지우기)',
+    body: el('div', {},
+      el('p', {class:'help', text: what + ' 목록에서 지울까요? 완전히 지우지 않고 「보관」으로 옮겨 두어, 나중에 검색하면 다시 볼 수 있어요. (관리자 모드에서는 복구·완전 삭제도 됩니다.)'}),
+      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + baseTitle(n) + '」'}),
+      handoverAuthor(n) ? el('p', {class:'small muted', style:{marginTop:'4px'}, text:'작성: ' + handoverAuthor(n)}) : null),
+    actions:[{label:'취소'}, {label:'보관하기', kind:'danger', onClick: async () => {
+      closeModal();
+      await archiveNotice(n);
+    }}]
+  });
+}
+
+/* 보관 · 복구 · 완전 삭제 */
+async function archiveNotice(n){
+  return write('updateNotice', {id:n.id, type:n.type, title: archiveTitle(stripArchive(n.title)), body:n.body, pinned:false},
+    '보관했어요. 검색하면 다시 볼 수 있어요');
+}
+async function restoreNotice(n){
+  return write('updateNotice', {id:n.id, type:n.type, title: stripArchive(n.title), body:n.body, pinned:false}, '다시 목록에 올렸어요');
+}
+function confirmPurgeNotice(n){
+  openModal({
+    title:'완전 삭제',
+    body: el('div', {}, el('p', {class:'help', text:'이 글을 저장소에서 완전히 지웁니다. 확인 기록도 함께 지워지고 되돌릴 수 없어요.'}),
+      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + baseTitle(n) + '」'})),
+    actions:[{label:'취소'}, {label:'완전 삭제', kind:'danger', onClick: async () => {
+      closeModal();
+      await write('deleteNotice', {id:n.id}, '완전히 지웠어요');
+    }}]
+  });
+}
+
+function openNoticeForm(existing){
+  const type = existing ? existing.type : 'head';
+  let pinned = existing ? existing.pinned : false;
+  const titleIn = el('input', {class:'field', placeholder:'예) 12월 넷째 주 인수인계 정비', value: existing ? existing.title : '', maxlength:'120'});
+  const bodyIn = el('textarea', {class:'field', placeholder:'내용을 적어주세요. 줄바꿈도 그대로 보입니다.', maxlength:'4000'});
+  const oldQ = existing ? splitQuestion(existing.body) : {body:'', question:''};
+  bodyIn.value = existing ? oldQ.body : '';
+  const qIn = el('input', {class:'field', placeholder:'예) 새 혈압계 보관 장소는 어디인가요?', value: oldQ.question || '', maxlength:'160'});
+  const pinChk = el('input', {type:'checkbox'});
+  pinChk.checked = !!pinned;
+  pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+
+  const body = el('div', {},
+    el('span', {class:'lbl', text:'제목'}),
+    titleIn,
+    el('span', {class:'lbl', text:'내용'}),
+    bodyIn,
+    el('span', {class:'lbl', text:'확인 질문 (선택)'}),
+    qIn,
+    el('p', {class:'hint', text:'질문을 적으면 선생님들은 [✅ 확인했어요] 대신 [✍️ 답변하고 확인]을 눌러 답을 적어야 확인이 됩니다. 답변은 [📊 확인현황]에서 모아 볼 수 있어요.'}),
+    el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 필독으로 상단에 고정'})),
+    el('p', {class:'hint', style:{marginTop:'8px'}, text:'필독으로 고정하면 공지 탭 맨 위에 계속 보입니다. 일반 공지·일정·물품 안내는 고정 없이 올리시면 됩니다.'})
+  );
+
+  openModal({
+    title: existing ? '공지 수정' : '새 공지 쓰기',
+    body: body,
+    actions:[
+      {label:'취소'},
+      {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
+        const title = titleIn.value.trim();
+        if (!title){ toast('제목을 적어주세요', 'err'); titleIn.focus(); return; }
+        const finalBody = composeBodyWithQuestion(bodyIn.value.trim(), qIn.value);
+        closeModal();
+        if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:finalBody, pinned:pinned}, '공지를 수정했어요');
+        else await write('addNotice', {type:type, title:title, body:finalBody, pinned:pinned}, '공지를 올렸어요');
+      }}
+    ]
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   7-B. 화면: 인수인계 (type 'part' · 선생님 누구나 작성)
+   ═══════════════════════════════════════════════════════════ */
+function handoverAuthor(n){ return splitAuthor(n.body).author; }
+function canManageHandover(n){
+  if (state.admin) return true;
+  const a = handoverAuthor(n);
+  return !!a && !!state.me && a === state.me;
+}
+
+function renderHandoverList(){
+  const root = $('#handoverList');
+  if (!root) return;
+  root.textContent = '';
+  if (!state.ready && isRemote()){
+    for (let i=0;i<2;i++) root.append(el('div', {class:'skel'}));
+    return;
+  }
+  let list = sortedNotices('part').filter(n => !isSupply(n));
+  const q = String(state.handoverQuery || '').trim();
+  if (q) list = list.filter(n => matchNotice(n, q));
+  else list = list.filter(n => !isArchived(n));
+  const f = state.handoverFilter;
+  if (f === 'pinned') list = list.filter(n => n.pinned);
+  else if (f === 'mine') list = list.filter(n => !!state.me && handoverAuthor(n) === state.me && !isArchived(n));
+  else if (f === 'unread') list = list.filter(n => !iAcked(n.id) && !isArchived(n));
+  paintSearchSum($('#handoverSearchSum'), q, list);
+
+  if (!list.length){
+    root.append(el('div', {class:'card center'},
+      el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text: q ? '🔍' : '🔄'}),
+      el('p', {class:'body muted', text: q ? ('「' + q + '」에 맞는 인수인계를 찾지 못했어요.') : (f === 'unread' ? '확인하지 않은 인수인계가 없어요.' : (f === 'mine' ? '내가 쓴 인수인계가 없어요.' : (f === 'pinned' ? '고정한 인수인계가 없어요.' : '아직 인수인계가 없어요.')))}),
+      el('p', {class:'small muted mt8', text:'오른쪽 아래 [＋ 인수인계 적기] 버튼으로 인계할 내용을 남겨 주세요.'})
+    ));
+    return;
+  }
+  list.forEach(n => root.append(handoverCard(n)));
+}
+
+function handoverCard(n){
+  const meta = splitAuthor(n.body);
+  const archived = isArchived(n);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  const head = el('div', {class:'card-head'});
+  head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
+  if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
+  card.append(head);
+
+  if (meta.author){
+    card.append(el('div', {class:'who'},
+      el('span', {class:'lbl-mini', text:'작성'}),
+      el('span', {class:'chip author', text:'🙋 ' + meta.author + (meta.author === state.me ? ' (나)' : '')})));
+  }
+  card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
+  const bodyText = restOfBody(baseTitle(n), meta.body);
+  if (bodyText) card.append(el('p', {class:'body', text: bodyText}));
+
+  if (archived){
+    const f2 = el('div', {class:'card-foot'});
+    f2.append(el('span', {class:'count', text:'지운 글 · 검색창에서만 보여요'}));
+    f2.append(copyBtn(handoverCopyText(n)));
+    if (state.admin){
+      f2.append(el('button', {class:'btn soft sm', text:'♻️ 복구', onclick: () => restoreNotice(n)}));
+      f2.append(el('button', {class:'btn ghost sm', text:'🗑 완전 삭제', onclick: () => confirmPurgeNotice(n)}));
+    }
+    card.append(f2);
+    return card;
+  }
 
   const done = ackNames(n.id);
   const pend = pendingNames(n.id);
@@ -1013,6 +1694,7 @@ function noticeCard(n){
   foot.append(el('span', {class:'count', text: '확인 ' + done.length + (totalColleagues ? '/' + totalColleagues : '')}));
   foot.append(el('button', {class:'btn ghost', text: (state.openPanels[n.id] ? '접기 ▴' : '누가 봤나 ▾'),
     onclick: () => { state.openPanels[n.id] = !state.openPanels[n.id]; renderAll(); }}));
+  foot.append(copyBtn(handoverCopyText(n)));
   card.append(foot);
 
   const panel = el('div', {class:'ack-panel' + (state.openPanels[n.id] ? ' open' : '')});
@@ -1035,7 +1717,7 @@ function noticeCard(n){
       onclick: () => {
         openModal({
           title:'확인 취소',
-          body: el('p', {class:'help', text:'이 공지의 확인 표시를 지울까요? 다시 [확인했어요]를 누를 수 있어요.'}),
+          body: el('p', {class:'help', text:'이 인수인계의 확인 표시를 지울까요? 다시 [확인했어요]를 누를 수 있어요.'}),
           actions:[{label:'취소'}, {label:'취소하기', kind:'danger', onClick: async () => {
             closeModal();
             if (await write('unack', {noticeId:n.id, name:state.me}, '확인을 취소했어요')) return;
@@ -1043,68 +1725,311 @@ function noticeCard(n){
         });
       }}));
   }
-  if (state.admin){
+  if (canManageHandover(n)){
     adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
-      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '상단에 고정했어요')}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
+      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openHandoverForm(n)}));
     adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제',
-      onclick: () => confirmDeleteNotice(n)}));
+      onclick: () => confirmDeleteHandover(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
   return card;
 }
 
-async function doAck(noticeId){
-  if (!state.me){ await ensureMe(); if (!state.me) return; }
-  await write('ack', {noticeId: noticeId, name: state.me}, state.me + ' 님 확인 완료!');
-}
+function confirmDeleteHandover(n){ confirmArchive(n, '인수인계 보관', '이 인수인계를'); }
 
-function confirmDeleteNotice(n){
-  openModal({
-    title:'공지 삭제',
-    body: el('div', {}, el('p', {class:'help', text:'이 공지를 삭제할까요? 확인 기록도 함께 지워집니다.'}),
-      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + (n.title||'') + '」'})),
-    actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
-      closeModal();
-      await write('deleteNotice', {id:n.id}, '공지를 삭제했어요');
-    }}]
-  });
-}
-
-function openNoticeForm(existing){
-  const type = existing ? existing.type : 'head';
+async function openHandoverForm(existing){
+  if (!state.me){
+    await ensureMe();
+    if (!state.me) return;
+  }
+  let author = existing ? (splitAuthor(existing.body).author || state.me) : state.me;
   let pinned = existing ? existing.pinned : false;
-  const titleIn = el('input', {class:'field', placeholder:'예) 12월 넷째 주 인수인계 정비', value: existing ? existing.title : '', maxlength:'120'});
-  const bodyIn = el('textarea', {class:'field', placeholder:'내용을 적어주세요. 줄바꿈도 그대로 보입니다.', maxlength:'4000'});
-  bodyIn.value = existing ? existing.body : '';
+
+  const bodyIn = el('textarea', {class:'field', placeholder:'인계할 내용을 적어주세요. 예) 16시 수술 후 복귀, 활력을 1시간 간격으로 확인 부탁드려요.', maxlength:'4000'});
+  bodyIn.value = existing ? splitAuthor(existing.body).body : '';
+  const titleIn = el('input', {class:'field', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? existing.title : '', maxlength:'120'});
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
 
+  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.'});
+  const who = existing
+    ? el('span', {class:'chip author', text:'🙋 ' + author})
+    : el('button', {class:'btn sm soft', text:'🙋 ' + author, onclick: async () => {
+        await ensureMe(true);
+        author = state.me || author;
+        who.textContent = '🙋 ' + author;
+        hint.textContent = '작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.';
+      }});
+
   const body = el('div', {},
-    el('span', {class:'lbl', text:'제목'}),
-    titleIn,
     el('span', {class:'lbl', text:'내용'}),
     bodyIn,
-    el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 필독으로 상단에 고정'})),
-    el('p', {class:'hint', style:{marginTop:'8px'}, text:'필독으로 고정하면 공지 탭 맨 위에 계속 보입니다. 일반 공지·일정·물품 안내는 고정 없이 올리시면 됩니다.'})
+    el('span', {class:'lbl', text:'제목 (선택)'}),
+    titleIn,
+    el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
+    el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
+    hint,
+    el('p', {class:'hint', text:'🔐 환자 성함·등록번호는 적지 마세요. 「103-02호 김OO」처럼 호실과 초성으로 적어주세요.'})
   );
 
   openModal({
-    title: existing ? '공지 수정' : '새 공지 쓰기',
+    title: existing ? '인수인계 수정' : '인수인계 적기',
     body: body,
     actions:[
       {label:'취소'},
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
-        const title = titleIn.value.trim();
-        if (!title){ toast('제목을 적어주세요', 'err'); titleIn.focus(); return; }
+        const text = bodyIn.value.trim();
+        const typedTitle = titleIn.value.trim();
+        if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
+        const title = typedTitle || firstLine(text, 60) || '(제목 없음)';
+        const payloadBody = composeHandoverBody(author, text);
         closeModal();
-        if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:bodyIn.value.trim(), pinned:pinned}, '공지를 수정했어요');
-        else await write('addNotice', {type:type, title:title, body:bodyIn.value.trim(), pinned:pinned}, '공지를 올렸어요');
+        if (existing) await write('updateNotice', {id:existing.id, type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 고쳤어요');
+        else await write('addNotice', {type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 올렸어요');
       }}
     ]
   });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   7-C. 화면: 물품관리 (type 'part' + [물품:분류] · 누구나 작성)
+   ═══════════════════════════════════════════════════════════ */
+function renderSupplyList(){
+  const root = $('#supplyList');
+  if (!root) return;
+  root.textContent = '';
+  if (!state.ready && isRemote()){
+    for (let i=0;i<2;i++) root.append(el('div', {class:'skel'}));
+    return;
+  }
+  let list = sortedNotices('part').filter(n => isSupply(n));
+  const q = String(state.supplyQuery || '').trim();
+  if (q) list = list.filter(n => matchNotice(n, q));
+  else list = list.filter(n => !isArchived(n));
+  const f = state.supplyFilter;
+  if (SUPPLY_CATS.indexOf(f) >= 0) list = list.filter(n => supplyCatOf(n) === f);
+  else if (f === 'mine') list = list.filter(n => !!state.me && handoverAuthor(n) === state.me && !isArchived(n));
+  else if (f === 'unread') list = list.filter(n => !iAcked(n.id) && !isArchived(n));
+  paintSearchSum($('#supplySearchSum'), q, list);
+
+  if (!list.length){
+    const label = SUPPLY_CATS.indexOf(f) >= 0 ? (SUPPLY_META[f].icon + ' ' + SUPPLY_META[f].label) : '';
+    let emptyMsg = '아직 물품 기록이 없어요.';
+    if (q) emptyMsg = '「' + q + '」에 맞는 물품 기록을 찾지 못했어요.';
+    else if (label) emptyMsg = label + ' 기록이 없어요.';
+    else if (f === 'mine') emptyMsg = '내가 쓴 물품 기록이 없어요.';
+    else if (f === 'unread') emptyMsg = '확인하지 않은 물품 기록이 없어요.';
+    root.append(el('div', {class:'card center'},
+      el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text: q ? '🔍' : '🧰'}),
+      el('p', {class:'body muted', text: emptyMsg}),
+      el('p', {class:'small muted mt8', text:'오른쪽 아래 [＋ 물품 적기] 버튼으로 빌린·빌려준·수리 필요 물품을 남겨 주세요.'})
+    ));
+    return;
+  }
+  list.forEach(n => root.append(supplyCard(n)));
+}
+
+function supplyCard(n){
+  const meta = splitAuthor(n.body);
+  const archived = isArchived(n);
+  const cat = supplyCatOf(n);
+  const mm = SUPPLY_META[cat] || {icon:'🧰', label:cat || '물품', cls:'b-etc'};
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  const head = el('div', {class:'card-head'});
+  head.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label}));
+  if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
+  card.append(head);
+
+  if (meta.author){
+    card.append(el('div', {class:'who'},
+      el('span', {class:'lbl-mini', text:'작성'}),
+      el('span', {class:'chip author', text:'🙋 ' + meta.author + (meta.author === state.me ? ' (나)' : '')})));
+  }
+  card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
+  const bodyText = restOfBody(baseTitle(n), meta.body);
+  if (bodyText) card.append(el('p', {class:'body', text: bodyText}));
+
+  if (archived){
+    const f2 = el('div', {class:'card-foot'});
+    f2.append(el('span', {class:'count', text:'지운 기록 · 검색창에서만 보여요'}));
+    f2.append(copyBtn(supplyCopyText(n)));
+    if (state.admin){
+      f2.append(el('button', {class:'btn soft sm', text:'♻️ 복구', onclick: () => restoreNotice(n)}));
+      f2.append(el('button', {class:'btn ghost sm', text:'🗑 완전 삭제', onclick: () => confirmPurgeNotice(n)}));
+    }
+    card.append(f2);
+    return card;
+  }
+
+  const done = ackNames(n.id), pend = pendingNames(n.id), mine = iAcked(n.id);
+  const totalColleagues = nurseNames().length;
+  const foot = el('div', {class:'card-foot'});
+  if (mine){
+    foot.append(el('button', {class:'btn done', text:'✔ 확인했어요',
+      onclick: () => toast('이미 확인하셨어요. 감사합니다!')}));
+  } else {
+    foot.append(el('button', {class:'btn primary', text:'✅ 확인했어요', onclick: () => doAck(n.id)}));
+  }
+  foot.append(el('span', {class:'count', text: '확인 ' + done.length + (totalColleagues ? '/' + totalColleagues : '')}));
+  foot.append(el('button', {class:'btn ghost', text: (state.openPanels[n.id] ? '접기 ▴' : '누가 봤나 ▾'),
+    onclick: () => { state.openPanels[n.id] = !state.openPanels[n.id]; renderAll(); }}));
+  foot.append(copyBtn(supplyCopyText(n)));
+  card.append(foot);
+
+  const panel = el('div', {class:'ack-panel' + (state.openPanels[n.id] ? ' open' : '')});
+  panel.append(el('div', {class:'ack-row'},
+    el('span', {class:'ack-label', text:'확인'}),
+    el('div', {class:'chips'}, done.length
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : ''), text: nm}))
+      : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])));
+  panel.append(el('div', {class:'ack-row'},
+    el('span', {class:'ack-label', text:'미확인'}),
+    el('div', {class:'chips'}, pend.length
+      ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+      : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])));
+
+  const adminRow = el('div', {style:{display:'flex', gap:'6px', flexWrap:'wrap', marginTop:'8px'}});
+  if (mine){
+    adminRow.append(el('button', {class:'btn ghost', text:'내 확인 취소',
+      onclick: () => openModal({
+        title:'확인 취소',
+        body: el('p', {class:'help', text:'이 물품 기록의 확인 표시를 지울까요?'}),
+        actions:[{label:'취소'}, {label:'취소하기', kind:'danger', onClick: async () => {
+          closeModal(); await write('unack', {noticeId:n.id, name:state.me}, '확인을 취소했어요');
+        }}]
+      })}));
+  }
+  if (canManageHandover(n)){
+    adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
+      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openSupplyForm(n)}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제',
+      onclick: () => confirmArchive(n, '물품 기록 보관', '이 물품 기록을')}));
+  }
+  if (adminRow.childNodes.length) panel.append(adminRow);
+  card.append(panel);
+  return card;
+}
+
+async function openSupplyForm(existing){
+  if (!state.me){
+    await ensureMe();
+    if (!state.me) return;
+  }
+  let cat = existing ? (supplyCatOf(existing) || '빌린물품') : '빌린물품';
+  let author = existing ? (splitAuthor(existing.body).author || state.me) : state.me;
+  let pinned = existing ? existing.pinned : false;
+
+  const catWrap = el('div', {class:'opt-sel'});
+  const paintCats = () => {
+    catWrap.textContent = '';
+    SUPPLY_CATS.forEach(c => catWrap.append(el('button', {class: cat === c ? 'on' : '',
+      text: SUPPLY_META[c].icon + ' ' + SUPPLY_META[c].label,
+      onclick: () => { cat = c; paintCats(); }})));
+  };
+  paintCats();
+
+  const bodyIn = el('textarea', {class:'field', placeholder:'예) 103-05호에서 빌린 휠체어 1대 — 내일 오전까지 사용하고 5호실 옆에 세워 두었어요.', maxlength:'4000'});
+  bodyIn.value = existing ? splitAuthor(existing.body).body : '';
+  const titleIn = el('input', {class:'field', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? supplyBaseTitle(existing) : '', maxlength:'120'});
+  const pinChk = el('input', {type:'checkbox'});
+  pinChk.checked = !!pinned;
+  pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+
+  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.'});
+  const who = existing
+    ? el('span', {class:'chip author', text:'🙋 ' + author})
+    : el('button', {class:'btn sm soft', text:'🙋 ' + author, onclick: async () => {
+        await ensureMe(true);
+        author = state.me || author;
+        who.textContent = '🙋 ' + author;
+        hint.textContent = '작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.';
+      }});
+
+  openModal({
+    title: existing ? '물품 기록 수정' : '물품 적기',
+    body: el('div', {},
+      el('span', {class:'lbl', text:'분류'}),
+      catWrap,
+      el('span', {class:'lbl', text:'내용'}),
+      bodyIn,
+      el('span', {class:'lbl', text:'제목 (선택)'}),
+      titleIn,
+      el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
+      el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
+      hint
+    ),
+    actions:[
+      {label:'취소'},
+      {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
+        const text = bodyIn.value.trim();
+        const typedTitle = titleIn.value.trim();
+        if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
+        const title = buildPartTitle(typedTitle || firstLine(text, 60) || '(제목 없음)', cat, existing ? isArchived(existing) : false);
+        const payloadBody = composeHandoverBody(author, text);
+        closeModal();
+        if (existing) await write('updateNotice', {id:existing.id, type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 고쳤어요');
+        else await write('addNotice', {type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 올렸어요');
+      }}
+    ]
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   7-D. 복사 (모든 카드)
+   ═══════════════════════════════════════════════════════════ */
+function copyText(text){
+  const t = String(text || '');
+  const okMsg = () => toast('복사했어요! 붙여넣기 하세요', 'ok');
+  const failMsg = () => toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요', 'err');
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      ok ? okMsg() : failMsg();
+    } catch(e){ failMsg(); }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(okMsg).catch(fallback);
+    } else fallback();
+  } catch(e){ fallback(); }
+}
+function copyBtn(text){ return el('button', {class:'btn copy', text:'📋 복사', onclick: () => copyText(text)}); }
+function noticeCopyText(n){
+  const cat = supplyCatOf(n);
+  const head = cat ? ('[물품 · ' + (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) + '] ') : '[공지] ';
+  const qa = splitQuestion(n.body);
+  return head + baseTitle(n) + '\n' + qa.body + (qa.question ? '\n\n❓ 확인 질문: ' + qa.question : '');
+}
+function handoverCopyText(n){
+  const meta = splitAuthor(n.body);
+  return '[인수인계] ' + baseTitle(n) + (meta.author ? ' (작성: ' + meta.author + ')' : '') + '\n' + meta.body;
+}
+function supplyCopyText(n){
+  const meta = splitAuthor(n.body);
+  const c = supplyCatOf(n);
+  const label = SUPPLY_META[c] ? SUPPLY_META[c].label : c;
+  return '[물품 · ' + label + '] ' + baseTitle(n) + (meta.author ? ' (작성: ' + meta.author + ')' : '') + '\n' + meta.body;
+}
+function reportCopyText(r){
+  return '[전달·보고 · ' + r.category + '] ' + (r.room || '') + (r.patient ? ' ' + r.patient : '') + '\n' + r.body + (r.reporter ? '\n작성: ' + r.reporter : '');
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1118,9 +2043,12 @@ function renderReportList(){
     return;
   }
   let list = state.data.reports.slice().sort((a,b) => (parseDate(b.createdAt)||0) - (parseDate(a.createdAt)||0));
+  const q = String(state.reportQuery || '').trim();
+  if (q) list = list.filter(r => matchReport(r, q));
   const f = state.reportFilter;
   if (f === 'open') list = list.filter(r => r.status !== '처리완료');
   else if (f !== 'all') list = list.filter(r => r.category === f);
+  paintSearchSum($('#reportSearchSum'), q, list);
 
   if (!list.length){
     root.append(el('div', {class:'card center'},
@@ -1150,6 +2078,7 @@ function reportCard(r){
   const foot = el('div', {class:'card-foot'});
   foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[r.status]||'s-received'), text: r.status}));
   foot.append(el('span', {class:'count', text: r.reporter ? r.reporter + ' 선생님' : ''}));
+  foot.append(copyBtn(reportCopyText(r)));
   if (state.admin){
     const idx = STATUS_FLOW.indexOf(r.status);
     if (idx >= 0 && idx < STATUS_FLOW.length - 1){
@@ -1159,7 +2088,9 @@ function reportCard(r){
     foot.append(el('button', {class:'btn ghost sm', text:'🗑',
       onclick: () => openModal({
         title:'보고 삭제',
-        body: el('p', {class:'help', text:'이 보고를 삭제할까요? 되돌릴 수 없어요.'}),
+        body: el('div', {},
+          el('p', {class:'help', text:'이 보고를 저장소에서 지울까요? 되돌릴 수 없어요.'}),
+          el('p', {class:'hint', style:{marginTop:'6px'}, text:'기록을 남기려면 지우지 말고 상태를 [처리완료]로 바꿔 두세요.'})),
         actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
           closeModal(); await write('deleteReport', {id:r.id}, '보고를 삭제했어요');
         }}]
@@ -1225,6 +2156,57 @@ async function openReportForm(){
 /* ═══════════════════════════════════════════════════════════
    9. 화면: 확인 현황
    ═══════════════════════════════════════════════════════════ */
+function ackProgressCard(n, opts){
+  opts = opts || {};
+  const nurses = nurseNames();
+  const done = ackNames(n.id), pend = pendingNames(n.id);
+  const pct = nurses.length ? Math.round(done.length / nurses.length * 100) : 0;
+  const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '')});
+  const head = el('div', {class:'card-head'});
+  if (opts.badge) head.append(el('span', {class:'badge ' + (opts.badgeCls || 'b-etc'), text: opts.badge}));
+  if (opts.author) head.append(el('span', {class:'badge b-etc', text:'🙋 ' + opts.author}));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
+  card.append(head);
+  card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
+  card.append(el('div', {class:'progress'}, el('i', {style:{width: pct + '%'}})));
+  card.append(el('div', {class:'row'},
+    el('span', {class:'count', text:'확인 ' + done.length + '명 · 미확인 ' + pend.length + '명'}),
+    el('span', {class:'grow'}),
+    el('span', {class:'count', style:{color: pct === 100 ? 'var(--mint)' : 'var(--muted)'}, text: pct + '%'})
+  ));
+  const id = (opts.idPrefix || 'st-') + n.id;
+  const open = !!state.openPanels[id];
+  card.append(el('button', {class:'btn ghost', text: open ? '상세 접기 ▴' : '확인/미확인 명단 보기 ▾',
+    style:{marginTop:'6px'}, onclick: () => { state.openPanels[id] = !open; renderAll(); }}));
+  const panel = el('div', {class:'ack-panel' + (open ? ' open' : '')});
+  panel.append(el('div', {class:'ack-row'},
+    el('span', {class:'ack-label', text:'✅ 확인'}),
+    el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok', text: nm}))
+      : [el('span', {class:'empty-note', text:'아직 없음'})])));
+  panel.append(el('div', {class:'ack-row'},
+    el('span', {class:'ack-label', text:'⏳ 미확인'}),
+    el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+      : [el('span', {class:'empty-note', text:'모두 확인 완료 🎉'})])));
+  panel.append(answerList(n.id));
+  card.append(panel);
+  return card;
+}
+
+function renderAckSection(root, title, items, emptyText, idPrefix, badgeText, badgeCls, withAuthor){
+  root.append(el('div', {class:'sec-title'}, el('span', {text:title}), el('span', {class:'line'})));
+  if (!items.length){
+    root.append(el('div', {class:'card center'}, el('p', {class:'body muted', text:emptyText})));
+    return;
+  }
+  items.slice(0, 8).forEach(n => root.append(ackProgressCard(n, {
+    badge: badgeText, badgeCls: badgeCls, author: withAuthor ? handoverAuthor(n) : '', idPrefix: idPrefix
+  })));
+  if (items.length > 8){
+    root.append(el('p', {class:'hint', style:{margin:'0 2px 10px'}, text:'최근 8건만 보여요. 전체는 목록 탭에서 볼 수 있어요.'}));
+  }
+}
+
 function renderStatus(){
   const root = $('#statusRoot');
   root.textContent = '';
@@ -1233,52 +2215,57 @@ function renderStatus(){
   const nurses = nurseNames();
 
   const sum = el('div', {class:'sum'},
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.notices)}), el('span', {text:'공지'})),
-    el('div', {class:'sum-cell'}, el('b', {text:s.rate + '%', style:{color:'var(--accent)'}}), el('span', {text:'전체 확인률'})),
+    el('div', {class:'sum-cell'}, el('b', {text:String(s.notices)}), el('span', {text:'📣 공지'})),
+    el('div', {class:'sum-cell'}, el('b', {text:String(s.handovers), style:{color:'var(--accent-deep)'}}), el('span', {text:'🔄 인수인계'})),
+    el('div', {class:'sum-cell'}, el('b', {text:String(s.supplies), style:{color:'var(--amber)'}}), el('span', {text:'🧰 물품'})),
+    el('div', {class:'sum-cell'}, el('b', {text:s.rate + '%', style:{color:'var(--accent-deep)'}}), el('span', {text:'공지 확인률'})),
+    el('div', {class:'sum-cell'}, el('b', {text:String(s.myUnread), style:{color:s.myUnread ? 'var(--pink)' : 'var(--mint)'}}), el('span', {text:'내 미확인'})),
     el('div', {class:'sum-cell'}, el('b', {text:String(s.openReports), style:{color:s.openReports ? 'var(--amber)' : 'var(--mint)'}}), el('span', {text:'미처리 전달'}))
   );
   root.append(sum);
 
-  root.append(el('div', {class:'sec-title'}, el('span', {text:'공지별 확인 현황'}), el('span', {class:'line'})));
-  const notices = sortedNotices();
+  if (state.admin && s.pendingCount){
+    root.append(el('div', {class:'banner warn'}, el('span', {text:'🙋'}),
+      el('span', {class:'txt'}, '입장 승인을 기다리는 선생님이 ', el('b', {text:s.pendingCount + '명'}), ' 있어요. [⚙️ 명단·설정]에서 수락해 주세요.'),
+      el('button', {class:'link', text:'설정 열기', onclick: () => setSub('settings')})));
+  }
+
+  const notices = activeNotices('head');
+  root.append(el('div', {class:'sec-title'}, el('span', {text:'📣 공지별 확인 현황'}), el('span', {class:'line'})));
   if (!notices.length){
     root.append(el('div', {class:'card center'}, el('p', {class:'body muted', text:'등록된 공지가 없어요.'})));
   }
-  notices.forEach(n => {
-    const done = ackNames(n.id), pend = pendingNames(n.id);
-    const total = Math.max(nurses.length, 1);
-    const pct = nurses.length ? Math.round(done.length / nurses.length * 100) : 0;
-    const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '')});
-    const head = el('div', {class:'card-head'});
-    if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
-    head.append(el('span', {class:'grow'}));
-    head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
-    card.append(head);
-    card.append(el('h3', {class:'title', text: n.title || '(제목 없음)'}));
-    card.append(el('div', {class:'progress'}, el('i', {style:{width: pct + '%'}})));
-    card.append(el('div', {class:'row'},
-      el('span', {class:'count', text:'확인 ' + done.length + '명 · 미확인 ' + pend.length + '명'}),
-      el('span', {class:'grow'}),
-      el('span', {class:'count', style:{color: pct === 100 ? 'var(--mint)' : 'var(--muted)'}, text: pct + '%'})
-    ));
-    const id = 'st-' + n.id;
-    const open = !!state.openPanels[id];
-    card.append(el('button', {class:'btn ghost', text: open ? '상세 접기 ▴' : '확인/미확인 명단 보기 ▾',
-      style:{marginTop:'6px'}, onclick: () => { state.openPanels[id] = !open; renderAll(); }}));
-    const panel = el('div', {class:'ack-panel' + (open ? ' open' : '')});
-    panel.append(el('div', {class:'ack-row'},
-      el('span', {class:'ack-label', text:'✅ 확인'}),
-      el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok', text: nm}))
-        : [el('span', {class:'empty-note', text:'아직 없음'})])));
-    panel.append(el('div', {class:'ack-row'},
-      el('span', {class:'ack-label', text:'⏳ 미확인'}),
-      el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no', text: nm}))
-        : [el('span', {class:'empty-note', text:'모두 확인 완료 🎉'})])));
-    card.append(panel);
-    root.append(card);
-  });
+  notices.forEach(n => root.append(ackProgressCard(n, {badge: n.pinned ? '📌 필독' : '', badgeCls:'b-head', idPrefix:'st-'})));
 
-  root.append(el('div', {class:'sec-title'}, el('span', {text:'선생님별 확인 현황'}), el('span', {class:'line'})));
+  /* ✍️ 확인 질문 답변 모아보기 (관리자) */
+  const qNotices = notices.filter(n => splitQuestion(n.body).question);
+  if (state.admin && qNotices.length){
+    root.append(el('div', {class:'sec-title'}, el('span', {text:'✍️ 확인 질문 · 답변 모아보기'}), el('span', {class:'line'})));
+    qNotices.forEach(n => {
+      const rows = ackAnswers(n.id);
+      const card = el('div', {class:'card'});
+      card.append(el('h3', {class:'title', text: stripArchive(n.title) || '(제목 없음)'}));
+      card.append(questionBox(splitQuestion(n.body).question));
+      if (!rows.length){
+        card.append(el('p', {class:'empty-note', style:{marginTop:'8px'}, text:'아직 답변한 선생님이 없어요.'}));
+      } else {
+        const box = el('div', {class:'ans-list'});
+        rows.forEach(a => box.append(el('div', {class:'ans-row'},
+          el('span', {class:'ans-who', text: a.name}),
+          el('span', {class:'ans-text', text: a.answer}))));
+        card.append(box);
+        card.append(el('p', {class:'hint', style:{marginTop:'8px'}, text:'답변 ' + rows.length + '명 · 확인 ' + ackNames(n.id).length + '명'}));
+      }
+      root.append(card);
+    });
+  }
+
+  renderAckSection(root, '🔄 인수인계 확인 현황', activeNotices('part').filter(n => !isSupply(n)),
+    '아직 올라온 인수인계가 없어요.', 'sth-', '🔄', 'b-part', true);
+  renderAckSection(root, '🧰 물품 확인 현황', activeNotices('part').filter(n => isSupply(n)),
+    '아직 물품 기록이 없어요.', 'sts-', '🧰', 'b-supply-borrow', true);
+
+  root.append(el('div', {class:'sec-title'}, el('span', {text:'👩‍⚕️ 선생님별 공지 확인 현황'}), el('span', {class:'line'})));
   const card = el('div', {class:'card'});
   if (!nurses.length){
     card.append(el('p', {class:'body muted', text:'간호사 명단이 비어 있어요. [⚙️ 명단·설정]에서 이름을 추가해 주세요.'}));
@@ -1309,6 +2296,26 @@ function renderStatus(){
 function renderSettings(){
   const root = $('#settingsRoot');
   root.textContent = '';
+
+  /* 🙋 입장 승인 대기 (관리자만) */
+  const pend = pendingNurses();
+  if (state.admin){
+    const pendCard = el('div', {class:'set-card'});
+    pendCard.append(el('h3', {}, el('span', {text:'🙋'}), el('span', {text:'입장 승인 대기 (' + pend.length + '명)'})));
+    pendCard.append(el('p', {class:'desc', text: pend.length
+      ? '이름을 확인하고 [✅ 수락]을 누르면 바로 들어올 수 있어요. [❌ 거절]은 목록에서 지웁니다.'
+      : '새로 들어오겠다고 요청한 선생님이 없어요.'}));
+    if (!pend.length){
+      pendCard.append(el('p', {class:'hint', text:'링크를 받은 선생님이 자기 이름을 적고 [승인 요청]을 누르면 여기에 바로 나타납니다.'}));
+    }
+    pend.forEach(nm => {
+      pendCard.append(el('div', {class:'pend-row'},
+        el('span', {class:'nm', text: PENDING_PREFIX + ' ' + nm}),
+        el('button', {class:'btn sm mint', text:'✅ 수락', onclick: () => approveNurse(nm)}),
+        el('button', {class:'btn sm ghost', text:'❌ 거절', onclick: () => rejectNurse(nm)})));
+    });
+    root.append(pendCard);
+  }
 
   /* 저장소 */
   const storeCard = el('div', {class:'set-card'});
@@ -1363,7 +2370,7 @@ function renderSettings(){
   /* 관리자 모드 */
   const adminCard = el('div', {class:'set-card'});
   adminCard.append(el('h3', {}, el('span', {text:'🔑'}), el('span', {text:'관리자 모드 (공지 쓰기)'})));
-  adminCard.append(el('p', {class:'desc', text:'켜면 공지 작성·수정·삭제, 전달 상태 변경, 명단 관리, 입장 잠금 설정을 할 수 있어요. 선생님들은 꺼 두시면 됩니다.'}));
+  adminCard.append(el('p', {class:'desc', text:'켜면 공지 작성·수정·삭제, 인수인계 관리, 전달 상태 변경, 명단 관리, 입장 잠금 설정을 할 수 있어요. 선생님들은 꺼 두시면 됩니다.'}));
   const admSwitch = el('button', {class:'switch' + (state.admin ? ' on' : ''), role:'switch',
     'aria-checked': state.admin ? 'true' : 'false', 'aria-label':'관리자 모드',
     onclick: () => toggleAdmin()});
@@ -1443,8 +2450,13 @@ function renderSettings(){
   infoCard.append(el('h3', {}, el('span', {text:'📎'}), el('span', {text:'쓰는 방법 · 주의사항'})));
   infoCard.append(el('div', {class:'help'},
     el('p', {text:'• 카톡으로 링크를 보내면 선생님들은 앱 설치 없이 바로 열 수 있어요. 폰 브라우저 메뉴에서 [홈 화면에 추가]를 하면 앱처럼 쓸 수 있습니다.'}),
-    el('p', {text:'• [📣 공지] 탭에 공지를 올리면 선생님들이 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
+    el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
+    el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 내가 쓴 글은 직접 고치거나 지울 수 있어요. 다른 선생님 글은 관리자만 정리합니다.'}),
     el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
+    el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
+    el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
+    el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
+    el('p', {text:'• 글자는 카드에서 길게 눌러 선택·복사할 수 있고, 카드마다 [📋 복사] 버튼으로 내용을 통째로 복사해 카톡에 붙여넣을 수 있어요.'}),
     el('p', {style:{color:'var(--danger)', fontWeight:'700'}, text:'• 환자 성함·등록번호·상세 진단명은 적지 마세요. 호실과 초성(예: 103-02호 김OO)으로만 적습니다.'}),
     el('p', {text:'• 링크를 아는 사람은 내용을 볼 수 있으니 병동 밖으로 공유하지 마세요.'}),
     el('p', {style:{marginTop:'8px', color:'var(--muted)'}, text:'103병동 공지·보고 보드 v' + APP_VERSION})
@@ -1563,6 +2575,172 @@ function ensureMe(force){
 }
 
 /* ═══════════════════════════════════════════════════════════
+   11-B. 입장 승인 게이트 (명단에 없으면 수간호사 승인 필요)
+   ═══════════════════════════════════════════════════════════ */
+let gateTimer = null;
+let gateKey = '';
+let gateAdmin = false;
+
+function gateState(){
+  const pin = state.data.settings.adminPin || '';
+  const approved = approvedNurses();
+  const pending = pendingNurses();
+  if (state.admin) return 'in';
+  if (state.me && approved.indexOf(state.me) >= 0) return 'in';
+  if (state.me && pending.indexOf(state.me) >= 0) return 'pending';
+  if (!approved.length && !pending.length && !pin) return 'in';  // 완전 초기: 바로 설정 가능
+  return 'ask';
+}
+
+function renderGate(force){
+  const box = $('#gateScreen'), root = $('#gateRoot');
+  if (!box || !root) return;
+  const st = gateState();
+  if (st === 'in'){
+    box.classList.remove('show');
+    stopGatePolling();
+    gateKey = '';
+    return;
+  }
+  const key = [st, st === 'pending' ? state.me : '', approvedNurses().join(','), pendingNurses().join(','), gateAdmin ? 'adm' : ''].join('|');
+  if (!force && key === gateKey){ box.classList.add('show'); return; }
+  gateKey = key;
+  root.textContent = '';
+  if (gateAdmin) buildGateAdmin(root);
+  else if (st === 'pending') buildGatePending(root);
+  else buildGateAsk(root);
+  box.classList.add('show');
+  if (st === 'pending') startGatePolling();
+  window.scrollTo({top:0});
+}
+
+function buildGateAsk(root){
+  const names = approvedNurses();
+  root.append(el('div', {class:'gb', text:'🔒'}));
+  root.append(el('h2', {text:'103병동 입장'}));
+  root.append(el('p', {class:'lead', text:'병동 선생님만 볼 수 있는 보드예요. 내 이름을 눌러 들어가 주세요.'}));
+
+  const card = el('div', {class:'gate-card'});
+  card.append(el('h3', {text:'명단에 내 이름이 있어요'}));
+  if (names.length){
+    const chips = el('div', {class:'name-chips'});
+    names.forEach(nm => chips.append(el('button', {text:nm, onclick: () => enterAs(nm)})));
+    card.append(chips);
+  } else {
+    card.append(el('p', {class:'hint', text:'아직 명단이 비어 있어요. 아래에서 입장을 요청하거나 관리자로 들어가 명단을 만들어 주세요.'}));
+  }
+  root.append(card);
+
+  const req = el('div', {class:'gate-card'});
+  req.append(el('h3', {text:'명단에 내 이름이 없어요'}));
+  const nameIn = el('input', {class:'field', placeholder:'내 이름 (예) 김수민', value: state.gateInput || ''});
+  nameIn.addEventListener('input', () => { state.gateInput = nameIn.value; });
+  const sendBtn = el('button', {class:'btn primary gate-btn-big', style:{marginTop:'2px'}, text:'🙋 승인 요청 보내기',
+    onclick: async () => {
+      const v = String(nameIn.value || '').trim();
+      if (!v){ toast('이름을 적어주세요', 'err'); nameIn.focus(); return; }
+      if (isApproved(v)){ enterAs(v); return; }
+      sendBtn.disabled = true;
+      await requestApproval(v);
+      sendBtn.disabled = false;
+    }});
+  req.append(nameIn);
+  req.append(sendBtn);
+  req.append(el('p', {class:'hint', style:{marginTop:'8px'}, text:'수간호사(파트장)님이 [✅ 수락]을 누르면 바로 들어올 수 있어요.'}));
+  root.append(req);
+
+  root.append(el('div', {class:'gate-foot'},
+    el('button', {class:'btn ghost', text:'🔑 관리자 입장', onclick: () => { gateAdmin = true; renderGate(true); }})));
+}
+
+function buildGatePending(root){
+  root.append(el('div', {class:'gb', text:'⏳'}));
+  root.append(el('h2', {text:'승인 대기 중'}));
+  root.append(el('p', {class:'lead', text:'「' + (state.me || '') + '」 선생님의 입장 승인을 수간호사(파트장)님께 보냈어요. 수락되면 자동으로 들어가요.'}));
+
+  const card = el('div', {class:'gate-card'});
+  card.append(el('p', {class:'hint', style:{marginTop:0}, text:'10초마다 확인하고 있어요. 급하면 아래 [지금 확인]을 눌러 주세요.'}));
+  card.append(el('button', {class:'btn primary gate-btn-big', style:{marginTop:'10px'}, text:'🔄 지금 확인',
+    onclick: async () => {
+      await refresh(false);
+      renderGate(true);
+    }}));
+  root.append(card);
+
+  root.append(el('div', {class:'gate-foot'},
+    el('button', {class:'btn ghost', text:'다른 이름으로 다시 요청',
+      onclick: () => { state.me = ''; try { localStorage.removeItem(K.me); } catch(e){} renderGate(true); }})));
+}
+
+function buildGateAdmin(root){
+  root.append(el('div', {class:'gb', text:'🔑'}));
+  root.append(el('h2', {text:'관리자 입장'}));
+  root.append(el('p', {class:'lead', text:'관리자 PIN 4자리를 입력하면 바로 들어갑니다.'}));
+
+  const card = el('div', {class:'gate-card'});
+  const inEl = el('input', {class:'field', placeholder:'관리자 PIN 4자리', inputmode:'numeric', maxlength:'4', type:'password'});
+  const go = () => {
+    const pin = state.data.settings.adminPin || '';
+    const v = String(inEl.value || '').trim();
+    if (pin && v !== pin){ toast('PIN이 맞지 않아요', 'err'); inEl.value = ''; inEl.focus(); return; }
+    gateAdmin = false;
+    setAdmin(true);
+    renderGate(true);
+    toast('관리자 모드로 들어왔어요', 'ok');
+  };
+  inEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  card.append(inEl);
+  card.append(el('button', {class:'btn primary gate-btn-big', style:{marginTop:'10px'}, text:'들어가기', onclick: go}));
+  card.append(pinHint());
+  root.append(card);
+
+  root.append(el('div', {class:'gate-foot'},
+    el('button', {class:'btn ghost', text:'← 돌아가기', onclick: () => { gateAdmin = false; renderGate(true); }})));
+}
+function pinHint(){
+  if (state.data.settings.adminPin) return el('p', {class:'hint', style:{marginTop:'8px'}, text:'관리자 PIN은 [확인현황 → 명단·설정]에서 바꿀 수 있어요.'});
+  return el('p', {class:'hint', style:{marginTop:'8px'}, text:'아직 관리자 PIN이 없어서 그대로 들어갑니다. 들어가서 [관리자 PIN]을 꼭 정해 주세요.'});
+}
+
+function enterAs(name){
+  const nm = String(name || '').trim();
+  if (!nm) return;
+  state.me = nm;
+  try { localStorage.setItem(K.me, nm); } catch(e){}
+  state.gateInput = '';
+  toast(nm + ' 선생님, 들어오세요!', 'ok');
+  renderGate(true);
+  renderAll();
+}
+
+async function requestApproval(name){
+  state.me = name;
+  try { localStorage.setItem(K.me, name); } catch(e){}
+  const ok = await write('addNurse', {name: PENDING_PREFIX + name}, null);
+  renderGate(true);
+  return ok;
+}
+
+async function approveNurse(name){
+  const okAdd = await write('addNurse', {name: name}, null);
+  if (!okAdd) return;
+  await write('deleteNurse', {name: PENDING_PREFIX + name}, name + ' 선생님 입장을 수락했어요');
+}
+async function rejectNurse(name){
+  await write('deleteNurse', {name: PENDING_PREFIX + name}, name + ' 선생님 요청을 거절했어요');
+}
+
+function startGatePolling(){
+  if (gateTimer) return;
+  gateTimer = setInterval(async () => {
+    if (gateState() !== 'pending'){ stopGatePolling(); renderGate(true); return; }
+    if (isRemote()) await refresh(true);
+    renderGate(true);
+  }, 10000);
+}
+function stopGatePolling(){ if (gateTimer){ clearInterval(gateTimer); gateTimer = null; } }
+
+/* ═══════════════════════════════════════════════════════════
    12. 모달 · 잠금
    ═══════════════════════════════════════════════════════════ */
 let modalCloser = null;
@@ -1652,11 +2830,14 @@ function pinInput(d){
 function renderAll(){
   updateChrome();
   renderNoticeList();
+  renderHandoverList();
+  renderSupplyList();
   renderReportList();
   renderStatus();
   const active = document.activeElement;
   const typing = !!(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable) && $('#settingsRoot').contains(active));
   if (!typing) renderSettings();
+  renderGate();
 }
 
 function setView(v){
@@ -1671,6 +2852,20 @@ function setSub(s){
   state.sub = s === 'settings' ? 'settings' : 'board';
   renderAll();
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function bindSearch(inputSel, clearSel, stateKey, renderFn){
+  const inp = $(inputSel), clr = $(clearSel);
+  if (!inp) return;
+  inp.addEventListener('input', () => {
+    state[stateKey] = inp.value;
+    if (clr) clr.hidden = !inp.value;
+    renderFn();
+  });
+  if (clr) clr.addEventListener('click', () => {
+    inp.value = ''; state[stateKey] = ''; clr.hidden = true;
+    renderFn(); inp.focus();
+  });
 }
 
 function bind(){
@@ -1689,6 +2884,24 @@ function bind(){
     Array.from($('#noticeSeg').children).forEach(x => x.classList.toggle('on', x === b));
     renderNoticeList();
   });
+  $('#handoverSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    state.handoverFilter = b.dataset.f;
+    Array.from($('#handoverSeg').children).forEach(x => x.classList.toggle('on', x === b));
+    renderHandoverList();
+  });
+  $('#supplySeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    state.supplyFilter = b.dataset.f;
+    Array.from($('#supplySeg').children).forEach(x => x.classList.toggle('on', x === b));
+    renderSupplyList();
+  });
+  $('#noticeAdminBanner').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-go]');
+    if (b) setView(b.dataset.go);
+  });
   $('#reportSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-f]');
     if (!b) return;
@@ -1697,12 +2910,20 @@ function bind(){
     renderReportList();
   });
   $('#btnRefresh').addEventListener('click', () => { refresh(false).then(() => toast('새로고침했어요')); });
+  bindSearch('#noticeSearch', '#noticeSearchClear', 'noticeQuery', renderNoticeList);
+  bindSearch('#handoverSearch', '#handoverSearchClear', 'handoverQuery', renderHandoverList);
+  bindSearch('#supplySearch', '#supplySearchClear', 'supplyQuery', renderSupplyList);
+  bindSearch('#reportSearch', '#reportSearchClear', 'reportQuery', renderReportList);
   $('#btnMe').addEventListener('click', () => ensureMe(true));
   $('#btnAdmin').addEventListener('click', toggleAdmin);
   $('#fab').addEventListener('click', () => {
     if (state.view === 'notice'){
       if (!state.admin){ toast('공지 작성은 관리자 모드에서 할 수 있어요'); return; }
       openNoticeForm(null);
+    } else if (state.view === 'handover'){
+      openHandoverForm(null);
+    } else if (state.view === 'supply'){
+      openSupplyForm(null);
     } else if (state.view === 'report'){
       openReportForm();
     }
