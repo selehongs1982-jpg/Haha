@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#fff4f7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<title>103병동 공지·보고</title>
+<title>103병동 전달사항</title>
+<meta name="apple-mobile-web-app-title" content="103병동 전달사항" />
 <style>
   :root{
     /* 파스텔 핑크 배경 + 하늘·노랑·코랄 포인트 */
@@ -101,12 +102,22 @@
     box-shadow:0 6px 14px rgba(47,127,240,.28);
   }
   .brand h1{font-size:16px;margin:0;letter-spacing:-.3px;font-weight:800;}
-  @media (max-width:430px){ .brand h1{font-size:15px;} }
-  @media (max-width:380px){
-    .brand{gap:8px;}
+  @media (max-width:430px){
+    .topbar{gap:4px;}
+    .topbar-actions{gap:4px;}
+    .brand{gap:7px;}
     .brand-badge{width:34px;height:34px;flex:0 0 34px;border-radius:11px;font-size:16px;}
     .brand h1{font-size:14.5px;}
-    .topbar-actions{gap:5px;}
+    .icon-btn{padding:7px 6px;font-size:13px;}
+    #btnMe{max-width:102px;}
+  }
+  @media (max-width:380px){
+    .brand{gap:6px;}
+    .brand-badge{width:30px;height:30px;flex:0 0 30px;border-radius:9px;font-size:14px;}
+    .brand h1{font-size:13px;}
+    .topbar-actions{gap:3px;}
+    .icon-btn{padding:6px 5px;}
+    #btnMe{max-width:88px;padding:6px 5px;}
   }
   .brand .sub{margin:1px 0 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;}
   .brand .sub #modeLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -129,7 +140,7 @@
     box-shadow:var(--shadow);
   }
   .me-chip b{color:var(--text);font-weight:700;}
-  #btnMe{white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;}
+  #btnMe{white-space:nowrap;max-width:128px;overflow:hidden;text-overflow:ellipsis;}
   .team-btn{white-space:nowrap;font-size:12px;font-weight:800;padding:8px 6px;letter-spacing:-.2px;min-width:30px;}
   .team-btn.empty{padding:8px 4px;font-size:11.5px;min-width:26px;}
   .team-btn.has-team{font-weight:900;}
@@ -674,6 +685,119 @@
   .print-mini{background:#fff;border:1px solid var(--border);border-radius:11px;overflow:auto;max-height:52vh;padding:0;}
   .print-mini .print-sheet{zoom:.44;max-height:none;}
 
+  /* ── v2.0: 직책(HN·CN) · 🚨 긴급 · 🏠 메인 허브 · 🔔 내 미확인 · 📅 미니 달력 · ⏰ 이틀 지난 공지 ── */
+  .role-pill{
+    display:inline-flex;align-items:center;justify-content:center;border-radius:6px;
+    padding:0 5px;font-size:10px;font-weight:900;line-height:1.55;letter-spacing:.2px;vertical-align:middle;
+  }
+  .role-hn{background:#ffe4e6;color:#be123c;}
+  .role-cn{background:#e0f2fe;color:#0369a1;}
+  @media (prefers-color-scheme: dark){
+    .role-hn{background:#44192a;color:#fda4af;}
+    .role-cn{background:#123246;color:#7dd3fc;}
+  }
+  .badge.b-urgent{background:#e11d48;color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.28);}
+  .card.urgent{border-color:#fb7185;box-shadow:0 0 0 2px rgba(251,113,133,.18), var(--shadow);}
+  .card.urgent.pinned{background:linear-gradient(180deg,#fff0f3,var(--surface) 62%);}
+  @media (prefers-color-scheme: dark){
+    .card.urgent{border-color:#be123c;box-shadow:0 0 0 2px rgba(190,18,60,.28), var(--shadow);}
+    .card.urgent.pinned{background:linear-gradient(180deg,#2c141c,var(--surface) 62%);}
+  }
+
+  /* 🏠 메인 — 동그란 큰 아이콘 메뉴 */
+  .hub{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;
+    padding:18px 6px 18px;margin:0 0 12px;
+    background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);
+  }
+  .hub-btn{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;min-width:0;}
+  .hub-btn:active .hub-circle{transform:scale(.92);}
+  .hub-circle{
+    position:relative;width:84px;height:84px;max-width:100%;border-radius:50%;
+    display:grid;place-items:center;font-size:36px;line-height:1;
+    border:2px solid rgba(255,255,255,.85);
+    box-shadow:0 8px 18px rgba(214,122,158,.22), inset 0 -4px 10px rgba(255,255,255,.45);
+    transition:transform .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .hub-circle.hb-unread{background:linear-gradient(145deg,#ffe3ea,#ffc7d6);}
+  .hub-circle.hb-notice{background:linear-gradient(145deg,#fff4c7,#ffe389);}
+  .hub-circle.hb-handover{background:linear-gradient(145deg,#e3f5ff,#bfe7fd);}
+  .hub-circle.hb-report{background:linear-gradient(145deg,#e7fbf3,#bff0dd);}
+  .hub-circle.hb-supply{background:linear-gradient(145deg,#fff0d6,#ffd9a8);}
+  .hub-circle.hb-status{background:linear-gradient(145deg,#eee7ff,#d6c8fb);}
+  @media (prefers-color-scheme: dark){
+    .hub-circle{border-color:rgba(255,255,255,.14);box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 -4px 10px rgba(255,255,255,.06);}
+    .hub-circle.hb-unread{background:linear-gradient(145deg,#4a1d2b,#3a1420);}
+    .hub-circle.hb-notice{background:linear-gradient(145deg,#4a3a10,#3b2d0a);}
+    .hub-circle.hb-handover{background:linear-gradient(145deg,#15384b,#102c3c);}
+    .hub-circle.hb-report{background:linear-gradient(145deg,#123b2f,#0e2e25);}
+    .hub-circle.hb-supply{background:linear-gradient(145deg,#4a3512,#3a290c);}
+    .hub-circle.hb-status{background:linear-gradient(145deg,#32274f,#271e40);}
+  }
+  .hub-lbl{font-size:12.5px;font-weight:800;color:var(--text);letter-spacing:-.25px;white-space:nowrap;}
+  .hub-badge{
+    position:absolute;top:-3px;right:-3px;min-width:24px;height:24px;padding:0 6px;
+    border-radius:999px;background:#f43f5e;color:#fff;font-size:12px;font-weight:900;
+    display:grid;place-items:center;border:2px solid var(--surface);
+    box-shadow:0 3px 8px rgba(244,63,94,.38);
+  }
+  .hub-badge[hidden]{display:none;}
+  .hub-badge.yellow{background:#f59e0b;box-shadow:0 3px 8px rgba(245,158,11,.38);}
+  .main-quick{display:flex;gap:8px;margin:0 0 12px;}
+  .main-quick .btn{
+    flex:1 1 0;justify-content:center;padding:11px 8px;font-size:13px;border-radius:14px;
+    background:var(--surface);box-shadow:var(--shadow);
+  }
+  .unread-head{
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 2px 10px;
+    font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.2px;
+  }
+  .unread-head .line{flex:1;height:1px;background:var(--border);}
+  .unread-head .cnt{color:var(--danger);font-weight:900;}
+
+  /* ⏰ 이틀 지난 공지 미확인자 */
+  .oldmiss-head{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13.5px;font-weight:800;letter-spacing:-.2px;}
+  .oldmiss-item{padding:10px 0;border-bottom:1px dashed var(--border);}
+  .oldmiss-item:last-child{border-bottom:0;padding-bottom:2px;}
+  .oldmiss-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 7px;font-size:13.5px;font-weight:800;line-height:1.4;}
+  .oldmiss-t .t{flex:1 1 auto;min-width:0;}
+  .oldmiss-t .cnt{font-size:11.5px;font-weight:800;color:var(--danger);white-space:nowrap;}
+
+  /* 📅 미니 달력 */
+  .cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .cal-nav{
+    border:1px solid var(--border);background:var(--surface-2);border-radius:11px;
+    width:36px;height:36px;font-size:15px;font-weight:800;display:grid;place-items:center;color:var(--text);
+  }
+  .cal-nav:active{transform:scale(.95);}
+  .cal-title{flex:1;text-align:center;font-size:15px;font-weight:900;letter-spacing:-.3px;}
+  .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;font-weight:800;color:var(--muted);text-align:center;margin-bottom:4px;}
+  .cal-week .sun{color:var(--pink);}
+  .cal-week .sat{color:var(--accent-deep);}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-cell{
+    aspect-ratio:1/1;min-height:44px;border:1px solid transparent;background:var(--surface-2);border-radius:12px;
+    padding:5px 2px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+    font-size:12.5px;font-weight:700;color:var(--text);line-height:1.2;
+  }
+  .cal-cell.blank{background:transparent;border:0;pointer-events:none;}
+  .cal-cell.has{background:var(--surface);border-color:var(--border);box-shadow:var(--shadow);}
+  .cal-cell.today{box-shadow:inset 0 0 0 1.6px var(--accent);}
+  .cal-cell.sel{background:var(--accent);border-color:var(--accent);color:#083344;}
+  .cal-cell.sel .cal-dot{background:#083344;}
+  .cal-cell:active{transform:scale(.94);}
+  .cal-days{display:flex;gap:3px;align-items:center;justify-content:center;height:6px;}
+  .cal-dot{width:5px;height:5px;border-radius:50%;background:var(--pink);display:inline-block;}
+  .cal-dot.more{background:var(--amber);opacity:.85;}
+  .cal-legend{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;}
+  .cal-actions{display:flex;gap:7px;margin-top:10px;}
+  .cal-actions .btn{flex:1;justify-content:center;}
+
+  /* 🖨️ 한 장 출력 — 직책·긴급 */
+  .ps-role{font-size:7.6pt;font-weight:900;color:#1d4ed8;margin-right:.6mm;}
+  .ps-urg{color:#b91c1c;font-weight:900;font-size:8.6pt;margin-right:1mm;}
+
   @media print{
     @page{ size:A4 portrait; margin:8mm; }
     html, body{ background:#fff !important; }
@@ -695,7 +819,7 @@
     <div class="brand">
       <div class="brand-badge">🏥</div>
       <div>
-        <h1>103병동 공지·보고</h1>
+        <h1>103병동 전달사항</h1>
         <p class="sub"><span class="dot off" id="modeDot"></span><span id="modeLine">불러오는 중…</span></p>
       </div>
     </div>
@@ -712,6 +836,7 @@
     <button class="dbtn on" data-d="all">🗓 전체 날짜</button>
     <button class="dbtn" data-d="today">오늘</button>
     <label class="dpick">🗓<input type="date" id="datePick" aria-label="날짜 고르기" /></label>
+    <button class="dbtn" id="btnCal" type="button" title="달력에서 글 있는 날 보기">📅 달력</button>
     <span class="dsum" id="dateSum"></span>
   </div>
 
@@ -728,8 +853,18 @@
   <div id="bannerRoot"></div>
 
   <main>
+    <!-- 🏠 메인 (기본 첫 화면) -->
+    <section class="view active" id="view-main">
+      <div id="mainRoot"></div>
+    </section>
+
+    <!-- 🔔 내 미확인 통합 모아보기 -->
+    <section class="view" id="view-unconfirmed">
+      <div id="unconfirmedRoot"></div>
+    </section>
+
     <!-- 공지 (관리자만 작성) -->
-    <section class="view active" id="view-notice">
+    <section class="view" id="view-notice">
       <div class="banner" id="noticeAdminBanner">
         <span>📣</span>
         <span class="txt"><b>공지는 관리자만</b> 쓸 수 있어요. 선생님은 읽고 <b>확인</b>만 눌러 주세요. 자유롭게 남길 내용은 <b>🔄 인수인계</b> 탭에 적어주세요.</span>
@@ -800,10 +935,6 @@
 
     <!-- 전달·보고 -->
     <section class="view" id="view-report">
-      <div class="banner" id="privacyBanner">
-        <span>🔐</span>
-        <span>환자 성함·등록번호 등 <b>식별 정보 대신 호실·초성</b> 위주로 적어주세요. (예: <b>103-05호 김OO</b>)</span>
-      </div>
       <div class="searchbar">
         <span class="ico">🔍</span>
         <input id="reportSearch" type="search" placeholder="호실·분류·작성자·내용으로 검색" autocomplete="off" />
@@ -835,7 +966,8 @@
   </main>
 
   <nav class="tabbar" id="tabbar">
-    <button data-v="notice" class="on"><span class="ic">📣</span>공지<span class="tab-badge" id="badgeNotice" hidden>0</span></button>
+    <button data-v="main" class="on"><span class="ic">🏠</span>메인</button>
+    <button data-v="notice"><span class="ic">📣</span>공지<span class="tab-badge" id="badgeNotice" hidden>0</span></button>
     <button data-v="handover"><span class="ic">🔄</span>인수인계<span class="tab-badge" id="badgeHandover" hidden>0</span></button>
     <button data-v="report"><span class="ic">📝</span>전달·보고</button>
     <button data-v="supply"><span class="ic">🧰</span>물품관리<span class="tab-badge" id="badgeSupply" hidden>0</span></button>
@@ -856,7 +988,7 @@
 <div class="lock" id="lockScreen">
   <div class="lock-box" id="lockBox">
     <div class="lb">🔒</div>
-    <h2>103병동 공지·보고</h2>
+    <h2>103병동 전달사항</h2>
     <p>병동 입장 비밀번호 4자리를 입력해 주세요</p>
     <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
     <div class="keypad" id="keypad"></div>
@@ -871,7 +1003,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "1.9.1";
+const APP_VERSION = "2.0.0";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -915,6 +1047,12 @@ const COLORS = [
 const EMOJIS = ['📌','⚠️','❗','✅','❤️','💛','💙','🏥','💉','💊','🩺','🛏️','📞','⏰','📝','🙋','🔔','✨','🙏','👍'];
 /* 📅 글 날짜 — 시트에 날짜 칸이 없어서 본문 첫머리에 [[D:YYYY-MM-DD]] 로 넣어 둡니다 */
 const DATE_META_RE = /\[\[D:(\d{4})-(\d{2})-(\d{2})\]\]\s*/;
+/* 🚨 긴급 — 시트 스키마를 건드리지 않도록 본문에 [[URGENT]] 꼬리표로 저장합니다 */
+const URGENT_TAG = '[[URGENT]]';
+const URGENT_RE = /\[\[URGENT\]\]\s*/g;
+/* 🏷️ 직책 표시 — 화면에 보이는 이름 앞에만 붙습니다. 저장 키(state.me·acks.name·nurses·근무표·팀설정)는 순수 이름 그대로! */
+const NURSE_ROLES = {'김세정':'HN', '성은정':'CN'};
+const ROLE_TITLES = {'HN':'수간호사', 'CN':'책임간호사'};
 /* 👩‍⚕️ 월간 근무표 — notices 시트에 제목 '[근무표]YYYY-MM' + JSON 본문으로 저장 */
 const ROSTER_TAG = '[근무표]';
 const ROSTER_TITLE_RE = /^\[근무표\]\s*(\d{4}-\d{2})\s*$/;
@@ -961,23 +1099,44 @@ function teamOf(name){
   const t = String(v === undefined || v === null ? '' : v).trim().toUpperCase();
   return TEAMS.indexOf(t) >= 0 ? t : '';
 }
+/* 🏷️ 직책(HN·CN) — 표시 전용. 내부 저장 키(순수 이름)는 절대 바꾸지 않습니다. */
+function roleOf(name){
+  const k = normNameKey(name);
+  if (!k) return '';
+  for (const key in NURSE_ROLES){ if (normNameKey(key) === k) return NURSE_ROLES[key]; }
+  return '';
+}
+function displayName(name){
+  const s = String(name === undefined || name === null ? '' : name).trim();
+  if (!s) return '';
+  const r = roleOf(s);
+  return r ? (r + ' ' + s) : s;
+}
+function roleNode(name){
+  const r = roleOf(name);
+  if (!r) return null;
+  return el('span', {class:'role-pill role-' + r.toLowerCase(), text:r, title: ROLE_TITLES[r] || r, 'aria-label': (ROLE_TITLES[r] || r)});
+}
 function teamBadge(name){
   const t = teamOf(name);
   if (!t) return null;
   return el('span', {class:'team-badge tb-' + t.toLowerCase(), text:t, title:'팀 ' + t, 'aria-label':'팀 ' + t});
 }
-/* 이름 앞에 팀 배지를 붙인 조각 (예: [A] 김세정) */
+/* 이름 앞에 팀 배지·직책(HN/CN)을 붙인 조각 (예: [A] HN 김세정) */
 function teamChipName(name){
   const frag = document.createDocumentFragment();
   const b = teamBadge(name);
   if (b) frag.append(b);
+  const r = roleNode(name);
+  if (r){ frag.append(r); frag.append(document.createTextNode('\u00a0')); }
   frag.append(document.createTextNode(String(name === undefined || name === null ? '' : name)));
   return frag;
 }
-/* 글자만 쓰는 곳(버튼 제목 등)에서의 표기 */
+/* 글자만 쓰는 곳(버튼 제목 등)에서의 표기 — 팀 배지 + 직책 + 이름 */
 function teamText(name){
   const t = teamOf(name);
-  return t ? ('[' + t + '] ' + name) : String(name === undefined || name === null ? '' : name);
+  const nm = displayName(name);
+  return t ? ('[' + t + '] ' + nm) : nm;
 }
 /* 팀 저장 — 없음('')이면 그 이름을 지웁니다 */
 async function teamWrite(name, team){
@@ -1186,6 +1345,22 @@ function withDateMeta(body, date){
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return base;
   return '[[D:' + ds + ']]' + (base ? '\n' + base : '');
 }
+/* ── 🚨 긴급 꼬리표 [[URGENT]] ── */
+function hasUrgentText(s){ return String(s === undefined || s === null ? '' : s).indexOf(URGENT_TAG) >= 0; }
+function stripUrgent(s){ return String(s === undefined || s === null ? '' : s).replace(URGENT_RE, ''); }
+function isUrgent(item){
+  if (!item) return false;
+  return hasUrgentText(item.body) || hasUrgentText(item.title);
+}
+/* 기존 본문에서 긴급 꼬리표만 켜거나 끔 — 작성자 줄은 항상 첫 줄로 유지 */
+function withUrgentBody(raw, on){
+  let b = String(raw === undefined || raw === null ? '' : raw).replace(URGENT_RE, '');
+  if (!on) return b;
+  const nl = b.indexOf('\n');
+  const first = nl >= 0 ? b.slice(0, nl) : b;
+  if (AUTHOR_RE.test(first)) return first + '\n' + URGENT_TAG + (nl >= 0 ? b.slice(nl + 1) : '');
+  return URGENT_TAG + b;
+}
 function ymd(d){
   const x = d || new Date();
   return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
@@ -1213,15 +1388,16 @@ function itemDate(n){
   const d = parseDate((n && n.createdAt) || '');
   return d ? ymd(d) : '';
 }
-/* 작성자·날짜 꼬리표를 뺀 본문(색 태그는 남김) */
+/* 작성자·날짜·긴급 꼬리표를 뺀 본문(색 태그는 남김) */
 function itemBody(n){
-  return splitDateMeta(splitAuthor(n && n.body).body).body;
+  return stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body);
 }
-/* 본문을 한 번에 만들기 — [작성자 줄][날짜 꼬리표][본문][[[Q]]질문] */
+/* 본문을 한 번에 만들기 — [작성자 줄][날짜 꼬리표][[URGENT]][본문][[[Q]]질문] */
 function composeBody(opts){
   const o = opts || {};
   let b = String(o.text === undefined || o.text === null ? '' : o.text).replace(/^\n+/, '').replace(/\s+$/, '');
   b = withDateMeta(b, o.date);
+  if (o.urgent) b = URGENT_TAG + b;
   const author = String(o.author || '').trim();
   if (author) b = '작성자: ' + author + (b ? '\n' + b : '');
   const q = String(o.question || '').trim();
@@ -1705,7 +1881,7 @@ const state = {
   admin: false,
   me: '',
   pendingWrites: 0,         /* 저장이 아직 안 끝난 개수 (0이면 서버와 같음) */
-  view: 'notice',
+  view: 'main',
   sub: 'board',
   noticeFilter: 'all',
   handoverFilter: 'all',
@@ -2156,18 +2332,82 @@ function stats(){
   const rate = totalCells ? Math.round(doneCells / totalCells * 100) : 0;
   const openReports = state.data.reports.filter(r => r.status !== '처리완료').length;
   const unreadHandovers = handovers.filter(n => state.me ? !iAcked(n.id) : false).length;
-  const myUnread = state.me
-    ? notices.concat(handovers, supplies).filter(n => !iAcked(n.id)).length
-    : 0;
+  const myUnread = unreadItems().length;
   const pendingCount = pendingNurses().length;
   return {notices: notices.length, handovers: handovers.length, supplies: supplies.length,
     unreadHandovers, myUnread, pendingCount, nurses: nurseNames().length, doneCells, totalCells, rate, openReports};
 }
 
 /* ═══════════════════════════════════════════════════════════
+   5-B. 🔔 내 미확인 · 🚨 긴급 · ⏰ 이틀 지난 공지 모음 (v2.0)
+   ═══════════════════════════════════════════════════════════ */
+/* 내(state.me)가 확인 안 한 글 —지·인수인계·물품관리 (보관함 제외) */
+function unreadItems(){
+  if (!state.me) return [];
+  const out = [];
+  activeNotices('head').forEach(n => { if (!iAcked(n.id)) out.push({kind:'notice', item:n}); });
+  activeNotices('part').forEach(n => {
+    if (!iAcked(n.id)) out.push({kind: isSupply(n) ? 'supply' : 'handover', item:n});
+  });
+  out.sort((a, b) => {
+    const ua = isUrgent(a.item) ? 0 : 1, ub = isUrgent(b.item) ? 0 : 1;
+    if (ua !== ub) return ua - ub;
+    if (!!a.item.pinned !== !!b.item.pinned) return a.item.pinned ? -1 : 1;
+    return (parseDate(b.item.createdAt) || 0) - (parseDate(a.item.createdAt) || 0);
+  });
+  return out;
+}
+/* 🚨 긴급 표시된 살아있는 글 (공지·인수인계·물품·전달보고) */
+function urgentItems(){
+  const out = [];
+  activeNotices('head').forEach(n => { if (isUrgent(n)) out.push({kind:'notice', item:n}); });
+  activeNotices('part').forEach(n => { if (isUrgent(n)) out.push({kind: isSupply(n) ? 'supply' : 'handover', item:n}); });
+  (state.data.reports || []).forEach(r => { if (isUrgent(r)) out.push({kind:'report', item:r}); });
+  out.sort((a, b) => (parseDate(b.item.createdAt) || 0) - (parseDate(a.item.createdAt) || 0));
+  return out;
+}
+/* 글 하나의 기준 시각 — 지정 날짜([[D:..]])가 있으면 그날 0시, 없으면 작성 시각 */
+function itemAgeRefMs(n){
+  const m = DATE_META_RE.exec(String((n && n.body) || ''));
+  if (m){
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (!isNaN(d.getTime())) return d.getTime();
+  }
+  const d = parseDate((n && n.createdAt) || '');
+  return d ? d.getTime() : 0;
+}
+/* ⏰ 이틀(48시간) 이상 지난 공지 중 아직 확인 안 한 승인 간호사가 있는 것 — 김세정 본인 화면에서만 사용 */
+function oldMissedNotices(){
+  if (state.me !== '김세정') return [];
+  const now = Date.now();
+  const TWO_DAYS = 48 * 3600 * 1000;
+  const list = [];
+  activeNotices('head').forEach(n => {
+    const ref = itemAgeRefMs(n);
+    if (!ref || (now - ref) < TWO_DAYS) return;
+    const done = ackNames(n.id);
+    const miss = nurseNames().filter(nm => !!nm && done.indexOf(nm) < 0);
+    if (!miss.length) return;
+    list.push({item:n, missing:miss});
+  });
+  list.sort((a, b) => (itemAgeRefMs(a.item) || 0) - (itemAgeRefMs(b.item) || 0));
+  return list;
+}
+function itemKindBadge(kind, item){
+  if (kind === 'report') return el('span', {class:'badge ' + (CAT_CLASS[item.category] || 'b-etc'), text:(CAT_ICON[item.category] || '📌') + ' ' + item.category});
+  if (kind === 'supply'){
+    const cat = supplyCatOf(item);
+    const mm = SUPPLY_META[cat] || {icon:'🧰', label:'물품', cls:'b-etc'};
+    return el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label});
+  }
+  if (kind === 'handover') return el('span', {class:'badge b-part', text:'🔄 인수인계'});
+  return el('span', {class:'badge b-head', text:'📣 공지'});
+}
+
+/* ═══════════════════════════════════════════════════════════
    6. 화면: 공통
    ═══════════════════════════════════════════════════════════ */
-const TAB_LABEL = {notice:'공지', handover:'인수인계', report:'전달·보고', supply:'물품관리', status:'확인현황'};
+const TAB_LABEL = {main:'메인', notice:'공지', handover:'인수인계', report:'전달·보고', supply:'물품관리', status:'확인현황', unconfirmed:'내 미확인'};
 const SUB_LABEL = {board:'미확인 현황', settings:'명단·설정'};
 
 function updateChrome(){
@@ -2191,8 +2431,8 @@ function updateChrome(){
   $('#btnAdmin').classList.toggle('active', state.admin);
   $('#btnAdmin').textContent = state.admin ? '🔓' : '🔒';
   /* 이름 버튼은 이름만 — 팀은 바로 옆 [🏷️ 팀] 버튼에 표시 (좁은 폰에서도 제목이 잘리지 않게) */
-  $('#btnMe').textContent = state.me ? ('🙋 ' + state.me) : '🙋';
-  $('#btnMe').style.fontSize = state.me ? '12px' : '14px';
+  $('#btnMe').textContent = state.me ? displayName(state.me) : '🙋';
+  $('#btnMe').style.fontSize = state.me ? '11.5px' : '14px';
   $('#btnMe').title = state.me ? ('내 이름: ' + teamText(state.me)) : '내 이름';
   const teamBtn = $('#btnMyTeam');
   if (teamBtn){
@@ -2240,7 +2480,7 @@ function updateChrome(){
   else if (state.view === 'report'){ fab.classList.add('show'); fab.textContent = '＋ 전달 남기기'; }
   else fab.classList.remove('show');
 
-  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view || (state.view === 'unconfirmed' && b.dataset.v === 'main')));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.view));
   document.querySelectorAll('#statusSeg button').forEach(b => b.classList.toggle('on', b.dataset.s === state.sub));
   $('#statusRoot').classList.toggle('active', state.sub === 'board');
@@ -2297,7 +2537,7 @@ function countOnDate(ds){
 function paintDateBar(){
   const bar = $('#dateBar');
   if (!bar) return;
-  bar.style.display = state.view === 'status' ? 'none' : '';
+  bar.style.display = (state.view === 'status' || state.view === 'main' || state.view === 'unconfirmed') ? 'none' : '';
   const f = state.dateFilter || 'all';
   Array.from(bar.querySelectorAll('.dbtn')).forEach(b => b.classList.toggle('on', (b.dataset.d || '') === f));
   const pick = $('#datePick');
@@ -2311,7 +2551,7 @@ function paintDateBar(){
     sum.textContent = ds ? (fmtDateBadge(ds) + ' · ' + countOnDate(ds) + '건') : '';
   }
 }
-function dutyDate(){ return filterDate() || ymd(new Date()); }
+function dutyDate(){ if (state.view === 'main' || state.view === 'unconfirmed') return ymd(new Date()); return filterDate() || ymd(new Date()); }
 function isTodayDs(ds){ return String(ds) === ymd(new Date()); }
 function renderDuty(){
   const root = $('#dutyRoot');
@@ -2333,7 +2573,7 @@ function renderDuty(){
   const head = el('div', {class:'duty-head'});
   head.append(el('span', {text:'🗓'}));
   head.append(el('span', {class:'when', text: fmtDateLong(ds) + ' 근무'}));
-  if (filterDate()) head.append(el('span', {class:'pick', text:'고른 날짜'}));
+  if (filterDate() && state.view !== 'main' && state.view !== 'unconfirmed') head.append(el('span', {class:'pick', text:'고른 날짜'}));
   head.append(el('span', {class:'line'}));
   head.append(el('span', {class:'pick', text: Number(String(d.month).slice(5, 7)) + '월 근무표'}));
   card.append(head);
@@ -2356,8 +2596,25 @@ function renderDuty(){
     const got = ackKeys[normNameKey(nm)] || {};
     return dayNotes.filter(n => got[n.id]).length;
   };
+  /* 오늘 인계가 0건일 때: 전체 활성 공지·인수인계·물품 미확인 기준으로 확인 여부 표시 */
+  const useDay = dayNotes.length > 0;
+  const allActive = activeNotices('head').concat(activeNotices('part'));
+  const allAckKeys = {};
+  allActive.forEach(n => {
+    ackNames(n.id).forEach(nm => {
+      const k = normNameKey(nm);
+      if (!k) return;
+      allAckKeys[k] = allAckKeys[k] || {};
+      allAckKeys[k][n.id] = 1;
+    });
+  });
+  const allUnreadOf = (nm) => {
+    const got = allAckKeys[normNameKey(nm)] || {};
+    return allActive.filter(n => !got[n.id]).length;
+  };
   const shift = uniq(d.D.concat(d.E, d.N));
-  const allDone = shift.filter(nm => dayNotes.length > 0 && doneOf(nm) === dayNotes.length).length;
+  const isChecked = (nm) => useDay ? (doneOf(nm) === dayNotes.length) : (allUnreadOf(nm) === 0);
+  const allDone = shift.filter(nm => isChecked(nm)).length;
 
   [['d', '☀️', 'D', d.D], ['e', '🌆', 'E', d.E], ['n', '🌙', 'N', d.N]].forEach(row2 => {
     const k = row2[0], icon = row2[1], label = row2[2], names = row2[3];
@@ -2368,15 +2625,19 @@ function renderDuty(){
     names.forEach(nm => {
       const mineOut = normNameKey(nm) === normNameKey(state.me) && !!normNameKey(state.me);
       const got = doneOf(nm);
-      const ok = dayNotes.length > 0 && got === dayNotes.length;
-      const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (dayNotes.length && !ok ? ' wait' : ''),
+      const ok = isChecked(nm);
+      const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (!ok ? ' wait' : ''),
         role:'button', tabindex:'0', title: nm + ' 팀 바꾸기 (누구나 가능)',
         onclick: () => openTeamPicker(nm),
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openTeamPicker(nm); } }});
       chip.append(teamChipName(nm));
-      if (dayNotes.length){
+      if (useDay){
         chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
           text: ok ? ' ✅' : (' ⏳' + (got ? ' ' + got + '/' + dayNotes.length : ''))}));
+      } else {
+        const un = allUnreadOf(nm);
+        chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
+          text: ok ? ' ✅' : (' ⏳' + (un ? ' ' + un : ''))}));
       }
       if (!teamOf(nm)) chip.append(el('span', {class:'team-add', text:'+팀'}));
       who.append(chip);
@@ -2388,8 +2649,10 @@ function renderDuty(){
 
   /* 당일 인수인계 확인 현황 한 줄 */
   const foot = el('div', {class:'duty-check'});
-  if (!dayNotes.length){
-    foot.append(el('span', {text:'📋 ' + (isTodayDs(ds) ? '오늘' : fmtDateBadge(ds)) + ' 올라온 인수인계가 아직 없어요'}));
+  if (!useDay){
+    foot.append(el('span', {text:'📋 ' + (isTodayDs(ds) ? '오늘' : fmtDateBadge(ds)) + ' 인계 0건 · 전체 미확인 기준'}));
+    foot.append(el('span', {class:'cnt' + (allDone === shift.length ? ' all' : ''),
+      text:'· 전부 확인 ' + allDone + '/' + shift.length + '명'}));
   } else {
     foot.append(el('span', {class:'cnt' + (allDone === shift.length ? ' all' : ''),
       text:'📋 ' + (isTodayDs(ds) ? '오늘 근무자' : '근무자') + ' 인계 확인 ' + allDone + '/' + shift.length + '명'}));
@@ -2412,6 +2675,273 @@ function clearLocalData(){
       }}
     ]
   });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   6-B. 화면: 🏠 메인 · 🔔 내 미확인 · 📅 미니 달력 (v2.0)
+   ═══════════════════════════════════════════════════════════ */
+function hubButton(cls, emoji, label, go, opts){
+  opts = opts || {};
+  const btn = el('button', {class:'hub-btn', type:'button', id: opts.id || null,
+    'aria-label': label + (opts.badge ? ' ' + opts.badge + '건' : ''), onclick: go});
+  const circle = el('span', {class:'hub-circle ' + cls, text: emoji});
+  if (opts.badge !== undefined && opts.badge !== null){
+    const badge = el('span', {class:'hub-badge', text: opts.badge > 99 ? '99+' : String(opts.badge)});
+    if (!opts.badge) badge.hidden = true;
+    circle.append(badge);
+  }
+  btn.append(circle);
+  btn.append(el('span', {class:'hub-lbl', text: label}));
+  return btn;
+}
+
+function urgentCard(kind, item){
+  const card = el('div', {class:'card urgent'});
+  const head = el('div', {class:'card-head'});
+  head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+  head.append(itemKindBadge(kind, item));
+  if (kind !== 'report' && item.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  head.append(dateBadge(item));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(item.createdAt)}));
+  card.append(head);
+  if (kind === 'report'){
+    const roomLine = el('div', {class:'room-line'});
+    roomLine.append(el('span', {class:'room', text: item.room || '호실 미기재'}));
+    if (item.patient) roomLine.append(el('span', {class:'patient', text: item.patient}));
+    card.append(roomLine);
+    card.append(richNode('p', 'body', itemBody(item)));
+  } else {
+    const meta = splitAuthor(item.body);
+    if (meta.author) card.append(el('div', {class:'who'},
+      el('span', {class:'lbl-mini', text:'작성'}),
+      el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
+    card.append(richNode('h3', 'title', baseTitle(item) || '(제목 없음)'));
+    const qa = splitQuestion(itemBody(item));
+    const txt = kind === 'notice' ? qa.body : restOfBody(baseTitle(item), qa.body);
+    if (txt) card.append(richNode('p', 'body', txt));
+    if (kind === 'notice' && qa.question) card.append(questionBox(qa.question));
+  }
+  const foot = el('div', {class:'card-foot'});
+  if (kind === 'report'){
+    foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[item.status] || 's-received'), text: item.status}));
+    if (item.reporter) foot.append(el('span', {class:'count'}, '🙋 ', teamChipName(item.reporter)));
+  } else {
+    const mine = state.me ? iAcked(item.id) : false;
+    const qa = splitQuestion(itemBody(item));
+    if (kind === 'notice' && qa.question && !mine){
+      foot.append(el('button', {class:'btn primary', text:'✍️ 답변하고 확인', onclick: () => openAnswerModal(item)}));
+    } else if (mine){
+      foot.append(el('span', {class:'btn done', text:'✔ 확인했어요'}));
+    } else {
+      foot.append(el('button', {class:'btn primary', text:'✓ 확인', onclick: () => doAck(item.id)}));
+    }
+    foot.append(el('span', {class:'count', text:'확인 ' + ackNames(item.id).length + '/' + nurseNames().length}));
+  }
+  foot.append(el('button', {class:'btn ghost', text:'🔎 크게 보기', onclick: () => openCardDetail(kind, item)}));
+  card.append(foot);
+  return card;
+}
+
+function renderMain(){
+  const root = $('#mainRoot');
+  if (!root) return;
+  root.textContent = '';
+  if (!state.ready && isRemote()){
+    root.append(el('div', {class:'skel', style:{height:'220px'}}));
+    return;
+  }
+  const s = stats();
+
+  /* 동그란 큰 아이콘 메뉴 */
+  const hub = el('div', {class:'hub', id:'mainHub'});
+  hub.append(hubButton('hb-unread', '🔔', '내 미확인', () => setView('unconfirmed'), {badge: state.me ? s.myUnread : 0, id:'hubUnread'}));
+  hub.append(hubButton('hb-notice', '📣', '공지', () => setView('notice'), {id:'hubNotice'}));
+  hub.append(hubButton('hb-handover', '🔄', '인수인계', () => setView('handover'), {id:'hubHandover'}));
+  hub.append(hubButton('hb-report', '📝', '전달·보고', () => setView('report'), {id:'hubReport'}));
+  hub.append(hubButton('hb-supply', '🧰', '물품관리', () => setView('supply'), {id:'hubSupply'}));
+  hub.append(hubButton('hb-status', '📊', '확인현황', () => setView('status'), {id:'hubStatus'}));
+  root.append(hub);
+
+  /* 🚨 긴급 섹션 */
+  const urg = urgentItems();
+  const urgBox = el('div', {id:'mainUrgent'});
+  urgBox.append(el('div', {class:'sec-title'}, el('span', {text:'🚨 긴급'}), el('span', {class:'line'})));
+  if (!urg.length){
+    urgBox.append(el('div', {class:'card center', style:{padding:'12px'}},
+      el('p', {class:'small muted', style:{margin:0}, text:'긴급 표시된 글이 없어요.'})));
+  } else {
+    urg.forEach(x => urgBox.append(urgentCard(x.kind, x.item)));
+  }
+  root.append(urgBox);
+
+  /* ⏰ 이틀 지난 공지 미확인자 — 김세정 본인 화면에만 */
+  const old = oldMissedNotices();
+  if (old.length){
+    const omCard = el('div', {class:'card oldmiss-card', id:'oldMissCard'});
+    omCard.append(el('div', {class:'oldmiss-head'}, el('span', {text:'⏰'}), el('span', {text:'이틀 지난 공지 미확인자'})));
+    old.forEach(x => {
+      const n = x.item;
+      const box = el('div', {class:'oldmiss-item'});
+      const t = el('div', {class:'oldmiss-t'});
+      const tt = el('span', {class:'t'});
+      tt.append(richNode('span', null, baseTitle(n) || '(제목 없음)'));
+      t.append(tt);
+      t.append(el('span', {class:'cnt', text:'미확인 ' + x.missing.length + '명'}));
+      box.append(t);
+      box.append(el('div', {class:'row', style:{marginBottom:'6px'}},
+        dateBadge(n),
+        el('span', {class:'count', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length})));
+      const chips = el('div', {class:'chips'});
+      x.missing.forEach(nm => chips.append(el('span', {class:'chip no'}, teamChipName(nm))));
+      box.append(chips);
+      omCard.append(box);
+    });
+    root.append(omCard);
+  }
+
+  /* 📦 보관함 · 🖨️ 한 장 출력 */
+  const quick = el('div', {class:'main-quick'});
+  const arcN = archivedItems('all').length;
+  quick.append(el('button', {class:'btn', type:'button', text:'📦 중요사항 보관함' + (arcN ? ' ' + arcN : ''), onclick: () => openArchiveBox({reset:true})}));
+  quick.append(el('button', {class:'btn', type:'button', text:'🖨️ 한 장 출력', onclick: () => openPrintPreview()}));
+  root.append(quick);
+}
+
+function renderUnconfirmedList(){
+  const root = $('#unconfirmedRoot');
+  if (!root) return;
+  root.textContent = '';
+  if (!state.ready && isRemote()){
+    for (let i=0;i<3;i++) root.append(el('div', {class:'skel'}));
+    return;
+  }
+  if (!state.me){
+    root.append(el('div', {class:'card center'},
+      el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text:'🙋'}),
+      el('p', {class:'body muted', text:'내 이름을 고르면 내가 확인하지 않은 글만 모아서 보여드려요.'}),
+      el('div', {style:{marginTop:'10px'}}, el('button', {class:'btn primary', text:'내 이름 고르기', onclick: () => ensureMe(true)}))
+    ));
+    return;
+  }
+  const list = unreadItems();
+  const head = el('div', {class:'unread-head'});
+  head.append(el('span', {text:'🔔'}));
+  head.append(el('span', {}, teamChipName(state.me), ' 님이 아직 확인하지 않은 글'));
+  head.append(el('span', {class:'cnt', text: list.length + '건'}));
+  head.append(el('span', {class:'line'}));
+  root.append(head);
+  if (!list.length){
+    root.append(el('div', {class:'card center'},
+      el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text:'🎉'}),
+      el('p', {class:'body muted', text:'확인하지 않은 글이 없어요. 모두 확인하셨습니다!'}),
+      el('div', {style:{marginTop:'10px'}}, el('button', {class:'btn soft', text:'🏠 메인으로', onclick: () => setView('main')}))
+    ));
+    return;
+  }
+  list.forEach(x => root.append(unconfirmedCard(x.kind, x.item)));
+}
+
+function unconfirmedCard(kind, n){
+  const urg = isUrgent(n);
+  const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '') + (urg ? ' urgent' : '')});
+  const head = el('div', {class:'card-head'});
+  head.append(itemKindBadge(kind, n));
+  if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+  if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+  appendPending(head, n);
+  head.append(dateBadge(n));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
+  card.append(head);
+  const meta = splitAuthor(n.body);
+  if (meta.author) card.append(el('div', {class:'who'},
+    el('span', {class:'lbl-mini', text:'작성'}),
+    el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
+  card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
+  const qa = splitQuestion(itemBody(n));
+  const bodyText = kind === 'notice' ? qa.body : restOfBody(baseTitle(n), qa.body);
+  if (bodyText) card.append(richNode('p', 'body', bodyText));
+  if (qa.question) card.append(questionBox(qa.question));
+  const foot = el('div', {class:'card-foot'});
+  if (qa.question){
+    foot.append(el('button', {class:'btn primary', text:'✍️ 답변하고 확인', onclick: () => openAnswerModal(n)}));
+  } else {
+    foot.append(el('button', {class:'btn primary', text:'✓ 확인', onclick: () => doAck(n.id)}));
+  }
+  foot.append(el('span', {class:'count', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length}));
+  foot.append(el('button', {class:'btn ghost', text:'🔎 크게 보기', onclick: () => openCardDetail(kind, n)}));
+  card.append(foot);
+  return card;
+}
+
+/* 📅 미니 달력 — 글이 있는 날에 파스텔 점, 날짜를 누르면 그날로 필터 */
+const CAL_WEEK = ['일','월','화','수','목','금','토'];
+function postCountsByDate(monthStr){
+  const map = {};
+  const add = (ds) => { if (ds && String(ds).slice(0, 7) === monthStr) map[ds] = (map[ds] || 0) + 1; };
+  activeNotices('head').forEach(n => add(itemDate(n)));
+  activeNotices('part').forEach(n => add(itemDate(n)));
+  (state.data.reports || []).forEach(r => add(itemDate(r)));
+  return map;
+}
+function shiftMonthStr(ms, delta){
+  const y = Number(ms.slice(0, 4)), m = Number(ms.slice(5, 7));
+  const d = new Date(y, m - 1 + delta, 1);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+}
+function openCalendar(monthStr){
+  const cur = filterDate();
+  let calMonth = /^\d{4}-\d{2}$/.test(String(monthStr || '')) ? String(monthStr) : (cur ? cur.slice(0, 7) : ymd(new Date()).slice(0, 7));
+  const body = el('div', {class:'cal-box'});
+  const head = el('div', {class:'cal-head'});
+  const title = el('div', {class:'cal-title'});
+  head.append(el('button', {class:'cal-nav', type:'button', 'aria-label':'이전 달', text:'◀', onclick: () => { calMonth = shiftMonthStr(calMonth, -1); paint(); }}));
+  head.append(title);
+  head.append(el('button', {class:'cal-nav', type:'button', 'aria-label':'다음 달', text:'▶', onclick: () => { calMonth = shiftMonthStr(calMonth, 1); paint(); }}));
+  body.append(head);
+  const week = el('div', {class:'cal-week'});
+  CAL_WEEK.forEach((w, i) => week.append(el('span', {class: i === 0 ? 'sun' : (i === 6 ? 'sat' : ''), text:w})));
+  body.append(week);
+  const grid = el('div', {class:'cal-grid', id:'calGrid'});
+  body.append(grid);
+  const legend = el('div', {class:'cal-legend', id:'calLegend'});
+  body.append(legend);
+  const acts = el('div', {class:'cal-actions'});
+  acts.append(el('button', {class:'btn soft', type:'button', text:'🗓 전체 날짜 보기', onclick: () => { closeModal(); setDateFilter('all'); }}));
+  acts.append(el('button', {class:'btn ghost', type:'button', text:'오늘로', onclick: () => { closeModal(); setDateFilter('today'); }}));
+  body.append(acts);
+  const paint = () => {
+    const y = Number(calMonth.slice(0, 4)), mo = Number(calMonth.slice(5, 7));
+    title.textContent = y + '년 ' + mo + '월';
+    const counts = postCountsByDate(calMonth);
+    const total = Object.keys(counts).reduce((a, k) => a + counts[k], 0);
+    legend.textContent = '이 달 글 ' + total + '건 · 점이 있는 날에 글이 있어요. 날짜를 누르면 그날 글만 보입니다.';
+    grid.textContent = '';
+    const firstDow = new Date(y, mo - 1, 1).getDay();
+    const last = new Date(y, mo, 0).getDate();
+    const today = ymd(new Date());
+    const sel = filterDate();
+    for (let i = 0; i < firstDow; i++) grid.append(el('span', {class:'cal-cell blank'}));
+    for (let d = 1; d <= last; d++){
+      const ds = calMonth + '-' + pad(d);
+      const cnt = counts[ds] || 0;
+      const cell = el('button', {type:'button',
+        class:'cal-cell' + (cnt ? ' has' : '') + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : ''),
+        'data-date': ds, 'aria-label': fmtDateBadge(ds) + (cnt ? ' 글 ' + cnt + '건' : ' 글 없음'),
+        onclick: () => { closeModal(); setDateFilter(ds); toast(fmtDateBadge(ds) + ' 글만 보여요'); }});
+      cell.append(el('span', {text:String(d)}));
+      if (cnt){
+        const dots = el('span', {class:'cal-days'});
+        dots.append(el('i', {class:'cal-dot'}));
+        if (cnt > 1) dots.append(el('i', {class:'cal-dot more'}));
+        cell.append(dots);
+      }
+      grid.append(cell);
+    }
+  };
+  paint();
+  openModal({title:'📅 달력에서 날짜 고르기', body: body, actions:[{label:'닫기'}]});
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2465,11 +2995,15 @@ function appendPending(head, n){
 function noticeCard(n){
   const archived = isArchived(n);
   const qa = splitQuestion(itemBody(n));
-  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  const urg = isUrgent(n);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
   bindCardDetail(card, 'notice', n);
   const head = el('div', {class:'card-head'});
   if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
-  else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+  else {
+    if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+    if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+  }
   appendPending(head, n);
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
@@ -2520,6 +3054,8 @@ function noticeCard(n){
     cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
     cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
       onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '상단에 고정했어요')}));
+    cardActions.append(el('button', {class:'btn ghost sm', text: isUrgent(n) ? '🚨 긴급 해제' : '🚨 긴급', title:'긴급으로 표시하면 메인 화면 맨 위에 빨간 카드로 보여요',
+      onclick: () => toggleUrgentNotice(n)}));
     cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
     cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
       onclick: () => openArchiveModal(n)}));
@@ -2567,7 +3103,14 @@ async function doAck(noticeId){
   if (!state.me){ await ensureMe(); if (!state.me) return; }
   const prev = ackRecord(noticeId, state.me);
   if (prev && prev.answer) await write('unack', {noticeId: noticeId, name: prev.raw});
-  await write('ack', {noticeId: noticeId, name: state.me}, state.me + ' 님 확인 완료!');
+  await write('ack', {noticeId: noticeId, name: state.me}, displayName(state.me) + ' 님 확인 완료!');
+}
+
+/* 🚨 긴급 표시 켜기/끄기 — 본문 꼬리표만 바꿔 updateNotice로 저장 (시트 스키마 그대로) */
+function toggleUrgentNotice(n){
+  const on = !isUrgent(n);
+  return write('updateNotice', {id:n.id, type:n.type, title:n.title, body: withUrgentBody(n.body, on), pinned: !!n.pinned},
+    on ? '🚨 긴급으로 표시했어요' : '긴급 표시를 해제했어요');
 }
 
 /* 확인 질문 박스 */
@@ -2626,7 +3169,7 @@ async function ackWithAnswer(noticeId, answer){
   const raw = state.me + ANSWER_SEP + String(answer).slice(0, ANSWER_MAX);
   const prev = ackRecord(noticeId, state.me);
   if (prev && prev.raw !== raw) await write('unack', {noticeId: noticeId, name: prev.raw});
-  const ok = await write('ack', {noticeId: noticeId, name: raw}, state.me + ' 님 확인 완료!');
+  const ok = await write('ack', {noticeId: noticeId, name: raw}, displayName(state.me) + ' 님 확인 완료!');
   if (ok) cleanupJunkNurse(raw);
   return ok;
 }
@@ -2659,7 +3202,7 @@ function openArchiveModal(n, suggested){
     body: el('div', {},
       el('p', {class:'help', style:{marginTop:0}, text:'말머리를 골라 보관하면 목록에서는 숨고, 📦 중요사항 보관함·검색에서 종류별로 계속 볼 수 있어요. (진짜로 지우려면 [🗑 삭제]를 누르세요.)'}),
       el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + (baseTitle(n) || '(제목 없음)') + '」'}),
-      handoverAuthor(n) ? el('p', {class:'small muted', style:{marginTop:'4px'}, text:'작성: ' + handoverAuthor(n)}) : null,
+      handoverAuthor(n) ? el('p', {class:'small muted', style:{marginTop:'4px'}, text:'작성: ' + displayName(handoverAuthor(n))}) : null,
       el('span', {class:'lbl', text:'말머리 (종류)'}),
       chips,
       customIn,
@@ -2717,6 +3260,8 @@ function openNoticeForm(existing){
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+  const urgentChk = el('input', {type:'checkbox'});
+  urgentChk.checked = existing ? isUrgent(existing) : false;
 
   const body = el('div', {},
     el('span', {class:'lbl', text:'제목'}),
@@ -2731,6 +3276,7 @@ function openNoticeForm(existing){
     qIn,
     el('p', {class:'hint', text:'질문을 적으면 선생님들은 [✅ 확인했어요] 대신 [✍️ 답변하고 확인]을 눌러 답을 적어야 확인이 됩니다. 답변은 [📊 확인현황]에서 모아 볼 수 있어요.'}),
     el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 필독으로 상단에 고정'})),
+    el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
     el('p', {class:'hint', style:{marginTop:'8px'}, text:'필독으로 고정하면 공지 탭 맨 위에 계속 보입니다. 일반 공지·일정·물품 안내는 고정 없이 올리시면 됩니다.'})
   );
 
@@ -2742,7 +3288,7 @@ function openNoticeForm(existing){
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
         const title = titleIn.value.trim();
         if (!title){ toast('제목을 적어주세요', 'err'); titleIn.focus(); return; }
-        const finalBody = composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value});
+        const finalBody = composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value, urgent: urgentChk.checked});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:finalBody, pinned:pinned}, '공지를 수정했어요');
         else await write('addNotice', {type:type, title:title, body:finalBody, pinned:pinned}, '공지를 올렸어요');
@@ -2796,13 +3342,17 @@ function renderHandoverList(){
 function handoverCard(n){
   const meta = splitAuthor(n.body);
   const archived = isArchived(n);
-  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  const urg = isUrgent(n);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
   bindCardDetail(card, 'handover', n);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
   appendPending(head, n);
   if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
-  else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  else {
+    if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+    if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  }
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
@@ -2853,6 +3403,8 @@ function handoverCard(n){
     cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
     cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
       onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+    cardActions.append(el('button', {class:'btn ghost sm', text: isUrgent(n) ? '🚨 긴급 해제' : '🚨 긴급', title:'긴급으로 표시하면 메인 화면 맨 위에 빨간 카드로 보여요',
+      onclick: () => toggleUrgentNotice(n)}));
     cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openHandoverForm(n)}));
     cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
       onclick: () => openArchiveModal(n)}));
@@ -2911,15 +3463,17 @@ async function openHandoverForm(existing){
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+  const urgentChk = el('input', {type:'checkbox'});
+  urgentChk.checked = existing ? isUrgent(existing) : false;
 
-  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.'});
+  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.'});
   const who = existing
-    ? el('span', {class:'chip author', text:'🙋 ' + author})
-    : el('button', {class:'btn sm soft', text:'🙋 ' + author, onclick: async () => {
+    ? el('span', {class:'chip author'}, '🙋 ', teamChipName(author))
+    : el('button', {class:'btn sm soft', text:'🙋 ' + displayName(author), onclick: async () => {
         await ensureMe(true);
         author = state.me || author;
-        who.textContent = '🙋 ' + author;
-        hint.textContent = '작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.';
+        who.textContent = '🙋 ' + displayName(author);
+        hint.textContent = '작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.';
       }});
 
   const body = el('div', {},
@@ -2932,9 +3486,9 @@ async function openHandoverForm(existing){
     el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
     dateFieldRow(dateIn),
     el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
+    el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
     el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
-    hint,
-    el('p', {class:'hint', text:'🔐 환자 성함·등록번호는 적지 마세요. 「103-02호 김OO」처럼 호실과 초성으로 적어주세요.'})
+    hint
   );
 
   openModal({
@@ -2947,7 +3501,7 @@ async function openHandoverForm(existing){
         const typedTitle = titleIn.value.trim();
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         const title = typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)';
-        const payloadBody = composeBody({author: author, text: text, date: dateIn.value});
+        const payloadBody = composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 고쳤어요');
         else await write('addNotice', {type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 올렸어요');
@@ -3002,13 +3556,17 @@ function supplyCard(n){
   const archived = isArchived(n);
   const cat = supplyCatOf(n);
   const mm = SUPPLY_META[cat] || {icon:'🧰', label:cat || '물품', cls:'b-etc'};
-  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  const urg = isUrgent(n);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
   bindCardDetail(card, 'supply', n);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label}));
   appendPending(head, n);
   if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
-  else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  else {
+    if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+    if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  }
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
@@ -3055,6 +3613,8 @@ function supplyCard(n){
     cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
     cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
       onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+    cardActions.append(el('button', {class:'btn ghost sm', text: isUrgent(n) ? '🚨 긴급 해제' : '🚨 긴급', title:'긴급으로 표시하면 메인 화면 맨 위에 빨간 카드로 보여요',
+      onclick: () => toggleUrgentNotice(n)}));
     cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openSupplyForm(n)}));
     cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
       onclick: () => openArchiveModal(n)}));
@@ -3116,15 +3676,17 @@ async function openSupplyForm(existing){
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+  const urgentChk = el('input', {type:'checkbox'});
+  urgentChk.checked = existing ? isUrgent(existing) : false;
 
-  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.'});
+  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.'});
   const who = existing
-    ? el('span', {class:'chip author', text:'🙋 ' + author})
-    : el('button', {class:'btn sm soft', text:'🙋 ' + author, onclick: async () => {
+    ? el('span', {class:'chip author'}, '🙋 ', teamChipName(author))
+    : el('button', {class:'btn sm soft', text:'🙋 ' + displayName(author), onclick: async () => {
         await ensureMe(true);
         author = state.me || author;
-        who.textContent = '🙋 ' + author;
-        hint.textContent = '작성자 「' + author + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.';
+        who.textContent = '🙋 ' + displayName(author);
+        hint.textContent = '작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.';
       }});
 
   openModal({
@@ -3141,6 +3703,7 @@ async function openSupplyForm(existing){
       el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
       dateFieldRow(dateIn),
       el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
+      el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
       el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
       hint
     ),
@@ -3151,7 +3714,7 @@ async function openSupplyForm(existing){
         const typedTitle = titleIn.value.trim();
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         const title = buildPartTitle(typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)', cat, existing ? archivePrefixOf(existing) : '');
-        const payloadBody = composeBody({author: author, text: text, date: dateIn.value});
+        const payloadBody = composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 고쳤어요');
         else await write('addNotice', {type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 올렸어요');
@@ -3193,7 +3756,7 @@ function copyText(text){
 function copyBtn(text){ return el('button', {class:'btn copy', text:'📋 복사', onclick: () => copyText(text)}); }
 function noticeCopyText(n){
   const cat = supplyCatOf(n);
-  const head = cat ? ('[물품 · ' + (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) + '] ') : '[공지] ';
+  const head = (isUrgent(n) ? '[긴급] ' : '') + (cat ? ('[물품 · ' + (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) + '] ') : '[공지] ');
   const qa = splitQuestion(itemBody(n));
   const dt = itemDate(n);
   return head + stripColor(baseTitle(n)) + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(qa.body) + (qa.question ? '\n\n❓ 확인 질문: ' + stripColor(qa.question) : '');
@@ -3201,18 +3764,18 @@ function noticeCopyText(n){
 function handoverCopyText(n){
   const author = splitAuthor(n.body).author;
   const dt = itemDate(n);
-  return '[인수인계] ' + stripColor(baseTitle(n)) + (author ? ' (작성: ' + author + ')' : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(n));
+  return (isUrgent(n) ? '[긴급] ' : '') + '[인수인계] ' + stripColor(baseTitle(n)) + (author ? ' (작성: ' + displayName(author) + ')' : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(n));
 }
 function supplyCopyText(n){
   const author = splitAuthor(n.body).author;
   const c = supplyCatOf(n);
   const label = SUPPLY_META[c] ? SUPPLY_META[c].label : c;
   const dt = itemDate(n);
-  return '[물품 · ' + label + '] ' + stripColor(baseTitle(n)) + (author ? ' (작성: ' + author + ')' : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(n));
+  return (isUrgent(n) ? '[긴급] ' : '') + '[물품 · ' + label + '] ' + stripColor(baseTitle(n)) + (author ? ' (작성: ' + displayName(author) + ')' : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(n));
 }
 function reportCopyText(r){
   const dt = itemDate(r);
-  return '[전달·보고 · ' + r.category + '] ' + (r.room || '') + (r.patient ? ' ' + r.patient : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(r)) + (r.reporter ? '\n작성: ' + r.reporter : '');
+  return (isUrgent(r) ? '[긴급] ' : '') + '[전달·보고 · ' + r.category + '] ' + (r.room || '') + (r.patient ? ' ' + r.patient : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(r)) + (r.reporter ? '\n작성: ' + displayName(r.reporter) : '');
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -3247,10 +3810,12 @@ function renderReportList(){
 }
 
 function reportCard(r){
-  const card = el('div', {class:'card'});
+  const urg = isUrgent(r);
+  const card = el('div', {class:'card' + (urg ? ' urgent' : '')});
   bindCardDetail(card, 'report', r);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
+  if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
   appendPending(head, r);
   head.append(dateBadge(r));
   head.append(el('span', {class:'grow'}));
@@ -3265,7 +3830,7 @@ function reportCard(r){
 
   const foot = el('div', {class:'card-foot'});
   foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[r.status]||'s-received'), text: r.status}));
-  foot.append(el('span', {class:'count', text: r.reporter ? r.reporter + ' 선생님' : ''}));
+  foot.append(el('span', {class:'count'}, r.reporter ? el('span', {}, '🙋 ', teamChipName(r.reporter), ' 선생님') : ''));
   foot.append(copyBtn(reportCopyText(r)));
   if (state.admin){
     const idx = STATUS_FLOW.indexOf(r.status);
@@ -3303,12 +3868,13 @@ async function openReportForm(){
   paintCats();
 
   const roomIn = el('input', {class:'field', id:'rRoom', placeholder:'예) 103-05호', maxlength:'30'});
-  const patIn = el('input', {class:'field', id:'rPat', placeholder:'예) 김OO (성함 대신 초성)', maxlength:'30'});
+  const patIn = el('input', {class:'field', id:'rPat', placeholder:'예) 김OO', maxlength:'30'});
   const bodyIn = el('textarea', {class:'field', id:'rBody', placeholder:'상황을 적어주세요. 예) 천골부위 2단계 욕창, 드레싱 시행함.', maxlength:'3000'});
   const dateIn = el('input', {type:'date', class:'field', id:'rDate', value: ymd(new Date())});
-  const meBtn = el('button', {class:'btn sm soft', text:'🙋 ' + state.me, onclick: async () => {
+  const urgentChk = el('input', {type:'checkbox'});
+  const meBtn = el('button', {class:'btn sm soft', text:'🙋 ' + displayName(state.me), onclick: async () => {
     await ensureMe(true);
-    meBtn.textContent = '🙋 ' + state.me;
+    meBtn.textContent = '🙋 ' + displayName(state.me);
   }});
 
   const body = el('div', {},
@@ -3324,7 +3890,7 @@ async function openReportForm(){
     bodyPreview(bodyIn),
     el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
     dateFieldRow(dateIn),
-    el('p', {class:'hint', text:'🔐 환자 성함·등록번호는 적지 마세요. 「103-02호 김OO」처럼 호실과 초성으로 적어주세요.'}),
+    el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
     el('div', {class:'row', style:{marginTop:'10px'}},
       el('span', {class:'small muted', text:'작성자'}), meBtn)
   );
@@ -3340,7 +3906,7 @@ async function openReportForm(){
         if (!room){ toast('호실을 적어주세요', 'err'); roomIn.focus(); return; }
         if (!text){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         closeModal();
-        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:composeBody({text:text, date:dateIn.value}), reporter:state.me}, '전달했어요');
+        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked}), reporter:state.me}, '전달했어요');
       }}
     ]
   });
@@ -3354,9 +3920,10 @@ function ackProgressCard(n, opts){
   const nurses = nurseNames();
   const done = ackNames(n.id), pend = pendingNames(n.id);
   const pct = nurses.length ? Math.round(done.length / nurses.length * 100) : 0;
-  const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '')});
+  const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '') + (isUrgent(n) ? ' urgent' : '')});
   const head = el('div', {class:'card-head'});
   if (opts.badge) head.append(el('span', {class:'badge ' + (opts.badgeCls || 'b-etc'), text: opts.badge}));
+  if (isUrgent(n)) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
   if (opts.author) head.append(el('span', {class:'badge b-etc'}, '🙋 ', teamChipName(opts.author)));
   appendPending(head, n);
   head.append(el('span', {class:'grow'}));
@@ -3563,7 +4130,7 @@ function renderSettings(){
   meCard.append(el('h3', {}, el('span', {text:'🙋'}), el('span', {text:'내 이름'})));
   meCard.append(el('p', {class:'desc', text:'확인 버튼과 전달 작성자로 기록될 이름이에요. 기기마다 한 번만 정해 주세요.'}));
   meCard.append(el('div', {class:'set-line'},
-    el('div', {class:'txt'}, el('b', {text: state.me || '아직 정하지 않았어요'})),
+    el('div', {class:'txt'}, el('b', {text: state.me ? displayName(state.me) : '아직 정하지 않았어요'})),
     el('button', {class:'btn sm soft', text: state.me ? '변경' : '정하기', onclick: () => ensureMe(true)})
   ));
   root.append(meCard);
@@ -3640,14 +4207,14 @@ function renderSettings(){
       nm === state.me ? el('span', {class:'badge b-head', text:'나'}) : null,
       state.admin ? el('button', {class:'btn ghost sm', text:'삭제', onclick: () => openModal({
         title:'명단에서 삭제',
-        body: el('p', {class:'help', text:'「' + nm + '」 님을 명단에서 뺄까요? 지난 확인 기록은 그대로 남습니다.'}),
+        body: el('p', {class:'help', text:'「' + displayName(nm) + '」 님을 명단에서 뺄까요? 지난 확인 기록은 그대로 남습니다.'}),
         actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
           closeModal(); await write('deleteNurse', {name:nm}, '명단에서 삭제했어요');
         }}]
       })}) : null
     );
     const bot = el('div', {class:'row', style:{gap:'6px', margin:'0 0 8px 0'}});
-    const sel = el('select', {class:'team-pick', 'data-nurse':nm, 'aria-label':nm + ' 팀', id:'teamSel-' + nm});
+    const sel = el('select', {class:'team-pick', 'data-nurse':nm, 'aria-label':displayName(nm) + ' 팀', id:'teamSel-' + nm});
     [['', '팀 없음']].concat(TEAMS.map(t => [t, '팀 ' + t])).forEach(pair => {
       sel.append(el('option', {value:pair[0], text:pair[1]}));
     });
@@ -3664,19 +4231,22 @@ function renderSettings(){
   infoCard.append(el('h3', {}, el('span', {text:'📎'}), el('span', {text:'쓰는 방법 · 주의사항'})));
   infoCard.append(el('div', {class:'help'},
     el('p', {text:'• 카톡으로 링크를 보내면 선생님들은 앱 설치 없이 바로 열 수 있어요. 폰 브라우저 메뉴에서 [홈 화면에 추가]를 하면 앱처럼 쓸 수 있습니다.'}),
+    el('p', {text:'• [🏠 메인]에서는 오늘의 근무(D·E·N)와 인계 확인을 보고, 동그란 큰 아이콘으로 내 미확인·공지·인수인계·전달·보고·물품관리·확인현황으로 갈 수 있습니다.'}),
+    el('p', {text:'• [🔔 내 미확인]은 내 이름 기준으로 아직 확인하지 않은 공지·인수인계·물품만 한곳에 모아 보여줘요. 거기서 [✓ 확인]을 누르면 원래 글과 확인현황에도 똑같이 반영됩니다.'}),
+    el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 내가 쓴 글은 직접 고치거나 지울 수 있어요. 다른 선생님 글은 관리자만 정리합니다.'}),
     el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
-    el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기)으로 그날 것만 모아 볼 수 있어요. 내용 창 위의 색 버튼·이모지로 중요 부분을 강조하세요.'}),
+    el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기 · 📅 달력)으로 그날 것만 모아 볼 수 있어요. 달력에서 점이 있는 날을 누르면 그날 글로 바로 이동합니다.'}),
     el('p', {text:'• [🗓 월간 근무표 등록]에 엑셀을 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보입니다.'}),
     el('p', {text:'• 🏷️ 팀(A~E)은 관리자 없이 누구나 정할 수 있어요. 위쪽 [🏷️ 팀] 버튼으로 내 팀을, 근무 배너에서 이름을 눌러 동료 팀을 바로 바꿀 수 있습니다.'}),
     el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
     el('p', {text:'• 글자는 카드에서 길게 눌러 선택·복사할 수 있고, 카드마다 [📋 복사] 버튼으로 내용을 통째로 복사해 카톡에 붙여넣을 수 있어요.'}),
-    el('p', {style:{color:'var(--danger)', fontWeight:'700'}, text:'• 환자 성함·등록번호·상세 진단명은 적지 마세요. 호실과 초성(예: 103-02호 김OO)으로만 적습니다.'}),
+    el('p', {style:{color:'var(--danger)', fontWeight:'700'}, text:'• 환자 성함·등록번호·상세 진단명은 적지 마세요.'}),
     el('p', {text:'• 링크를 아는 사람은 내용을 볼 수 있으니 병동 밖으로 공유하지 마세요.'}),
-    el('p', {style:{marginTop:'8px', color:'var(--muted)'}, text:'103병동 공지·보고 보드 v' + APP_VERSION})
+    el('p', {style:{marginTop:'8px', color:'var(--muted)'}, text:'103병동 전달사항 v' + APP_VERSION})
   ));
   root.append(infoCard);
 
@@ -4117,7 +4687,7 @@ function buildGateAsk(root){
 function buildGatePending(root){
   root.append(el('div', {class:'gb', text:'⏳'}));
   root.append(el('h2', {text:'승인 대기 중'}));
-  root.append(el('p', {class:'lead', text:'「' + (state.me || '') + '」 선생님의 입장 승인을 수간호사(파트장)님께 보냈어요. 수락되면 자동으로 들어가요.'}));
+  root.append(el('p', {class:'lead', text:'「' + displayName(state.me) + '」 선생님의 입장 승인을 수간호사(파트장)님께 보냈어요. 수락되면 자동으로 들어가요.'}));
 
   const card = el('div', {class:'gate-card'});
   card.append(el('p', {class:'hint', style:{marginTop:0}, text:'10초마다 확인하고 있어요. 급하면 아래 [지금 확인]을 눌러 주세요.'}));
@@ -4169,7 +4739,7 @@ function enterAs(name){
   state.me = nm;
   try { localStorage.setItem(K.me, nm); } catch(e){}
   state.gateInput = '';
-  toast(nm + ' 선생님, 들어오세요!', 'ok');
+  toast(displayName(nm) + ' 선생님, 들어오세요!', 'ok');
   renderGate(true);
   renderAll();
 }
@@ -4216,9 +4786,14 @@ function psName(name, mark, ok){
   const n = el('span', {class:'ps-name'});
   const b = teamBadge(name);
   if (b) n.append(b);
+  const r = roleOf(name);
+  if (r) n.append(el('span', {class:'ps-role', text:r + ' '}));
   n.append(el('span', {text:String(name === undefined || name === null ? '' : name)}));
   if (mark) n.append(el('span', {class:'ck' + (ok ? ' ok' : ''), text:' ' + mark}));
   return n;
+}
+function psUrgMark(item){
+  return isUrgent(item) ? el('span', {class:'ps-urg', text:'🚨 긴급'}) : null;
 }
 function psHeadRow(title, count, fallback){
   const h = el('div', {class:'ps-h'});
@@ -4267,8 +4842,8 @@ function buildPrintSheet(dateStr){
   /* 머리글 */
   const head = el('div', {class:'ps-head'});
   const tl = el('div');
-  tl.append(el('h1', {text:'103병동 데일리 요약'}));
-  tl.append(el('p', {class:'ps-sub', text: fmtDateLong(ds) + ' · ' + (isTodayDs(ds) ? '오늘' : '해당일') + ' 인계 확인'}));
+  tl.append(el('h1', {text:'103병동 전달사항'}));
+  tl.append(el('p', {class:'ps-sub', text:'데일리 요약 · ' + fmtDateLong(ds) + ' · ' + (isTodayDs(ds) ? '오늘' : '해당일') + ' 인계 확인'}));
   head.append(tl);
   const meta = el('div', {class:'ps-meta'});
   meta.append(el('p', {text:'근무표 ' + Number(ds.slice(5, 7)) + '월 · 출력 ' + psStamp(new Date())}));
@@ -4320,6 +4895,7 @@ function buildPrintSheet(dateStr){
     build: (n) => {
       const it = el('div', {class:'ps-item'});
       const t = el('div', {class:'ps-t'});
+      const um = psUrgMark(n); if (um) t.append(um);
       t.append(richNode('span', 'ps-tx', baseTitle(n) || '(제목 없음)'));
       t.append(el('span', {class:'ps-who', text:'확인 ' + ackNames(n.id).length + '/' + total}));
       it.append(t);
@@ -4339,10 +4915,11 @@ function buildPrintSheet(dateStr){
     build: (n) => {
       const it = el('div', {class:'ps-item'});
       const t = el('div', {class:'ps-t'});
+      const um = psUrgMark(n); if (um) t.append(um);
       t.append(richNode('span', 'ps-tx', baseTitle(n) || '(제목 없음)'));
       const a = handoverAuthor(n);
       const who = el('span', {class:'ps-who'});
-      if (a){ const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(a + ' · ')); }
+      if (a){ const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a) + ' · ')); }
       who.append(document.createTextNode('확인 ' + ackNames(n.id).length + '/' + total));
       t.append(who);
       it.append(t);
@@ -4361,6 +4938,7 @@ function buildPrintSheet(dateStr){
     build: (r) => {
       const it = el('div', {class:'ps-item'});
       const t = el('div', {class:'ps-t'});
+      const um = psUrgMark(r); if (um) t.append(um);
       t.append(el('span', {class:'ps-tx', text:(CAT_ICON[r.category] || '📌') + ' ' + (r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '')}));
       t.append(el('span', {class:'ps-st', text:r.status}));
       it.append(t);
@@ -4380,9 +4958,10 @@ function buildPrintSheet(dateStr){
       const cat = supplyCatOf(n);
       const mm = SUPPLY_META[cat] || {icon:'🧰', label:'물품'};
       const t = el('div', {class:'ps-t'});
+      const um = psUrgMark(n); if (um) t.append(um);
       t.append(el('span', {class:'ps-tx', text: mm.icon + ' ' + (baseTitle(n) || '(제목 없음)')}));
       const a = handoverAuthor(n);
-      if (a){ const who = el('span', {class:'ps-who'}); const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(a)); t.append(who); }
+      if (a){ const who = el('span', {class:'ps-who'}); const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a))); t.append(who); }
       it.append(t);
       const b = restOfBody(baseTitle(n), itemBody(n));
       if (b.trim()) it.append(psBody(b));
@@ -4396,6 +4975,7 @@ function buildPrintSheet(dateStr){
 function paintQuickBar(){
   const bar = $('#quickBar');
   if (!bar) return;
+  bar.style.display = state.view === 'main' ? 'none' : '';
   const ds = dutyDate();
   const qb = $('#qbDate');
   if (qb) qb.textContent = fmtDateLong(ds) + (filterDate() ? ' (고른 날짜)' : ' (오늘)');
@@ -4608,6 +5188,7 @@ function openCardDetail(kind, item, back){
   const meta = el('div', {class:'detail-meta'});
   if (kind === 'report'){
     meta.append(el('span', {class:'badge ' + (CAT_CLASS[item.category] || 'b-etc'), text:(CAT_ICON[item.category] || '📌') + ' ' + item.category}));
+    if (isUrgent(item)) meta.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
     meta.append(el('span', {class:'status-pill ' + (STATUS_CLASS[item.status] || 's-received'), text:item.status}));
     meta.append(dateBadge(item));
   } else {
@@ -4617,7 +5198,10 @@ function openCardDetail(kind, item, back){
     else if (kind === 'handover') meta.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
     else meta.append(el('span', {class:'badge b-head', text:'📣 공지'}));
     if (archived){ meta.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); meta.append(archiveBadgeOf(item)); }
-    else if (item.pinned) meta.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+    else {
+      if (isUrgent(item)) meta.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+      if (item.pinned) meta.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+    }
     meta.append(dateBadge(item));
     meta.append(el('span', {class:'grow'}));
     meta.append(el('span', {class:'time', text: fmtTime(item.createdAt)}));
@@ -4764,6 +5348,8 @@ function renderAll(){
   paintQuickBar();
   paintDateBar();
   renderDuty();
+  renderMain();
+  renderUnconfirmedList();
   renderNoticeList();
   renderHandoverList();
   renderSupplyList();
@@ -4820,6 +5406,8 @@ function bind(){
   }
   const datePick = $('#datePick');
   if (datePick) datePick.addEventListener('change', () => setDateFilter(datePick.value || 'all'));
+  const btnCal = $('#btnCal');
+  if (btnCal) btnCal.addEventListener('click', () => openCalendar());
   $('#statusSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-s]');
     if (b) setSub(b.dataset.s);
@@ -4954,7 +5542,11 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   archiveCatEffective: archiveCatEffective, archiveTitle: archiveTitle,
   archivedItems: archivedItems, openArchiveBox: openArchiveBox, openArchiveModal: openArchiveModal,
   buildPrintSheet: buildPrintSheet, openPrintPreview: openPrintPreview, print: doPrint,
-  openCardDetail: openCardDetail};
+  openCardDetail: openCardDetail,
+  /* v2.0 */
+  roleOf: roleOf, displayName: displayName, isUrgent: isUrgent, urgentItems: urgentItems,
+  unreadItems: unreadItems, oldMissedNotices: oldMissedNotices,
+  openCalendar: openCalendar, postCountsByDate: postCountsByDate, toggleUrgentNotice: toggleUrgentNotice};
 })();
 </script>
 </body>
