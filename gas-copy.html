@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>구글시트 코드 복사</title>
+<style>
+body{font-family:-apple-system,sans-serif;max-width:600px;margin:24px auto;padding:16px;background:#f8fafc;color:#0f172a}
+button{width:100%;padding:16px;font-size:18px;font-weight:700;background:#2563eb;color:#fff;border:0;border-radius:12px;cursor:pointer;margin-bottom:12px}
+button:active{background:#1d4ed8}
+#msg{text-align:center;font-weight:600;color:#16a34a;min-height:24px;margin-bottom:12px}
+textarea{width:100%;height:260px;font-family:monospace;font-size:12px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box}
+</style>
+</head>
+<body class="notranslate">
+<h3>103병동 공지보드 구글시트 코드</h3>
+<p style="font-size:14px;color:#475569">아래 파란 버튼만 누르면 원본 코드 전체가 복사돼요!</p>
+<button onclick="copyCode()">📋 코드 전체 복사하기</button>
+<div id="msg"></div>
+<textarea id="code" readonly>/*************************************************************
+ *  103병동 공지·보고 보드 — 구글 시트 공용 저장소 (Google Apps Script)
+ *  버전 1.0
+ *
+ *  ▶ 이 코드를 어디에 붙여넣나요?
+ *   1) 구글 드라이브(drive.google.com) → 새로 만들기 → Google 스프레드시트
+ *      이름 예: 103병동 공지보드
+ *   2) 그 스프레드시트에서  메뉴 [확장 프로그램] → [Apps Script]
+ *   3) 편집기에 있는 기존 코드(function myFunction() {...})를 전부 지우고
+ *      이 파일 내용을 통째로 붙여넣기 → 위쪽 💾 저장
+ *   4) 오른쪽 위 [배포] → [새 배포]
+ *      · 유형 선택(⚙) → [웹 앱]
+ *      · 설명: 103병동 공지보드
+ *      · 다음 사용자로 실행: [나]
+ *      · 액세스 권한: [모든 사용자]     ← 중요! (이래야 선생님들이 로그인 없이 열 수 있어요)
+ *      · [배포] → 권한 검토/허용 → 나오는 &quot;웹 앱 URL&quot;(…/exec) 복사
+ *   5) 병동 보드 화면 → 설정 탭 → [웹앱 URL] 칸에 붙여넣고 [연결하고 불러오기]
+ *
+ *  ▶ 확인 방법
+ *    복사한 웹 앱 URL을 브라우저 주소창에 그대로 열어 보세요.
+ *    {&quot;ok&quot;:true,&quot;data&quot;:{...}} 처럼 보이면 정상입니다.
+ *    (처음 열면 시트 5개가 자동으로 만들어집니다)
+ *
+ *  ▶ 코드를 고친 뒤에는
+ *    [배포] → [배포 관리] → 연필(수정) → 버전: [새 버전] → [배포]
+ *    (배포를 새로 안 하면 예전 코드가 계속 동작합니다)
+ *
+ *  ※ 개인정보 주의
+ *    이 시트에는 환자 성명·등록번호 같은 식별 정보를 적지 마세요.
+ *    호실과 초성(예: 103-02호 김OO)만 적는 것을 원칙으로 합니다.
+ *************************************************************/
+
+var SHEETS = {
+  notices:  [&#x27;id&#x27;, &#x27;type&#x27;, &#x27;title&#x27;, &#x27;body&#x27;, &#x27;pinned&#x27;, &#x27;createdAt&#x27;, &#x27;updatedAt&#x27;],
+  acks:     [&#x27;id&#x27;, &#x27;noticeId&#x27;, &#x27;name&#x27;, &#x27;at&#x27;],
+  reports:  [&#x27;id&#x27;, &#x27;category&#x27;, &#x27;room&#x27;, &#x27;patient&#x27;, &#x27;body&#x27;, &#x27;reporter&#x27;, &#x27;status&#x27;, &#x27;createdAt&#x27;, &#x27;updatedAt&#x27;],
+  nurses:   [&#x27;name&#x27;, &#x27;addedAt&#x27;],
+  settings: [&#x27;key&#x27;, &#x27;value&#x27;]
+};
+
+var STATUS_FLOW = [&#x27;접수&#x27;, &#x27;확인완료&#x27;, &#x27;처리완료&#x27;];
+var CATEGORIES = [&#x27;VIP&#x27;, &#x27;욕창&#x27;, &#x27;낙상&#x27;, &#x27;일혈&#x27;, &#x27;민원&#x27;, &#x27;기타&#x27;];
+
+/* ───────────────────────── 웹 요청 ───────────────────────── */
+
+function doGet(e) {
+  var p = (e &amp;&amp; e.parameter) ? e.parameter : {};
+  var callback = p.callback || &#x27;&#x27;;
+  var out;
+  try {
+    var action = p.action || &#x27;load&#x27;;
+    if (action === &#x27;load&#x27;) {
+      out = { ok: true, data: readAll_() };
+    } else if (p.payload) {
+      out = handleAction_(action, JSON.parse(p.payload));
+    } else {
+      // payload 없이 온 쓰기 요청은 파라미터를 그대로 사용
+      out = handleAction_(action, p);
+    }
+  } catch (err) {
+    out = { ok: false, error: String(err &amp;&amp; err.message ? err.message : err) };
+  }
+  return respond_(out, callback);
+}
+
+function doPost(e) {
+  var callback = &#x27;&#x27;;
+  var out;
+  try {
+    var body = {};
+    if (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    } else if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.payload) {
+      body = JSON.parse(e.parameter.payload);
+    }
+    callback = body.callback || &#x27;&#x27;;
+    out = handleAction_(body.action || &#x27;&#x27;, body);
+  } catch (err) {
+    out = { ok: false, error: String(err &amp;&amp; err.message ? err.message : err) };
+  }
+  return respond_(out, callback);
+}
+
+// CORS 사전 요청(프리플라이트)이 오는 경우를 대비한 빈 응답
+function doOptions() {
+  return ContentService.createTextOutput(&#x27;&#x27;).setMimeType(ContentService.MimeType.TEXT);
+}
+
+function respond_(obj, callback) {
+  var json = JSON.stringify(obj);
+  if (callback) {
+    return ContentService
+      .createTextOutput(callback + &#x27;(&#x27; + json + &#x27;);&#x27;)
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService
+    .createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ───────────────────────── 동작 처리 ───────────────────────── */
+
+function handleAction_(action, p) {
+  p = p || {};
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var data;
+    switch (action) {
+      case &#x27;load&#x27;:
+        return { ok: true, data: readAll_() };
+
+      case &#x27;addNotice&#x27;:
+        addNotice_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;updateNotice&#x27;:
+        updateNotice_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;pinNotice&#x27;:
+        pinNotice_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;deleteNotice&#x27;:
+        deleteNotice_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;ack&#x27;:
+        ack_(p, true);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;unack&#x27;:
+        ack_(p, false);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;addReport&#x27;:
+        addReport_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;setReportStatus&#x27;:
+        setReportStatus_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;deleteReport&#x27;:
+        deleteReport_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;addNurse&#x27;:
+        addNurse_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;deleteNurse&#x27;:
+        deleteNurse_(p);
+        return { ok: true, data: readAll_() };
+
+      case &#x27;saveSettings&#x27;:
+        saveSettings_(p);
+        return { ok: true, data: readAll_() };
+
+      default:
+        throw new Error(&#x27;알 수 없는 요청: &#x27; + action);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ───────────────────────── 읽기 ───────────────────────── */
+
+function readAll_() {
+  var notices = readTable_(&#x27;notices&#x27;).map(function (r) {
+    return {
+      id: r.id,
+      type: r.type === &#x27;part&#x27; ? &#x27;part&#x27; : &#x27;head&#x27;,
+      title: r.title,
+      body: r.body,
+      pinned: toBool_(r.pinned),
+      createdAt: toIso_(r.createdAt),
+      updatedAt: toIso_(r.updatedAt || r.createdAt)
+    };
+  });
+  var acks = readTable_(&#x27;acks&#x27;).map(function (r) {
+    return { id: r.id, noticeId: r.noticeId, name: r.name, at: toIso_(r.at) };
+  });
+  var reports = readTable_(&#x27;reports&#x27;).map(function (r) {
+    return {
+      id: r.id,
+      category: r.category,
+      room: r.room,
+      patient: r.patient,
+      body: r.body,
+      reporter: r.reporter,
+      status: r.status,
+      createdAt: toIso_(r.createdAt),
+      updatedAt: toIso_(r.updatedAt || r.createdAt)
+    };
+  });
+  var nurses = readTable_(&#x27;nurses&#x27;).map(function (r) { return r.name; }).filter(function (n) { return !!n; });
+
+  var settings = {};
+  readTable_(&#x27;settings&#x27;).forEach(function (r) {
+    if (r.key) settings[r.key] = r.value === undefined || r.value === null ? &#x27;&#x27; : String(r.value);
+  });
+
+  return {
+    notices: notices,
+    acks: acks,
+    reports: reports,
+    nurses: nurses,
+    settings: { pin: settings.pin || &#x27;&#x27;, adminPin: settings.adminPin || &#x27;&#x27; },
+    serverTime: new Date().toISOString()
+  };
+}
+
+function readTable_(name) {
+  var sh = sheet_(name);
+  var last = sh.getLastRow();
+  var width = SHEETS[name].length;
+  if (last &lt; 2) return [];
+  var values = sh.getRange(2, 1, last - 1, width).getValues();
+  var out = [];
+  values.forEach(function (row) {
+    var empty = true;
+    var obj = {};
+    for (var i = 0; i &lt; width; i++) {
+      var v = row[i];
+      if (v !== &#x27;&#x27; &amp;&amp; v !== null &amp;&amp; v !== undefined) empty = false;
+      obj[SHEETS[name][i]] = v;
+    }
+    if (!empty) out.push(obj);
+  });
+  return out;
+}
+
+/* ───────────────────────── 쓰기 ───────────────────────── */
+
+function addNotice_(p) {
+  var title = trim_(p.title);
+  if (!title) throw new Error(&#x27;제목이 비어 있어요&#x27;);
+  var now = new Date().toISOString();
+  appendRow_(&#x27;notices&#x27;, [
+    newId_(),
+    p.type === &#x27;part&#x27; ? &#x27;part&#x27; : &#x27;head&#x27;,
+    title,
+    trim_(p.body),
+    p.pinned ? true : false,
+    now,
+    now
+  ]);
+}
+
+function updateNotice_(p) {
+  var found = findRowById_(&#x27;notices&#x27;, p.id);
+  if (!found) throw new Error(&#x27;공지를 찾을 수 없어요&#x27;);
+  var title = trim_(p.title);
+  if (!title) throw new Error(&#x27;제목이 비어 있어요&#x27;);
+  var sh = sheet_(&#x27;notices&#x27;);
+  var r = found.row;
+  sh.getRange(r, 2).setValue(p.type === &#x27;part&#x27; ? &#x27;part&#x27; : &#x27;head&#x27;);
+  sh.getRange(r, 3).setValue(title);
+  sh.getRange(r, 4).setValue(trim_(p.body));
+  sh.getRange(r, 5).setValue(p.pinned ? true : false);
+  sh.getRange(r, 7).setValue(new Date().toISOString());
+}
+
+function pinNotice_(p) {
+  var found = findRowById_(&#x27;notices&#x27;, p.id);
+  if (!found) throw new Error(&#x27;공지를 찾을 수 없어요&#x27;);
+  var sh = sheet_(&#x27;notices&#x27;);
+  sh.getRange(found.row, 5).setValue(p.pinned ? true : false);
+  sh.getRange(found.row, 7).setValue(new Date().toISOString());
+}
+
+function deleteNotice_(p) {
+  var found = findRowById_(&#x27;notices&#x27;, p.id);
+  if (!found) throw new Error(&#x27;공지를 찾을 수 없어요&#x27;);
+  // 확인 기록도 함께 정리
+  var ackSheet = sheet_(&#x27;acks&#x27;);
+  var last = ackSheet.getLastRow();
+  if (last &gt;= 2) {
+    var vals = ackSheet.getRange(2, 1, last - 1, 4).getValues();
+    for (var i = vals.length - 1; i &gt;= 0; i--) {
+      if (String(vals[i][1]) === String(p.id)) ackSheet.deleteRow(i + 2);
+    }
+  }
+  sheet_(&#x27;notices&#x27;).deleteRow(found.row);
+}
+
+function ack_(p, on) {
+  var noticeId = trim_(p.noticeId);
+  var name = trim_(p.name);
+  if (!noticeId || !name) throw new Error(&#x27;공지와 이름이 필요해요&#x27;);
+  var sh = sheet_(&#x27;acks&#x27;);
+  var last = sh.getLastRow();
+  var hitRow = -1;
+  if (last &gt;= 2) {
+    var vals = sh.getRange(2, 1, last - 1, 4).getValues();
+    for (var i = 0; i &lt; vals.length; i++) {
+      if (String(vals[i][1]) === noticeId &amp;&amp; String(vals[i][2]) === name) { hitRow = i + 2; break; }
+    }
+  }
+  if (on) {
+    if (hitRow &lt; 0) appendRow_(&#x27;acks&#x27;, [newId_(), noticeId, name, new Date().toISOString()]);
+    addNurse_(p); // 확인한 이름은 명단에도 없으면 추가
+  } else {
+    if (hitRow &gt; 0) sh.deleteRow(hitRow);
+  }
+}
+
+function addReport_(p) {
+  var room = trim_(p.room);
+  var body = trim_(p.body);
+  if (!room) throw new Error(&#x27;호실이 비어 있어요&#x27;);
+  if (!body) throw new Error(&#x27;내용이 비어 있어요&#x27;);
+  var cat = CATEGORIES.indexOf(p.category) &gt;= 0 ? p.category : &#x27;기타&#x27;;
+  var now = new Date().toISOString();
+  appendRow_(&#x27;reports&#x27;, [
+    newId_(), cat, room, trim_(p.patient), body, trim_(p.reporter), &#x27;접수&#x27;, now, now
+  ]);
+  if (p.reporter) addNurse_(p);
+}
+
+function setReportStatus_(p) {
+  if (STATUS_FLOW.indexOf(p.status) &lt; 0) throw new Error(&#x27;상태 값이 올바르지 않아요&#x27;);
+  var found = findRowById_(&#x27;reports&#x27;, p.id);
+  if (!found) throw new Error(&#x27;보고를 찾을 수 없어요&#x27;);
+  var sh = sheet_(&#x27;reports&#x27;);
+  sh.getRange(found.row, 7).setValue(p.status);
+  sh.getRange(found.row, 9).setValue(new Date().toISOString());
+}
+
+function deleteReport_(p) {
+  var found = findRowById_(&#x27;reports&#x27;, p.id);
+  if (!found) throw new Error(&#x27;보고를 찾을 수 없어요&#x27;);
+  sheet_(&#x27;reports&#x27;).deleteRow(found.row);
+}
+
+function addNurse_(p) {
+  var name = trim_(p.name);
+  if (!name) return;
+  var rows = readTable_(&#x27;nurses&#x27;);
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (String(rows[i].name) === name) return;
+  }
+  appendRow_(&#x27;nurses&#x27;, [name, new Date().toISOString()]);
+}
+
+function deleteNurse_(p) {
+  var name = trim_(p.name);
+  var sh = sheet_(&#x27;nurses&#x27;);
+  var last = sh.getLastRow();
+  if (last &lt; 2) return;
+  var vals = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = vals.length - 1; i &gt;= 0; i--) {
+    if (String(vals[i][0]) === name) sh.deleteRow(i + 2);
+  }
+}
+
+function saveSettings_(p) {
+  var s = (p &amp;&amp; p.settings) || {};
+  Object.keys(s).forEach(function (k) {
+    if (k !== &#x27;pin&#x27; &amp;&amp; k !== &#x27;adminPin&#x27;) return;
+    var v = String(s[k] === undefined || s[k] === null ? &#x27;&#x27; : s[k]);
+    if (v &amp;&amp; !/^\d{0,4}$/.test(v)) throw new Error(&#x27;PIN은 숫자 4자리여야 해요&#x27;);
+    setSetting_(k, v);
+  });
+}
+
+function setSetting_(key, value) {
+  var sh = sheet_(&#x27;settings&#x27;);
+  var last = sh.getLastRow();
+  if (last &gt;= 2) {
+    var vals = sh.getRange(2, 1, last - 1, 2).getValues();
+    for (var i = 0; i &lt; vals.length; i++) {
+      if (String(vals[i][0]) === key) { sh.getRange(i + 2, 2).setValue(value); return; }
+    }
+  }
+  appendRow_(&#x27;settings&#x27;, [key, value]);
+}
+
+/* ───────────────────────── 시트 도우미 ───────────────────────── */
+
+function ss_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error(&#x27;구글 시트에서 [확장 프로그램 → Apps Script]로 열어 주세요.&#x27;);
+  return ss;
+}
+
+function sheet_(name) {
+  if (!SHEETS[name]) throw new Error(&#x27;알 수 없는 시트: &#x27; + name);
+  var ss = ss_();
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(SHEETS[name]);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, SHEETS[name].length).setFontWeight(&#x27;bold&#x27;);
+    sh.getRange(1, 1, 1, SHEETS[name].length).setBackground(&#x27;#e8f1ff&#x27;);
+    return sh;
+  }
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(SHEETS[name]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function appendRow_(name, arr) {
+  sheet_(name).appendRow(arr);
+}
+
+function findRowById_(name, id) {
+  var sh = sheet_(name);
+  var last = sh.getLastRow();
+  if (last &lt; 2) return null;
+  var vals = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i &lt; vals.length; i++) {
+    if (String(vals[i][0]) === String(id)) return { row: i + 2 };
+  }
+  return null;
+}
+
+/* ───────────────────────── 값 도우미 ───────────────────────── */
+
+function newId_() {
+  return Utilities.getUuid().replace(/-/g, &#x27;&#x27;).slice(0, 12);
+}
+function trim_(v) {
+  return v === undefined || v === null ? &#x27;&#x27; : String(v).trim();
+}
+function toBool_(v) {
+  return v === true || v === &#x27;TRUE&#x27; || v === &#x27;true&#x27; || v === 1 || v === &#x27;1&#x27;;
+}
+function toIso_(v) {
+  if (!v) return &#x27;&#x27;;
+  if (v instanceof Date) return v.toISOString();
+  var d = new Date(v);
+  return isNaN(d.getTime()) ? String(v) : d.toISOString();
+}
+
+/* ───────────────────────── 설치 · 점검용 ───────────────────────── */
+
+// 편집기에서 한 번 실행하면 시트 5개와 머리글이 만들어집니다.
+function setUpSheets() {
+  Object.keys(SHEETS).forEach(function (name) { sheet_(name); });
+  SpreadsheetApp.getActiveSpreadsheet().toast(&#x27;준비 완료: notices / acks / reports / nurses / settings&#x27;, &#x27;103병동 공지보드&#x27;, 5);
+}
+
+// 저장소가 잘 읽히는지 확인 (실행 → 보기 → 로그)
+function testLoad() {
+  var data = readAll_();
+  Logger.log(&#x27;공지 %s건 / 확인 %s건 / 보고 %s건 / 명단 %s명&#x27;,
+    data.notices.length, data.acks.length, data.reports.length, data.nurses.length);
+  Logger.log(JSON.stringify(data).slice(0, 800));
+}
+</textarea>
+<script>
+function copyCode(){
+  var el=document.getElementById("code");
+  el.select();
+  el.setSelectionRange(0,999999);
+  var ok=false;
+  try{ok=document.execCommand("copy")}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(el.value).then(function(){
+      document.getElementById("msg").textContent="✅ 복사 완료! 이제 Apps Script 창에 붙여넣기 하세요!";
+    }).catch(function(){
+      if(ok) document.getElementById("msg").textContent="✅ 복사 완료! 이제 Apps Script 창에 붙여넣기 하세요!";
+    });
+  }else if(ok){
+    document.getElementById("msg").textContent="✅ 복사 완료! 이제 Apps Script 창에 붙여넣기 하세요!";
+  }
+}
+</script>
+</body>
+</html>
