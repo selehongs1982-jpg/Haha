@@ -104,6 +104,9 @@
   .brand .sub{margin:1px 0 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block;}
   .dot.off{background:var(--amber);}
+  .dot.saving{background:var(--amber);animation:dotsave 1s ease-in-out infinite;}
+  @keyframes dotsave{0%,100%{opacity:1;} 50%{opacity:.25;}}
+  .card .pending-badge{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;color:#8a5a00;background:#FFF3D6;border-radius:999px;padding:1px 7px;vertical-align:middle;}
   .topbar-actions{margin-left:auto;display:flex;gap:6px;}
   .icon-btn{
     border:1px solid var(--border);background:var(--surface);border-radius:12px;
@@ -488,6 +491,13 @@
     padding:2px 9px;font-size:12.5px;font-weight:700;
   }
   .duty-who .nm.me{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+  .duty-who .nm.ok{border-color:var(--mint);background:var(--mint-soft);color:#0f6b4f;}
+  .duty-who .nm.wait{background:var(--amber-soft);border-color:#F3D9A4;}
+  .duty-who .dchk{font-size:10.5px;font-weight:800;color:#8a5a00;}
+  .duty-who .dchk.ok{color:#0f6b4f;}
+  .duty-check{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px;padding-top:8px;
+    border-top:1px dashed var(--border);font-size:11.5px;font-weight:800;color:var(--text);}
+  .duty-check .cnt.all{color:#0f6b4f;}
   .duty-empty{font-size:12px;color:var(--muted);font-weight:600;}
   .duty-mini{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;margin:0 2px 10px;flex-wrap:wrap;}
 
@@ -702,8 +712,9 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
 const AUTO_REFRESH_MS = 15000;
+const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
 const K = {
   url:   'ward103_gas_url_v1',
@@ -996,20 +1007,107 @@ function dutyClass(v){
   const c = raw.charAt(0);
   return (c === 'D' || c === 'E' || c === 'N') ? c : '';
 }
-/* 행 = 간호사, 열 = 1일~31일 표를 날짜별 D/E/N 명단으로 바꿉니다 */
-function parseRosterRows(rows){
+/* 이름 정리 — 「HN김세정」·「안혜림(CS)」·「이아름E」·「 박주휘 」 → 「김세정」·「안혜림」·「이아름」·「박주휘」 */
+function cleanNurseName(raw){
+  let s = String(raw === undefined || raw === null ? '' : raw).replace(/[\u00a0\u3000]/g, ' ').trim();
+  if (!s) return '';
+  s = s.replace(/[（(][^)）]*[)）]/g, ' ');        /* (대의원)·(CS)·(회계) 같은 괄호 내용 */
+  s = s.replace(/[\[\]{}]/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[A-Za-z]{1,4}(?=[가-힣])/, '').trim();   /* 앞 영문 직책 HN·CN·AN … */
+  s = s.replace(/([가-힣]{2,})[A-Za-z]$/, '$1').trim();    /* 끝에 붙은 단독 영문 1자 (이아름E) */
+  return s;
+}
+/* 이름 비교용 — 공백·직책·괄호 제거 */
+function normNameKey(raw){ return cleanNurseName(raw).replace(/\s+/g, ''); }
+/* 근무표의 달 표시(「12월」·「2026.12」·「2026-12」) → 'YYYY-MM' 또는 연도 없는 '--MM' */
+function rosterCellMonth(raw){
+  const s = String(raw === undefined || raw === null ? '' : raw).trim();
+  if (!s || s.length > 24) return '';
+  let m = /(\d{4})\s*[.\-\/년]\s*(\d{1,2})/.exec(s);
+  if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return m[1] + '-' + ('0' + m[2]).slice(-2);
+  m = /^(\d{1,2})\s*월/.exec(s);
+  if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) return '--' + ('0' + m[1]).slice(-2);
+  return '';
+}
+/* 행 = 간호사, 열 = 1일~31일 표를 날짜별 D/E/N 명단으로 바꿉니다.
+   month('YYYY-MM')를 주면 그 달이 시작하는 열부터만 읽습니다 — 앞쪽에 먼저 나오는
+   전달 날짜(예: 12월 시트 맨 앞의 11월 25~30일)를 25~30일로 착각하지 않습니다. */
+function parseRosterRows(rows, month){
   const grid = (rows || []).map(r => (r || []).map(c => (c === undefined || c === null) ? '' : String(c).trim()));
   if (!grid.length) return {ok:false, error:'표가 비어 있어요.'};
+  const mo = /^(\d{4})-(\d{2})$/.test(String(month || '')) ? String(month) : '';
   let hdr = -1, best = 0;
   for (let i = 0; i < Math.min(grid.length, 20); i++){
-    const c = grid[i].filter(x => /^\d{1,2}$/.test(x) && Number(x) >= 1 && Number(x) <= 31).length;
-    if (c > best){ best = c; hdr = i; }
+    /* 날짜 줄 = 「1,2,3…」이 가장 길게 이어지는 줄 (D·E·N 인원수 합계 줄(2,2,2…)은 제외) */
+    let run = 0;
+    for (let ci = 0; ci < grid[i].length; ci++){
+      if (Number(grid[i][ci]) !== 1) continue;
+      let n = 0;
+      while (n < 31 && Number(grid[i][ci + n]) === n + 1) n++;
+      if (n > run) run = n;
+    }
+    if (run > best){ best = run; hdr = i; }
   }
   if (hdr < 0 || best < 5) return {ok:false, error:'1일~31일 숫자가 있는 첫 줄을 찾지 못했어요. 엑셀에서 이름 줄부터 날짜 줄까지 함께 복사해 주세요.'};
+
+  const dayAt = (ci) => {
+    const v = String(grid[hdr][ci] === undefined ? '' : grid[hdr][ci]).trim();
+    return /^\d{1,2}$/.test(v) ? Number(v) : NaN;
+  };
+  const runFrom = (ci) => {              /* ci 가 1일이고 그 뒤로 이어지는 길이 */
+    let n = 0;
+    while (n < 31 && dayAt(ci + n) === n + 1) n++;
+    return n;
+  };
+  const lastDay = mo ? new Date(Number(mo.slice(0, 4)), Number(mo.slice(5, 7)), 0).getDate() : 31;
+
+  /* 1) 이 달이 시작하는 열: 날짜 줄 위(보통 2행)의「12월」표시 → 그 아래 1일 */
+  let startCi = -1;
+  if (mo){
+    const want = mo.slice(5, 7);
+    for (let i = hdr - 1; i >= Math.max(0, hdr - 4) && startCi < 0; i--){
+      for (let ci = 0; ci < grid[i].length; ci++){
+        const got = rosterCellMonth(grid[i][ci]);
+        if (got === mo || got === '--' + want){ startCi = ci; break; }
+      }
+    }
+    if (startCi >= 0){
+      let s1 = -1;
+      for (let ci = startCi; ci < grid[hdr].length; ci++){
+        if (dayAt(ci) === 1 && runFrom(ci) >= 8){ s1 = ci; break; }
+      }
+      startCi = s1;
+    }
+  }
+  /* 2) 월 표시가 없으면 1일부터 이어지는 첫 구간 */
+  if (startCi < 0){
+    for (let ci = 0; ci < grid[hdr].length; ci++){
+      if (dayAt(ci) === 1 && runFrom(ci) >= 8){ startCi = ci; break; }
+    }
+  }
+
   const dayCols = [];
-  grid[hdr].forEach((x, ci) => {
-    if (/^\d{1,2}$/.test(x) && Number(x) >= 1 && Number(x) <= 31) dayCols.push({ci: ci, day: Number(x)});
-  });
+  if (startCi >= 0){
+    let expect = 1;
+    for (let ci = startCi; ci < grid[hdr].length; ci++){
+      if (dayAt(ci) !== expect) break;
+      dayCols.push({ci: ci, day: expect});
+      expect++;
+      if (expect > lastDay) break;
+    }
+  }
+  if (dayCols.length < 5){               /* 예전처럼: 날짜 숫자가 적힌 열을 모두 (같은 날짜는 처음 것만) */
+    dayCols.length = 0;
+    const seen = {};
+    grid[hdr].forEach((x, ci) => {
+      if (!/^\d{1,2}$/.test(x)) return;
+      const d = Number(x);
+      if (d < 1 || d > lastDay || seen[d]) return;
+      seen[d] = 1; dayCols.push({ci: ci, day: d});
+    });
+  }
+  if (!dayCols.length) return {ok:false, error:'날짜(1~31) 열을 찾지 못했어요.'};
+
   const firstDayCi = dayCols[0].ci;
   let nameCi = -1;
   for (let ci = 0; ci < firstDayCi; ci++){
@@ -1018,11 +1116,18 @@ function parseRosterRows(rows){
   }
   if (nameCi < 0) nameCi = firstDayCi - 1;
   if (nameCi < 0) return {ok:false, error:'이름이 적힌 칸을 찾지 못했어요.'};
+
+  const IGNORE = /^(이름|성명|간호사|직원|합계|계|총계|day|evening|night|데이|이브|나잇|off)$/i;
   const days = {};
   const people = [];
   grid.slice(hdr + 1).forEach(r => {
-    const nm = String(r[nameCi] || '').trim();
-    if (!nm || /^(이름|성명|간호사|직원|합계|계|총계)$/.test(nm)) return;
+    const raw = String(r[nameCi] || '').trim();
+    if (!raw) return;
+    const nm = cleanNurseName(raw);
+    if (!nm || !/[가-힣]/.test(nm) || IGNORE.test(nm)) return;
+    let codes = 0;
+    dayCols.forEach(col => { if (dutyClass(r[col.ci])) codes++; });
+    if (!codes) return;                   /* D·E·N 요약줄·공지사항 같은 줄은 근무 코드가 없어 걸러짐 */
     if (people.indexOf(nm) < 0) people.push(nm);
     dayCols.forEach(col => {
       const cls = dutyClass(r[col.ci]);
@@ -1034,7 +1139,8 @@ function parseRosterRows(rows){
   });
   if (!people.length) return {ok:false, error:'이름을 찾지 못했어요.'};
   if (!Object.keys(days).length) return {ok:false, error:'D·E·N 근무 코드를 찾지 못했어요. (O·OFF·F·연차는 휴무로 보고 건너뜁니다)'};
-  return {ok:true, days: days, people: people.length, cols: dayCols.length};
+  return {ok:true, days: days, people: people.length, cols: dayCols.length, names: people,
+          fromDay: dayCols[0].day, toDay: dayCols[dayCols.length - 1].day};
 }
 function parseCsv(text){
   const rows = [];
@@ -1290,6 +1396,7 @@ const state = {
   error: '',
   admin: false,
   me: '',
+  pendingWrites: 0,         /* 저장이 아직 안 끝난 개수 (0이면 서버와 같음) */
   view: 'notice',
   sub: 'board',
   noticeFilter: 'all',
@@ -1401,14 +1508,27 @@ function seedData(){
 
 /* ── 로컬 모드 처리 ── */
 function localCall(action, p){
+  mutateLocal(action, p, null);
+  saveLocal();
+  return {ok:true};
+}
+/* 같은 동작을 화면 상태(state.data)에만 적용한다.
+   opts.pending = true 면 아직 서버에 저장되지 않은 항목(낙관적 UI)으로 표시하고
+   새 id 대신 tmp-… 임시 id 를 붙인다. (임시 id 로는 서버에 쓰지 않는다) */
+function mutateLocal(action, p, opts){
   const d = state.data;
+  const pending = !!(opts && opts.pending);
   p = p || {};
+  const idOf = () => (pending ? TMP_PREFIX : '') + newId();
   switch(action){
-    case 'addNotice':
-      d.notices.unshift({ id:newId(), type: p.type === 'part' ? 'part' : 'head',
+    case 'addNotice': {
+      const item = { id: idOf(), type: p.type === 'part' ? 'part' : 'head',
         title: String(p.title||'').trim(), body: String(p.body||'').trim(),
-        pinned: !!p.pinned, createdAt: nowIso(), updatedAt: nowIso() });
+        pinned: !!p.pinned, createdAt: nowIso(), updatedAt: nowIso() };
+      if (pending) item._pending = true;
+      d.notices.unshift(item);
       break;
+    }
     case 'updateNotice': {
       const n = d.notices.find(x => x.id === p.id); if (!n) throw new Error('공지를 찾을 수 없어요');
       n.title = String(p.title||'').trim(); n.body = String(p.body||'').trim();
@@ -1440,14 +1560,17 @@ function localCall(action, p){
       d.acks = d.acks.filter(a => !(a.noticeId === p.noticeId && (a.name === sp.name || a.raw === raw)));
       break;
     }
-    case 'addReport':
-      d.reports.unshift({ id:newId(),
+    case 'addReport': {
+      const rep = { id: idOf(),
         category: CATS.indexOf(p.category) >= 0 ? p.category : '기타',
         room: String(p.room||'').trim(), patient: String(p.patient||'').trim(),
         body: String(p.body||'').trim(), reporter: String(p.reporter||'').trim(),
-        status:'접수', createdAt: nowIso(), updatedAt: nowIso() });
+        status:'접수', createdAt: nowIso(), updatedAt: nowIso() };
+      if (pending) rep._pending = true;
+      d.reports.unshift(rep);
       addNurseLocal(String(p.reporter||'').trim());
       break;
+    }
     case 'setReportStatus': {
       const r = d.reports.find(x => x.id === p.id); if (!r) throw new Error('보고를 찾을 수 없어요');
       if (STATUS_FLOW.indexOf(p.status) < 0) throw new Error('상태 값이 올바르지 않아요');
@@ -1464,7 +1587,6 @@ function localCall(action, p){
     default:
       throw new Error('알 수 없는 동작: ' + action);
   }
-  saveLocal();
   return {ok:true};
 }
 function addNurseLocal(name){
@@ -1551,6 +1673,14 @@ async function api(action, payload){
    ═══════════════════════════════════════════════════════════ */
 async function refresh(silent){
   if (!isRemote()){ renderAll(); return; }
+  /* 저장이 아직 서버에 닿지 않았으면 불러온 옛 데이터로 화면을 덮어쓰지 않는다.
+     - 자동·조용한 새로고침: 건너뛰고, 저장이 끝나면 한 번만 맞춘다.
+     - 사용자가 [새로고침]을 직접 누른 경우: 저장이 끝날 때까지 기다렸다가 불러온다. */
+  if (state.pendingWrites > 0){
+    if (silent){ reconcileNeeded = true; return; }
+    try { await saveChain; } catch(e){}
+    if (state.pendingWrites > 0) return;
+  }
   if (state.syncing && state._refreshing) return state._refreshing;
   state.syncing = true; updateChrome();
   state._refreshing = (async () => {
@@ -1574,18 +1704,108 @@ async function refresh(silent){
   return state._refreshing;
 }
 
-async function write(action, payload, okMsg){
+/* ═══════════════════════════════════════════════════════════
+   4-B. 저장: 즉시 반응(낙관적 UI)
+   누르면 화면을 먼저 바꾸고(0.1초), 저장은 뒤에서 따라간다.
+   저장은 한 줄로 세워 순서대로 보낸다 (unack → ack 처럼 순서가 중요한 동작 보장).
+   ═══════════════════════════════════════════════════════════ */
+let saveChain = Promise.resolve();   // 저장 요청이 순서대로 지나가는 줄
+let optimisticRev = 0;               // 화면을 낙관적으로 바꾼 횟수 (되돌림 판단용)
+let reconcileNeeded = false;         // 저장 뒤 서버와 한 번 맞춰야 하는 상태
+let reconciling = false;
+
+function isTempId(id){ return String(id || '').indexOf(TMP_PREFIX) === 0; }
+function snapshotData(){ return JSON.parse(JSON.stringify(state.data)); }
+
+/* 화면 상태만 즉시 바꾼다. 되돌릴 수 있게 바로 직전 상태를 돌려준다. */
+function applyOptimistic(action, payload){
+  const backup = snapshotData();
   try {
-    await api(action, payload);
-    if (isRemote()) await refresh(true);
-    else renderAll();
-    if (okMsg) toast(okMsg, 'ok');
-    return true;
+    mutateLocal(action, payload, {pending:true});
+    optimisticRev++;
+    return {backup:backup, rev:optimisticRev, error:null};
   } catch(e){
-    toast('저장 실패: ' + (e && e.message ? e.message : '알 수 없는 오류'), 'err');
-    renderAll();
+    state.data = backup;
+    return {backup:backup, rev:-1, error:e};
+  }
+}
+
+/* 저장이 모두 끝난 뒤 서버 상태와 조용히 맞춘다 (서버가 발급한 id·다른 사람 변경 반영) */
+function reconcile(){
+  if (!isRemote()) return;
+  if (reconciling){ reconcileNeeded = true; return; }
+  reconciling = true; reconcileNeeded = false;
+  const done = () => { reconciling = false; if (reconcileNeeded && state.pendingWrites === 0) reconcile(); };
+  try {
+    const p = refresh(true);
+    if (p && p.then) p.then(done, done); else done();
+  } catch(e){ done(); }
+}
+
+async function write(action, payload, okMsg){
+  payload = payload || {};
+  /* 미리보기(로컬) 모드: 화면이 곰 저장소라 바로 반영하면 끝 */
+  if (!isRemote()){
+    try {
+      mutateLocal(action, payload, null);
+      saveLocal();
+      renderAll();
+      if (okMsg) toast(okMsg, 'ok');
+      return true;
+    } catch(e){
+      toast('저장 실패: ' + (e && e.message ? e.message : '알 수 없는 오류'), 'err');
+      renderAll();
+      return false;
+    }
+  }
+  const targetId = payload.id || payload.noticeId || '';
+  /* 아직 저장 중인 새 글(tmp-…)에는 서버 id 가 없으니 보내지 않는다 */
+  if (isTempId(targetId)){
+    toast('저장 중이에요. 잠시 후 다시 눌러 주세요');
     return false;
   }
+
+  const snap = applyOptimistic(action, payload);
+  if (snap.error){
+    renderAll();
+    toast('저장 실패: ' + (snap.error.message || '알 수 없는 오류'), 'err');
+    return false;
+  }
+
+  /* ① 화면은 이미 바뀌었다 — 여기서 바로 그린다 (네트워크를 기다리지 않음) */
+  state.pendingWrites++;
+  if (okMsg) toast(okMsg, 'ok');
+  renderAll();
+
+  const myRev = snap.rev;
+  let ok = false, err = null;
+  const task = saveChain.then(() => api(action, payload)).then(
+    () => { ok = true; },
+    (e) => { err = e; }
+  );
+  saveChain = task;
+  try { await task; } finally {
+    state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+  }
+
+  if (!ok){
+    /* ② 실패: 내가 바꾼 화면을 되돌린다 */
+    if (myRev === optimisticRev){
+      state.data = snap.backup;
+      optimisticRev++;
+    } else {
+      reconcileNeeded = true;   // 그 사이 다른 변경이 있어 그대로 두고 서버와 맞춘다
+    }
+    toast('저장 실패: ' + (err && err.message ? err.message : '알 수 없는 오류'), 'err');
+    renderAll();
+    if (state.pendingWrites === 0) reconcile();
+    return false;
+  }
+
+  /* ③ 성공: 조용히 서버와 맞춘다 (사용자는 이미 바뀐 화면을 보고 있음) */
+  if (state.pendingWrites === 0 && isRemote()) reconcile();
+  else if (state.pendingWrites === 0) renderAll();
+  return true;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1644,7 +1864,11 @@ const SUB_LABEL = {board:'미확인 현황', settings:'명단·설정'};
 function updateChrome(){
   const modeLine = $('#modeLine'), dot = $('#modeDot');
   if (isRemote()){
-    if (state.connected){
+    if (state.pendingWrites > 0){
+      /* 방금 누른 저장이 아직 서버에 닿지 않은 상태 — 작게 「저장 중…」 */
+      modeLine.textContent = '저장 중…' + (state.lastSync ? ' · ' + pad(state.lastSync.getHours()) + ':' + pad(state.lastSync.getMinutes()) + ' 동기화' : '');
+      dot.className = 'dot saving';
+    } else if (state.connected){
       modeLine.textContent = '공용 저장소 연결됨' + (state.lastSync ? ' · ' + pad(state.lastSync.getHours()) + ':' + pad(state.lastSync.getMinutes()) + ' 동기화' : '');
       dot.className = 'dot';
     } else {
@@ -1765,6 +1989,7 @@ function paintDateBar(){
   }
 }
 function dutyDate(){ return filterDate() || ymd(new Date()); }
+function isTodayDs(ds){ return String(ds) === ymd(new Date()); }
 function renderDuty(){
   const root = $('#dutyRoot');
   if (!root) return;
@@ -1793,17 +2018,57 @@ function renderDuty(){
   if (!d.D.length && !d.E.length && !d.N.length){
     rows.append(el('div', {class:'duty-empty', text:'이 날은 등록된 데이·이브·나잇 근무자가 없어요.'}));
   }
+  /* 그날 인수인계(물품·보관 제외)를 누가 확인했는지 */
+  const dayNotes = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
+  const ackKeys = {};      // 이름(정리) → {알림 id: 1}
+  dayNotes.forEach(n => {
+    ackNames(n.id).forEach(nm => {
+      const k = normNameKey(nm);
+      if (!k) return;
+      ackKeys[k] = ackKeys[k] || {};
+      ackKeys[k][n.id] = 1;
+    });
+  });
+  const doneOf = (nm) => {
+    const got = ackKeys[normNameKey(nm)] || {};
+    return dayNotes.filter(n => got[n.id]).length;
+  };
+  const shift = uniq(d.D.concat(d.E, d.N));
+  const allDone = shift.filter(nm => dayNotes.length > 0 && doneOf(nm) === dayNotes.length).length;
+
   [['d', '☀️', 'D', d.D], ['e', '🌆', 'E', d.E], ['n', '🌙', 'N', d.N]].forEach(row2 => {
     const k = row2[0], icon = row2[1], label = row2[2], names = row2[3];
     if (!names.length) return;
     const row = el('div', {class:'duty-row'});
     row.append(el('span', {class:'duty-tag ' + k, text: icon + ' ' + label}));
     const who = el('div', {class:'duty-who'});
-    names.forEach(nm => who.append(el('span', {class:'nm' + (nm === state.me ? ' me' : ''), text: nm})));
+    names.forEach(nm => {
+      const mineOut = normNameKey(nm) === normNameKey(state.me) && !!normNameKey(state.me);
+      const got = doneOf(nm);
+      const ok = dayNotes.length > 0 && got === dayNotes.length;
+      const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (dayNotes.length && !ok ? ' wait' : '')});
+      chip.append(el('span', {text: nm}));
+      if (dayNotes.length){
+        chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
+          text: ok ? ' ✅' : (' ⏳' + (got ? ' ' + got + '/' + dayNotes.length : ''))}));
+      }
+      who.append(chip);
+    });
     row.append(who);
     rows.append(row);
   });
   card.append(rows);
+
+  /* 당일 인수인계 확인 현황 한 줄 */
+  const foot = el('div', {class:'duty-check'});
+  if (!dayNotes.length){
+    foot.append(el('span', {text:'📋 ' + (isTodayDs(ds) ? '오늘' : fmtDateBadge(ds)) + ' 올라온 인수인계가 아직 없어요'}));
+  } else {
+    foot.append(el('span', {class:'cnt' + (allDone === shift.length ? ' all' : ''),
+      text:'📋 ' + (isTodayDs(ds) ? '오늘 근무자' : '근무자') + ' 인계 확인 ' + allDone + '/' + shift.length + '명'}));
+    foot.append(el('span', {class:'small muted', text:'· 인수인계 ' + dayNotes.length + '건'}));
+  }
+  card.append(foot);
   root.append(card);
 }
 
@@ -1860,6 +2125,15 @@ function dateBadge(n){
   const ds = itemDate(n);
   return el('span', {class:'badge b-date', text:'🗓 ' + (fmtDateBadge(ds) || '—')});
 }
+/* 아직 서버에 저장이 안 끝난 카드에 붙이는 작은 표시 */
+function pendingBadge(n){
+  return (n && n._pending) ? el('span', {class:'pending-badge', text:'⏳ 저장 중…'}) : null;
+}
+function appendPending(head, n){
+  const b = pendingBadge(n);
+  if (b) head.append(b);
+  return head;
+}
 
 function noticeCard(n){
   const archived = isArchived(n);
@@ -1868,6 +2142,7 @@ function noticeCard(n){
   const head = el('div', {class:'card-head'});
   if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+  appendPending(head, n);
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
@@ -2159,6 +2434,7 @@ function handoverCard(n){
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
+  appendPending(head, n);
   if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
   head.append(dateBadge(n));
@@ -2357,6 +2633,7 @@ function supplyCard(n){
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label}));
+  appendPending(head, n);
   if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
   head.append(dateBadge(n));
@@ -2594,6 +2871,7 @@ function reportCard(r){
   const card = el('div', {class:'card'});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
+  appendPending(head, r);
   head.append(dateBadge(r));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(r.createdAt)}));
@@ -2700,6 +2978,7 @@ function ackProgressCard(n, opts){
   const head = el('div', {class:'card-head'});
   if (opts.badge) head.append(el('span', {class:'badge ' + (opts.badgeCls || 'b-etc'), text: opts.badge}));
   if (opts.author) head.append(el('span', {class:'badge b-etc', text:'🙋 ' + opts.author}));
+  appendPending(head, n);
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
   card.append(head);
@@ -2957,7 +3236,7 @@ function renderSettings(){
   const list = nurseNames();
   nurseCard.append(el('h3', {}, el('span', {text:'👩‍⚕️'}), el('span', {text:'간호사 명단 (' + list.length + '명)'})));
   nurseCard.append(el('p', {class:'desc', text:'이 명단으로 「누가 확인했고 누가 아직 안 봤는지」를 셉니다. 이름은 동일하게 적어주세요.'}));
-  const nameIn = el('input', {class:'field', placeholder:'이름 추가 (예: 박지연)'});
+  const nameIn = el('input', {class:'field', id:'nurseInput', placeholder:'이름 추가 (예: 박지연)'});
   nurseCard.append(el('div', {class:'row'}, nameIn,
     el('button', {class:'btn sm primary', text:'추가', onclick: async () => {
       const v = nameIn.value.trim();
@@ -3021,6 +3300,8 @@ function renderSettings(){
    ═══════════════════════════════════════════════════════════ */
 let rosterDraft = null;        // 미리보기 중인 근무표 {month, days}
 let sheetJsLoad = null;
+const ROSTER_HINT = '행 = 간호사 이름, 열 = 1일~31일 표를 그대로 올리면 돼요. D·DZ·데이 = ☀️ / E·이브 = 🌆 / N·나이트 = 🌙 로 읽고, O·OFF·F·연차는 휴무로 봐서 표시하지 않아요.';
+let rosterMsg = {text: ROSTER_HINT, kind: ''};
 
 function rosterStatusText(){
   const month = state.rosterMonth;
@@ -3034,11 +3315,15 @@ function rosterStatusText(){
   return r.month + ' 근무표: 등록됨 · ' + keys.length + '일 · ' + all.length + '명';
 }
 function setRosterMsg(text, kind){
+  rosterMsg = {text: String(text === undefined || text === null ? '' : text), kind: kind || ''};
+  paintRosterMsg();
+}
+function paintRosterMsg(){
   const m = $('#rosterMsg');
   if (!m) return;
-  m.textContent = text;
-  m.style.color = kind === 'err' ? 'var(--danger)' : '';
-  m.style.fontWeight = kind === 'err' ? '800' : '';
+  m.textContent = rosterMsg.text;
+  m.style.color = rosterMsg.kind === 'err' ? 'var(--danger)' : '';
+  m.style.fontWeight = rosterMsg.kind === 'err' ? '800' : '';
 }
 function renderRosterCard(){
   const card = el('div', {class:'set-card', id:'rosterCard'});
@@ -3049,6 +3334,7 @@ function renderRosterCard(){
   monthIn.addEventListener('change', () => {
     state.rosterMonth = monthIn.value || ymd(new Date()).slice(0, 7);
     rosterDraft = null;
+    rosterMsg = {text: ROSTER_HINT, kind: ''};
     renderSettings();
   });
   card.append(el('span', {class:'lbl', text:'등록할 달'}), monthIn);
@@ -3066,14 +3352,31 @@ function renderRosterCard(){
     el('button', {class:'btn ghost sm', type:'button', text:'✏️ 빈 표로 직접 입력', onclick: () => startEmptyDraft()})
   ));
   card.append(fileIn);
+  if (rosterWb && rosterWb.names.length > 1){
+    const sel = el('select', {class:'field', id:'rosterSheet'});
+    rosterWb.names.forEach(sn => sel.append(el('option', {value: sn, text: sn,
+      selected: sn === rosterWb.picked ? true : null})));
+    sel.addEventListener('change', () => {
+      rosterWb.picked = sel.value;
+      const sm = rosterCellMonth(sel.value);       /* 시트 이름에 적힌 달 (2026.12 등) */
+      if (/^\d{4}-\d{2}$/.test(sm)) state.rosterMonth = sm;
+      const cache = rosterWb.cache || {};
+      const rows = cache[sel.value] ||
+        (window.XLSX && rosterWb.wb ? window.XLSX.utils.sheet_to_json(rosterWb.wb.Sheets[sel.value], {header:1, raw:false, defval:''}) : []);
+      cache[sel.value] = rows; rosterWb.cache = cache;
+      applyRosterRows(rows, sel.value);
+    });
+    card.append(el('span', {class:'lbl', text:'🗂 시트 고르기 — ' + state.rosterMonth + ' 시트를 자동으로 골랐어요'}), sel);
+  }
 
   const pasteIn = el('textarea', {class:'field', id:'rosterPaste', style:{minHeight:'74px', fontSize:'12px'}, placeholder:'엑셀에서 이름 칸부터 31일 칸까지 그대로 복사해 붙여넣기'});
   card.append(el('span', {class:'lbl', text:'② 엑셀 표를 복사해 붙여넣기'}));
-  card.append(pasteIn);
-  card.append(el('div', {class:'row'},
+  card.append(pasteIn);  card.append(el('div', {class:'row'},
     el('button', {class:'btn primary sm', type:'button', text:'표로 바꾸기', onclick: () => applyRosterText(pasteIn.value)})
   ));
-  card.append(el('p', {class:'hint', id:'rosterMsg', style:{marginTop:'8px'}, text:'행 = 간호사 이름, 열 = 1일~31일 표를 그대로 올리면 돼요. D·DZ·데이 = ☀️ / E·이브 = 🌆 / N·나이트 = 🌙 로 읽고, O·OFF·F·연차는 휴무로 봐서 표시하지 않아요.'}));
+  card.append(el('p', {class:'hint', id:'rosterMsg', style:{marginTop:'8px',
+    color: rosterMsg.kind === 'err' ? 'var(--danger)' : '',
+    fontWeight: rosterMsg.kind === 'err' ? '800' : ''}, text: rosterMsg.text}));
 
   const prev = el('div', {id:'rosterPrev'});
   card.append(prev);
@@ -3113,12 +3416,13 @@ function renderRosterPreview(box){
     el('button', {class:'btn ghost', type:'button', text:'취소', onclick: () => { rosterDraft = null; renderSettings(); }})
   ));
 }
-function applyRosterRows(rows){
-  const r = parseRosterRows(rows);
+function applyRosterRows(rows, sheet){
+  const r = parseRosterRows(rows, state.rosterMonth);
   if (!r.ok){ setRosterMsg('⚠️ ' + r.error, 'err'); return r; }
   rosterDraft = {month: state.rosterMonth, days: r.days};
   renderSettings();
-  setRosterMsg('✅ ' + state.rosterMonth + ' 표를 읽었어요 · ' + r.people + '명 · ' + r.cols + '일 칸. 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
+  setRosterMsg('✅ ' + state.rosterMonth + (sheet ? ' · ' + sheet + ' 시트' : '') +
+    '에서 읽었어요 · ' + r.people + '명 · ' + r.cols + '일 칸 (' + r.fromDay + '~' + r.toDay + '일). 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
   return r;
 }
 function applyRosterText(text){
@@ -3169,10 +3473,37 @@ function loadSheetJs(){
   });
   return sheetJsLoad;
 }
+/* 여러 시트가 있는 근무표 파일에서 그 달 시트를 골라 준다 */
+let rosterWb = null;   // {names:[시트이름], byName:{시트:rows}, picked:시트}
+function pickRosterSheetName(names, month){
+  if (!names || !names.length) return '';
+  const mo = /^(\d{4})-(\d{2})$/.test(String(month || '')) ? String(month) : '';
+  if (!mo) return '';
+  const y = mo.slice(0, 4), mm = Number(mo.slice(5, 7));
+  const wants = [mo, y + '.' + mm, y + '-' + mm, y + '.' + ('0' + mm).slice(-2), y + '-' + ('0' + mm).slice(-2),
+    mm + '월', ('0' + mm).slice(-2) + '월', y + '년' + mm + '월'];
+  const norm = (s) => String(s || '').replace(/\s/g, '').replace(/년/g, '.').replace(/월/g, '').replace(/\.$/, '');
+  for (const w of wants){
+    const want = norm(w);
+    const hit = names.find(n => norm(n) === want);
+    if (hit) return hit;
+  }
+  for (const w of wants){
+    const want = norm(w);
+    if (!want) continue;
+    const hit = names.find(n => {
+      const t = norm(n);
+      const i = t.indexOf(want);
+      return i >= 0 && !/\d/.test(t.charAt(i + want.length));
+    });
+    if (hit) return hit;
+  }
+  return '';
+}
 async function handleRosterFile(file){
   const name = String((file && file.name) || '').toLowerCase();
   setRosterMsg('📎 파일을 읽는 중…');
-  let rows = null;
+  let rows = null, sheet = '';
   try {
     if (/\.csv$/.test(name)){
       rows = parseCsv(await file.text());
@@ -3180,20 +3511,32 @@ async function handleRosterFile(file){
       const XLSX = await loadSheetJs();
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, {type:'array'});
-      let best = null;
-      (wb.SheetNames || []).forEach(sn => {
-        const rs = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
-        const p = parseRosterRows(rs);
-        if (p.ok && (!best || p.people > best.people)) best = {people:p.people, rows:rs};
-      });
-      if (best) rows = best.rows;
-      else rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+      const names = wb.SheetNames || [];
+      rosterWb = {names: names, picked: '', wb: wb, cache: {}};
+      const read = (sn) => {
+        if (!rosterWb.cache[sn]) rosterWb.cache[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
+        return rosterWb.cache[sn];
+      };
+      let pick = pickRosterSheetName(names, state.rosterMonth);
+      if (!pick){
+        /* 시트 이름에 달이 안 적혀 있으면, 그 달 표를 가장 잘 읽는 시트 */
+        for (const sn of names){
+          const rs = read(sn);
+          const p = parseRosterRows(rs, state.rosterMonth);
+          if (p.ok && p.cols >= 20){ pick = sn; break; }
+        }
+      }
+      if (!pick) pick = names[0] || '';
+      sheet = pick;
+      rosterWb.picked = pick;
+      rows = pick ? read(pick) : null;
     }
   } catch(e){
     setRosterMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + '). 엑셀에서 표를 복사해 위 ②번 칸에 붙여넣어 주세요.', 'err');
     return;
   }
-  applyRosterRows(rows);
+  if (!rows){ setRosterMsg('⚠️ 읽을 시트를 찾지 못했어요.', 'err'); return; }
+  applyRosterRows(rows, sheet);
 }
 
 async function connectStore(rawUrl){
@@ -3722,7 +4065,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 // 테스트용 (콘솔 확인)
-window.__ward = {state: state, api: api, refresh: refresh, setView: setView,
+window.__ward = {state: state, api: api, refresh: refresh, setView: setView, write: write,
+  pendingWrites: () => state.pendingWrites,
   parseRosterRows: parseRosterRows, dutyClass: dutyClass, rosterOf: rosterOf, dutyOf: dutyOf,
   itemDate: itemDate, filterDate: filterDate, setDateFilter: setDateFilter,
   richHtml: richHtml, stripColor: stripColor, saveRosterDraft: saveRosterDraft};
