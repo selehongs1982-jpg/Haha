@@ -536,6 +536,111 @@
     padding:5px 7px;font-size:11.5px;color:var(--text);
   }
   .roster-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55;}
+
+  /* ── 🏷️ 팀 배지 (A · B · C · D · E) ── */
+  .team-badge{
+    display:inline-block;min-width:14px;text-align:center;border-radius:5px;
+    padding:0 4px;margin-right:4px;font-size:10px;font-weight:900;line-height:1.6;
+    vertical-align:middle;letter-spacing:0;
+  }
+  .tb-a{background:#ffe0ea;color:#be185d;}
+  .tb-b{background:#dff3fd;color:#0369a1;}
+  .tb-c{background:#d9f7ec;color:#047857;}
+  .tb-d{background:#fdf3c4;color:#a16207;}
+  .tb-e{background:#ece4fd;color:#6d28d9;}
+  @media screen and (prefers-color-scheme: dark){
+    .tb-a{background:#3e1a22;color:#fda4af;}
+    .tb-b{background:#132c3a;color:#7dd3fc;}
+    .tb-c{background:#102f27;color:#6ee7b7;}
+    .tb-d{background:#3d2f0e;color:#fcd34d;}
+    .tb-e{background:#241d3d;color:#c4b5fd;}
+  }
+  .team-pick{
+    border:1px solid var(--border);background:var(--surface-2);border-radius:9px;
+    padding:4px 7px;font-size:12px;font-weight:700;color:var(--text);
+  }
+  .team-opt{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);font-weight:700;}
+
+  /* ── 🖨️ 한 장 출력 · 📦 보관함 바 ── */
+  .quickbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 2px 10px;}
+  .quickbar .btn{flex:0 0 auto;}
+  .quickbar .qb-txt{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+  .quickbar .qb-txt b{color:var(--text);font-weight:800;}
+  #printRoot{display:none;}
+
+  /* ── 🔎 카드 크게 보기 ── */
+  .modal.detail{max-width:640px;}
+  .detail-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 9px;}
+  .detail-title{margin:0 0 8px;font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.38;}
+  .detail-body{margin:0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+  .detail-sec{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px;}
+  .detail-sec .ack-row{margin-bottom:7px;}
+  .card[data-dbl]{-webkit-user-select:text;user-select:text;}
+
+  /* ── 📦 중요사항 보관함 ── */
+  .arc-box{display:flex;flex-direction:column;gap:8px;}
+  .arc-list{display:flex;flex-direction:column;gap:7px;max-height:56vh;overflow:auto;padding-right:2px;}
+  .arc-day{font-size:11.5px;font-weight:800;color:var(--muted);margin:6px 2px 0;}
+  .arc-item{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:10px 11px;}
+  .arc-item .arc-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+  .arc-item .arc-t{margin:0 0 3px;font-size:13.5px;font-weight:800;line-height:1.4;}
+  .arc-item .arc-b{font-size:12px;color:var(--muted);line-height:1.5;max-height:3.2em;overflow:hidden;white-space:pre-wrap;word-break:break-word;}
+  .arc-item .arc-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
+  .arc-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:16px 4px;line-height:1.6;}
+
+  /* ── 🖨️ A4 한 장 출력 레이아웃 ── */
+  .print-sheet{
+    background:#fff;color:#111827;font-size:10pt;line-height:1.35;
+    width:100%;max-width:194mm;margin:0 auto;max-height:281mm;overflow:hidden;
+  }
+  .print-sheet *{box-sizing:border-box;}
+  .ps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;
+    border-bottom:1.2pt solid #111827;padding-bottom:1.6mm;margin-bottom:2.2mm;}
+  .ps-head h1{margin:0;font-size:15pt;font-weight:900;letter-spacing:-.4pt;}
+  .ps-head .ps-sub{margin:.6mm 0 0;font-size:9.5pt;font-weight:700;color:#374151;}
+  .ps-meta{font-size:7.8pt;color:#4b5563;text-align:right;line-height:1.4;font-weight:600;}
+  .ps-meta p{margin:0;}
+  .ps-duty{border:.6pt solid #cbd5e1;border-radius:1.6mm;padding:1.6mm 2.2mm 1.2mm;background:#f8fafc;margin-bottom:2.2mm;}
+  .ps-duty-row{display:flex;gap:1.6mm;align-items:flex-start;margin-top:1mm;}
+  .ps-tag{flex:0 0 auto;font-weight:900;font-size:8.6pt;border:.5pt solid #94a3b8;border-radius:1.2mm;
+    padding:.1mm 1.4mm;background:#fff;color:#0f172a;white-space:nowrap;}
+  .ps-names{display:flex;flex-wrap:wrap;gap:.6mm 2.4mm;font-size:9.6pt;font-weight:700;color:#111827;}
+  .ps-name{white-space:nowrap;}
+  .ps-name .ck{font-size:8.4pt;font-weight:800;color:#b45309;}
+  .ps-name .ck.ok{color:#047857;}
+  .ps-foot{margin:1.4mm 0 0;font-size:8.4pt;font-weight:800;color:#334155;}
+  .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 3.2mm;align-items:start;}
+  .ps-sec{break-inside:avoid;page-break-inside:avoid;margin-bottom:2.2mm;min-width:0;}
+  .ps-sec.wide{grid-column:1 / -1;}
+  .ps-h{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;margin:0 0 1mm;
+    padding-bottom:.5mm;border-bottom:.7pt solid #64748b;font-size:9.4pt;font-weight:900;color:#0f172a;}
+  .ps-h .ps-cnt{font-size:7.6pt;font-weight:700;color:#475569;}
+  .ps-item{border-bottom:.4pt dotted #cbd5e1;padding:.9mm 0;break-inside:avoid;page-break-inside:avoid;}
+  .ps-item:last-child{border-bottom:0;}
+  .ps-t{font-size:9pt;font-weight:800;color:#111827;line-height:1.32;}
+  .ps-t .ps-tx{word-break:break-word;}
+  .ps-t .ps-who{font-size:7.8pt;font-weight:700;color:#475569;margin-left:1.4mm;white-space:nowrap;}
+  .ps-b{font-size:8.6pt;color:#1f2937;line-height:1.35;white-space:pre-wrap;word-break:break-word;
+    margin-top:.3mm;max-height:4.2em;overflow:hidden;}
+  .ps-empty{font-size:8.6pt;color:#64748b;margin:.4mm 0 0;}
+  .ps-more{font-size:7.6pt;color:#64748b;margin:.4mm 0 0;font-weight:700;}
+  .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
+  .ps-st{font-size:7.6pt;font-weight:800;border:.4pt solid #94a3b8;border-radius:1mm;padding:0 1mm;color:#334155;margin-left:1.2mm;}
+  .print-mini{background:#fff;border:1px solid var(--border);border-radius:11px;overflow:hidden;padding:0;}
+  .print-mini .print-sheet{zoom:.44;max-height:none;}
+
+  @media print{
+    @page{ size:A4 portrait; margin:8mm; }
+    html, body{ background:#fff !important; }
+    body > *:not(#printRoot){ display:none !important; }
+    body > #printRoot{ display:block !important; }
+    #printRoot .print-sheet{
+      display:block !important;width:auto;max-width:100%;max-height:281mm;overflow:hidden;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    }
+    #printRoot .print-sheet .ps-sec,
+    #printRoot .print-sheet .ps-item{ break-inside:avoid;page-break-inside:avoid; }
+  }
 </style>
 </head>
 <body>
@@ -562,6 +667,13 @@
     <button class="dbtn" data-d="today">오늘</button>
     <label class="dpick">🗓<input type="date" id="datePick" aria-label="날짜 고르기" /></label>
     <span class="dsum" id="dateSum"></span>
+  </div>
+
+  <!-- 📦 보관함 · 🖨️ 한 장 출력 -->
+  <div class="quickbar" id="quickBar">
+    <button class="btn soft sm" id="btnArchive" type="button" title="보관한 중요 기록 모아 보기">📦 중요사항 보관함</button>
+    <button class="btn soft sm" id="btnPrint" type="button" title="A4 한 장으로 인쇄">🖨️ 한 장 출력</button>
+    <span class="qb-txt">🗓 <b id="qbDate">오늘</b> 요약</span>
   </div>
 
   <!-- 👩‍⚕️ 오늘(또는 고른 날짜)의 D · E · N -->
@@ -689,6 +801,7 @@
 
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
+<div id="printRoot"></div>
 
 <div class="gate" id="gateScreen">
   <div class="gate-in" id="gateRoot"></div>
@@ -712,7 +825,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "1.8";
+const APP_VERSION = "1.9";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -760,6 +873,81 @@ const DATE_META_RE = /\[\[D:(\d{4})-(\d{2})-(\d{2})\]\]\s*/;
 const ROSTER_TAG = '[근무표]';
 const ROSTER_TITLE_RE = /^\[근무표\]\s*(\d{4}-\d{2})\s*$/;
 const WEEKDAY = ['일','월','화','수','목','금','토'];
+
+/* ═══════════════════════════════════════════════════════════
+   0-B. 🏷️ 팀 설정 (A · B · C · D · E)
+   Apps Script·시트 스키마를 건드리지 않기 위해 notices 시트에
+   제목 '[팀설정]' + 본문 JSON({"김세정":"A"}) 인 글 한 건으로 저장합니다.
+   이 글은 공지·인수인계·물품 목록, 검색 결과, 확인현황 집계에서 완전히 숨깁니다.
+   ═══════════════════════════════════════════════════════════ */
+const TEAM_TAG = '[팀설정]';
+const TEAMS = ['A', 'B', 'C', 'D', 'E'];
+function isTeamSetting(n){
+  return stripArchive(String((n && n.title) || '')).trim() === TEAM_TAG;
+}
+function teamRecord(){
+  return state.data.notices.find(n => !isArchived(n) && isTeamSetting(n)) || null;
+}
+let _teamCache = {key:'', map:{}};
+function teamMap(){
+  const rec = teamRecord();
+  const key = rec ? (rec.id + '|' + String(rec.body || '')) : '';
+  if (_teamCache.key === key) return _teamCache.map;
+  let map = {};
+  if (rec){
+    try {
+      const o = JSON.parse(String(rec.body || ''));
+      if (o && typeof o === 'object' && !Array.isArray(o)) map = o;
+    } catch(e){}
+  }
+  _teamCache = {key:key, map:map};
+  return map;
+}
+function teamOf(name){
+  const nm = String(name === undefined || name === null ? '' : name).trim();
+  if (!nm) return '';
+  const m = teamMap();
+  let v = m[nm];
+  if (v === undefined || v === null){
+    const k = normNameKey(nm);
+    for (const key in m){ if (normNameKey(key) === k){ v = m[key]; break; } }
+  }
+  const t = String(v === undefined || v === null ? '' : v).trim().toUpperCase();
+  return TEAMS.indexOf(t) >= 0 ? t : '';
+}
+function teamBadge(name){
+  const t = teamOf(name);
+  if (!t) return null;
+  return el('span', {class:'team-badge tb-' + t.toLowerCase(), text:t, title:'팀 ' + t, 'aria-label':'팀 ' + t});
+}
+/* 이름 앞에 팀 배지를 붙인 조각 (예: [A] 김세정) */
+function teamChipName(name){
+  const frag = document.createDocumentFragment();
+  const b = teamBadge(name);
+  if (b) frag.append(b);
+  frag.append(document.createTextNode(String(name === undefined || name === null ? '' : name)));
+  return frag;
+}
+/* 글자만 쓰는 곳(버튼 제목 등)에서의 표기 */
+function teamText(name){
+  const t = teamOf(name);
+  return t ? ('[' + t + '] ' + name) : String(name === undefined || name === null ? '' : name);
+}
+/* 팀 저장 — 없음('')이면 그 이름을 지웁니다 */
+async function teamWrite(name, team){
+  const nm = String(name === undefined || name === null ? '' : name).trim();
+  if (!nm) return false;
+  const t = TEAMS.indexOf(String(team || '').toUpperCase()) >= 0 ? String(team).toUpperCase() : '';
+  const map = Object.assign({}, teamMap());
+  const key = normNameKey(nm);
+  Object.keys(map).forEach(k => { if (k !== nm && normNameKey(k) === key) delete map[k]; });
+  if (t) map[nm] = t; else delete map[nm];
+  const body = JSON.stringify(map);
+  const rec = teamRecord();
+  const msg = t ? (nm + ' 님 팀 ' + t + '로 정했어요') : (nm + ' 님 팀을 지웠어요');
+  if (rec) return write('updateNotice', {id:rec.id, type:'head', title:TEAM_TAG, body:body, pinned:false}, msg);
+  return write('addNotice', {type:'head', title:TEAM_TAG, body:body, pinned:false}, msg);
+}
 
 /* ═══════════════════════════════════════════════════════════
    1. 작은 도우미
@@ -1269,17 +1457,52 @@ function dateFieldRow(input, onChange){
   );
 }
 
-/* ── 보관(지운 글) ──
-   시트 스키마를 바꿀 수 없어서, 지울 때 deleteNotice 대신 updateNotice로
-   제목 앞에 「[보관] 」을 붙여 둔다. 목록에서는 숨고, 검색하면 다시 나온다. */
+/* ── 📦 보관(중요사항 보관함) ──
+   시트 스키마를 바꿀 수 없어서, 보관할 때 deleteNotice 대신 updateNotice로
+   제목 앞에 「[보관:말머리] 」을 붙인다. 목록에서는 숨고, 검색·📦 보관함에서 다시 나온다.
+   말머리: 공지 · 과별 · 인계사항 · 물품 · 기타 (+ 직접 입력)
+   예전 방식 「[보관] 」도 그대로 읽는다(원래 종류로 인식). */
 const ARCHIVE_TAG = '[보관]';
-function isArchived(n){ return String((n && n.title) || '').indexOf(ARCHIVE_TAG) === 0; }
+const ARCHIVE_RE = /^\s*\[보관(?::([^\]\n]{0,12}))?\]\s*/;
+const ARCHIVE_CATS = ['공지', '과별', '인계사항', '물품', '기타'];
+const ARCHIVE_ICON = {'공지':'📣', '과별':'🏥', '인계사항':'🔄', '물품':'🧰', '기타':'📌'};
+function isArchived(n){ return ARCHIVE_RE.test(String((n && n.title) || '')); }
 function stripArchive(title){
-  let t = String(title || '').trim();
-  while (t.indexOf(ARCHIVE_TAG) === 0) t = t.slice(ARCHIVE_TAG.length).trim();
-  return t;
+  return String(title === undefined || title === null ? '' : title).replace(ARCHIVE_RE, '').trim();
 }
-function archiveTitle(title){ return isArchived({title:title}) ? String(title) : ARCHIVE_TAG + ' ' + String(title || '').trim(); }
+/* 제목에 적힌 말머리(없으면 '') */
+function archiveCatOf(n){
+  const m = ARCHIVE_RE.exec(String((n && n.title) || ''));
+  return m ? String(m[1] || '').trim() : '';
+}
+/* 예전 「[보관] 」글의 종류 — 물품/인수인계/공지 */
+function archiveKindOf(n){
+  if (supplyCatOf(n)) return '물품';
+  return (n && n.type === 'part') ? '인계사항' : '공지';
+}
+/* 화면·필터에 쓰는 실제 말머리 */
+function archiveCatEffective(n){
+  return archiveCatOf(n) || archiveKindOf(n) || '기타';
+}
+function archiveIcon(cat){ return ARCHIVE_ICON[cat] || '📌'; }
+function archiveBadgeOf(n){
+  const c = archiveCatEffective(n);
+  return el('span', {class:'badge b-etc arch-badge', text: archiveIcon(c) + ' ' + c});
+}
+function archivePrefixOf(n){
+  const m = ARCHIVE_RE.exec(String((n && n.title) || ''));
+  return m ? String(m[0]).trim() + ' ' : '';
+}
+function archiveTitle(title, cat){
+  const base = stripArchive(title);
+  const c = String(cat === undefined || cat === null ? '' : cat).trim() || '기타';
+  return '[보관:' + c + '] ' + base;
+}
+/* 원래 탭에 맞춘 기본 말머리 */
+function defaultArchiveCat(n){
+  if (supplyCatOf(n)) return '물품';
+  return (n && n.type === 'part') ? '인계사항' : '공지';
+}
 
 /* ── 물품관리 제목 규칙 ──
    type은 'part'로 두고 제목 앞에 [물품:빌린물품] 같은 꼬리표를 붙여 구분합니다.
@@ -1294,10 +1517,11 @@ function supplyCatOf(n){
 function isSupply(n){ return !!supplyCatOf(n); }
 function supplyBaseTitle(n){ return stripArchive(n.title).replace(SUPPLY_TAG_RE, '').trim(); }
 function baseTitle(n){ return isSupply(n) ? supplyBaseTitle(n) : stripArchive(n.title); }
-function buildPartTitle(base, cat, archived){
+function buildPartTitle(base, cat, archivePrefix){
   let t = String(base || '').trim();
   if (cat) t = '[물품:' + cat + '] ' + t;
-  if (archived) t = ARCHIVE_TAG + ' ' + t;
+  const p = String(archivePrefix || '').trim();
+  if (p) t = p + ' ' + t;
   return t;
 }
 
@@ -1309,7 +1533,8 @@ function matchNotice(n, q){
   const cat = supplyCatOf(n);
   const hay = [stripColor(baseTitle(n)), stripColor(itemBody(n)), meta.author,
     fmtDateBadge(itemDate(n)),
-    cat ? (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) : ''].join('\n').toLowerCase();
+    cat ? (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) : '',
+    isArchived(n) ? archiveCatEffective(n) : ''].join('\n').toLowerCase();
   return hay.indexOf(t) >= 0;
 }
 function matchReport(r, q){
@@ -1813,7 +2038,8 @@ async function write(action, payload, okMsg){
    ═══════════════════════════════════════════════════════════ */
 function sortedNotices(kind){
   const want = kind === 'part' ? 'part' : 'head';
-  return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want && !isRoster(n)).sort((a,b) => {
+  return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want
+    && !isRoster(n) && !isTeamSetting(n)).sort((a,b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0);
   });
@@ -1881,7 +2107,7 @@ function updateChrome(){
   }
   $('#btnAdmin').classList.toggle('active', state.admin);
   $('#btnAdmin').textContent = state.admin ? '🔓' : '🔒';
-  $('#btnMe').textContent = state.me ? ('🙋 ' + state.me) : '🙋';
+  $('#btnMe').textContent = state.me ? ('🙋 ' + teamText(state.me)) : '🙋';
   $('#btnMe').style.fontSize = state.me ? '12px' : '14px';
 
   const unread = state.me ? activeNotices('head').filter(n => !iAcked(n.id)).length : 0;
@@ -2047,7 +2273,7 @@ function renderDuty(){
       const got = doneOf(nm);
       const ok = dayNotes.length > 0 && got === dayNotes.length;
       const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (dayNotes.length && !ok ? ' wait' : '')});
-      chip.append(el('span', {text: nm}));
+      chip.append(teamChipName(nm));
       if (dayNotes.length){
         chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
           text: ok ? ' ✅' : (' ⏳' + (got ? ' ' + got + '/' + dayNotes.length : ''))}));
@@ -2139,8 +2365,9 @@ function noticeCard(n){
   const archived = isArchived(n);
   const qa = splitQuestion(itemBody(n));
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  bindCardDetail(card, 'notice', n);
   const head = el('div', {class:'card-head'});
-  if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
   appendPending(head, n);
   head.append(dateBadge(n));
@@ -2191,13 +2418,13 @@ function noticeCard(n){
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
     el('div', {class:'chips'}, done.length
-      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : ''), text: nm}))
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])
   ));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'미확인'}),
     el('div', {class:'chips'}, pend.length
-      ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+      ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
   ));
   panel.append(answerList(n.id));
@@ -2221,8 +2448,10 @@ function noticeCard(n){
     adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
       onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '상단에 고정했어요')}));
     adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제',
-      onclick: () => confirmDeleteNotice(n)}));
+    adminRow.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+      onclick: () => openArchiveModal(n)}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+      onclick: () => openPurgeConfirm(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
@@ -2252,7 +2481,7 @@ function answerList(noticeId){
   box.append(el('div', {class:'ans-head', text:'✍️ 확인 답변'}));
   rows.forEach(a => {
     box.append(el('div', {class:'ans-row'},
-      el('span', {class:'ans-who', text: a.name + (a.name === state.me ? ' (나)' : '')}),
+      el('span', {class:'ans-who'}, teamChipName(a.name), a.name === state.me ? ' (나)' : ''),
       el('span', {class:'ans-text', text: a.answer})
     ));
   });
@@ -2304,42 +2533,72 @@ async function cleanupJunkNurse(raw){
   try { await api('deleteNurse', {name: raw}); await refresh(true); } catch(e){}
 }
 
-function confirmDeleteNotice(n){ confirmArchive(n, '공지 보관', '이 공지를'); }
+function confirmDeleteNotice(n){ openArchiveModal(n); }
 
-/* 보관 확인 모달 (공지·인수인계·물품 공통) */
-function confirmArchive(n, title, what){
+/* 📦 보관 모달 — 말머리(공지·과별·인계사항·물품·기타)를 골라 보관 (공지·인수인계·물품 공통) */
+function openArchiveModal(n, suggested){
+  const def = String(suggested || archiveCatOf(n) || defaultArchiveCat(n) || '기타');
+  let cat = ARCHIVE_CATS.indexOf(def) >= 0 ? def : '기타';
+  const chips = el('div', {class:'opt-sel'});
+  const customIn = el('input', {class:'field', id:'arcCustom', placeholder:'직접 입력 (선택) — 예) 교육, 감염관리', maxlength:'10', style:{marginTop:'8px', marginBottom:'0'}});
+  if (ARCHIVE_CATS.indexOf(def) < 0){ customIn.value = def; }
+  const paint = () => {
+    chips.textContent = '';
+    ARCHIVE_CATS.forEach(c => chips.append(el('button', {type:'button', class:(cat === c && !customIn.value.trim()) ? 'on' : '',
+      text: archiveIcon(c) + ' ' + c, onclick: () => { cat = c; customIn.value = ''; paint(); }})));
+  };
+  customIn.addEventListener('input', paint);
+  paint();
   openModal({
-    title: title + ' (목록에서 지우기)',
+    title:'📦 중요사항 보관',
     body: el('div', {},
-      el('p', {class:'help', text: what + ' 목록에서 지울까요? 완전히 지우지 않고 「보관」으로 옮겨 두어, 나중에 검색하면 다시 볼 수 있어요. (관리자 모드에서는 복구·완전 삭제도 됩니다.)'}),
-      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + baseTitle(n) + '」'}),
-      handoverAuthor(n) ? el('p', {class:'small muted', style:{marginTop:'4px'}, text:'작성: ' + handoverAuthor(n)}) : null),
-    actions:[{label:'취소'}, {label:'보관하기', kind:'danger', onClick: async () => {
+      el('p', {class:'help', style:{marginTop:0}, text:'말머리를 골라 보관하면 목록에서는 숨고, 📦 중요사항 보관함·검색에서 종류별로 계속 볼 수 있어요. (진짜로 지우려면 [🗑 삭제]를 누르세요.)'}),
+      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + (baseTitle(n) || '(제목 없음)') + '」'}),
+      handoverAuthor(n) ? el('p', {class:'small muted', style:{marginTop:'4px'}, text:'작성: ' + handoverAuthor(n)}) : null,
+      el('span', {class:'lbl', text:'말머리 (종류)'}),
+      chips,
+      customIn,
+      el('p', {class:'hint', text:'기본으로 「' + defaultArchiveCat(n) + '」을(를) 골라 두었어요. 그대로 [📦 보관하기]를 누르면 돼요.'})
+    ),
+    actions:[{label:'취소'}, {label:'📦 보관하기', kind:'primary', onClick: async () => {
+      const finalCat = customIn.value.trim() || cat || '기타';
       closeModal();
-      await archiveNotice(n);
+      await archiveNotice(n, finalCat);
     }}]
   });
 }
 
 /* 보관 · 복구 · 완전 삭제 */
-async function archiveNotice(n){
-  return write('updateNotice', {id:n.id, type:n.type, title: archiveTitle(stripArchive(n.title)), body:n.body, pinned:false},
-    '보관했어요. 검색하면 다시 볼 수 있어요');
+async function archiveNotice(n, cat){
+  const c = String(cat === undefined || cat === null ? '' : cat).trim() || '기타';
+  return write('updateNotice', {id:n.id, type:n.type, title: archiveTitle(n.title, c), body:n.body, pinned:false},
+    '📦 ' + c + '으로 보관했어요 — 중요사항 보관함에서 볼 수 있어요');
 }
 async function restoreNotice(n){
-  return write('updateNotice', {id:n.id, type:n.type, title: stripArchive(n.title), body:n.body, pinned:false}, '다시 목록에 올렸어요');
+  return write('updateNotice', {id:n.id, type:n.type, title: stripArchive(n.title), body:n.body, pinned:false}, '♻️ 다시 목록에 올렸어요');
 }
-function confirmPurgeNotice(n){
+/* 진짜 영구 삭제 — 지우기 전에 한 번 더 확인 */
+function openPurgeConfirm(n, after){
+  const back = () => { closeModal(); if (after) after(); };
   openModal({
-    title:'완전 삭제',
-    body: el('div', {}, el('p', {class:'help', text:'이 글을 저장소에서 완전히 지웁니다. 확인 기록도 함께 지워지고 되돌릴 수 없어요.'}),
-      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + baseTitle(n) + '」'})),
-    actions:[{label:'취소'}, {label:'완전 삭제', kind:'danger', onClick: async () => {
-      closeModal();
-      await write('deleteNotice', {id:n.id}, '완전히 지웠어요');
-    }}]
+    title:'🗑 완전 삭제',
+    body: el('div', {},
+      el('p', {class:'help', style:{marginTop:0}, text:'진짜 완전 삭제할까요? 저장소에서 영구 삭제되며 검색에서도 사라집니다. 되돌릴 수 없어요.'}),
+      el('p', {class:'small', style:{marginTop:'8px', fontWeight:'700'}, text:'「' + (baseTitle(n) || '(제목 없음)') + '」'}),
+      isArchived(n) ? el('p', {class:'hint', text:'보관함의 기록도 함께 사라집니다.'}) : null),
+    actions:[
+      {label:'취소', onClick: back},
+      {label:'완전 삭제', kind:'danger', onClick: async () => {
+        closeModal();
+        await write('deleteNotice', {id:n.id}, '🗑 완전히 지웠어요');
+        if (after) after();
+      }}
+    ]
   });
 }
+function confirmPurgeNotice(n){ openPurgeConfirm(n); }
+/* 예전 호출 이름 유지 — 보관 모달로 연결 */
+function confirmArchive(n){ openArchiveModal(n); }
 
 function openNoticeForm(existing){
   const type = existing ? existing.type : 'head';
@@ -2432,10 +2691,11 @@ function handoverCard(n){
   const meta = splitAuthor(n.body);
   const archived = isArchived(n);
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  bindCardDetail(card, 'handover', n);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
   appendPending(head, n);
-  if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
@@ -2445,7 +2705,7 @@ function handoverCard(n){
   if (meta.author){
     card.append(el('div', {class:'who'},
       el('span', {class:'lbl-mini', text:'작성'}),
-      el('span', {class:'chip author', text:'🙋 ' + meta.author + (meta.author === state.me ? ' (나)' : '')})));
+      el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
   }
   card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
   const bodyText = restOfBody(baseTitle(n), itemBody(n));
@@ -2486,13 +2746,13 @@ function handoverCard(n){
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
     el('div', {class:'chips'}, done.length
-      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : ''), text: nm}))
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])
   ));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'미확인'}),
     el('div', {class:'chips'}, pend.length
-      ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+      ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
   ));
 
@@ -2514,8 +2774,10 @@ function handoverCard(n){
     adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
       onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
     adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openHandoverForm(n)}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제',
-      onclick: () => confirmDeleteHandover(n)}));
+    adminRow.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+      onclick: () => openArchiveModal(n)}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+      onclick: () => openPurgeConfirm(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
@@ -2631,10 +2893,11 @@ function supplyCard(n){
   const cat = supplyCatOf(n);
   const mm = SUPPLY_META[cat] || {icon:'🧰', label:cat || '물품', cls:'b-etc'};
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
+  bindCardDetail(card, 'supply', n);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label}));
   appendPending(head, n);
-  if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
@@ -2644,7 +2907,7 @@ function supplyCard(n){
   if (meta.author){
     card.append(el('div', {class:'who'},
       el('span', {class:'lbl-mini', text:'작성'}),
-      el('span', {class:'chip author', text:'🙋 ' + meta.author + (meta.author === state.me ? ' (나)' : '')})));
+      el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
   }
   card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
   const bodyText = restOfBody(baseTitle(n), itemBody(n));
@@ -2681,12 +2944,12 @@ function supplyCard(n){
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
     el('div', {class:'chips'}, done.length
-      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : ''), text: nm}))
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'미확인'}),
     el('div', {class:'chips'}, pend.length
-      ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+      ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])));
 
   const adminRow = el('div', {style:{display:'flex', gap:'6px', flexWrap:'wrap', marginTop:'8px'}});
@@ -2704,8 +2967,10 @@ function supplyCard(n){
     adminRow.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
       onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
     adminRow.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openSupplyForm(n)}));
-    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제',
-      onclick: () => confirmArchive(n, '물품 기록 보관', '이 물품 기록을')}));
+    adminRow.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+      onclick: () => openArchiveModal(n)}));
+    adminRow.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+      onclick: () => openPurgeConfirm(n)}));
   }
   if (adminRow.childNodes.length) panel.append(adminRow);
   card.append(panel);
@@ -2771,7 +3036,7 @@ async function openSupplyForm(existing){
         const text = bodyIn.value.trim();
         const typedTitle = titleIn.value.trim();
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
-        const title = buildPartTitle(typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)', cat, existing ? isArchived(existing) : false);
+        const title = buildPartTitle(typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)', cat, existing ? archivePrefixOf(existing) : '');
         const payloadBody = composeBody({author: author, text: text, date: dateIn.value});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 고쳤어요');
@@ -2869,6 +3134,7 @@ function renderReportList(){
 
 function reportCard(r){
   const card = el('div', {class:'card'});
+  bindCardDetail(card, 'report', r);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
   appendPending(head, r);
@@ -2977,7 +3243,7 @@ function ackProgressCard(n, opts){
   const card = el('div', {class:'card' + (n.pinned ? ' pinned' : '')});
   const head = el('div', {class:'card-head'});
   if (opts.badge) head.append(el('span', {class:'badge ' + (opts.badgeCls || 'b-etc'), text: opts.badge}));
-  if (opts.author) head.append(el('span', {class:'badge b-etc', text:'🙋 ' + opts.author}));
+  if (opts.author) head.append(el('span', {class:'badge b-etc'}, '🙋 ', teamChipName(opts.author)));
   appendPending(head, n);
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
@@ -2996,11 +3262,11 @@ function ackProgressCard(n, opts){
   const panel = el('div', {class:'ack-panel' + (open ? ' open' : '')});
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'✅ 확인'}),
-    el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok', text: nm}))
+    el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok'}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 없음'})])));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'⏳ 미확인'}),
-    el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no', text: nm}))
+    el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인 완료 🎉'})])));
   panel.append(answerList(n.id));
   card.append(panel);
@@ -3038,6 +3304,13 @@ function renderStatus(){
   );
   root.append(sum);
 
+  /* 📦 보관함 · 🖨️ 한 장 출력 */
+  const tools = el('div', {class:'row', style:{marginBottom:'10px'}});
+  tools.append(el('button', {class:'btn soft', style:{flex:'1 1 auto', justifyContent:'center'},
+    text:'📦 중요사항 보관함' + (archivedItems('all').length ? ' ' + archivedItems('all').length : ''), onclick: () => openArchiveBox({reset:true})}));
+  tools.append(el('button', {class:'btn ghost', style:{flex:'0 0 auto'}, text:'🖨️ 한 장 출력', onclick: () => openPrintPreview()}));
+  root.append(tools);
+
   if (state.admin && s.pendingCount){
     root.append(el('div', {class:'banner warn'}, el('span', {text:'🙋'}),
       el('span', {class:'txt'}, '입장 승인을 기다리는 선생님이 ', el('b', {text:s.pendingCount + '명'}), ' 있어요. [⚙️ 명단·설정]에서 수락해 주세요.'),
@@ -3065,7 +3338,7 @@ function renderStatus(){
       } else {
         const box = el('div', {class:'ans-list'});
         rows.forEach(a => box.append(el('div', {class:'ans-row'},
-          el('span', {class:'ans-who', text: a.name}),
+          el('span', {class:'ans-who'}, teamChipName(a.name)),
           el('span', {class:'ans-text', text: a.answer}))));
         card.append(box);
         card.append(el('p', {class:'hint', style:{marginTop:'8px'}, text:'답변 ' + rows.length + '명 · 확인 ' + ackNames(n.id).length + '명'}));
@@ -3091,7 +3364,7 @@ function renderStatus(){
     rows.forEach(r => {
       const pct = notices.length ? Math.round(r.count / notices.length * 100) : 0;
       card.append(el('div', {class:'nurse-row'},
-        el('span', {class:'nm', text: r.name}),
+        el('span', {class:'nm'}, teamChipName(r.name)),
         el('span', {class:'bar' + (pct < 60 ? ' low' : '')}, el('i', {style:{width: pct + '%'}})),
         el('span', {class:'num', text: r.count + '/' + (notices.length || 0)})
       ));
@@ -3235,7 +3508,7 @@ function renderSettings(){
   const nurseCard = el('div', {class:'set-card'});
   const list = nurseNames();
   nurseCard.append(el('h3', {}, el('span', {text:'👩‍⚕️'}), el('span', {text:'간호사 명단 (' + list.length + '명)'})));
-  nurseCard.append(el('p', {class:'desc', text:'이 명단으로 「누가 확인했고 누가 아직 안 봤는지」를 셉니다. 이름은 동일하게 적어주세요.'}));
+  nurseCard.append(el('p', {class:'desc', text:'이 명단으로 「누가 확인했고 누가 아직 안 봤는지」를 셉니다. 이름은 동일하게 적어주세요. 🏷️ 팀(A~E)을 정하면 이름 앞에 색 배지가 붙어 보드 전체에 표시돼요.'}));
   const nameIn = el('input', {class:'field', id:'nurseInput', placeholder:'이름 추가 (예: 박지연)'});
   nurseCard.append(el('div', {class:'row'}, nameIn,
     el('button', {class:'btn sm primary', text:'추가', onclick: async () => {
@@ -3247,8 +3520,9 @@ function renderSettings(){
   const nl = el('div', {style:{marginTop:'10px'}});
   if (!list.length) nl.append(el('p', {class:'hint', text:'아직 명단이 비어 있어요. 선생님들 이름을 한 분씩 추가해 주세요.'}));
   list.forEach(nm => {
-    nl.append(el('div', {class:'list-item'},
-      el('span', {class:'grow', text: nm}),
+    const curTeam = teamOf(nm);
+    const top = el('div', {class:'list-item', style:{borderBottom:'0', paddingBottom:'2px'}},
+      el('span', {class:'grow'}, teamChipName(nm)),
       nm === state.me ? el('span', {class:'badge b-head', text:'나'}) : null,
       state.admin ? el('button', {class:'btn ghost sm', text:'삭제', onclick: () => openModal({
         title:'명단에서 삭제',
@@ -3257,7 +3531,20 @@ function renderSettings(){
           closeModal(); await write('deleteNurse', {name:nm}, '명단에서 삭제했어요');
         }}]
       })}) : null
-    ));
+    );
+    const bot = el('div', {class:'row', style:{gap:'6px', margin:'0 0 8px 0'}});
+    if (state.admin){
+      const sel = el('select', {class:'team-pick', 'data-nurse':nm, 'aria-label':nm + ' 팀', id:'teamSel-' + nm});
+      [['', '팀 없음']].concat(TEAMS.map(t => [t, '팀 ' + t])).forEach(pair => {
+        sel.append(el('option', {value:pair[0], text:pair[1]}));
+      });
+      sel.value = curTeam;
+      sel.addEventListener('change', () => { teamWrite(nm, sel.value); });
+      bot.append(el('span', {class:'team-opt', text:'🏷️ 팀'}), sel);
+    } else if (curTeam){
+      bot.append(el('span', {class:'team-opt'}, '🏷️ ', teamBadge(nm), '팀 ' + curTeam));
+    }
+    nl.append(el('div', {style:{borderBottom:'1px solid var(--border)'}}, top, bot.childNodes.length ? bot : null));
   });
   nurseCard.append(nl);
   root.append(nurseCard);
@@ -3609,7 +3896,7 @@ function ensureMe(force){
     };
     names.forEach(nm => {
       listBox.append(el('div', {class:'name-item', onclick: () => choose(nm)},
-        el('span', {text: nm}),
+        el('span', {}, teamChipName(nm)),
         nm === state.me ? el('span', {class:'ck', text:'✓'}) : null));
     });
     if (!names.length) listBox.append(el('p', {class:'hint', style:{padding:'8px'}, text:'아직 명단이 없어요. 아래에 이름을 적어 주세요.'}));
@@ -3687,7 +3974,7 @@ function buildGateAsk(root){
   card.append(el('h3', {text:'명단에 내 이름이 있어요'}));
   if (names.length){
     const chips = el('div', {class:'name-chips'});
-    names.forEach(nm => chips.append(el('button', {text:nm, onclick: () => enterAs(nm)})));
+    names.forEach(nm => chips.append(el('button', {onclick: () => enterAs(nm)}, teamChipName(nm))));
     card.append(chips);
   } else {
     card.append(el('p', {class:'hint', text:'아직 명단이 비어 있어요. 아래에서 입장을 요청하거나 관리자로 들어가 명단을 만들어 주세요.'}));
@@ -3804,6 +4091,477 @@ function startGatePolling(){
 function stopGatePolling(){ if (gateTimer){ clearInterval(gateTimer); gateTimer = null; } }
 
 /* ═══════════════════════════════════════════════════════════
+   11-C. 🖨️ A4 한 장 출력 (데일리 요약)
+   현재 고른 날짜(없으면 오늘)의 근무·인계·공지·보고·물품을
+   전용 인쇄 레이아웃(#printRoot .print-sheet)으로 그려 window.print() 로 인쇄합니다.
+   ═══════════════════════════════════════════════════════════ */
+const PRINT_LIMIT = {notice:6, handover:8, report:8, supply:6};
+
+function psStamp(d){
+  const x = d || new Date();
+  return x.getFullYear() + '.' + pad(x.getMonth() + 1) + '.' + pad(x.getDate()) + ' ' + pad(x.getHours()) + ':' + pad(x.getMinutes());
+}
+function psName(name, mark, ok){
+  const n = el('span', {class:'ps-name'});
+  const b = teamBadge(name);
+  if (b) n.append(b);
+  n.append(el('span', {text:String(name === undefined || name === null ? '' : name)}));
+  if (mark) n.append(el('span', {class:'ck' + (ok ? ' ok' : ''), text:' ' + mark}));
+  return n;
+}
+function psHeadRow(title, count, fallback){
+  const h = el('div', {class:'ps-h'});
+  h.append(el('span', {text: title + (fallback ? ' · 최근' : '')}));
+  if (count !== undefined && count !== null) h.append(el('span', {class:'ps-cnt', text: count + '건'}));
+  return h;
+}
+function psBody(raw){
+  const d = el('div', {class:'ps-b'});
+  d.innerHTML = richHtml(String(raw === undefined || raw === null ? '' : raw));
+  return d;
+}
+function psSection(title, list, opts){
+  opts = opts || {};
+  const sec = el('section', {class:'ps-sec' + (opts.wide ? ' wide' : '')});
+  sec.append(psHeadRow(title, opts.count === undefined ? list.length : opts.count, opts.fallback));
+  if (!list.length){ sec.append(el('p', {class:'ps-empty', text: opts.empty || '없음'})); return sec; }
+  const lim = opts.limit || list.length;
+  list.slice(0, lim).forEach(it => { const x = opts.build(it); if (x) sec.append(x); });
+  if (list.length > lim) sec.append(el('p', {class:'ps-more', text:'+ ' + (list.length - lim) + '건 더 (보드에서 확인)'}));
+  return sec;
+}
+/* 그날 인수인계를 누가 확인했는지 (renderDuty 와 같은 규칙) */
+function dayHandoverStat(ds){
+  const notes = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
+  const keys = {};
+  notes.forEach(n => ackNames(n.id).forEach(nm => {
+    const k = normNameKey(nm);
+    if (!k) return;
+    keys[k] = keys[k] || {};
+    keys[k][n.id] = 1;
+  }));
+  const doneOf = (nm) => {
+    const got = keys[normNameKey(nm)] || {};
+    return notes.filter(n => got[n.id]).length;
+  };
+  return {notes: notes, doneOf: doneOf};
+}
+function buildPrintSheet(dateStr){
+  const ds = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : dutyDate();
+  const sheet = el('div', {class:'print-sheet', 'data-date': ds});
+  const total = nurseNames().length;
+  const st = stats();
+  const hs = dayHandoverStat(ds);
+
+  /* 머리글 */
+  const head = el('div', {class:'ps-head'});
+  const tl = el('div');
+  tl.append(el('h1', {text:'103병동 데일리 요약'}));
+  tl.append(el('p', {class:'ps-sub', text: fmtDateLong(ds) + ' · ' + (isTodayDs(ds) ? '오늘' : '해당일') + ' 인계 확인'}));
+  head.append(tl);
+  const meta = el('div', {class:'ps-meta'});
+  meta.append(el('p', {text:'근무표 ' + Number(ds.slice(5, 7)) + '월 · 출력 ' + psStamp(new Date())}));
+  meta.append(el('p', {text:'공지 ' + st.notices + ' · 인수인계 ' + st.handovers + ' · 물품 ' + st.supplies + ' · 미처리 보고 ' + st.openReports}));
+  head.append(meta);
+  sheet.append(head);
+
+  /* 오늘의 근무 */
+  const d = dutyOf(ds);
+  const duty = el('section', {class:'ps-sec wide ps-duty'});
+  duty.append(psHeadRow('👩‍⚕️ 오늘의 근무 (D · E · N)', null, false));
+  const shift = d ? uniq(d.D.concat(d.E, d.N)) : [];
+  if (!shift.length){
+    duty.append(el('p', {class:'ps-empty', text:'이 날 등록된 근무표가 없어요.'}));
+  } else {
+    [['D', '☀️'], ['E', '🌆'], ['N', '🌙']].forEach(pair => {
+      const k = pair[0], ic = pair[1];
+      const names = (d && d[k]) || [];
+      if (!names.length) return;
+      const row = el('div', {class:'ps-duty-row'});
+      row.append(el('span', {class:'ps-tag', text: ic + ' ' + k}));
+      const box = el('div', {class:'ps-names'});
+      names.forEach(nm => {
+        const got = hs.doneOf(nm);
+        const ok = hs.notes.length > 0 && got === hs.notes.length;
+        const mark = hs.notes.length ? (ok ? '✅' : ('⏳' + (got ? ' ' + got + '/' + hs.notes.length : ''))) : '';
+        box.append(psName(nm, mark, ok));
+      });
+      row.append(box);
+      duty.append(row);
+    });
+  }
+  const doneN = shift.filter(nm => hs.notes.length && hs.doneOf(nm) === hs.notes.length).length;
+  duty.append(el('p', {class:'ps-foot', text:'📋 ' + (isTodayDs(ds) ? '오늘 근무자' : '근무자') + ' 인계 확인 ' + doneN + '/' + shift.length + '명 · 그날 인수인계 ' + hs.notes.length + '건'}));
+  sheet.append(duty);
+
+  const grid = el('div', {class:'ps-grid'});
+  sheet.append(grid);
+
+  /* 📣 공지 — 그날 공지 + 필독, 없으면 최근 공지 */
+  const allHead = activeNotices('head');
+  let nlist = allHead.filter(n => itemDate(n) === ds);
+  allHead.forEach(n => { if (n.pinned && nlist.indexOf(n) < 0) nlist.push(n); });
+  let nFallback = false;
+  if (!nlist.length){ nlist = allHead.slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 4); nFallback = nlist.length > 0; }
+  grid.append(psSection('📣 공지', nlist, {
+    count: nlist.length, fallback: nFallback, limit: PRINT_LIMIT.notice,
+    empty: '이 날 올라온 공지가 없어요.',
+    build: (n) => {
+      const it = el('div', {class:'ps-item'});
+      const t = el('div', {class:'ps-t'});
+      t.append(richNode('span', 'ps-tx', baseTitle(n) || '(제목 없음)'));
+      t.append(el('span', {class:'ps-who', text:'확인 ' + ackNames(n.id).length + '/' + total}));
+      it.append(t);
+      const qa = splitQuestion(itemBody(n));
+      const b = restOfBody(baseTitle(n), qa.body);
+      if (b.trim()) it.append(psBody(b));
+      if (qa.question) it.append(el('div', {class:'ps-b', text:'❓ ' + stripColor(qa.question)}));
+      return it;
+    }
+  }));
+
+  /* 🔄 인수인계 */
+  const dayH = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
+  grid.append(psSection('🔄 인수인계', dayH, {
+    count: dayH.length, limit: PRINT_LIMIT.handover,
+    empty: '이 날 올라온 인수인계가 없어요.',
+    build: (n) => {
+      const it = el('div', {class:'ps-item'});
+      const t = el('div', {class:'ps-t'});
+      t.append(richNode('span', 'ps-tx', baseTitle(n) || '(제목 없음)'));
+      const a = handoverAuthor(n);
+      const who = el('span', {class:'ps-who'});
+      if (a){ const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(a + ' · ')); }
+      who.append(document.createTextNode('확인 ' + ackNames(n.id).length + '/' + total));
+      t.append(who);
+      it.append(t);
+      const b = restOfBody(baseTitle(n), splitQuestion(itemBody(n)).body);
+      if (b.trim()) it.append(psBody(b));
+      return it;
+    }
+  }));
+
+  /* 📝 전달·보고 */
+  const dayR = state.data.reports.filter(r => itemDate(r) === ds)
+    .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
+  grid.append(psSection('📝 전달·보고', dayR, {
+    count: dayR.length, limit: PRINT_LIMIT.report,
+    empty: '이 날 전달된 내용이 없어요.',
+    build: (r) => {
+      const it = el('div', {class:'ps-item'});
+      const t = el('div', {class:'ps-t'});
+      t.append(el('span', {class:'ps-tx', text:(CAT_ICON[r.category] || '📌') + ' ' + (r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '')}));
+      t.append(el('span', {class:'ps-st', text:r.status}));
+      it.append(t);
+      const b = itemBody(r);
+      if (b.trim()) it.append(psBody(b));
+      return it;
+    }
+  }));
+
+  /* 🧰 물품관리 */
+  const dayS = activeNotices('part').filter(n => isSupply(n) && itemDate(n) === ds);
+  grid.append(psSection('🧰 물품관리', dayS, {
+    count: dayS.length, limit: PRINT_LIMIT.supply,
+    empty: '이 날 물품 기록이 없어요.',
+    build: (n) => {
+      const it = el('div', {class:'ps-item'});
+      const cat = supplyCatOf(n);
+      const mm = SUPPLY_META[cat] || {icon:'🧰', label:'물품'};
+      const t = el('div', {class:'ps-t'});
+      t.append(el('span', {class:'ps-tx', text: mm.icon + ' ' + (baseTitle(n) || '(제목 없음)')}));
+      const a = handoverAuthor(n);
+      if (a){ const who = el('span', {class:'ps-who'}); const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(a)); t.append(who); }
+      it.append(t);
+      const b = restOfBody(baseTitle(n), itemBody(n));
+      if (b.trim()) it.append(psBody(b));
+      return it;
+    }
+  }));
+
+  return sheet;
+}
+
+function paintQuickBar(){
+  const bar = $('#quickBar');
+  if (!bar) return;
+  const ds = dutyDate();
+  const qb = $('#qbDate');
+  if (qb) qb.textContent = fmtDateLong(ds) + (filterDate() ? ' (고른 날짜)' : ' (오늘)');
+  const b = $('#btnArchive');
+  if (b){
+    const c = archivedItems('all').length;
+    b.textContent = '📦 중요사항 보관함' + (c ? ' ' + c : '');
+  }
+}
+
+function openPrintPreview(dateStr, back){
+  if (!state.ready){ toast('아직 불러오는 중이에요'); return; }
+  const ds = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : dutyDate();
+  const sheet = buildPrintSheet(ds);
+  const root = $('#printRoot');
+  root.textContent = '';
+  root.append(sheet);
+  const mini = el('div', {class:'print-mini'});
+  mini.innerHTML = sheet.outerHTML;
+  const body = el('div', {},
+    el('p', {class:'hint', style:{marginTop:0, marginBottom:'9px'}, text: fmtDateLong(ds) + ' 데일리 요약 · A4 세로 한 장(여백 8mm)에 맞춰 인쇄돼요.'}),
+    mini,
+    el('p', {class:'hint', text:'인쇄 대화상자에서 용지는 A4, 배율은 100%로 두세요. 휴대폰에서는 [PDF로 저장]을 골라도 됩니다.'})
+  );
+  openModal({
+    title: '🖨️ 한 장 출력 미리보기',
+    body: body,
+    actions: [
+      {label:'닫기', onClick: () => { closeModal(); if (back) back(); }},
+      {label:'🖨️ 바로 인쇄하기', kind:'primary', onClick: () => { closeModal(); doPrint(); }}
+    ]
+  });
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+}
+function doPrint(){
+  try {
+    document.body.classList.add('printing');
+    setTimeout(() => { try { document.body.classList.remove('printing'); } catch(e){} }, 1500);
+    window.print();
+    return true;
+  } catch(e){
+    toast('인쇄 창을 열지 못했어요', 'err');
+    return false;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   11-D. 📦 중요사항 보관함 — [보관:말머리] 글만 모아 보기
+   ═══════════════════════════════════════════════════════════ */
+let archiveView = {q:'', cat:'all'};
+
+function archivedItems(cat){
+  const want = String(cat || 'all');
+  const out = [];
+  state.data.notices.forEach(n => {
+    if (!isArchived(n) || isRoster(n) || isTeamSetting(n)) return;
+    const c = archiveCatEffective(n);
+    if (want !== 'all' && want !== c) return;
+    out.push({n: n, cat: c, kind: supplyCatOf(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice')});
+  });
+  return out.sort((a, b) => (parseDate(b.n.updatedAt || b.n.createdAt) || 0) - (parseDate(a.n.updatedAt || a.n.createdAt) || 0));
+}
+function archiveCatsPresent(){
+  const out = [];
+  archivedItems('all').forEach(x => { if (out.indexOf(x.cat) < 0) out.push(x.cat); });
+  return out;
+}
+/* 보관함에서 복구·완전 삭제는 관리자 또는 글쓴이만 */
+function canManageArchived(n){
+  if (state.admin) return true;
+  const a = handoverAuthor(n);
+  return !!a && !!state.me && a === state.me;
+}
+function openArchiveBox(opts){
+  if (opts && opts.reset) archiveView = {q:'', cat:'all'};
+  const o = Object.assign({}, archiveView, opts || {});
+  archiveView = o;
+  if (!o.cat) o.cat = 'all';
+  const body = el('div', {class:'arc-box'});
+  const inp = el('input', {class:'field', type:'search', id:'arcSearch', placeholder:'보관한 기록 검색 (제목·내용·작성자)', value: o.q || '', style:{marginBottom:'0'}});
+  body.append(inp);
+  const chips = el('div', {class:'seg wrap', id:'arcSeg', style:{paddingBottom:'2px'}});
+  body.append(chips);
+  const sum = el('p', {class:'hint', id:'arcSum'});
+  body.append(sum);
+  const listBox = el('div', {class:'arc-list', id:'arcList'});
+  body.append(listBox);
+
+  const paintChips = () => {
+    chips.textContent = '';
+    const cats = ['all'].concat(ARCHIVE_CATS);
+    archiveCatsPresent().forEach(c => { if (cats.indexOf(c) < 0) cats.push(c); });
+    cats.forEach(c => {
+      const label = c === 'all' ? '📦 전체' : (archiveIcon(c) + ' ' + c);
+      chips.append(el('button', {type:'button', class: archiveView.cat === c ? 'on' : '', text: label,
+        onclick: () => { archiveView.cat = c; paintChips(); paint(); }}));
+    });
+  };
+  const paint = () => {
+    const q = String(archiveView.q || '').trim();
+    let list = archivedItems(archiveView.cat);
+    if (q) list = list.filter(x => matchNotice(x.n, q));
+    sum.textContent = '보관 ' + list.length + '건' + (archiveView.cat !== 'all' ? ' · ' + archiveIcon(archiveView.cat) + ' ' + archiveView.cat : '') + ' · 날짜별로 모았어요';
+    listBox.textContent = '';
+    if (!list.length){
+      listBox.append(el('p', {class:'arc-empty', text: q ? ('「' + q + '」에 맞는 보관 기록이 없어요.')
+        : '보관한 기록이 없어요.\n카드에서 [📦 보관]을 누르면 말머리와 함께 여기로 모입니다.'}));
+      return;
+    }
+    let lastDay = '';
+    list.forEach(x => {
+      const n = x.n;
+      const ds = itemDate(n);
+      if (ds !== lastDay){
+        lastDay = ds;
+        listBox.append(el('div', {class:'arc-day', text:'🗓 ' + (fmtDateBadge(ds) || '날짜 없음')}));
+      }
+      const it = el('div', {class:'arc-item'});
+      const top = el('div', {class:'arc-top'});
+      top.append(el('span', {class:'badge b-etc arch-badge', text: archiveIcon(x.cat) + ' ' + x.cat}));
+      const cat = supplyCatOf(n);
+      if (cat){ const mm = SUPPLY_META[cat] || {icon:'🧰', label:'물품', cls:'b-etc'};
+        top.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label})); }
+      top.append(el('span', {class:'grow'}));
+      top.append(el('span', {class:'time', text: fmtTime(n.updatedAt || n.createdAt)}));
+      it.append(top);
+      it.append(richNode('div', 'arc-t', baseTitle(n) || '(제목 없음)'));
+      const a = handoverAuthor(n);
+      if (a) it.append(el('p', {class:'small muted', style:{margin:'0 0 3px'}}, '작성 ', teamChipName(a)));
+      const bd = stripColor(restOfBody(baseTitle(n), itemBody(n))).trim();
+      if (bd) it.append(el('div', {class:'arc-b', text: bd}));
+      const acts = el('div', {class:'arc-acts'});
+      if (canManageArchived(n)){
+        acts.append(el('button', {class:'btn sm soft', text:'♻️ 목록으로 복구', onclick: async () => {
+          await restoreNotice(n);
+          openArchiveBox();
+        }}));
+        acts.append(el('button', {class:'btn sm danger', text:'🗑 완전 삭제', onclick: () => openPurgeConfirm(n, () => openArchiveBox())}));
+      } else {
+        acts.append(el('span', {class:'small muted', text:'복구·삭제는 관리자 또는 작성자만'}));
+      }
+      acts.append(el('button', {class:'btn sm ghost', text:'🔎 크게 보기', onclick: () => openCardDetail(x.kind, n, () => openArchiveBox())}));
+      it.append(acts);
+      listBox.append(it);
+    });
+  };
+  inp.addEventListener('input', () => { archiveView.q = inp.value; paint(); });
+  paintChips();
+  paint();
+
+  openModal({
+    title:'📦 중요사항 보관함',
+    body: body,
+    actions: [{label:'닫기', onClick: () => { closeModal(); }}]
+  });
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   11-E. 🔎 카드 크게 보기 (더블클릭 · 모바일 더블탭)
+   ═══════════════════════════════════════════════════════════ */
+let lastDetailAt = 0;
+const DETAIL_SKIP = 'button,a,input,textarea,select,label,summary';
+function detailSkipTarget(t){
+  try { return !!(t && t.closest && t.closest(DETAIL_SKIP)); } catch(e){ return false; }
+}
+function bindCardDetail(card, kind, item){
+  if (!card) return;
+  card.dataset.dbl = '1';
+  card.addEventListener('dblclick', (e) => {
+    if (detailSkipTarget(e.target)) return;
+    openCardDetail(kind, item);
+  });
+  if (window.PointerEvent){
+    let last = 0, lx = 0, ly = 0;
+    card.addEventListener('pointerup', (e) => {
+      if (detailSkipTarget(e.target)) return;
+      if (e.pointerType === 'mouse') return;       /* 마우스는 dblclick 으로 */
+      const now = Date.now();
+      if (now - last < 380 && Math.abs(e.clientX - lx) < 36 && Math.abs(e.clientY - ly) < 36){
+        last = 0;
+        openCardDetail(kind, item);
+      } else { last = now; lx = e.clientX; ly = e.clientY; }
+    });
+  } else {
+    let last = 0, lx = 0, ly = 0;
+    card.addEventListener('touchend', (e) => {
+      if (detailSkipTarget(e.target)) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const now = Date.now();
+      if (now - last < 380 && Math.abs(t.clientX - lx) < 36 && Math.abs(t.clientY - ly) < 36){
+        last = 0;
+        openCardDetail(kind, item);
+      } else { last = now; lx = t.clientX; ly = t.clientY; }
+    });
+  }
+}
+function openCardDetail(kind, item, back){
+  if (!item) return;
+  const now = Date.now();
+  if (now - lastDetailAt < 350) return;
+  lastDetailAt = now;
+
+  const archived = isArchived(item);
+  const label = kind === 'report' ? '전달·보고' : (kind === 'supply' ? '물품관리' : (kind === 'handover' ? '인수인계' : '공지'));
+  const wrap = el('div', {});
+  const meta = el('div', {class:'detail-meta'});
+  if (kind === 'report'){
+    meta.append(el('span', {class:'badge ' + (CAT_CLASS[item.category] || 'b-etc'), text:(CAT_ICON[item.category] || '📌') + ' ' + item.category}));
+    meta.append(el('span', {class:'status-pill ' + (STATUS_CLASS[item.status] || 's-received'), text:item.status}));
+    meta.append(dateBadge(item));
+  } else {
+    const cat = supplyCatOf(item);
+    if (cat){ const mm = SUPPLY_META[cat] || {icon:'🧰', label:'물품', cls:'b-etc'};
+      meta.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label})); }
+    else if (kind === 'handover') meta.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
+    else meta.append(el('span', {class:'badge b-head', text:'📣 공지'}));
+    if (archived){ meta.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); meta.append(archiveBadgeOf(item)); }
+    else if (item.pinned) meta.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+    meta.append(dateBadge(item));
+    meta.append(el('span', {class:'grow'}));
+    meta.append(el('span', {class:'time', text: fmtTime(item.createdAt)}));
+  }
+  wrap.append(meta);
+
+  const title = kind === 'report'
+    ? ((item.room || '호실 미기재') + (item.patient ? ' ' + item.patient : ''))
+    : (baseTitle(item) || '(제목 없음)');
+  wrap.append(richNode('h2', 'detail-title', title));
+
+  const author = kind === 'report' ? item.reporter : handoverAuthor(item);
+  if (author){
+    wrap.append(el('div', {class:'who'}, el('span', {class:'lbl-mini', text:'작성'}),
+      el('span', {class:'chip author'}, '🙋 ', teamChipName(author), author === state.me ? ' (나)' : '')));
+  }
+
+  const qa = splitQuestion(itemBody(item));
+  const text = kind === 'report' ? qa.body : restOfBody(baseTitle(item), qa.body);
+  if (String(text || '').trim()) wrap.append(richNode('p', 'detail-body', text));
+  if (qa.question) wrap.append(questionBox(qa.question));
+
+  if (kind !== 'report'){
+    const done = ackNames(item.id);
+    const pend = pendingNames(item.id);
+    const sec = el('div', {class:'detail-sec'});
+    sec.append(el('div', {class:'row', style:{justifyContent:'space-between', marginBottom:'8px'}},
+      el('b', {style:{fontSize:'13px'}, text:'📊 확인 현황'}),
+      el('span', {class:'count', text:'확인 ' + done.length + '/' + nurseNames().length})));
+    sec.append(el('div', {class:'ack-row'}, el('span', {class:'ack-label', text:'✅ 확인'}),
+      el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
+        : [el('span', {class:'empty-note', text:'아직 없음'})])));
+    sec.append(el('div', {class:'ack-row'}, el('span', {class:'ack-label', text:'⏳ 미확인'}),
+      el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
+        : [el('span', {class:'empty-note', text:'모두 확인 완료 🎉'})])));
+    const ans = answerList(item.id);
+    if (ans.childNodes.length) sec.append(ans);
+    wrap.append(sec);
+  }
+
+  const copy = kind === 'report' ? reportCopyText(item)
+    : (supplyCatOf(item) ? supplyCopyText(item)
+    : (kind === 'handover' ? handoverCopyText(item) : noticeCopyText(item)));
+  wrap.append(el('div', {class:'row', style:{marginTop:'12px'}}, copyBtn(copy)));
+
+  openModal({
+    title:'🔎 ' + label + ' 크게 보기',
+    body: wrap,
+    actions: [{label:'닫기', onClick: () => { closeModal(); if (back) back(); }}]
+  });
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+}
+
+/* ═══════════════════════════════════════════════════════════
    12. 모달 · 잠금
    ═══════════════════════════════════════════════════════════ */
 let modalCloser = null;
@@ -3892,6 +4650,7 @@ function pinInput(d){
    ═══════════════════════════════════════════════════════════ */
 function renderAll(){
   updateChrome();
+  paintQuickBar();
   paintDateBar();
   renderDuty();
   renderNoticeList();
@@ -3987,6 +4746,10 @@ function bind(){
     renderReportList();
   });
   $('#btnRefresh').addEventListener('click', () => { refresh(false).then(() => toast('새로고침했어요')); });
+  const btnPrint = $('#btnPrint');
+  if (btnPrint) btnPrint.addEventListener('click', () => openPrintPreview());
+  const btnArchive = $('#btnArchive');
+  if (btnArchive) btnArchive.addEventListener('click', () => openArchiveBox({reset:true}));
   bindSearch('#noticeSearch', '#noticeSearchClear', 'noticeQuery', renderNoticeList);
   bindSearch('#handoverSearch', '#handoverSearchClear', 'handoverQuery', renderHandoverList);
   bindSearch('#supplySearch', '#supplySearchClear', 'supplyQuery', renderSupplyList);
@@ -4069,7 +4832,14 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   pendingWrites: () => state.pendingWrites,
   parseRosterRows: parseRosterRows, dutyClass: dutyClass, rosterOf: rosterOf, dutyOf: dutyOf,
   itemDate: itemDate, filterDate: filterDate, setDateFilter: setDateFilter,
-  richHtml: richHtml, stripColor: stripColor, saveRosterDraft: saveRosterDraft};
+  richHtml: richHtml, stripColor: stripColor, saveRosterDraft: saveRosterDraft,
+  /* v1.9 */
+  teamOf: teamOf, teamMap: teamMap, teamWrite: teamWrite, isTeamSetting: isTeamSetting,
+  isArchived: isArchived, stripArchive: stripArchive, archiveCatOf: archiveCatOf,
+  archiveCatEffective: archiveCatEffective, archiveTitle: archiveTitle,
+  archivedItems: archivedItems, openArchiveBox: openArchiveBox, openArchiveModal: openArchiveModal,
+  buildPrintSheet: buildPrintSheet, openPrintPreview: openPrintPreview, print: doPrint,
+  openCardDetail: openCardDetail};
 })();
 </script>
 </body>
