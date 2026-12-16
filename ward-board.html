@@ -3,12 +3,23 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#fff4f7" />
+<meta name="theme-color" content="#fff7fa" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <title>103병동 전달사항</title>
 <meta name="apple-mobile-web-app-title" content="103병동 전달사항" />
+<!-- v2.1 웹폰트 (CDN) : 나눔스퀘어라운드(jsDelivr @font-face), 프리텐다드(jsDelivr), 고운돋움·주아체·서툰이야기(Google Fonts), 카페24 고운밤(눈누/jsDelivr) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Poor+Story&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@noonnu/cafe24-oneprettynight@0.1.0/index.css" />
 <style>
+  /* v2.1 기본 글씨체 : 나눔스퀘어라운드 (jsDelivr CDN woff2) */
+  @font-face{font-family:'NanumSquareRound';font-style:normal;font-weight:400;font-display:swap;src:url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2') format('woff2');}
+  @font-face{font-family:'NanumSquareRound';font-style:normal;font-weight:700;font-display:swap;src:url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundB.woff2') format('woff2');}
+  @font-face{font-family:'NanumSquareRound';font-style:normal;font-weight:800;font-display:swap;src:url('https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundEB.woff2') format('woff2');}
   :root{
     /* 파스텔 핑크 배경 + 하늘·노랑·코랄 포인트 */
     --bg:#fff4f7;
@@ -810,6 +821,403 @@
     #printRoot .print-sheet .ps-sec,
     #printRoot .print-sheet .ps-item{ break-inside:avoid;page-break-inside:avoid; }
   }
+
+  /* ═══════════════════════════════════════════════════════════
+     v2.1 — 디자인 리뉴얼 · 웹폰트 · 커스텀 SVG 아이콘
+     ═══════════════════════════════════════════════════════════ */
+  :root{
+    --font-ui:'NanumSquareRound','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+    --bg:#fff7fa;
+    --bg-2:#f9f0f8;
+    --surface:#ffffff;
+    --surface-2:#fdf7fa;
+    --border:#f5e1ea;
+    --border-strong:#efcedd;
+    --text:#3c2a35;
+    --muted:#967e8c;
+    --accent:#ef6598;
+    --accent-deep:#c34575;
+    --accent-soft:#ffeef4;
+    --mint:#1eaf86;
+    --mint-soft:#e1f8f0;
+    --amber:#d38c1c;
+    --amber-soft:#fff4d8;
+    --pink:#ef6598;
+    --pink-soft:#ffe7ef;
+    --violet:#7c68e0;
+    --violet-soft:#f0edff;
+    --danger:#e5484d;
+    --danger-soft:#ffe9ea;
+    --shadow:0 6px 20px rgba(196,120,150,.10), 0 1px 2px rgba(196,120,150,.05);
+    --shadow-lg:0 18px 44px rgba(150,90,120,.20);
+    --radius:20px;
+  }
+  body{
+    font-family:var(--font-ui);
+    background:
+      radial-gradient(900px 420px at -10% -6%, #ffe9f2 0%, rgba(255,233,242,0) 66%),
+      radial-gradient(760px 380px at 110% 0%, #e9f4ff 0%, rgba(233,244,255,0) 62%),
+      radial-gradient(720px 520px at 50% 112%, #f1eaff 0%, rgba(241,234,255,0) 62%),
+      linear-gradient(180deg,#fff9fb 0%,#fbf2f8 100%);
+    background-attachment:fixed;
+    letter-spacing:-.1px;
+  }
+  .app{max-width:760px;margin:0 auto;padding:14px 13px calc(106px + env(safe-area-inset-bottom));}
+  .sr-only{display:none !important;}
+
+  /* ── 상단 헤더 ── */
+  .topbar{display:flex;align-items:center;gap:8px;padding:4px 2px 12px;min-width:0;}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;overflow:visible;}
+  .brand-text{min-width:0;}
+  .brand-badge{
+    position:relative;width:38px;height:38px;flex:0 0 38px;border-radius:13px;
+    background:linear-gradient(145deg,#ff9fc2 0%,#f387b4 48%,#b9a0ff 120%);
+    display:grid;place-items:center;overflow:visible;
+    box-shadow:0 6px 14px rgba(239,101,152,.30), inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .brand-badge svg{width:22px;height:22px;display:block;}
+  .brand-badge .dot{
+    position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;
+    background:var(--mint);border:2px solid #fff;display:block;
+    box-shadow:0 1px 3px rgba(60,30,45,.18);
+  }
+  .brand-badge .dot.off{background:#efb45a;}
+  .brand-badge .dot.saving{background:#efb45a;animation:dotsave 1s ease-in-out infinite;}
+  .brand h1{font-size:16px;margin:0;letter-spacing:-.45px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+  .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:5px;flex:0 0 auto;}
+  .icon-btn{
+    border:1px solid #f3e0e9;background:#fff;border-radius:12px;
+    width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;color:var(--text);line-height:1;
+    box-shadow:0 2px 8px rgba(190,120,150,.10);
+  }
+  .icon-btn svg{width:16px;height:16px;display:block;}
+  .icon-btn:active{transform:scale(.94);}
+  .icon-btn.active{background:linear-gradient(145deg,#ff8db2,#ee6396);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(239,101,152,.32);}
+  .icon-btn.me-btn{width:auto;max-width:108px;padding:0 10px;border-radius:999px;font-size:11.5px;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:30px;}
+  .icon-btn.team-btn{width:auto;min-width:30px;padding:0 6px;border-radius:11px;font-size:11px;font-weight:900;}
+  .icon-btn.team-btn.empty{font-size:10.5px;font-weight:700;color:var(--muted);}
+  .icon-btn.font-btn{font-family:'NanumSquareRound',Georgia,serif;font-size:12.5px;font-weight:800;letter-spacing:-.4px;}
+
+  /* ── 카드 · 버튼 기본 다듬기 ── */
+  .card{border:1px solid var(--border);border-radius:20px;padding:15px;box-shadow:var(--shadow);}
+  .card.urgent{border-color:#fbc3d0;box-shadow:0 0 0 2px rgba(239,101,152,.10), 0 8px 22px rgba(225,80,110,.10);}
+  .card.urgent.pinned{background:linear-gradient(180deg,#fff3f6,var(--surface) 62%);}
+  .badge{border-radius:9px;padding:3px 8px;}
+  .btn{border-radius:13px;border-color:var(--border-strong);}
+  .btn.primary{background:linear-gradient(135deg,#ff8bb1 0%,#ef6598 100%);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(239,101,152,.30);}
+  .btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-deep);}
+  .btn.mint,.btn.done{background:var(--mint-soft);border-color:transparent;color:#0f8a68;}
+  .btn.danger{color:var(--danger);border-color:#f7c5c9;background:var(--danger-soft);}
+  .btn svg{width:15px;height:15px;flex:0 0 auto;display:block;}
+  .seg button{border-color:var(--border);background:#fff;box-shadow:0 2px 6px rgba(196,120,150,.05);}
+  .seg button.on{background:linear-gradient(135deg,#ff8bb1,#ef6598);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(239,101,152,.25);}
+  .searchbar{border-color:var(--border);border-radius:16px;box-shadow:var(--shadow);}
+  .searchbar .ico{display:inline-flex;align-items:center;color:var(--muted);}
+  .searchbar .ico svg{width:16px;height:16px;display:block;}
+  .b-part{background:#e8f4ff;color:#2a7cba;}
+  .b-head{background:#fff4d8;color:#b47413;}
+  .b-vip{background:#ffe7ef;color:#c13d70;}
+  .b-pressure{background:#fff4d8;color:#b47413;}
+  .b-complain{background:#f0edff;color:#6552c8;}
+  .b-fall{background:#e8f4ff;color:#2a7cba;}
+  .b-bleed{background:#ffe9ea;color:#d23f4b;}
+  .b-etc{background:#f7f1f4;color:#8e7885;border:1px solid var(--border);}
+  .b-supply-borrow{background:#e8f4ff;color:#2a7cba;}
+  .b-supply-lend{background:#fff4d8;color:#b47413;}
+  .b-supply-fix{background:#ffe9ea;color:#d23f4b;}
+  .status-pill{border-radius:999px;padding:4px 10px;}
+  .s-received{background:#e8f4ff;color:#2a7cba;}
+  .s-checked{background:#fff4d8;color:#b47413;}
+  .s-done{background:var(--mint-soft);color:#0f8a68;}
+  .opt-sel button.on{background:linear-gradient(135deg,#ff8bb1,#ef6598);border-color:transparent;color:#fff;}
+  .cal-cell.sel{background:linear-gradient(135deg,#ff8bb1,#ef6598);border-color:transparent;color:#fff;}
+  .cal-cell.sel .cal-dot{background:#fff;}
+  .cal-cell.today{box-shadow:inset 0 0 0 1.6px var(--accent);}
+  .progress > i{background:linear-gradient(90deg,#ffa3c2,#f37aa5);}
+  .datebar .dbtn.on{background:linear-gradient(135deg,#ff8bb1,#ef6598);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(239,101,152,.22);}
+  .fab{
+    bottom:calc(90px + env(safe-area-inset-bottom));
+    background:linear-gradient(135deg,#ff8bb1 0%,#ef6598 100%);color:#fff;
+    box-shadow:0 10px 24px rgba(239,101,152,.38);
+  }
+  .lock{background:linear-gradient(160deg,#fff4f8,#fdf1f8 55%,#f1f6ff);}
+  .gate{background:linear-gradient(165deg,#fff4f8,#fdf1f8 55%,#f1f6ff);}
+  .gate-in .gb{border-radius:20px;}
+
+  /* ── 날짜 필터 바 · 보조 버튼 ── */
+  .datebar .dbtn{border-color:var(--border);background:#fff;box-shadow:0 2px 8px rgba(196,120,150,.06);}
+  .datebar .dpick{border-color:var(--border);background:#fff;box-shadow:0 2px 8px rgba(196,120,150,.06);}
+  .quickbar .btn.soft{background:#fff;border:1px solid var(--border);color:var(--accent-deep);box-shadow:0 2px 8px rgba(196,120,150,.06);}
+
+  /* ── 근무 배너 (D · E · N) ── */
+  .duty{
+    border:1px solid #f7e3ec;border-radius:24px;padding:14px 14px 12px;margin:0 0 12px;
+    background:linear-gradient(180deg,#ffffff 0%,#fffafc 100%);
+    box-shadow:0 10px 30px rgba(196,120,150,.10), 0 1px 2px rgba(196,120,150,.05);
+  }
+  .duty-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--text);}
+  .duty-head .duty-ic{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#ffe6ee,#ffd3e2);color:#d65388;flex:0 0 auto;}
+  .duty-head .duty-ic svg{width:15px;height:15px;display:block;}
+  .duty-head .when{font-size:13.5px;letter-spacing:-.35px;color:var(--text);}
+  .duty-head .line{flex:1;height:1px;background:linear-gradient(90deg,#f4e0e9,rgba(244,224,233,0));}
+  .duty-head .pick{font-size:10.5px;font-weight:700;color:var(--muted);background:#fbf4f8;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+  .duty-rows{display:flex;flex-direction:column;gap:8px;margin-top:11px;}
+  .duty-row{display:flex;gap:9px;align-items:flex-start;}
+  .duty-tag{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    border-radius:10px;padding:4px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;
+    min-width:50px;margin-top:2px;letter-spacing:-.1px;
+  }
+  .duty-tag .dt-ic{display:inline-flex;align-items:center;}
+  .duty-tag .dt-ic svg{width:12px;height:12px;display:block;}
+  .duty-tag.d{background:#fff3cf;color:#ad7812;}
+  .duty-tag.e{background:#e4f3ff;color:#287bb8;}
+  .duty-tag.n{background:#efeaff;color:#6350c6;}
+  .duty-who{display:flex;gap:6px;flex-wrap:wrap;line-height:1.55;flex:1 1 auto;min-width:0;}
+  .duty-who .nm{
+    display:inline-flex;align-items:center;gap:4px;
+    background:#fff;border:0;border-radius:999px;padding:4px 10px;
+    font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;
+    box-shadow:0 2px 8px rgba(180,130,155,.14), 0 0 0 1px rgba(240,220,230,.55);
+    -webkit-tap-highlight-color:transparent;transition:transform .12s;
+  }
+  .duty-who .nm:active{transform:scale(.96);}
+  .duty-who .nm.me,
+  .duty-who .nm.me.ok,
+  .duty-who .nm.me.wait{box-shadow:0 2px 8px rgba(180,130,155,.14), 0 0 0 1.5px rgba(239,101,152,.42);}
+  .duty-who .nm.ok,
+  .duty-who .nm.wait{background:#fff;border:0;color:var(--text);box-shadow:0 2px 8px rgba(180,130,155,.14), 0 0 0 1px rgba(240,220,230,.55);}
+  .duty-who .nm .team-badge{margin-right:1px;}
+  .duty-who .chk{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .duty-who .chk svg{width:13px;height:13px;display:block;}
+  .duty-who .chk-ok{color:#18a97e;}
+  .duty-who .chk-wait{color:#cbb7c2;}
+  .duty-who .chk-n{font-size:10.5px;font-weight:800;color:#a08b97;letter-spacing:-.1px;}
+  .duty-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-top:11px;padding-top:10px;border-top:1px dashed #f4e2eb;
+    font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.1px;
+  }
+  .duty-foot .df-l{display:inline-flex;align-items:center;gap:5px;min-width:0;}
+  .duty-foot .df-r{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#f8f1f5;color:#8d7489;font-weight:800;font-size:11px;white-space:nowrap;}
+  .duty-foot .df-r.all{background:var(--mint-soft);color:#0f8a68;}
+  .duty-foot .df-ic{display:inline-flex;align-items:center;}
+  .duty-foot .df-ic svg{width:13px;height:13px;display:block;}
+  .duty-foot .df-r .df-ic svg{width:11px;height:11px;}
+  .duty-mini{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;margin:0 2px 10px;flex-wrap:wrap;}
+  .duty-mini .dm-ic{display:inline-flex;align-items:center;}
+  .duty-mini .dm-ic svg{width:14px;height:14px;display:block;}
+
+  /* ── 🏠 메인 — 동그란 큰 아이콘 메뉴 ── */
+  .hub{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px;
+    padding:20px 8px 18px;margin:0 0 14px;
+    background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);border-radius:28px;
+    box-shadow:0 12px 34px rgba(196,120,150,.12), 0 1px 2px rgba(196,120,150,.05);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  .hub-btn{display:flex;flex-direction:column;align-items:center;gap:9px;border:0;background:none;padding:0;min-width:0;}
+  .hub-circle{
+    position:relative;width:82px;height:82px;max-width:100%;border-radius:50%;
+    display:grid;place-items:center;line-height:1;font-size:0;
+    border:1px solid rgba(255,255,255,.78);
+    box-shadow:0 10px 20px rgba(190,120,150,.16), inset 0 2px 0 rgba(255,255,255,.66), inset 0 -6px 12px rgba(255,255,255,.22);
+    transition:transform .16s cubic-bezier(.2,.9,.3,1.25), box-shadow .16s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .hub-circle > svg{width:42px;height:42px;display:block;pointer-events:none;}
+  .hub-circle.hb-unread{background:linear-gradient(150deg,#ffe9f1 0%,#ffc9dc 100%);}
+  .hub-circle.hb-notice{background:linear-gradient(150deg,#fff5cf 0%,#ffe08f 100%);}
+  .hub-circle.hb-handover{background:linear-gradient(150deg,#e8f5ff 0%,#bfe4ff 100%);}
+  .hub-circle.hb-report{background:linear-gradient(150deg,#e6faf3 0%,#b9f0de 100%);}
+  .hub-circle.hb-supply{background:linear-gradient(150deg,#fff1e4 0%,#ffd5b0 100%);}
+  .hub-circle.hb-status{background:linear-gradient(150deg,#f1edff 0%,#d7cbff 100%);}
+  .hub-btn:active .hub-circle{transform:scale(.91);box-shadow:0 4px 10px rgba(190,120,150,.16), inset 0 2px 0 rgba(255,255,255,.66);}
+  .hub-lbl{font-size:12.5px;font-weight:700;color:#5a4452;letter-spacing:-.25px;white-space:nowrap;}
+  .hub-badge{
+    position:absolute;top:-2px;right:-2px;min-width:23px;height:23px;padding:0 6px;font-size:11.5px;
+    border-radius:999px;background:#f2648f;color:#fff;font-weight:800;
+    display:grid;place-items:center;border:2px solid #fff;
+    box-shadow:0 4px 10px rgba(242,100,143,.35);
+  }
+  .hub-badge.yellow{background:#f0a83c;box-shadow:0 4px 10px rgba(240,168,60,.35);}
+  .sec-title{display:flex;align-items:center;gap:7px;margin:18px 4px 10px;font-size:13px;font-weight:800;color:#6d5563;letter-spacing:-.2px;}
+  .sec-title .line{flex:1;height:1px;background:linear-gradient(90deg,#efd9e4,rgba(239,217,228,0));}
+  .sec-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#ffe6ec;color:#e04f77;}
+  .sec-ic svg{width:14px;height:14px;display:block;}
+  .urgent-empty{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:rgba(255,255,255,.82);border:1px dashed #f0d5e1;border-radius:18px;
+    padding:16px 12px;margin-bottom:10px;color:#a38c99;font-size:12.5px;font-weight:700;
+    box-shadow:0 4px 14px rgba(196,120,150,.05);
+  }
+  .urgent-empty .ue-ic{display:inline-flex;align-items:center;color:#d39ab2;}
+  .urgent-empty .ue-ic svg{width:17px;height:17px;display:block;}
+  .main-quick{display:flex;gap:9px;margin:0 0 12px;}
+  .main-quick .btn{
+    flex:1 1 0;justify-content:center;padding:12px 8px;font-size:13px;font-weight:800;border-radius:17px;
+    box-shadow:0 6px 16px rgba(196,120,150,.09);gap:6px;border:1px solid transparent;
+  }
+  .main-quick .btn:active{transform:scale(.97);}
+  .main-quick .quick-arc{background:linear-gradient(180deg,#ffffff 0%,#f8f3ff 100%);border-color:#ebe2fb;color:#5a49c2;}
+  .main-quick .quick-print{background:linear-gradient(180deg,#ffffff 0%,#f1f9ff 100%);border-color:#d9ecfb;color:#2975b3;}
+  .main-quick .mq-ic{display:inline-flex;align-items:center;}
+  .main-quick .mq-ic svg{width:16px;height:16px;display:block;}
+  .main-quick .mq-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#efe7ff;color:#5a49c2;font-size:10.5px;font-weight:800;}
+  .oldmiss-head .om-ic{display:inline-flex;align-items:center;color:#d65388;}
+  .oldmiss-head .om-ic svg{width:16px;height:16px;display:block;}
+
+  /* ── 하단 탭바 (프로스트 글라스) ── */
+  .tabbar{
+    position:fixed;left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:calc(100% - 20px);max-width:560px;z-index:40;
+    display:flex;justify-content:center;gap:2px;padding:7px 6px;
+    border-radius:26px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(255,255,255,.88);
+    box-shadow:0 10px 30px rgba(150,100,130,.20), 0 1px 2px rgba(150,100,130,.08), inset 0 1px 0 rgba(255,255,255,.75);
+    -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  }
+  .tabbar button{
+    flex:1 1 0;max-width:110px;border:0;background:none;border-radius:19px;
+    padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:#a58f9c;font-size:10.5px;font-weight:700;letter-spacing:-.2px;position:relative;
+    transition:color .15s, background .15s;
+  }
+  .tabbar button .ic{display:grid;place-items:center;width:26px;height:24px;font-size:0;}
+  .tabbar button .ic svg{width:21px;height:21px;display:block;}
+  .tabbar button .tl{display:block;line-height:1.2;white-space:nowrap;}
+  .tabbar button.on{color:#d5487b;background:linear-gradient(180deg,#fff1f6 0%,#ffe4ef 100%);}
+  .tab-badge{
+    position:absolute;top:2px;right:calc(50% - 23px);min-width:17px;height:17px;border-radius:999px;
+    background:#f2608e;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;
+    border:1.5px solid #fff;box-shadow:0 2px 6px rgba(242,96,142,.35);
+  }
+
+  /* ── 글씨체 선택 ── */
+  .font-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .font-chip{border:1px solid var(--border-strong);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--text);}
+  .font-chip.on{background:linear-gradient(135deg,#ff8bb1,#ef6598);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(239,101,152,.28);}
+  .font-chip:active{transform:scale(.96);}
+  .font-list{display:flex;flex-direction:column;gap:8px;margin-top:2px;}
+  .font-group{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.1px;margin:6px 2px 0;}
+  .font-opt{
+    display:flex;align-items:center;gap:10px;text-align:left;width:100%;
+    border:1.5px solid #f3e0e9;background:#fff;border-radius:16px;padding:11px 12px;
+    box-shadow:0 3px 10px rgba(196,120,150,.06);transition:transform .12s, border-color .12s;
+  }
+  .font-opt:active{transform:scale(.985);}
+  .font-opt.on{border-color:#f28db0;background:linear-gradient(180deg,#ffffff 0%,#fff3f8 100%);box-shadow:0 0 0 2px rgba(242,141,176,.18), 0 4px 12px rgba(196,120,150,.10);}
+  .font-opt .f-main{flex:1 1 auto;min-width:0;display:block;}
+  .font-opt .f-top{display:flex;align-items:center;gap:6px;margin-bottom:2px;}
+  .font-opt .f-name{font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.2px;}
+  .font-opt .f-tag{font-size:9.5px;font-weight:800;letter-spacing:-.1px;padding:2px 6px;border-radius:999px;background:#ffe7ef;color:#c34575;white-space:nowrap;}
+  .font-opt .f-tag.hand{background:#e3f8f1;color:#0f8a68;}
+  .font-opt .f-tag.def{background:#eef4ff;color:#3a6fb8;}
+  .font-opt .f-pre{display:block;font-size:14px;color:#6f5866;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .font-opt .f-ck{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #edd7e2;color:transparent;background:#fff;}
+  .font-opt.on .f-ck{background:#ef6598;border-color:#ef6598;color:#fff;}
+  .font-opt .f-ck svg{width:13px;height:13px;display:block;}
+  .font-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:0 0 4px;}
+  .font-now{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--accent-deep);background:var(--accent-soft);border-radius:999px;padding:4px 10px;margin-bottom:6px;}
+
+  @media (max-width:430px){
+    .topbar{gap:6px;}
+    .brand{gap:7px;}
+    .brand-badge{width:34px;height:34px;flex-basis:34px;border-radius:11px;}
+    .brand-badge svg{width:19px;height:19px;}
+    .brand h1{font-size:14px;}
+    .topbar-actions{gap:4px;}
+    .icon-btn{width:29px;height:29px;border-radius:10px;}
+    .icon-btn svg{width:15px;height:15px;}
+    .icon-btn.me-btn{max-width:88px;padding:0 8px;font-size:10.5px;line-height:27px;}
+    .icon-btn.team-btn{min-width:26px;padding:0 4px;}
+    .icon-btn.font-btn{font-size:11.5px;}
+  }
+  @media (max-width:365px){
+    .topbar{gap:4px;}
+    .brand{gap:5px;}
+    .brand-badge{width:30px;height:30px;flex-basis:30px;}
+    .brand h1{font-size:12.5px;letter-spacing:-.5px;}
+    .topbar-actions{gap:3px;}
+    .icon-btn{width:26px;height:26px;border-radius:9px;}
+    .icon-btn.me-btn{max-width:78px;padding:0 7px;font-size:10px;line-height:24px;}
+    .icon-btn.team-btn{min-width:23px;padding:0 3px;}
+  }
+  @media (max-width:345px){
+    .topbar{gap:4px;}
+    .brand{gap:4px;}
+    .brand-badge{width:26px;height:26px;flex-basis:26px;border-radius:8px;}
+    .brand-badge svg{width:15px;height:15px;}
+    .brand h1{font-size:11.5px;letter-spacing:-.4px;}
+    .topbar-actions{gap:2px;}
+    .icon-btn{width:25px;height:25px;border-radius:8px;}
+    .icon-btn.me-btn{max-width:66px;padding:0 5px;font-size:9.5px;line-height:23px;}
+    .icon-btn.team-btn{min-width:21px;padding:0 2px;font-size:10px;}
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171016;--bg-2:#130d12;--surface:#241922;--surface-2:#2d2029;--border:#432c39;--border-strong:#573a49;
+      --text:#f7eaf1;--muted:#c1a4b3;--accent:#ff8fb5;--accent-deep:#ffb3cd;--accent-soft:#3b1c2a;
+      --mint:#6ee7b7;--mint-soft:#102f27;--amber:#fcd34d;--amber-soft:#3d2f0e;--pink:#ff96b8;--pink-soft:#3e1a22;
+      --violet:#b9a8ff;--violet-soft:#241d3d;--danger:#fda4af;--danger-soft:#3e1a22;
+      --shadow:0 4px 16px rgba(0,0,0,.38);--shadow-lg:0 14px 40px rgba(0,0,0,.55);
+    }
+    body{
+      background:
+        radial-gradient(900px 420px at -10% -6%, #3a1c2b 0%, rgba(58,28,43,0) 66%),
+        radial-gradient(760px 380px at 110% 0%, #163046 0%, rgba(22,48,70,0) 62%),
+        linear-gradient(180deg,#1b1219 0%,#150e14 100%);
+    }
+    .topbar .icon-btn{background:var(--surface);border-color:var(--border);color:var(--text);}
+    .icon-btn.me-btn{color:var(--text);}
+    .duty{background:linear-gradient(180deg,#271b23 0%,#221821 100%);border-color:var(--border);}
+    .duty-head .duty-ic{background:#3b2230;color:#ff9fbe;}
+    .duty-head .pick{background:#33242e;color:var(--muted);}
+    .duty-head .line{background:linear-gradient(90deg,#4a3240,rgba(74,50,64,0));}
+    .duty-tag.d{background:#4a3a12;color:#fcd34d;}
+    .duty-tag.e{background:#143449;color:#9bd4ff;}
+    .duty-tag.n{background:#2c2552;color:#c9bfff;}
+    .duty-who .nm{background:#34252f;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.05);}
+    .duty-who .nm.me,.duty-who .nm.me.ok,.duty-who .nm.me.wait{box-shadow:0 2px 8px rgba(0,0,0,.35), 0 0 0 1.5px rgba(255,143,181,.6);}
+    .duty-who .nm.ok,.duty-who .nm.wait{background:#34252f;color:var(--text);}
+    .duty-foot{border-top-color:#3d2937;}
+    .duty-foot .df-r{background:#33242e;color:var(--muted);}
+    .duty-foot .df-r.all{background:#12362c;color:#6ee7b7;}
+    .hub{background:rgba(36,25,34,.88);border-color:rgba(255,255,255,.08);}
+    .hub-circle{border-color:rgba(255,255,255,.10);}
+    .hub-circle.hb-unread{background:linear-gradient(150deg,#4a1d2c,#3a1522);}
+    .hub-circle.hb-notice{background:linear-gradient(150deg,#4a3a10,#3a2c0b);}
+    .hub-circle.hb-handover{background:linear-gradient(150deg,#14384c,#0f2c3d);}
+    .hub-circle.hb-report{background:linear-gradient(150deg,#123b2f,#0e2e25);}
+    .hub-circle.hb-supply{background:linear-gradient(150deg,#4a3512,#3a290c);}
+    .hub-circle.hb-status{background:linear-gradient(150deg,#32274f,#271e40);}
+    .hub-lbl{color:#ecdbe6;}
+    .hub-badge{border-color:#241922;}
+    .sec-title{color:var(--muted);}
+    .sec-ic{background:#3b2130;color:#ff9fbe;}
+    .urgent-empty{background:rgba(36,25,34,.8);border-color:#4a3340;color:var(--muted);}
+    .main-quick .quick-arc{background:linear-gradient(180deg,#2b2336,#241c2e);border-color:#3b3050;color:#c9bbff;}
+    .main-quick .quick-print{background:linear-gradient(180deg,#1d2b38,#182430);border-color:#274357;color:#9fd0f5;}
+    .main-quick .mq-n{background:#352a55;color:#c9bbff;}
+    .tabbar{background:rgba(34,24,32,.74);border-color:rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);}
+    .tabbar button{color:#9c8592;}
+    .tabbar button.on{color:#ffa6c4;background:linear-gradient(180deg,#3d2130,#341b28);}
+    .tab-badge{border-color:#241922;}
+    .font-opt{background:var(--surface-2);border-color:var(--border);}
+    .font-opt.on{border-color:#a64c72;background:linear-gradient(180deg,#2c1d26,#33202c);}
+    .font-opt .f-pre{color:var(--muted);}
+    .font-opt .f-ck{background:#2d2029;border-color:#4a3340;}
+    .font-opt.on .f-ck{background:#ef6598;border-color:#ef6598;color:#fff;}
+    .font-chip{background:var(--surface);border-color:var(--border-strong);color:var(--text);}
+    .seg button{background:var(--surface);}
+    .datebar .dbtn,.datebar .dpick{background:var(--surface);}
+    .quickbar .btn.soft{background:var(--surface);border-color:var(--border);}
+    .card.urgent{border-color:#7a2a3c;box-shadow:0 0 0 2px rgba(190,18,60,.28), var(--shadow);}
+    .lock,.gate{background:linear-gradient(160deg,#1a1016,#140c12);}
+  }
 </style>
 </head>
 <body>
@@ -817,17 +1225,21 @@
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">🏥</div>
-      <div>
+      <div class="brand-badge">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 11h4a2 2 0 0 1 2 2v7h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7v7a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-7h-7a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h7v-7a2 2 0 0 1 2-2z" fill="#fff"/></svg>
+        <span class="dot off" id="modeDot" title="불러오는 중…"></span>
+      </div>
+      <div class="brand-text">
         <h1>103병동 전달사항</h1>
-        <p class="sub"><span class="dot off" id="modeDot"></span><span id="modeLine">불러오는 중…</span></p>
+        <span id="modeLine" class="sr-only">불러오는 중…</span>
       </div>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="btnMe" title="내 이름">🙋</button>
-      <button class="icon-btn team-btn" id="btnMyTeam" title="내 팀 정하기">🏷️ 팀</button>
-      <button class="icon-btn" id="btnRefresh" title="새로고침">🔄</button>
-      <button class="icon-btn" id="btnAdmin" title="관리자 모드">🔒</button>
+      <button class="icon-btn me-btn" id="btnMe" title="내 이름">내 이름</button>
+      <button class="icon-btn team-btn" id="btnMyTeam" title="내 팀 정하기">＋팀</button>
+      <button class="icon-btn font-btn" id="btnFont" title="글씨체 바꾸기" aria-label="글씨체 바꾸기">Aa</button>
+      <button class="icon-btn" id="btnRefresh" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg></button>
+      <button class="icon-btn" id="btnAdmin" title="관리자 모드" aria-label="관리자 모드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </header>
 
@@ -842,8 +1254,8 @@
 
   <!-- 📦 보관함 · 🖨️ 한 장 출력 -->
   <div class="quickbar" id="quickBar">
-    <button class="btn soft sm" id="btnArchive" type="button" title="보관한 중요 기록 모아 보기">📦 중요사항 보관함</button>
-    <button class="btn soft sm" id="btnPrint" type="button" title="A4 한 장으로 인쇄">🖨️ 한 장 출력</button>
+    <button class="btn soft sm" id="btnArchive" type="button" title="보관한 중요 기록 모아 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.8"/><path d="M5 9v8.2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 12.6h4"/></svg><span id="btnArchiveLbl">중요사항 보관함</span></button>
+    <button class="btn soft sm" id="btnPrint" type="button" title="A4 한 장으로 인쇄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V4.8h10V8"/><rect x="4" y="8" width="16" height="8.6" rx="2.4"/><path d="M7 14.5h10v5H7z"/></svg><span>한 장 출력</span></button>
     <span class="qb-txt">🗓 <b id="qbDate">오늘</b> 요약</span>
   </div>
 
@@ -966,12 +1378,12 @@
   </main>
 
   <nav class="tabbar" id="tabbar">
-    <button data-v="main" class="on"><span class="ic">🏠</span>메인</button>
-    <button data-v="notice"><span class="ic">📣</span>공지<span class="tab-badge" id="badgeNotice" hidden>0</span></button>
-    <button data-v="handover"><span class="ic">🔄</span>인수인계<span class="tab-badge" id="badgeHandover" hidden>0</span></button>
-    <button data-v="report"><span class="ic">📝</span>전달·보고</button>
-    <button data-v="supply"><span class="ic">🧰</span>물품관리<span class="tab-badge" id="badgeSupply" hidden>0</span></button>
-    <button data-v="status"><span class="ic">📊</span>확인현황</button>
+    <button data-v="main" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10.5V19a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-8.5"/><path d="M10 20.5v-5h4v5"/></svg></span><span class="tl">메인</span></button>
+    <button data-v="notice"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3A1.5 1.5 0 0 0 5.5 15H8l7 4V5l-7 4H5.5A1.5 1.5 0 0 0 4 10.5z"/><path d="M8 15l1.2 3.6a1 1 0 0 0 .95.7h1.15a.8.8 0 0 0 .75-1.05L11 16"/><path d="M18 9.5c1.2.9 2 2.3 2 3.5s-.8 2.6-2 3.5"/></svg></span><span class="tl">공지</span><span class="tab-badge" id="badgeNotice" hidden>0</span></button>
+    <button data-v="handover"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9a7 7 0 0 1 11.5-3L19 8.5"/><path d="M19 4.5v4h-4"/><path d="M19 15a7 7 0 0 1-11.5 3L5 15.5"/><path d="M5 19.5v-4h4"/></svg></span><span class="tl">인수인계</span><span class="tab-badge" id="badgeHandover" hidden>0</span></button>
+    <button data-v="report"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="3"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.4" fill="currentColor" stroke="none"/><path d="M8.5 11h7M8.5 15h7M8.5 18.5h4"/></svg></span><span class="tl">전달·보고</span></button>
+    <button data-v="supply"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11.5" rx="3"/><path d="M8.5 8V6.5A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.5 1.5V8"/><path d="M3.5 12.5h17"/><rect x="10.3" y="10.8" width="3.4" height="3.4" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="tl">물품관리</span><span class="tab-badge" id="badgeSupply" hidden>0</span></button>
+    <button data-v="status"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6.5"/></svg></span><span class="tl">확인현황</span></button>
   </nav>
 
   <button class="fab" id="fab">＋</button>
@@ -1003,7 +1415,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -1014,8 +1426,136 @@ const K = {
   me:    'ward103_me_v1',
   admin: 'ward103_admin_v1',
   unlock:'ward103_unlock_v1',
-  banner:'ward103_banner_hidden_v1'
+  banner:'ward103_banner_hidden_v1',
+  font:  'ward103_font_v1'
 };
+
+/* ═══════════════════════════════════════════════════════════
+   v2.1 글씨체 5+2종 — CDN 웹폰트
+   기본: 나눔스퀘어라운드 / 전체: 나눔스퀘어라운드 · 기기 기본 · 프리텐다드 · 고운돋움 · 주아체 · 서툰이야기(Poor Story) · 카페24 고운밤
+   ※ 손글씨 2종은 Only도레미(가는 정갈한 손글씨)와 가장 닮은 무료 폰트
+   ═══════════════════════════════════════════════════════════ */
+const FONTS = [
+  {id:'nanum', name:'나눔스퀘어라운드', short:'나눔스퀘어', tag:'기본', tagCls:'def',
+   css:"'NanumSquareRound','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif",
+   sample:'103병동 전달사항 · 오늘 인계 3건 · 김세정'},
+  {id:'system', name:'기기 기본 폰트', short:'기기 기본', tag:'내 폰 글씨체', tagCls:'',
+   css:"system-ui,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','SamsungOne','Malgun Gothic',sans-serif",
+   sample:'내 폰에 설정된 글씨체 그대로 보여요'},
+  {id:'pretendard', name:'프리텐다드 (Pretendard)', short:'프리텐다드', tag:'', tagCls:'',
+   css:"'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif",
+   sample:'깔끔하고 또렷한 103병동 전달사항'},
+  {id:'gowun', name:'고운 돋움 (Gowun Dodum)', short:'고운돋움', tag:'', tagCls:'',
+   css:"'Gowun Dodum','NanumSquareRound','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
+   sample:'정갈하고 차분한 103병동 전달사항'},
+  {id:'jua', name:'주아체 (Jua)', short:'주아체', tag:'', tagCls:'',
+   css:"'Jua','NanumSquareRound','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
+   sample:'동글동글 귀여운 103병동 전달사항'},
+  {id:'poorstory', name:'서툰이야기 (Poor Story)', short:'서툰이야기', tag:'손글씨 추천', tagCls:'hand',
+   css:"'Poor Story','NanumSquareRound','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
+   sample:'가늘고 정갈한 손글씨 · 103병동 전달사항'},
+  {id:'oneprettynight', name:'카페24 고운밤', short:'고운밤', tag:'손글씨 추천', tagCls:'hand',
+   css:"'Cafe24Oneprettynight','NanumSquareRound','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
+   sample:'가늘고 아기자기한 손글씨 · 103병동 전달사항'}
+];
+
+/* ═══════════════════════════════════════════════════════════
+   0-A. v2.1 커스텀 SVG 아이콘 (이모지 대신)
+   ═══════════════════════════════════════════════════════════ */
+const _svg16 = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">';
+const _svg24 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const ICONS = {
+  check: _svg16 + '<path d="M3.2 8.4l3.1 3.1 6.5-6.9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  clock: _svg16 + '<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.6V8l2.2 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cal: _svg16 + '<rect x="2.2" y="3.2" width="11.6" height="10.6" rx="2.6" stroke="currentColor" stroke-width="1.7"/><path d="M2.2 6.6h11.6M5.4 1.8v2.6M10.6 1.8v2.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  sun: _svg16 + '<circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.7"/><path d="M8 1.6v1.6M8 12.8v1.6M1.6 8h1.6M12.8 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  sunset: _svg16 + '<path d="M2.4 12.6h11.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.8 12.6a3.2 3.2 0 0 1 6.4 0" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.6v2M3.4 6l1.3 1.2M12.6 6l-1.3 1.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  moon: _svg16 + '<path d="M12.6 9.9A5.6 5.6 0 0 1 6.1 3.4a5.8 5.8 0 1 0 6.5 6.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+  clipboard: _svg16 + '<rect x="3" y="2.8" width="10" height="11.4" rx="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 1.8h4v2.2H6z" fill="currentColor"/><path d="M5.6 7.2h4.8M5.6 9.8h4.8M5.6 12.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  siren: _svg24 + '<path d="M12 3.8 21 19.2H3L12 3.8z" fill="currentColor" fill-opacity=".16"/><path d="M12 9.4v4.3" stroke-width="2.1"/><circle cx="12" cy="16.6" r="1.15" fill="currentColor" stroke="none"/></svg>',
+  sparkCheck: _svg24 + '<circle cx="12" cy="12" r="8.4" stroke-width="1.8" stroke-dasharray="3 3.2"/><path d="M8 12.2l2.8 2.8 5.4-5.8" stroke-width="2.1"/></svg>',
+  archive: _svg24 + '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.8"/><path d="M5 9v8.2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 12.6h4"/></svg>',
+  printer: _svg24 + '<path d="M7 8V4.8h10V8"/><rect x="4" y="8" width="16" height="8.6" rx="2.4"/><path d="M7 14.5h10v5H7z"/></svg>',
+  lockClosed: _svg24.replace('stroke-width="2"','stroke-width="2.2"') + '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  lockOpen: _svg24.replace('stroke-width="2"','stroke-width="2.2"') + '<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg>'
+};
+const HUB_ICONS = {
+  'hb-unread': '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 9.5c-6.6 0-11 4.8-11 11.4v8.4l-3.1 4a1.9 1.9 0 0 0 1.5 3h25.2a1.9 1.9 0 0 0 1.5-3l-3.1-4v-8.4c0-6.6-4.4-11.4-11-11.4z" fill="#ffd1e0" stroke="#d65388" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 39c.8 1.7 2.2 2.7 4 2.7s3.2-1 4-2.7" stroke="#d65388" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="6.6" r="2.4" fill="#d65388"/><path d="M16.8 24.6c.4-2.7 1.9-4.9 4.3-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></svg>',
+  'hb-notice': '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M11 19.5h5.5L31 11.5v25L16.5 28.5H11a2.5 2.5 0 0 1-2.5-2.5v-4A2.5 2.5 0 0 1 11 19.5z" fill="#ffe29a" stroke="#c78916" stroke-width="2.6" stroke-linejoin="round"/><path d="M16.5 28.5l2.3 7.1a2.3 2.3 0 0 0 2.2 1.6h1.9a1.7 1.7 0 0 0 1.6-2.2l-1.9-6.2" stroke="#c78916" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.5 18.5c2 1.5 3.2 3.4 3.2 5.5s-1.2 4-3.2 5.5" stroke="#c78916" stroke-width="2.6" stroke-linecap="round"/><path d="M39.4 14.3c3.1 2.4 4.9 5.7 4.9 9.7s-1.8 7.3-4.9 9.7" stroke="#e0a73c" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></svg>',
+  'hb-handover': '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M11 24a13 13 0 0 1 23.8-6.5" stroke="#2f86c4" stroke-width="3" stroke-linecap="round"/><path d="M34 12.5l4.5 4.5-4.5 4.5" stroke="#2f86c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 24a13 13 0 0 1-23.8 6.5" stroke="#2f86c4" stroke-width="3" stroke-linecap="round"/><path d="M14 35.5 9.5 31l4.5-4.5" stroke="#2f86c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#bfe4ff" stroke="#2f86c4" stroke-width="2.2"/><path d="M22 24l1.6 1.6 2.6-2.9" stroke="#2f86c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'hb-report': '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10.5" y="9.5" width="27" height="31" rx="6" fill="#bdeee0" stroke="#1f9a78" stroke-width="2.6"/><rect x="17.5" y="6" width="13" height="7.5" rx="3.2" fill="#ffffff" stroke="#1f9a78" stroke-width="2.4"/><path d="M17 21.5h14M17 27.5h14M17 33.5h8.5" stroke="#1f9a78" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  'hb-supply': '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="17" width="34" height="22" rx="6" fill="#ffd7b0" stroke="#c96e2c" stroke-width="2.6"/><path d="M18 17v-4.2A3.3 3.3 0 0 1 21.3 9.5h5.4a3.3 3.3 0 0 1 3.3 3.3V17" stroke="#c96e2c" stroke-width="2.6" stroke-linecap="round"/><path d="M7 27h34" stroke="#c96e2c" stroke-width="2.4"/><rect x="20.2" y="23.5" width="7.6" height="7" rx="2" fill="#fff" stroke="#c96e2c" stroke-width="2.2"/></svg>',
+  'hb-status': '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="7" fill="#e0d8ff" stroke="#6a56d6" stroke-width="2.6"/><rect x="14.5" y="25" width="4.8" height="9.5" rx="2" fill="#6a56d6"/><rect x="21.6" y="19" width="4.8" height="15.5" rx="2" fill="#6a56d6" opacity=".72"/><rect x="28.7" y="14.5" width="4.8" height="20" rx="2" fill="#6a56d6"/></svg>'
+};
+function svgIconSpan(cls, inner, title){
+  const s = document.createElement('span');
+  s.className = cls;
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = inner;
+  if (title) s.title = title;
+  return s;
+}
+function fontById(id){
+  for (let i = 0; i < FONTS.length; i++) if (FONTS[i].id === id) return FONTS[i];
+  return FONTS[0];
+}
+function fontNow(){ return fontById(state.font); }
+function applyFont(id, opts){
+  opts = opts || {};
+  const f = fontById(id);
+  state.font = f.id;
+  try { document.documentElement.style.setProperty('--font-ui', f.css); } catch(e){}
+  try { document.documentElement.setAttribute('data-font', f.id); } catch(e){}
+  try { localStorage.setItem(K.font, f.id); } catch(e){}
+  const btn = $('#btnFont');
+  if (btn) btn.title = '글씨체: ' + f.name + ' — 눌러서 바꾸기';
+  if (opts.render !== false && $('#settingsRoot')) renderSettings();
+  if (opts.toast !== false) toast('글씨체를 ' + f.name + '로 바꿨어요', 'ok');
+  return f;
+}
+function fontOptionNode(f, selectedId, onPick){
+  const on = f.id === selectedId;
+  const btn = el('button', {type:'button', class:'font-opt' + (on ? ' on' : ''), 'data-font': f.id,
+    'aria-pressed': on ? 'true' : 'false', onclick: () => onPick(f)});
+  btn.style.fontFamily = f.css;
+  const main = el('span', {class:'f-main'});
+  const top = el('span', {class:'f-top'});
+  top.append(el('span', {class:'f-name', text: f.name}));
+  if (f.tag) top.append(el('span', {class:'f-tag' + (f.tagCls ? ' ' + f.tagCls : ''), text: f.tag}));
+  main.append(top);
+  main.append(el('span', {class:'f-pre', text: f.sample}));
+  const ck = el('span', {class:'f-ck'});
+  ck.innerHTML = ICONS.check;
+  btn.append(main, ck);
+  return btn;
+}
+function openFontPicker(){
+  let cur = fontById(state.font).id;
+  const body = el('div', {class:'font-pick'});
+  const nowPill = el('div', {class:'font-now'});
+  const note = el('p', {class:'font-note', text:'누르면 바로 바뀌어요. 고른 글씨체는 이 기기에만 저장되고, 선생님들 화면은 각자 고른 글씨체로 보여요.'});
+  const list = el('div', {class:'font-list', id:'fontList'});
+  const paint = () => {
+    nowPill.textContent = '지금 글씨체: ' + fontById(cur).name;
+    list.textContent = '';
+    const hands = FONTS.filter(f => f.tagCls === 'hand');
+    const rest = FONTS.filter(f => f.tagCls !== 'hand');
+    const pick = (f) => {
+      cur = f.id;
+      applyFont(f.id, {toast:false});
+      paint();
+    };
+    list.append(el('div', {class:'font-group', text:'✍️ 손글씨 추천 — Only도레미와 닮은 가늘고 정갈한 손글씨'}));
+    hands.forEach(f => list.append(fontOptionNode(f, cur, pick)));
+    list.append(el('div', {class:'font-group', text:'기본 · 깔끔한 글씨'}));
+    rest.forEach(f => list.append(fontOptionNode(f, cur, pick)));
+  };
+  paint();
+  body.append(nowPill, note, list);
+  openModal({title:'Aa 글씨체 바꾸기', body: body, actions:[{label:'닫기'}]});
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+}
 
 const CATS = ['VIP','욕창','낙상','일혈','민원','기타'];
 const CAT_CLASS = {VIP:'b-vip','욕창':'b-pressure','낙상':'b-fall','일혈':'b-bleed','민원':'b-complain','기타':'b-etc'};
@@ -1896,7 +2436,8 @@ const state = {
   gateInput: '',
   openPanels: {},
   unlocked: false,
-  ready: false
+  ready: false,
+  font: 'nanum'
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -2428,11 +2969,15 @@ function updateChrome(){
     modeLine.textContent = '미리보기 모드 · 이 기기에만 저장';
     dot.className = 'dot off';
   }
+  /* 상태는 작은 점으로만 — 문구는 점 툴팁·스크린리더용으로만 */
+  dot.title = modeLine.textContent;
+  dot.setAttribute('aria-label', modeLine.textContent);
   $('#btnAdmin').classList.toggle('active', state.admin);
-  $('#btnAdmin').textContent = state.admin ? '🔓' : '🔒';
-  /* 이름 버튼은 이름만 — 팀은 바로 옆 [🏷️ 팀] 버튼에 표시 (좁은 폰에서도 제목이 잘리지 않게) */
-  $('#btnMe').textContent = state.me ? displayName(state.me) : '🙋';
-  $('#btnMe').style.fontSize = state.me ? '11.5px' : '14px';
+  $('#btnAdmin').innerHTML = state.admin ? ICONS.lockOpen : ICONS.lockClosed;
+  $('#btnAdmin').title = state.admin ? '관리자 모드 켜짐 (누르면 끄기)' : '관리자 모드';
+  /* 이름 버튼은 이름만 — 팀은 바로 옆 [팀] 버튼에 표시 (좁은 폰에서도 제목이 잘리지 않게) */
+  $('#btnMe').textContent = state.me ? displayName(state.me) : '내 이름';
+  $('#btnMe').style.fontSize = '';
   $('#btnMe').title = state.me ? ('내 이름: ' + teamText(state.me)) : '내 이름';
   const teamBtn = $('#btnMyTeam');
   if (teamBtn){
@@ -2563,7 +3108,7 @@ function renderDuty(){
   if (!d){
     if (!state.admin) return;
     root.append(el('div', {class:'duty-mini'},
-      el('span', {text:'🗓'}),
+      svgIconSpan('dm-ic', ICONS.cal),
       el('span', {text:Number(ds.slice(5, 7)) + '월 근무표가 아직 없어요 — 관리자 설정에서 엑셀을 올려 주세요.'}),
       el('button', {class:'btn ghost sm', type:'button', text:'근무표 등록', onclick: () => setSub('settings')})
     ));
@@ -2571,7 +3116,7 @@ function renderDuty(){
   }
   const card = el('div', {class:'duty'});
   const head = el('div', {class:'duty-head'});
-  head.append(el('span', {text:'🗓'}));
+  head.append(svgIconSpan('duty-ic', ICONS.cal));
   head.append(el('span', {class:'when', text: fmtDateLong(ds) + ' 근무'}));
   if (filterDate() && state.view !== 'main' && state.view !== 'unconfirmed') head.append(el('span', {class:'pick', text:'고른 날짜'}));
   head.append(el('span', {class:'line'}));
@@ -2616,30 +3161,38 @@ function renderDuty(){
   const isChecked = (nm) => useDay ? (doneOf(nm) === dayNotes.length) : (allUnreadOf(nm) === 0);
   const allDone = shift.filter(nm => isChecked(nm)).length;
 
-  [['d', '☀️', 'D', d.D], ['e', '🌆', 'E', d.E], ['n', '🌙', 'N', d.N]].forEach(row2 => {
-    const k = row2[0], icon = row2[1], label = row2[2], names = row2[3];
+  const DUTY_ICON = {d: ICONS.sun, e: ICONS.sunset, n: ICONS.moon};
+  [['d', 'D', d.D], ['e', 'E', d.E], ['n', 'N', d.N]].forEach(row2 => {
+    const k = row2[0], label = row2[1], names = row2[2];
     if (!names.length) return;
     const row = el('div', {class:'duty-row'});
-    row.append(el('span', {class:'duty-tag ' + k, text: icon + ' ' + label}));
+    row.append(el('span', {class:'duty-tag ' + k}, svgIconSpan('dt-ic', DUTY_ICON[k]), el('b', {text:label})));
     const who = el('div', {class:'duty-who'});
     names.forEach(nm => {
       const mineOut = normNameKey(nm) === normNameKey(state.me) && !!normNameKey(state.me);
       const got = doneOf(nm);
       const ok = isChecked(nm);
       const chip = el('span', {class:'nm' + (mineOut ? ' me' : '') + (ok ? ' ok' : '') + (!ok ? ' wait' : ''),
-        role:'button', tabindex:'0', title: nm + ' 팀 바꾸기 (누구나 가능)',
+        role:'button', tabindex:'0', title: displayName(nm) + ' 팀 바꾸기 (누구나 가능)',
         onclick: () => openTeamPicker(nm),
         onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openTeamPicker(nm); } }});
       chip.append(teamChipName(nm));
       if (useDay){
-        chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
-          text: ok ? ' ✅' : (' ⏳' + (got ? ' ' + got + '/' + dayNotes.length : ''))}));
+        if (ok){
+          chip.append(svgIconSpan('chk chk-ok', ICONS.check, '확인 완료'));
+        } else {
+          chip.append(svgIconSpan('chk chk-wait', ICONS.clock, '아직 확인 전'));
+          if (got) chip.append(el('span', {class:'chk-n', text: got + '/' + dayNotes.length}));
+        }
       } else {
         const un = allUnreadOf(nm);
-        chip.append(el('b', {class:'dchk' + (ok ? ' ok' : ''),
-          text: ok ? ' ✅' : (' ⏳' + (un ? ' ' + un : ''))}));
+        if (ok){
+          chip.append(svgIconSpan('chk chk-ok', ICONS.check, '확인 완료'));
+        } else {
+          chip.append(svgIconSpan('chk chk-wait', ICONS.clock, '아직 확인 전'));
+          if (un) chip.append(el('span', {class:'chk-n', text: String(un)}));
+        }
       }
-      if (!teamOf(nm)) chip.append(el('span', {class:'team-add', text:'+팀'}));
       who.append(chip);
     });
     row.append(who);
@@ -2647,17 +3200,17 @@ function renderDuty(){
   });
   card.append(rows);
 
-  /* 당일 인수인계 확인 현황 한 줄 */
-  const foot = el('div', {class:'duty-check'});
-  if (!useDay){
-    foot.append(el('span', {text:'📋 ' + (isTodayDs(ds) ? '오늘' : fmtDateBadge(ds)) + ' 인계 0건 · 전체 미확인 기준'}));
-    foot.append(el('span', {class:'cnt' + (allDone === shift.length ? ' all' : ''),
-      text:'· 전부 확인 ' + allDone + '/' + shift.length + '명'}));
-  } else {
-    foot.append(el('span', {class:'cnt' + (allDone === shift.length ? ' all' : ''),
-      text:'📋 ' + (isTodayDs(ds) ? '오늘 근무자' : '근무자') + ' 인계 확인 ' + allDone + '/' + shift.length + '명'}));
-    foot.append(el('span', {class:'small muted', text:'· 인수인계 ' + dayNotes.length + '건'}));
-  }
+  /* 하단 얇은 요약 바 — 예: 오늘 인계 0건 · 전체 미확인 기준 · 12/12명 확인 */
+  const foot = el('div', {class:'duty-foot'});
+  const dayLbl = isTodayDs(ds) ? '오늘' : fmtDateBadge(ds);
+  const leftTxt = useDay
+    ? (dayLbl + ' 인수인계 ' + dayNotes.length + '건')
+    : (dayLbl + ' 인계 0건 · 전체 미확인 기준');
+  foot.append(el('span', {class:'df-l'}, svgIconSpan('df-ic', ICONS.clipboard), el('span', {text: leftTxt})));
+  const allOk = allDone === shift.length;
+  foot.append(el('span', {class:'df-r' + (allOk ? ' all' : '')},
+    svgIconSpan('df-ic', allOk ? ICONS.check : ICONS.clock),
+    el('span', {text: allDone + '/' + shift.length + '명 확인'})));
   card.append(foot);
   root.append(card);
 }
@@ -2680,11 +3233,12 @@ function clearLocalData(){
 /* ═══════════════════════════════════════════════════════════
    6-B. 화면: 🏠 메인 · 🔔 내 미확인 · 📅 미니 달력 (v2.0)
    ═══════════════════════════════════════════════════════════ */
-function hubButton(cls, emoji, label, go, opts){
+function hubButton(cls, iconKey, label, go, opts){
   opts = opts || {};
   const btn = el('button', {class:'hub-btn', type:'button', id: opts.id || null,
     'aria-label': label + (opts.badge ? ' ' + opts.badge + '건' : ''), onclick: go});
-  const circle = el('span', {class:'hub-circle ' + cls, text: emoji});
+  const circle = el('span', {class:'hub-circle ' + cls});
+  circle.innerHTML = HUB_ICONS[iconKey] || '';
   if (opts.badge !== undefined && opts.badge !== null){
     const badge = el('span', {class:'hub-badge', text: opts.badge > 99 ? '99+' : String(opts.badge)});
     if (!opts.badge) badge.hidden = true;
@@ -2753,23 +3307,22 @@ function renderMain(){
   }
   const s = stats();
 
-  /* 동그란 큰 아이콘 메뉴 */
+  /* 동그란 큰 아이콘 메뉴 (v2.1 — 커스텀 SVG 듀오톤 아이콘) */
   const hub = el('div', {class:'hub', id:'mainHub'});
-  hub.append(hubButton('hb-unread', '🔔', '내 미확인', () => setView('unconfirmed'), {badge: state.me ? s.myUnread : 0, id:'hubUnread'}));
-  hub.append(hubButton('hb-notice', '📣', '공지', () => setView('notice'), {id:'hubNotice'}));
-  hub.append(hubButton('hb-handover', '🔄', '인수인계', () => setView('handover'), {id:'hubHandover'}));
-  hub.append(hubButton('hb-report', '📝', '전달·보고', () => setView('report'), {id:'hubReport'}));
-  hub.append(hubButton('hb-supply', '🧰', '물품관리', () => setView('supply'), {id:'hubSupply'}));
-  hub.append(hubButton('hb-status', '📊', '확인현황', () => setView('status'), {id:'hubStatus'}));
+  hub.append(hubButton('hb-unread', 'hb-unread', '내 미확인', () => setView('unconfirmed'), {badge: state.me ? s.myUnread : 0, id:'hubUnread'}));
+  hub.append(hubButton('hb-notice', 'hb-notice', '공지', () => setView('notice'), {id:'hubNotice'}));
+  hub.append(hubButton('hb-handover', 'hb-handover', '인수인계', () => setView('handover'), {id:'hubHandover'}));
+  hub.append(hubButton('hb-report', 'hb-report', '전달·보고', () => setView('report'), {id:'hubReport'}));
+  hub.append(hubButton('hb-supply', 'hb-supply', '물품관리', () => setView('supply'), {id:'hubSupply'}));
+  hub.append(hubButton('hb-status', 'hb-status', '확인현황', () => setView('status'), {id:'hubStatus'}));
   root.append(hub);
 
   /* 🚨 긴급 섹션 */
   const urg = urgentItems();
   const urgBox = el('div', {id:'mainUrgent'});
-  urgBox.append(el('div', {class:'sec-title'}, el('span', {text:'🚨 긴급'}), el('span', {class:'line'})));
+  urgBox.append(el('div', {class:'sec-title'}, svgIconSpan('sec-ic', ICONS.siren), el('span', {text:'긴급'}), el('span', {class:'line'})));
   if (!urg.length){
-    urgBox.append(el('div', {class:'card center', style:{padding:'12px'}},
-      el('p', {class:'small muted', style:{margin:0}, text:'긴급 표시된 글이 없어요.'})));
+    urgBox.append(el('div', {class:'urgent-empty'}, svgIconSpan('ue-ic', ICONS.sparkCheck), el('span', {text:'긴급 표시된 글이 없어요.'})));
   } else {
     urg.forEach(x => urgBox.append(urgentCard(x.kind, x.item)));
   }
@@ -2779,7 +3332,7 @@ function renderMain(){
   const old = oldMissedNotices();
   if (old.length){
     const omCard = el('div', {class:'card oldmiss-card', id:'oldMissCard'});
-    omCard.append(el('div', {class:'oldmiss-head'}, el('span', {text:'⏰'}), el('span', {text:'이틀 지난 공지 미확인자'})));
+    omCard.append(el('div', {class:'oldmiss-head'}, svgIconSpan('om-ic', ICONS.clock), el('span', {text:'이틀 지난 공지 미확인자'})));
     old.forEach(x => {
       const n = x.item;
       const box = el('div', {class:'oldmiss-item'});
@@ -2803,8 +3356,13 @@ function renderMain(){
   /* 📦 보관함 · 🖨️ 한 장 출력 */
   const quick = el('div', {class:'main-quick'});
   const arcN = archivedItems('all').length;
-  quick.append(el('button', {class:'btn', type:'button', text:'📦 중요사항 보관함' + (arcN ? ' ' + arcN : ''), onclick: () => openArchiveBox({reset:true})}));
-  quick.append(el('button', {class:'btn', type:'button', text:'🖨️ 한 장 출력', onclick: () => openPrintPreview()}));
+  const arcBtn = el('button', {class:'btn quick-arc', type:'button', onclick: () => openArchiveBox({reset:true})});
+  arcBtn.append(svgIconSpan('mq-ic', ICONS.archive), el('span', {text:'중요사항 보관함'}));
+  if (arcN) arcBtn.append(el('span', {class:'mq-n', text:String(arcN)}));
+  quick.append(arcBtn);
+  const printBtn = el('button', {class:'btn quick-print', type:'button', onclick: () => openPrintPreview()});
+  printBtn.append(svgIconSpan('mq-ic', ICONS.printer), el('span', {text:'한 장 출력'}));
+  quick.append(printBtn);
   root.append(quick);
 }
 
@@ -4135,6 +4693,24 @@ function renderSettings(){
   ));
   root.append(meCard);
 
+  /* 글씨체 (v2.1) */
+  const fontCard = el('div', {class:'set-card', id:'fontCard'});
+  const curFont = fontById(state.font);
+  fontCard.append(el('h3', {}, el('span', {text:'Aa'}), el('span', {text:'글씨체'})));
+  fontCard.append(el('p', {class:'desc', text:'누르면 바로 바뀌고 이 기기에만 저장돼요. 기본은 나눔스퀘어라운드이고, 손글씨 느낌(서툰이야기 · 카페24 고운밤)도 골라 볼 수 있어요.'}));
+  const fchips = el('div', {class:'font-chips'});
+  FONTS.forEach(f => {
+    const fb = el('button', {type:'button', class:'font-chip' + (f.id === curFont.id ? ' on' : ''), 'data-font': f.id,
+      style:{fontFamily: f.css}, text: f.short + (f.id === curFont.id ? ' ✓' : ''), onclick: () => applyFont(f.id)});
+    fchips.append(fb);
+  });
+  fontCard.append(fchips);
+  fontCard.append(el('div', {class:'row', style:{marginTop:'9px'}},
+    el('button', {class:'btn sm soft', type:'button', text:'🔍 크게 미리보고 고르기', onclick: openFontPicker}),
+    el('span', {class:'hint', style:{margin:0}, text:'지금: ' + curFont.name})
+  ));
+  root.append(fontCard);
+
   /* 관리자 모드 */
   const adminCard = el('div', {class:'set-card'});
   adminCard.append(el('h3', {}, el('span', {text:'🔑'}), el('span', {text:'관리자 모드 (공지 쓰기)'})));
@@ -4979,10 +5555,10 @@ function paintQuickBar(){
   const ds = dutyDate();
   const qb = $('#qbDate');
   if (qb) qb.textContent = fmtDateLong(ds) + (filterDate() ? ' (고른 날짜)' : ' (오늘)');
-  const b = $('#btnArchive');
+  const b = $('#btnArchiveLbl');
   if (b){
     const c = archivedItems('all').length;
-    b.textContent = '📦 중요사항 보관함' + (c ? ' ' + c : '');
+    b.textContent = '중요사항 보관함' + (c ? ' ' + c : '');
   }
 }
 
@@ -5459,6 +6035,7 @@ function bind(){
     openTeamPicker(state.me);
   });
   $('#btnAdmin').addEventListener('click', toggleAdmin);
+  $('#btnFont').addEventListener('click', openFontPicker);
   $('#fab').addEventListener('click', () => {
     if (state.view === 'notice'){
       if (!state.admin){ toast('공지 작성은 관리자 모드에서 할 수 있어요'); return; }
@@ -5497,6 +6074,11 @@ async function init(){
   bind();
   try { state.me = localStorage.getItem(K.me) || ''; } catch(e){}
   try { state.admin = localStorage.getItem(K.admin) === '1'; } catch(e){}
+  /* v2.1 글씨체 복원 (기본: 나눔스퀘어라운드) */
+  let savedFont = 'nanum';
+  try { savedFont = localStorage.getItem(K.font) || 'nanum'; } catch(e){}
+  applyFont(savedFont, {toast:false, render:false});
+
 
   const v = (location.hash || '').replace('#','');
   if (TAB_LABEL[v]) state.view = v;
@@ -5546,7 +6128,10 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   /* v2.0 */
   roleOf: roleOf, displayName: displayName, isUrgent: isUrgent, urgentItems: urgentItems,
   unreadItems: unreadItems, oldMissedNotices: oldMissedNotices,
-  openCalendar: openCalendar, postCountsByDate: postCountsByDate, toggleUrgentNotice: toggleUrgentNotice};
+  openCalendar: openCalendar, postCountsByDate: postCountsByDate, toggleUrgentNotice: toggleUrgentNotice,
+  /* v2.1 */
+  fonts: FONTS, fontById: fontById, applyFont: applyFont, openFontPicker: openFontPicker, currentFont: fontNow,
+  version: APP_VERSION};
 })();
 </script>
 </body>
