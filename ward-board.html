@@ -1355,7 +1355,9 @@ function renderSettings(){
   const adminCard = el('div', {class:'set-card'});
   adminCard.append(el('h3', {}, el('span', {text:'🔑'}), el('span', {text:'관리자(수간호사) 모드'})));
   adminCard.append(el('p', {class:'desc', text:'켜면 공지 작성·수정, 보고 상태 변경, 명단 관리, 공지 삭제를 할 수 있어요. 선생님들은 꺼 두시면 됩니다.'}));
-  const admSwitch = el('button', {class:'switch' + (state.admin ? ' on' : ''), onclick: () => toggleAdmin()});
+  const admSwitch = el('button', {class:'switch' + (state.admin ? ' on' : ''), role:'switch',
+    'aria-checked': state.admin ? 'true' : 'false', 'aria-label':'관리자 모드',
+    onclick: () => toggleAdmin()});
   adminCard.append(el('div', {class:'set-line'},
     el('div', {class:'txt'}, el('b', {text: state.admin ? '관리자 모드 켜짐' : '일반 모드'}),
       el('span', {text: state.data.settings.adminPin ? '관리자 PIN이 설정되어 있어요' : '관리자 PIN 미설정 (누구나 켤 수 있음)'})),
