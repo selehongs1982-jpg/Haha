@@ -447,6 +447,85 @@
   .mt8{margin-top:8px;}
   .muted{color:var(--muted);}
   .small{font-size:12px;}
+
+  /* ── 날짜 필터 바 ── */
+  .datebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;}
+  .datebar .dbtn{
+    border:1px solid var(--border);background:var(--surface);border-radius:999px;
+    padding:7px 12px;font-size:12px;font-weight:700;color:var(--muted);box-shadow:var(--shadow);
+  }
+  .datebar .dbtn.on{background:var(--text);border-color:var(--text);color:var(--surface);}
+  .datebar .dpick{
+    display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border-strong);
+    background:var(--surface);border-radius:999px;padding:5px 11px;box-shadow:var(--shadow);font-size:12px;
+  }
+  .datebar .dpick input{
+    border:0;background:transparent;outline:none;padding:0;width:116px;
+    font-size:12px;font-weight:700;color:var(--text);
+  }
+  .datebar .dsum{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);}
+  .badge.b-date{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);font-weight:700;}
+
+  /* ── 근무 배너 (D · E · N) ── */
+  .duty{
+    border:1px solid #fde68a;border-radius:16px;padding:11px 13px 12px;margin:0 0 10px;
+    background:linear-gradient(180deg,var(--amber-soft),var(--surface) 80%);box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){ .duty{border-color:#5a4a12;} }
+  .duty-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--amber);}
+  .duty-head .when{color:var(--text);}
+  .duty-head .pick{font-size:11px;color:var(--muted);font-weight:700;}
+  .duty-head .line{flex:1;height:1px;background:var(--border);}
+  .duty-rows{display:flex;flex-direction:column;gap:6px;margin-top:9px;}
+  .duty-row{display:flex;gap:8px;align-items:flex-start;}
+  .duty-tag{flex:0 0 auto;border-radius:9px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;}
+  .duty-tag.d{background:var(--amber-soft);color:var(--amber);}
+  .duty-tag.e{background:var(--accent-soft);color:var(--accent-deep);}
+  .duty-tag.n{background:var(--pink-soft);color:var(--pink);}
+  .duty-who{display:flex;gap:5px;flex-wrap:wrap;line-height:1.55;}
+  .duty-who .nm{
+    background:var(--surface);border:1px solid var(--border);border-radius:999px;
+    padding:2px 9px;font-size:12.5px;font-weight:700;
+  }
+  .duty-who .nm.me{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+  .duty-empty{font-size:12px;color:var(--muted);font-weight:600;}
+  .duty-mini{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600;margin:0 2px 10px;flex-wrap:wrap;}
+
+  /* ── 글씨색 팔레트 · 이모지 ── */
+  .tools{margin:0 0 6px;}
+  .tool-label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:0 0 5px;}
+  .palette{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 7px;}
+  .palette .sw{
+    width:27px;height:27px;border-radius:999px;padding:0;font-size:11px;font-weight:800;
+    border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border-strong);
+  }
+  .palette .sw.def{background:var(--surface);color:var(--text);}
+  .palette .sw:active{transform:scale(.94);}
+  .emoji-bar{display:flex;gap:4px;flex-wrap:wrap;margin:0;}
+  .emoji-bar button{
+    border:1px solid var(--border);background:var(--surface);border-radius:9px;
+    padding:2px 5px;font-size:16px;line-height:1.25;
+  }
+  .preview{
+    margin:7px 0 0;padding:8px 10px;border:1px dashed var(--border-strong);border-radius:11px;
+    background:var(--surface-2);font-size:12.5px;white-space:pre-wrap;word-break:break-word;
+    color:var(--text);min-height:18px;line-height:1.5;
+  }
+  .preview.empty{color:var(--muted);}
+  .emoji-bar button:active{background:var(--surface-2);}
+
+  /* ── 근무표 등록 ── */
+  .roster-prev{max-height:290px;overflow:auto;border:1px solid var(--border);border-radius:13px;padding:8px;background:var(--surface-2);margin-top:8px;}
+  .roster-row{display:flex;gap:6px;align-items:center;padding:3px 0;}
+  .roster-row .d{flex:0 0 72px;font-size:11.5px;font-weight:800;color:var(--muted);}
+  .roster-row .tri{display:flex;gap:4px;flex:1;min-width:0;}
+  .roster-row .tri label{display:flex;align-items:center;gap:3px;flex:1 1 0;min-width:0;}
+  .roster-row .tri .k{font-size:11px;flex:0 0 auto;}
+  .roster-row .tri input{
+    flex:1 1 0;min-width:0;border:1px solid var(--border);background:var(--surface);border-radius:8px;
+    padding:5px 7px;font-size:11.5px;color:var(--text);
+  }
+  .roster-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55;}
 </style>
 </head>
 <body>
@@ -466,6 +545,17 @@
       <button class="icon-btn" id="btnAdmin" title="관리자 모드">🔒</button>
     </div>
   </header>
+
+  <!-- 📅 날짜 고르기 (아래 목록과 근무 배너가 이 날짜 기준으로 바뀝니다) -->
+  <div class="datebar" id="dateBar">
+    <button class="dbtn on" data-d="all">🗓 전체 날짜</button>
+    <button class="dbtn" data-d="today">오늘</button>
+    <label class="dpick">🗓<input type="date" id="datePick" aria-label="날짜 고르기" /></label>
+    <span class="dsum" id="dateSum"></span>
+  </div>
+
+  <!-- 👩‍⚕️ 오늘(또는 고른 날짜)의 D · E · N -->
+  <div id="dutyRoot"></div>
 
   <div id="bannerRoot"></div>
 
@@ -612,7 +702,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 const AUTO_REFRESH_MS = 15000;
 
 const K = {
@@ -640,6 +730,25 @@ const SUPPLY_META = {
   '수리필요':   {icon:'🛠', label:'수리 필요',   cls:'b-supply-fix'}
 };
 const SUPPLY_TAG_RE = /^\s*\[물품:([^\]]*)\]\s*/;
+
+/* 🎨 글씨색 — 본문에 [color:#rrggbb]...[/color] 로 저장하고 화면에서만 색으로 보여 줍니다 */
+const COLOR_TAG_RE = /\[color:(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/color\]/g;
+const COLORS = [
+  {hex:'',         label:'기본'},
+  {hex:'#E11D48',  label:'빨강'},
+  {hex:'#2563EB',  label:'파랑'},
+  {hex:'#059669',  label:'초록'},
+  {hex:'#D97706',  label:'주황'},
+  {hex:'#7C3AED',  label:'보라'}
+];
+/* 😊 자주 쓰는 이모티콘 */
+const EMOJIS = ['📌','⚠️','❗','✅','❤️','💛','💙','🏥','💉','💊','🩺','🛏️','📞','⏰','📝','🙋','🔔','✨','🙏','👍'];
+/* 📅 글 날짜 — 시트에 날짜 칸이 없어서 본문 첫머리에 [[D:YYYY-MM-DD]] 로 넣어 둡니다 */
+const DATE_META_RE = /\[\[D:(\d{4})-(\d{2})-(\d{2})\]\]\s*/;
+/* 👩‍⚕️ 월간 근무표 — notices 시트에 제목 '[근무표]YYYY-MM' + JSON 본문으로 저장 */
+const ROSTER_TAG = '[근무표]';
+const ROSTER_TITLE_RE = /^\[근무표\]\s*(\d{4}-\d{2})\s*$/;
+const WEEKDAY = ['일','월','화','수','목','금','토'];
 
 /* ═══════════════════════════════════════════════════════════
    1. 작은 도우미
@@ -699,9 +808,8 @@ function splitAuthor(body){
 }
 function composeHandoverBody(author, text){
   const a = String(author || '').trim();
-  const t = String(text || '').replace(/^\n+/, '');
-  if (!a) return t;
-  return '작성자: ' + a + (t ? '\n' + t : '');
+  const dm = splitDateMeta(String(text === undefined || text === null ? '' : text));
+  return composeBody({author: a, text: dm.body, date: dm.date});
 }
 /* ── 확인 질문 · 답변 ──
    질문은 body 끝에 \n\n[[Q]]질문 으로 저장하고(시트 스키마 그대로),
@@ -714,10 +822,8 @@ function splitQuestion(body){
   return {body: text.slice(0, i).replace(/\n+$/, ''), question: text.slice(i + Q_DELIM.length).trim()};
 }
 function composeBodyWithQuestion(body, q){
-  const b = String(body === undefined || body === null ? '' : body).replace(/\s+$/, '');
-  const qq = String(q || '').trim();
-  if (!qq) return b;
-  return (b ? b + '\n\n' + Q_DELIM + qq : Q_DELIM + qq);
+  const dm = splitDateMeta(String(body === undefined || body === null ? '' : body));
+  return composeBody({text: dm.body, date: dm.date, question: q});
 }
 const ANSWER_SEP = '||';
 const ANSWER_MAX = 300;
@@ -745,12 +851,316 @@ function firstLine(s, max){
 /* 제목이 본문 첫 줄과 같으면 본문에서 가린다(자동 제목으로 인한 중복 방지) */
 function restOfBody(title, body){
   let b = String(body || '');
-  const t = String(title || '').trim();
-  if (t && b.trim().split('\n')[0].trim() === t){
+  const t = stripColor(String(title || '')).trim();
+  if (t && stripColor(b.trim().split('\n')[0]).trim() === t){
     const i = b.indexOf('\n');
     b = i >= 0 ? b.slice(i + 1) : '';
   }
   return b.replace(/^\n+/, '');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   1-B. 글씨색 · 날짜 꼬리표 · 근무표 도우미
+   ═══════════════════════════════════════════════════════════ */
+/* HTML은 모두 이스케이프하고, 허용된 #rrggbb 색 태그만 <span style="color:#...">로 바꿉니다. (XSS 안전) */
+function escapeHtml(s){
+  const t = String(s === undefined || s === null ? '' : s);
+  return t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function stripColor(text){
+  return String(text === undefined || text === null ? '' : text)
+    .replace(COLOR_TAG_RE, '$2')
+    .replace(/\[\/color\]/g, '')
+    .replace(/\[color:(#[0-9a-fA-F]{6})\]/g, '');
+}
+function richHtml(text){
+  const src = escapeHtml(text);
+  const re = new RegExp(COLOR_TAG_RE.source, 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))){
+    out += src.slice(last, m.index) + '<span style="color:' + m[1] + '">' + m[2] + '</span>';
+    last = m.index + m[0].length;
+  }
+  return out + src.slice(last);
+}
+function richNode(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.innerHTML = richHtml(text);
+  return n;
+}
+
+/* ── 날짜 꼬리표 [[D:YYYY-MM-DD]] ── */
+function splitDateMeta(body){
+  const t = String(body === undefined || body === null ? '' : body);
+  const m = DATE_META_RE.exec(t);
+  if (!m) return {date:'', body:t};
+  const rest = (t.slice(0, m.index) + t.slice(m.index + m[0].length));
+  return {date: m[1] + '-' + m[2] + '-' + m[3], body: rest.replace(/^\n+/, '').replace(/\n{3,}/g, '\n\n')};
+}
+function withDateMeta(body, date){
+  const base = splitDateMeta(body).body.replace(/^\n+/, '');
+  const ds = String(date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return base;
+  return '[[D:' + ds + ']]' + (base ? '\n' + base : '');
+}
+function ymd(d){
+  const x = d || new Date();
+  return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
+}
+function parseYmd(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function fmtDateBadge(s){
+  const d = parseYmd(s);
+  if (!d) return '';
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' (' + WEEKDAY[d.getDay()] + ')';
+}
+function fmtDateLong(s){
+  const d = parseYmd(s);
+  if (!d) return '';
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAY[d.getDay()] + ')';
+}
+/* 글 한 건의 날짜 — 날짜 꼬리표가 있으면 그 날, 없으면 작성한 날 */
+function itemDate(n){
+  const dm = splitDateMeta(splitAuthor(n && n.body).body);
+  if (dm.date) return dm.date;
+  const d = parseDate((n && n.createdAt) || '');
+  return d ? ymd(d) : '';
+}
+/* 작성자·날짜 꼬리표를 뺀 본문(색 태그는 남김) */
+function itemBody(n){
+  return splitDateMeta(splitAuthor(n && n.body).body).body;
+}
+/* 본문을 한 번에 만들기 — [작성자 줄][날짜 꼬리표][본문][[[Q]]질문] */
+function composeBody(opts){
+  const o = opts || {};
+  let b = String(o.text === undefined || o.text === null ? '' : o.text).replace(/^\n+/, '').replace(/\s+$/, '');
+  b = withDateMeta(b, o.date);
+  const author = String(o.author || '').trim();
+  if (author) b = '작성자: ' + author + (b ? '\n' + b : '');
+  const q = String(o.question || '').trim();
+  if (!q) return b;
+  return b ? b + '\n\n' + Q_DELIM + q : Q_DELIM + q;
+}
+
+/* ── 월간 근무표 ── */
+function rosterMonthOf(n){
+  const m = ROSTER_TITLE_RE.exec(stripArchive((n && n.title) || '').trim());
+  return m ? m[1] : '';
+}
+function isRoster(n){ return !!rosterMonthOf(n); }
+function rosterRecord(month){
+  return state.data.notices.find(n => !isArchived(n) && rosterMonthOf(n) === month) || null;
+}
+function parseRosterJson(body){
+  try {
+    const o = JSON.parse(String(body === undefined || body === null ? '' : body));
+    if (!o || typeof o !== 'object') return null;
+    const names = (v) => Array.isArray(v) ? v.map(x => String(x === undefined || x === null ? '' : x).trim()).filter(Boolean) : [];
+    const days = {};
+    const src = (o.days && typeof o.days === 'object') ? o.days : {};
+    Object.keys(src).forEach(k => {
+      const dd = ('0' + k).slice(-2);
+      const v = src[k] || {};
+      days[dd] = {D: names(v.D), E: names(v.E), N: names(v.N)};
+    });
+    return {month: String(o.month || ''), days: days};
+  } catch(e){ return null; }
+}
+function rosterOf(month){
+  const rec = rosterRecord(month);
+  if (!rec) return null;
+  const r = parseRosterJson(rec.body);
+  if (!r) return null;
+  r.id = rec.id;
+  return r;
+}
+function dutyOf(dateStr){
+  const ds = String(dateStr || '');
+  const r = rosterOf(ds.slice(0, 7));
+  if (!r) return null;
+  const day = r.days[ds.slice(8, 10)] || {D:[], E:[], N:[]};
+  return {month: r.month, D: day.D || [], E: day.E || [], N: day.N || []};
+}
+/* 근무 코드 분류 — D·DZ·Day·데이 → 데이 / E·Eve·이브 → 이브 / N·Night·나이트 → 나잇 / O·OFF·F·연차 → 휴무(표시 안 함) */
+function dutyClass(v){
+  const raw = String(v === undefined || v === null ? '' : v).trim().toUpperCase().replace(/[\s._\-\/]/g, '');
+  if (!raw) return '';
+  if (raw.indexOf('데이') === 0 || raw.indexOf('DAY') === 0) return 'D';
+  if (raw.indexOf('이브') === 0 || raw.indexOf('EVE') === 0) return 'E';
+  if (raw.indexOf('나잇') === 0 || raw.indexOf('나이트') === 0 || raw.indexOf('NIGHT') === 0) return 'N';
+  const c = raw.charAt(0);
+  return (c === 'D' || c === 'E' || c === 'N') ? c : '';
+}
+/* 행 = 간호사, 열 = 1일~31일 표를 날짜별 D/E/N 명단으로 바꿉니다 */
+function parseRosterRows(rows){
+  const grid = (rows || []).map(r => (r || []).map(c => (c === undefined || c === null) ? '' : String(c).trim()));
+  if (!grid.length) return {ok:false, error:'표가 비어 있어요.'};
+  let hdr = -1, best = 0;
+  for (let i = 0; i < Math.min(grid.length, 20); i++){
+    const c = grid[i].filter(x => /^\d{1,2}$/.test(x) && Number(x) >= 1 && Number(x) <= 31).length;
+    if (c > best){ best = c; hdr = i; }
+  }
+  if (hdr < 0 || best < 5) return {ok:false, error:'1일~31일 숫자가 있는 첫 줄을 찾지 못했어요. 엑셀에서 이름 줄부터 날짜 줄까지 함께 복사해 주세요.'};
+  const dayCols = [];
+  grid[hdr].forEach((x, ci) => {
+    if (/^\d{1,2}$/.test(x) && Number(x) >= 1 && Number(x) <= 31) dayCols.push({ci: ci, day: Number(x)});
+  });
+  const firstDayCi = dayCols[0].ci;
+  let nameCi = -1;
+  for (let ci = 0; ci < firstDayCi; ci++){
+    const vals = grid.slice(hdr + 1).map(r => r[ci] || '').filter(Boolean);
+    if (vals.length && vals.some(v => /[가-힣A-Za-z]/.test(v) && dutyClass(v) === '')){ nameCi = ci; break; }
+  }
+  if (nameCi < 0) nameCi = firstDayCi - 1;
+  if (nameCi < 0) return {ok:false, error:'이름이 적힌 칸을 찾지 못했어요.'};
+  const days = {};
+  const people = [];
+  grid.slice(hdr + 1).forEach(r => {
+    const nm = String(r[nameCi] || '').trim();
+    if (!nm || /^(이름|성명|간호사|직원|합계|계|총계)$/.test(nm)) return;
+    if (people.indexOf(nm) < 0) people.push(nm);
+    dayCols.forEach(col => {
+      const cls = dutyClass(r[col.ci]);
+      if (!cls) return;
+      const key = ('0' + col.day).slice(-2);
+      days[key] = days[key] || {D:[], E:[], N:[]};
+      if (days[key][cls].indexOf(nm) < 0) days[key][cls].push(nm);
+    });
+  });
+  if (!people.length) return {ok:false, error:'이름을 찾지 못했어요.'};
+  if (!Object.keys(days).length) return {ok:false, error:'D·E·N 근무 코드를 찾지 못했어요. (O·OFF·F·연차는 휴무로 보고 건너뜁니다)'};
+  return {ok:true, days: days, people: people.length, cols: dayCols.length};
+}
+function parseCsv(text){
+  const rows = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    const cells = [];
+    let cur = '', q = false;
+    for (let i = 0; i < line.length; i++){
+      const ch = line.charAt(i);
+      if (q){
+        if (ch === '"' && line.charAt(i + 1) === '"'){ cur += '"'; i++; }
+        else if (ch === '"') q = false;
+        else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ','){ cells.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    cells.push(cur);
+    rows.push(cells);
+  });
+  return rows;
+}
+
+/* ── 입력 도우미: 커서에 글자 넣기 · 글씨색 · 이모지 ── */
+function insertAtField(field, text){
+  if (!field || field.type === 'date' || field.type === 'month' || field.disabled) return;
+  const v = String(field.value || '');
+  let s = field.selectionStart, e = field.selectionEnd;
+  if (s === null || s === undefined) s = v.length;
+  if (e === null || e === undefined) e = s;
+  field.value = v.slice(0, s) + text + v.slice(e);
+  try { field.focus(); } catch(err){}
+  try { field.setSelectionRange(s + text.length, s + text.length); } catch(err){}
+}
+function applyColor(field, hex){
+  if (!field) return;
+  const v = String(field.value || '');
+  let s = field.selectionStart, e = field.selectionEnd;
+  if (s === null || s === undefined) s = v.length;
+  if (e === null || e === undefined) e = s;
+  if (e > s){
+    const sel = v.slice(s, e);
+    const wrapped = '[color:' + hex + ']' + sel + '[/color]';
+    field.value = v.slice(0, s) + wrapped + v.slice(e);
+    try { field.focus(); field.setSelectionRange(s, s + wrapped.length); } catch(err){}
+  } else {
+    const open = '[color:' + hex + ']';
+    field.value = v.slice(0, s) + open + '[/color]' + v.slice(s);
+    try { field.focus(); field.setSelectionRange(s + open.length, s + open.length); } catch(err){}
+  }
+}
+function clearColor(field){
+  if (!field) return;
+  const v = String(field.value || '');
+  let s = field.selectionStart, e = field.selectionEnd;
+  if (s !== null && e !== null && e > s){
+    const before = v.slice(0, s), sel = v.slice(s, e), after = v.slice(e);
+    field.value = before + stripColor(sel) + after;
+    try { field.focus(); field.setSelectionRange(s, s + stripColor(sel).length); } catch(err){}
+  } else {
+    field.value = stripColor(v);
+    try { field.focus(); field.setSelectionRange(field.value.length, field.value.length); } catch(err){}
+  }
+}
+function colorPalette(field){
+  const wrap = el('div', {class:'palette'});
+  COLORS.forEach(c => {
+    const b = el('button', {class:'sw' + (c.hex ? '' : ' def'), type:'button',
+      title:(c.hex ? c.label + ' 글씨' : '기본 글씨색'), text:(c.hex ? '' : '가')});
+    if (c.hex) b.style.background = c.hex;
+    b.addEventListener('mousedown', ev => ev.preventDefault());
+    b.addEventListener('click', () => { if (c.hex) applyColor(field, c.hex); else clearColor(field); });
+    wrap.append(b);
+  });
+  return wrap;
+}
+function emojiBar(fields, fallback){
+  const bar = el('div', {class:'emoji-bar'});
+  let last = fallback || fields[0];
+  (fields || []).forEach(f => {
+    if (!f) return;
+    ['focus', 'click', 'keyup'].forEach(evName => f.addEventListener(evName, () => { last = f; }));
+  });
+  EMOJIS.forEach(em => {
+    const b = el('button', {type:'button', text:em, title:'이모티콘 넣기'});
+    b.addEventListener('mousedown', ev => ev.preventDefault());
+    b.addEventListener('click', () => insertAtField(last || fallback, em));
+    bar.append(b);
+  });
+  return bar;
+}
+/* 내용 입력창 위에 붙는 [🎨 글씨색 · 😊 이모지] 도구줄 */
+function bodyTools(fields, primary){
+  const wrap = el('div', {class:'tools'},
+    el('span', {class:'tool-label', text:'🎨 글씨색 · 😊 이모지 (글자를 골라 두고 누르면 그 부분만 바뀌어요)'}),
+    colorPalette(primary),
+    emojiBar(fields, primary)
+  );
+  return wrap;
+}
+/* 입력한 내용이 카드에서 어떻게 보이는지 미리 보여 줌 (색 태그 반영) */
+function bodyPreview(field){
+  const box = el('div', {class:'preview empty', text:'카드에 보이는 모습이 여기에 나와요'});
+  const paint = () => {
+    const v = String(field.value || '');
+    if (!v.trim()){ box.classList.add('empty'); box.textContent = '카드에 보이는 모습이 여기에 나와요'; return; }
+    box.classList.remove('empty');
+    box.innerHTML = richHtml(v);
+  };
+  field.addEventListener('input', paint);
+  field.addEventListener('change', paint);
+  return box;
+}
+/* 날짜 입력 + [오늘][어제] 칸 */
+function dateFieldRow(input, onChange){
+  const set = (delta) => {
+    const d = new Date();
+    d.setDate(d.getDate() + delta);
+    input.value = ymd(d);
+    if (onChange) onChange(input.value);
+  };
+  return el('div', {class:'row', style:{marginBottom:'8px'}},
+    input,
+    el('button', {class:'btn sm soft', type:'button', text:'오늘', onclick: () => set(0)}),
+    el('button', {class:'btn sm ghost', type:'button', text:'어제', onclick: () => set(-1)})
+  );
 }
 
 /* ── 보관(지운 글) ──
@@ -791,13 +1201,16 @@ function matchNotice(n, q){
   if (!t) return true;
   const meta = splitAuthor(n.body);
   const cat = supplyCatOf(n);
-  const hay = [baseTitle(n), meta.body, meta.author, cat ? (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) : ''].join('\n').toLowerCase();
+  const hay = [stripColor(baseTitle(n)), stripColor(itemBody(n)), meta.author,
+    fmtDateBadge(itemDate(n)),
+    cat ? (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) : ''].join('\n').toLowerCase();
   return hay.indexOf(t) >= 0;
 }
 function matchReport(r, q){
   const t = String(q || '').toLowerCase().trim();
   if (!t) return true;
-  const hay = [r.category, r.room, r.patient, r.body, r.reporter, r.status].join('\n').toLowerCase();
+  const hay = [r.category, r.room, r.patient, stripColor(itemBody(r)), r.reporter, r.status,
+    fmtDateBadge(itemDate(r))].join('\n').toLowerCase();
   return hay.indexOf(t) >= 0;
 }
 /* 검색 결과 요약줄 */
@@ -887,6 +1300,8 @@ const state = {
   handoverQuery: '',
   supplyQuery: '',
   reportQuery: '',
+  dateFilter: 'all',          // 'all' | 'today' | 'YYYY-MM-DD'
+  rosterMonth: ymd(new Date()).slice(0, 7),
   gateInput: '',
   openPanels: {},
   unlocked: false,
@@ -1178,7 +1593,7 @@ async function write(action, payload, okMsg){
    ═══════════════════════════════════════════════════════════ */
 function sortedNotices(kind){
   const want = kind === 'part' ? 'part' : 'head';
-  return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want).sort((a,b) => {
+  return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want && !isRoster(n)).sort((a,b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0);
   });
@@ -1314,6 +1729,84 @@ function renderBanner(){
   }
 }
 
+/* ── 날짜 필터 · 👩‍⚕️ 근무 배너 ── */
+function filterDate(){
+  const f = state.dateFilter || 'all';
+  if (f === 'today') return ymd(new Date());
+  if (/^\d{4}-\d{2}-\d{2}$/.test(f)) return f;
+  return '';
+}
+function setDateFilter(v){
+  state.dateFilter = v || 'all';
+  renderAll();
+}
+function countOnDate(ds){
+  let n = 0;
+  activeNotices('head').forEach(x => { if (itemDate(x) === ds) n++; });
+  activeNotices('part').forEach(x => { if (itemDate(x) === ds) n++; });
+  state.data.reports.forEach(x => { if (itemDate(x) === ds) n++; });
+  return n;
+}
+function paintDateBar(){
+  const bar = $('#dateBar');
+  if (!bar) return;
+  bar.style.display = state.view === 'status' ? 'none' : '';
+  const f = state.dateFilter || 'all';
+  Array.from(bar.querySelectorAll('.dbtn')).forEach(b => b.classList.toggle('on', (b.dataset.d || '') === f));
+  const pick = $('#datePick');
+  if (pick){
+    const want = filterDate();
+    if (pick.value !== want && document.activeElement !== pick) pick.value = want;
+  }
+  const sum = $('#dateSum');
+  if (sum){
+    const ds = filterDate();
+    sum.textContent = ds ? (fmtDateBadge(ds) + ' · ' + countOnDate(ds) + '건') : '';
+  }
+}
+function dutyDate(){ return filterDate() || ymd(new Date()); }
+function renderDuty(){
+  const root = $('#dutyRoot');
+  if (!root) return;
+  root.textContent = '';
+  if (!state.ready) return;
+  const ds = dutyDate();
+  const d = dutyOf(ds);
+  if (!d){
+    if (!state.admin) return;
+    root.append(el('div', {class:'duty-mini'},
+      el('span', {text:'🗓'}),
+      el('span', {text:Number(ds.slice(5, 7)) + '월 근무표가 아직 없어요 — 관리자 설정에서 엑셀을 올려 주세요.'}),
+      el('button', {class:'btn ghost sm', type:'button', text:'근무표 등록', onclick: () => setSub('settings')})
+    ));
+    return;
+  }
+  const card = el('div', {class:'duty'});
+  const head = el('div', {class:'duty-head'});
+  head.append(el('span', {text:'🗓'}));
+  head.append(el('span', {class:'when', text: fmtDateLong(ds) + ' 근무'}));
+  if (filterDate()) head.append(el('span', {class:'pick', text:'고른 날짜'}));
+  head.append(el('span', {class:'line'}));
+  head.append(el('span', {class:'pick', text: Number(String(d.month).slice(5, 7)) + '월 근무표'}));
+  card.append(head);
+  const rows = el('div', {class:'duty-rows'});
+  if (!d.D.length && !d.E.length && !d.N.length){
+    rows.append(el('div', {class:'duty-empty', text:'이 날은 등록된 데이·이브·나잇 근무자가 없어요.'}));
+  }
+  [['d', '☀️', 'D', d.D], ['e', '🌆', 'E', d.E], ['n', '🌙', 'N', d.N]].forEach(row2 => {
+    const k = row2[0], icon = row2[1], label = row2[2], names = row2[3];
+    if (!names.length) return;
+    const row = el('div', {class:'duty-row'});
+    row.append(el('span', {class:'duty-tag ' + k, text: icon + ' ' + label}));
+    const who = el('div', {class:'duty-who'});
+    names.forEach(nm => who.append(el('span', {class:'nm' + (nm === state.me ? ' me' : ''), text: nm})));
+    row.append(who);
+    rows.append(row);
+  });
+  card.append(rows);
+  root.append(card);
+}
+
 function clearLocalData(){
   openModal({
     title:'샘플 데이터 지우기',
@@ -1340,9 +1833,11 @@ function renderNoticeList(){
     return;
   }
   const q = String(state.noticeQuery || '').trim();
+  const fd = filterDate();
   let list = sortedNotices('head');
   if (q) list = list.filter(n => matchNotice(n, q));
   else list = list.filter(n => !isArchived(n));
+  if (fd) list = list.filter(n => itemDate(n) === fd);
   const f = state.noticeFilter;
   if (f === 'important') list = list.filter(n => n.pinned);
   else if (f === 'normal') list = list.filter(n => !n.pinned && !isArchived(n));
@@ -1352,7 +1847,7 @@ function renderNoticeList(){
   if (!list.length){
     root.append(el('div', {class:'card center'},
       el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text: q ? '🔍' : '📭'}),
-      el('p', {class:'body muted', text: q ? ('「' + q + '」에 맞는 공지를 찾지 못했어요.') : (f === 'unread' ? '확인하지 않은 공지가 없어요. 모두 확인하셨습니다 👏' : (f === 'important' ? '필독으로 고정한 공지가 없어요.' : '아직 공지가 없어요.'))}),
+      el('p', {class:'body muted', text: q ? ('「' + q + '」에 맞는 공지를 찾지 못했어요.') : (fd ? (fmtDateBadge(fd) + '에는 올라온 공지가 없어요.') : (f === 'unread' ? '확인하지 않은 공지가 없어요. 모두 확인하셨습니다 👏' : (f === 'important' ? '필독으로 고정한 공지가 없어요.' : '아직 공지가 없어요.')))}),
       state.admin ? el('p', {class:'small muted mt8', text:'오른쪽 아래 [+ 공지 쓰기] 버튼으로 새 공지를 올려 주세요.'})
                   : el('p', {class:'small muted mt8', text:'공지는 관리자(수간호사)만 올립니다. 선생님이 남길 인계 내용은 [🔄 인수인계] 탭에 적어 주세요.'})
     ));
@@ -1361,18 +1856,24 @@ function renderNoticeList(){
   list.forEach(n => root.append(noticeCard(n)));
 }
 
+function dateBadge(n){
+  const ds = itemDate(n);
+  return el('span', {class:'badge b-date', text:'🗓 ' + (fmtDateBadge(ds) || '—')});
+}
+
 function noticeCard(n){
   const archived = isArchived(n);
-  const qa = splitQuestion(n.body);
+  const qa = splitQuestion(itemBody(n));
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '')});
   const head = el('div', {class:'card-head'});
   if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+  head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
   card.append(head);
-  card.append(el('h3', {class:'title', text: stripArchive(n.title) || '(제목 없음)'}));
-  if (qa.body) card.append(el('p', {class:'body', text: qa.body}));
+  card.append(richNode('h3', 'title', stripArchive(n.title) || '(제목 없음)'));
+  if (qa.body) card.append(richNode('p', 'body', qa.body));
   if (qa.question) card.append(questionBox(qa.question));
   const myAnswer = (!archived && state.me) ? ackAnswerOf(n.id, state.me) : '';
   if (myAnswer) card.append(el('div', {class:'answer-note'}, el('b', {text:'내 답변 '}), myAnswer));
@@ -1568,11 +2069,12 @@ function confirmPurgeNotice(n){
 function openNoticeForm(existing){
   const type = existing ? existing.type : 'head';
   let pinned = existing ? existing.pinned : false;
-  const titleIn = el('input', {class:'field', placeholder:'예) 12월 넷째 주 인수인계 정비', value: existing ? existing.title : '', maxlength:'120'});
-  const bodyIn = el('textarea', {class:'field', placeholder:'내용을 적어주세요. 줄바꿈도 그대로 보입니다.', maxlength:'4000'});
-  const oldQ = existing ? splitQuestion(existing.body) : {body:'', question:''};
-  bodyIn.value = existing ? oldQ.body : '';
-  const qIn = el('input', {class:'field', placeholder:'예) 새 혈압계 보관 장소는 어디인가요?', value: oldQ.question || '', maxlength:'160'});
+  const oldQ = existing ? splitQuestion(itemBody(existing)) : {body:'', question:''};
+  const titleIn = el('input', {class:'field', id:'fTitle', placeholder:'예) 12월 넷째 주 인수인계 정비', value: existing ? stripArchive(existing.title) : '', maxlength:'120'});
+  const bodyIn = el('textarea', {class:'field', id:'fBody', placeholder:'내용을 적어주세요. 줄바꿈도 그대로 보입니다.', maxlength:'4000'});
+  bodyIn.value = oldQ.body;
+  const qIn = el('input', {class:'field', id:'fQ', placeholder:'예) 새 혈압계 보관 장소는 어디인가요?', value: oldQ.question || '', maxlength:'160'});
+  const dateIn = el('input', {type:'date', class:'field', id:'fDate', value: existing ? itemDate(existing) : ymd(new Date())});
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
@@ -1580,8 +2082,12 @@ function openNoticeForm(existing){
   const body = el('div', {},
     el('span', {class:'lbl', text:'제목'}),
     titleIn,
+    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+    dateFieldRow(dateIn),
     el('span', {class:'lbl', text:'내용'}),
+    bodyTools([titleIn, bodyIn], bodyIn),
     bodyIn,
+    bodyPreview(bodyIn),
     el('span', {class:'lbl', text:'확인 질문 (선택)'}),
     qIn,
     el('p', {class:'hint', text:'질문을 적으면 선생님들은 [✅ 확인했어요] 대신 [✍️ 답변하고 확인]을 눌러 답을 적어야 확인이 됩니다. 답변은 [📊 확인현황]에서 모아 볼 수 있어요.'}),
@@ -1597,7 +2103,7 @@ function openNoticeForm(existing){
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
         const title = titleIn.value.trim();
         if (!title){ toast('제목을 적어주세요', 'err'); titleIn.focus(); return; }
-        const finalBody = composeBodyWithQuestion(bodyIn.value.trim(), qIn.value);
+        const finalBody = composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:finalBody, pinned:pinned}, '공지를 수정했어요');
         else await write('addNotice', {type:type, title:title, body:finalBody, pinned:pinned}, '공지를 올렸어요');
@@ -1626,8 +2132,10 @@ function renderHandoverList(){
   }
   let list = sortedNotices('part').filter(n => !isSupply(n));
   const q = String(state.handoverQuery || '').trim();
+  const fd = filterDate();
   if (q) list = list.filter(n => matchNotice(n, q));
   else list = list.filter(n => !isArchived(n));
+  if (fd) list = list.filter(n => itemDate(n) === fd);
   const f = state.handoverFilter;
   if (f === 'pinned') list = list.filter(n => n.pinned);
   else if (f === 'mine') list = list.filter(n => !!state.me && handoverAuthor(n) === state.me && !isArchived(n));
@@ -1637,7 +2145,7 @@ function renderHandoverList(){
   if (!list.length){
     root.append(el('div', {class:'card center'},
       el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text: q ? '🔍' : '🔄'}),
-      el('p', {class:'body muted', text: q ? ('「' + q + '」에 맞는 인수인계를 찾지 못했어요.') : (f === 'unread' ? '확인하지 않은 인수인계가 없어요.' : (f === 'mine' ? '내가 쓴 인수인계가 없어요.' : (f === 'pinned' ? '고정한 인수인계가 없어요.' : '아직 인수인계가 없어요.')))}),
+      el('p', {class:'body muted', text: q ? ('「' + q + '」에 맞는 인수인계를 찾지 못했어요.') : (fd ? (fmtDateBadge(fd) + ' 인수인계가 없어요.') : (f === 'unread' ? '확인하지 않은 인수인계가 없어요.' : (f === 'mine' ? '내가 쓴 인수인계가 없어요.' : (f === 'pinned' ? '고정한 인수인계가 없어요.' : '아직 인수인계가 없어요.'))))}),
       el('p', {class:'small muted mt8', text:'오른쪽 아래 [＋ 인수인계 적기] 버튼으로 인계할 내용을 남겨 주세요.'})
     ));
     return;
@@ -1653,6 +2161,7 @@ function handoverCard(n){
   head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
   if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
   card.append(head);
@@ -1662,9 +2171,9 @@ function handoverCard(n){
       el('span', {class:'lbl-mini', text:'작성'}),
       el('span', {class:'chip author', text:'🙋 ' + meta.author + (meta.author === state.me ? ' (나)' : '')})));
   }
-  card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
-  const bodyText = restOfBody(baseTitle(n), meta.body);
-  if (bodyText) card.append(el('p', {class:'body', text: bodyText}));
+  card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
+  const bodyText = restOfBody(baseTitle(n), itemBody(n));
+  if (bodyText) card.append(richNode('p', 'body', bodyText));
 
   if (archived){
     const f2 = el('div', {class:'card-foot'});
@@ -1747,9 +2256,10 @@ async function openHandoverForm(existing){
   let author = existing ? (splitAuthor(existing.body).author || state.me) : state.me;
   let pinned = existing ? existing.pinned : false;
 
-  const bodyIn = el('textarea', {class:'field', placeholder:'인계할 내용을 적어주세요. 예) 16시 수술 후 복귀, 활력을 1시간 간격으로 확인 부탁드려요.', maxlength:'4000'});
-  bodyIn.value = existing ? splitAuthor(existing.body).body : '';
-  const titleIn = el('input', {class:'field', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? existing.title : '', maxlength:'120'});
+  const bodyIn = el('textarea', {class:'field', id:'hBody', placeholder:'인계할 내용을 적어주세요. 예) 16시 수술 후 복귀, 활력을 1시간 간격으로 확인 부탁드려요.', maxlength:'4000'});
+  bodyIn.value = existing ? itemBody(existing) : '';
+  const titleIn = el('input', {class:'field', id:'hTitle', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? baseTitle(existing) : '', maxlength:'120'});
+  const dateIn = el('input', {type:'date', class:'field', id:'hDate', value: existing ? itemDate(existing) : ymd(new Date())});
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
@@ -1766,9 +2276,13 @@ async function openHandoverForm(existing){
 
   const body = el('div', {},
     el('span', {class:'lbl', text:'내용'}),
+    bodyTools([titleIn, bodyIn], bodyIn),
     bodyIn,
+    bodyPreview(bodyIn),
     el('span', {class:'lbl', text:'제목 (선택)'}),
     titleIn,
+    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+    dateFieldRow(dateIn),
     el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
     el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
     hint,
@@ -1784,8 +2298,8 @@ async function openHandoverForm(existing){
         const text = bodyIn.value.trim();
         const typedTitle = titleIn.value.trim();
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
-        const title = typedTitle || firstLine(text, 60) || '(제목 없음)';
-        const payloadBody = composeHandoverBody(author, text);
+        const title = typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)';
+        const payloadBody = composeBody({author: author, text: text, date: dateIn.value});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 고쳤어요');
         else await write('addNotice', {type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 올렸어요');
@@ -1807,8 +2321,10 @@ function renderSupplyList(){
   }
   let list = sortedNotices('part').filter(n => isSupply(n));
   const q = String(state.supplyQuery || '').trim();
+  const fd = filterDate();
   if (q) list = list.filter(n => matchNotice(n, q));
   else list = list.filter(n => !isArchived(n));
+  if (fd) list = list.filter(n => itemDate(n) === fd);
   const f = state.supplyFilter;
   if (SUPPLY_CATS.indexOf(f) >= 0) list = list.filter(n => supplyCatOf(n) === f);
   else if (f === 'mine') list = list.filter(n => !!state.me && handoverAuthor(n) === state.me && !isArchived(n));
@@ -1819,6 +2335,7 @@ function renderSupplyList(){
     const label = SUPPLY_CATS.indexOf(f) >= 0 ? (SUPPLY_META[f].icon + ' ' + SUPPLY_META[f].label) : '';
     let emptyMsg = '아직 물품 기록이 없어요.';
     if (q) emptyMsg = '「' + q + '」에 맞는 물품 기록을 찾지 못했어요.';
+    else if (fd) emptyMsg = fmtDateBadge(fd) + ' 물품 기록이 없어요.';
     else if (label) emptyMsg = label + ' 기록이 없어요.';
     else if (f === 'mine') emptyMsg = '내가 쓴 물품 기록이 없어요.';
     else if (f === 'unread') emptyMsg = '확인하지 않은 물품 기록이 없어요.';
@@ -1842,6 +2359,7 @@ function supplyCard(n){
   head.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label}));
   if (archived) head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
   else if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+  head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
   card.append(head);
@@ -1851,9 +2369,9 @@ function supplyCard(n){
       el('span', {class:'lbl-mini', text:'작성'}),
       el('span', {class:'chip author', text:'🙋 ' + meta.author + (meta.author === state.me ? ' (나)' : '')})));
   }
-  card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
-  const bodyText = restOfBody(baseTitle(n), meta.body);
-  if (bodyText) card.append(el('p', {class:'body', text: bodyText}));
+  card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
+  const bodyText = restOfBody(baseTitle(n), itemBody(n));
+  if (bodyText) card.append(richNode('p', 'body', bodyText));
 
   if (archived){
     const f2 = el('div', {class:'card-foot'});
@@ -1935,9 +2453,10 @@ async function openSupplyForm(existing){
   };
   paintCats();
 
-  const bodyIn = el('textarea', {class:'field', placeholder:'예) 103-05호에서 빌린 휠체어 1대 — 내일 오전까지 사용하고 5호실 옆에 세워 두었어요.', maxlength:'4000'});
-  bodyIn.value = existing ? splitAuthor(existing.body).body : '';
-  const titleIn = el('input', {class:'field', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? supplyBaseTitle(existing) : '', maxlength:'120'});
+  const bodyIn = el('textarea', {class:'field', id:'sBody', placeholder:'예) 103-05호에서 빌린 휠체어 1대 — 내일 오전까지 사용하고 5호실 옆에 세워 두었어요.', maxlength:'4000'});
+  bodyIn.value = existing ? itemBody(existing) : '';
+  const titleIn = el('input', {class:'field', id:'sTitle', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? supplyBaseTitle(existing) : '', maxlength:'120'});
+  const dateIn = el('input', {type:'date', class:'field', id:'sDate', value: existing ? itemDate(existing) : ymd(new Date())});
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
   pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
@@ -1958,9 +2477,13 @@ async function openSupplyForm(existing){
       el('span', {class:'lbl', text:'분류'}),
       catWrap,
       el('span', {class:'lbl', text:'내용'}),
+      bodyTools([titleIn, bodyIn], bodyIn),
       bodyIn,
+      bodyPreview(bodyIn),
       el('span', {class:'lbl', text:'제목 (선택)'}),
       titleIn,
+      el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+      dateFieldRow(dateIn),
       el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
       el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
       hint
@@ -1971,8 +2494,8 @@ async function openSupplyForm(existing){
         const text = bodyIn.value.trim();
         const typedTitle = titleIn.value.trim();
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
-        const title = buildPartTitle(typedTitle || firstLine(text, 60) || '(제목 없음)', cat, existing ? isArchived(existing) : false);
-        const payloadBody = composeHandoverBody(author, text);
+        const title = buildPartTitle(typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)', cat, existing ? isArchived(existing) : false);
+        const payloadBody = composeBody({author: author, text: text, date: dateIn.value});
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 고쳤어요');
         else await write('addNotice', {type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 올렸어요');
@@ -2015,21 +2538,25 @@ function copyBtn(text){ return el('button', {class:'btn copy', text:'📋 복사
 function noticeCopyText(n){
   const cat = supplyCatOf(n);
   const head = cat ? ('[물품 · ' + (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) + '] ') : '[공지] ';
-  const qa = splitQuestion(n.body);
-  return head + baseTitle(n) + '\n' + qa.body + (qa.question ? '\n\n❓ 확인 질문: ' + qa.question : '');
+  const qa = splitQuestion(itemBody(n));
+  const dt = itemDate(n);
+  return head + stripColor(baseTitle(n)) + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(qa.body) + (qa.question ? '\n\n❓ 확인 질문: ' + stripColor(qa.question) : '');
 }
 function handoverCopyText(n){
-  const meta = splitAuthor(n.body);
-  return '[인수인계] ' + baseTitle(n) + (meta.author ? ' (작성: ' + meta.author + ')' : '') + '\n' + meta.body;
+  const author = splitAuthor(n.body).author;
+  const dt = itemDate(n);
+  return '[인수인계] ' + stripColor(baseTitle(n)) + (author ? ' (작성: ' + author + ')' : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(n));
 }
 function supplyCopyText(n){
-  const meta = splitAuthor(n.body);
+  const author = splitAuthor(n.body).author;
   const c = supplyCatOf(n);
   const label = SUPPLY_META[c] ? SUPPLY_META[c].label : c;
-  return '[물품 · ' + label + '] ' + baseTitle(n) + (meta.author ? ' (작성: ' + meta.author + ')' : '') + '\n' + meta.body;
+  const dt = itemDate(n);
+  return '[물품 · ' + label + '] ' + stripColor(baseTitle(n)) + (author ? ' (작성: ' + author + ')' : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(n));
 }
 function reportCopyText(r){
-  return '[전달·보고 · ' + r.category + '] ' + (r.room || '') + (r.patient ? ' ' + r.patient : '') + '\n' + r.body + (r.reporter ? '\n작성: ' + r.reporter : '');
+  const dt = itemDate(r);
+  return '[전달·보고 · ' + r.category + '] ' + (r.room || '') + (r.patient ? ' ' + r.patient : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(itemBody(r)) + (r.reporter ? '\n작성: ' + r.reporter : '');
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2044,7 +2571,9 @@ function renderReportList(){
   }
   let list = state.data.reports.slice().sort((a,b) => (parseDate(b.createdAt)||0) - (parseDate(a.createdAt)||0));
   const q = String(state.reportQuery || '').trim();
+  const fd = filterDate();
   if (q) list = list.filter(r => matchReport(r, q));
+  if (fd) list = list.filter(r => itemDate(r) === fd);
   const f = state.reportFilter;
   if (f === 'open') list = list.filter(r => r.status !== '처리완료');
   else if (f !== 'all') list = list.filter(r => r.category === f);
@@ -2053,7 +2582,7 @@ function renderReportList(){
   if (!list.length){
     root.append(el('div', {class:'card center'},
       el('div', {style:{fontSize:'30px', marginBottom:'6px'}, text:'🗒️'}),
-      el('p', {class:'body muted', text: f === 'all' ? '아직 전달된 내용이 없어요.' : '해당하는 전달이 없어요.'}),
+      el('p', {class:'body muted', text: fd ? (fmtDateBadge(fd) + ' 전달이 없어요.') : (f === 'all' ? '아직 전달된 내용이 없어요.' : '해당하는 전달이 없어요.')}),
       el('p', {class:'small muted mt8', text:'[＋ 전달 남기기]로 파트장님께 전달할 내용을 적어주세요.'})
     ));
     return;
@@ -2065,6 +2594,7 @@ function reportCard(r){
   const card = el('div', {class:'card'});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
+  head.append(dateBadge(r));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(r.createdAt)}));
   card.append(head);
@@ -2073,7 +2603,7 @@ function reportCard(r){
   roomLine.append(el('span', {class:'room', text: r.room || '호실 미기재'}));
   if (r.patient) roomLine.append(el('span', {class:'patient', text: r.patient}));
   card.append(roomLine);
-  card.append(el('p', {class:'body', text: r.body}));
+  card.append(richNode('p', 'body', itemBody(r)));
 
   const foot = el('div', {class:'card-foot'});
   foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[r.status]||'s-received'), text: r.status}));
@@ -2114,9 +2644,10 @@ async function openReportForm(){
   };
   paintCats();
 
-  const roomIn = el('input', {class:'field', placeholder:'예) 103-05호', maxlength:'30'});
-  const patIn = el('input', {class:'field', placeholder:'예) 김OO (성함 대신 초성)', maxlength:'30'});
-  const bodyIn = el('textarea', {class:'field', placeholder:'상황을 적어주세요. 예) 천골부위 2단계 욕창, 드레싱 시행함.', maxlength:'3000'});
+  const roomIn = el('input', {class:'field', id:'rRoom', placeholder:'예) 103-05호', maxlength:'30'});
+  const patIn = el('input', {class:'field', id:'rPat', placeholder:'예) 김OO (성함 대신 초성)', maxlength:'30'});
+  const bodyIn = el('textarea', {class:'field', id:'rBody', placeholder:'상황을 적어주세요. 예) 천골부위 2단계 욕창, 드레싱 시행함.', maxlength:'3000'});
+  const dateIn = el('input', {type:'date', class:'field', id:'rDate', value: ymd(new Date())});
   const meBtn = el('button', {class:'btn sm soft', text:'🙋 ' + state.me, onclick: async () => {
     await ensureMe(true);
     meBtn.textContent = '🙋 ' + state.me;
@@ -2130,7 +2661,11 @@ async function openReportForm(){
     el('span', {class:'lbl', text:'대상 표기 (선택)'}),
     patIn,
     el('span', {class:'lbl', text:'내용'}),
+    bodyTools([bodyIn], bodyIn),
     bodyIn,
+    bodyPreview(bodyIn),
+    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+    dateFieldRow(dateIn),
     el('p', {class:'hint', text:'🔐 환자 성함·등록번호는 적지 마세요. 「103-02호 김OO」처럼 호실과 초성으로 적어주세요.'}),
     el('div', {class:'row', style:{marginTop:'10px'}},
       el('span', {class:'small muted', text:'작성자'}), meBtn)
@@ -2147,7 +2682,7 @@ async function openReportForm(){
         if (!room){ toast('호실을 적어주세요', 'err'); roomIn.focus(); return; }
         if (!text){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         closeModal();
-        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:text, reporter:state.me}, '전달했어요');
+        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:composeBody({text:text, date:dateIn.value}), reporter:state.me}, '전달했어요');
       }}
     ]
   });
@@ -2414,6 +2949,9 @@ function renderSettings(){
   }
   root.append(lockCard);
 
+  /* 📅 월간 근무표 (관리자) */
+  if (state.admin) root.append(renderRosterCard());
+
   /* 명단 */
   const nurseCard = el('div', {class:'set-card'});
   const list = nurseNames();
@@ -2455,6 +2993,8 @@ function renderSettings(){
     el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
+    el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기)으로 그날 것만 모아 볼 수 있어요. 내용 창 위의 색 버튼·이모지로 중요 부분을 강조하세요.'}),
+    el('p', {text:'• [🗓 월간 근무표 등록]에 엑셀을 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보입니다.'}),
     el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
     el('p', {text:'• 글자는 카드에서 길게 눌러 선택·복사할 수 있고, 카드마다 [📋 복사] 버튼으로 내용을 통째로 복사해 카톡에 붙여넣을 수 있어요.'}),
     el('p', {style:{color:'var(--danger)', fontWeight:'700'}, text:'• 환자 성함·등록번호·상세 진단명은 적지 마세요. 호실과 초성(예: 103-02호 김OO)으로만 적습니다.'}),
@@ -2474,6 +3014,186 @@ function renderSettings(){
     }}) : null
   ));
   root.append(dataCard);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   10-B. 📅 월간 근무표 등록 (관리자)
+   ═══════════════════════════════════════════════════════════ */
+let rosterDraft = null;        // 미리보기 중인 근무표 {month, days}
+let sheetJsLoad = null;
+
+function rosterStatusText(){
+  const month = state.rosterMonth;
+  const r = rosterOf(month);
+  if (!r) return month + ' 근무표: 아직 등록하지 않았어요.';
+  const keys = Object.keys(r.days).filter(k => (r.days[k].D.length + r.days[k].E.length + r.days[k].N.length) > 0);
+  const all = [];
+  keys.forEach(k => {
+    r.days[k].D.concat(r.days[k].E, r.days[k].N).forEach(nm => { if (all.indexOf(nm) < 0) all.push(nm); });
+  });
+  return r.month + ' 근무표: 등록됨 · ' + keys.length + '일 · ' + all.length + '명';
+}
+function setRosterMsg(text, kind){
+  const m = $('#rosterMsg');
+  if (!m) return;
+  m.textContent = text;
+  m.style.color = kind === 'err' ? 'var(--danger)' : '';
+  m.style.fontWeight = kind === 'err' ? '800' : '';
+}
+function renderRosterCard(){
+  const card = el('div', {class:'set-card', id:'rosterCard'});
+  card.append(el('h3', {}, el('span', {text:'🗓'}), el('span', {text:'월간 근무표 등록'})));
+  card.append(el('p', {class:'desc', text:'월간 근무표를 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보여요. 공지 목록에는 섞이지 않아요.'}));
+
+  const monthIn = el('input', {type:'month', class:'field', id:'rosterMonth', value: state.rosterMonth, style:{marginBottom:'8px'}});
+  monthIn.addEventListener('change', () => {
+    state.rosterMonth = monthIn.value || ymd(new Date()).slice(0, 7);
+    rosterDraft = null;
+    renderSettings();
+  });
+  card.append(el('span', {class:'lbl', text:'등록할 달'}), monthIn);
+  card.append(el('p', {class:'roster-meta', id:'rosterStat', style:{marginTop:'-2px', fontWeight:'800', color:'var(--text)'}, text: rosterStatusText()}));
+
+  const fileIn = el('input', {type:'file', id:'rosterFile', accept:'.xlsx,.xls,.csv', style:{display:'none'}});
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files && fileIn.files[0];
+    if (f) handleRosterFile(f);
+    try { fileIn.value = ''; } catch(e){}
+  });
+  card.append(el('span', {class:'lbl', text:'① 엑셀 파일 올리기 (.xlsx · .xls · .csv)'}));
+  card.append(el('div', {class:'row'},
+    el('label', {class:'btn soft sm', for:'rosterFile', style:{cursor:'pointer'}}, el('span', {text:'📎 근무표 파일 고르기'})),
+    el('button', {class:'btn ghost sm', type:'button', text:'✏️ 빈 표로 직접 입력', onclick: () => startEmptyDraft()})
+  ));
+  card.append(fileIn);
+
+  const pasteIn = el('textarea', {class:'field', id:'rosterPaste', style:{minHeight:'74px', fontSize:'12px'}, placeholder:'엑셀에서 이름 칸부터 31일 칸까지 그대로 복사해 붙여넣기'});
+  card.append(el('span', {class:'lbl', text:'② 엑셀 표를 복사해 붙여넣기'}));
+  card.append(pasteIn);
+  card.append(el('div', {class:'row'},
+    el('button', {class:'btn primary sm', type:'button', text:'표로 바꾸기', onclick: () => applyRosterText(pasteIn.value)})
+  ));
+  card.append(el('p', {class:'hint', id:'rosterMsg', style:{marginTop:'8px'}, text:'행 = 간호사 이름, 열 = 1일~31일 표를 그대로 올리면 돼요. D·DZ·데이 = ☀️ / E·이브 = 🌆 / N·나이트 = 🌙 로 읽고, O·OFF·F·연차는 휴무로 봐서 표시하지 않아요.'}));
+
+  const prev = el('div', {id:'rosterPrev'});
+  card.append(prev);
+  if (rosterDraft && rosterDraft.month === state.rosterMonth) renderRosterPreview(prev);
+  return card;
+}
+function renderRosterPreview(box){
+  box.textContent = '';
+  if (!rosterDraft) return;
+  const month = rosterDraft.month;
+  const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
+  const last = new Date(y, mo, 0).getDate();
+  box.append(el('div', {class:'roster-meta', style:{marginTop:'12px', fontWeight:'800', color:'var(--text)'},
+    text:'📋 ' + mo + '월 근무표 미리보기 — 이름은 쉼표(,)로 구분해 고칠 수 있어요.'}));
+  const wrap = el('div', {class:'roster-prev', id:'rosterPrevTable'});
+  for (let day = 1; day <= last; day++){
+    const key = ('0' + day).slice(-2);
+    const v = rosterDraft.days[key] || {D:[], E:[], N:[]};
+    const row = el('div', {class:'roster-row'});
+    row.append(el('span', {class:'d', text: fmtDateBadge(month + '-' + key)}));
+    const tri = el('div', {class:'tri'});
+    [['D', '☀️'], ['E', '🌆'], ['N', '🌙']].forEach(pair => {
+      const k = pair[0], ic = pair[1];
+      const inp = el('input', {type:'text', value:(v[k] || []).join(', '), placeholder:'—', 'aria-label':fmtDateBadge(month + '-' + key) + ' ' + k});
+      inp.addEventListener('input', () => {
+        rosterDraft.days[key] = rosterDraft.days[key] || {D:[], E:[], N:[]};
+        rosterDraft.days[key][k] = String(inp.value || '').split(/[,、\/]/).map(s => s.trim()).filter(Boolean);
+      });
+      tri.append(el('label', {}, el('span', {class:'k', text:ic}), inp));
+    });
+    row.append(tri);
+    wrap.append(row);
+  }
+  box.append(wrap);
+  box.append(el('div', {class:'row', style:{marginTop:'10px'}},
+    el('button', {class:'btn primary', style:{flex:'1 1 auto', justifyContent:'center'}, type:'button', text:'💾 근무표 저장', onclick: () => saveRosterDraft()}),
+    el('button', {class:'btn ghost', type:'button', text:'취소', onclick: () => { rosterDraft = null; renderSettings(); }})
+  ));
+}
+function applyRosterRows(rows){
+  const r = parseRosterRows(rows);
+  if (!r.ok){ setRosterMsg('⚠️ ' + r.error, 'err'); return r; }
+  rosterDraft = {month: state.rosterMonth, days: r.days};
+  renderSettings();
+  setRosterMsg('✅ ' + state.rosterMonth + ' 표를 읽었어요 · ' + r.people + '명 · ' + r.cols + '일 칸. 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
+  return r;
+}
+function applyRosterText(text){
+  const t = String(text || '');
+  if (!t.trim()){ setRosterMsg('⚠️ 붙여넣은 내용이 없어요. 엑셀에서 표를 복사해 주세요.', 'err'); return; }
+  const rows = t.split(/\r?\n/).map(line => {
+    if (line.indexOf('\t') >= 0) return line.split('\t');
+    if (line.indexOf(',') >= 0) return line.split(',');
+    return line.split(/\s{2,}/);
+  });
+  applyRosterRows(rows);
+}
+function startEmptyDraft(){
+  rosterDraft = {month: state.rosterMonth, days: {}};
+  renderSettings();
+  setRosterMsg('✏️ 빈 표를 만들었어요. 날짜별 D·E·N 칸에 이름을 적고 [💾 근무표 저장]을 눌러 주세요.');
+}
+async function saveRosterDraft(){
+  if (!rosterDraft) return;
+  const month = rosterDraft.month;
+  const body = JSON.stringify({month: month, days: rosterDraft.days, at: nowIso()});
+  const ex = state.data.notices.find(n => rosterMonthOf(n) === month);
+  const title = ROSTER_TAG + ' ' + month;
+  rosterDraft = null;
+  if (ex) await write('updateNotice', {id:ex.id, type:'head', title:title, body:body, pinned:false}, month + ' 근무표를 저장했어요');
+  else await write('addNotice', {type:'head', title:title, body:body, pinned:false}, month + ' 근무표를 저장했어요');
+}
+/* SheetJS(엑셀 읽기) — 눌렀을 때만 불러옵니다 */
+function loadSheetJs(){
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (sheetJsLoad) return sheetJsLoad;
+  const urls = [
+    'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+  ];
+  sheetJsLoad = new Promise((resolve, reject) => {
+    let i = 0;
+    const next = () => {
+      if (i >= urls.length){ sheetJsLoad = null; reject(new Error('엑셀 읽기 도구를 불러오지 못했어요')); return; }
+      const s = document.createElement('script');
+      const timer = setTimeout(() => { s.onload = null; s.onerror = null; try{ s.remove(); }catch(e){} next(); }, 9000);
+      s.src = urls[i++];
+      s.onload = () => { clearTimeout(timer); if (window.XLSX) resolve(window.XLSX); else next(); };
+      s.onerror = () => { clearTimeout(timer); try{ s.remove(); }catch(e){} next(); };
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return sheetJsLoad;
+}
+async function handleRosterFile(file){
+  const name = String((file && file.name) || '').toLowerCase();
+  setRosterMsg('📎 파일을 읽는 중…');
+  let rows = null;
+  try {
+    if (/\.csv$/.test(name)){
+      rows = parseCsv(await file.text());
+    } else {
+      const XLSX = await loadSheetJs();
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, {type:'array'});
+      let best = null;
+      (wb.SheetNames || []).forEach(sn => {
+        const rs = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
+        const p = parseRosterRows(rs);
+        if (p.ok && (!best || p.people > best.people)) best = {people:p.people, rows:rs};
+      });
+      if (best) rows = best.rows;
+      else rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+    }
+  } catch(e){
+    setRosterMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + '). 엑셀에서 표를 복사해 위 ②번 칸에 붙여넣어 주세요.', 'err');
+    return;
+  }
+  applyRosterRows(rows);
 }
 
 async function connectStore(rawUrl){
@@ -2829,6 +3549,8 @@ function pinInput(d){
    ═══════════════════════════════════════════════════════════ */
 function renderAll(){
   updateChrome();
+  paintDateBar();
+  renderDuty();
   renderNoticeList();
   renderHandoverList();
   renderSupplyList();
@@ -2873,6 +3595,18 @@ function bind(){
     const b = e.target.closest('button[data-v]');
     if (b) setView(b.dataset.v);
   });
+  const dateBar = $('#dateBar');
+  if (dateBar){
+    dateBar.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-d]');
+      if (!b) return;
+      const pick = $('#datePick');
+      if (b.dataset.d === 'all' && pick) pick.value = '';
+      setDateFilter(b.dataset.d === 'all' || b.dataset.d === 'today' ? b.dataset.d : 'all');
+    });
+  }
+  const datePick = $('#datePick');
+  if (datePick) datePick.addEventListener('change', () => setDateFilter(datePick.value || 'all'));
   $('#statusSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-s]');
     if (b) setSub(b.dataset.s);
@@ -2988,7 +3722,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 // 테스트용 (콘솔 확인)
-window.__ward = {state: state, api: api, refresh: refresh, setView: setView};
+window.__ward = {state: state, api: api, refresh: refresh, setView: setView,
+  parseRosterRows: parseRosterRows, dutyClass: dutyClass, rosterOf: rosterOf, dutyOf: dutyOf,
+  itemDate: itemDate, filterDate: filterDate, setDateFilter: setDateFilter,
+  richHtml: richHtml, stripColor: stripColor, saveRosterDraft: saveRosterDraft};
 })();
 </script>
 </body>
