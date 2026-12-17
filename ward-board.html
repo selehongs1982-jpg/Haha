@@ -602,6 +602,30 @@
   }
   .roster-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.55;}
 
+  /* ── v2.4.5 — 엑셀 한 파일에 든 여러 달 시트 고르기 ── */
+  .rs-picks{display:flex;flex-direction:column;gap:6px;margin-top:7px;}
+  .rs-pick{display:flex;gap:8px;align-items:center;padding:8px 9px;border:1px solid var(--border);border-radius:12px;
+    background:var(--surface-2);transition:background .12s,border-color .12s;}
+  .rs-pick.on{border-color:var(--v221-sky-bd);background:var(--surface);}
+  .rs-pick .rs-cb{flex:0 0 auto;width:18px;height:18px;margin:0;accent-color:var(--accent);}
+  .rs-pick .rs-nm{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:var(--text);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+  .rs-pick .rs-nm small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:1px;}
+  .rs-pick .rs-mo{flex:0 0 124px;max-width:38%;border:1px solid var(--border);background:var(--surface);border-radius:8px;
+    padding:5px 5px;font-size:11.5px;color:var(--text);font-family:inherit;}
+  .rs-pick .rs-pv{flex:0 0 auto;font-size:10.5px;font-weight:800;border:1px solid var(--border);background:var(--surface);
+    border-radius:8px;padding:5px 7px;color:var(--muted);font-family:inherit;cursor:pointer;line-height:1.2;}
+  .rs-pick .rs-pv.on{color:var(--v221-sky-fg);background:var(--v221-sky-bg);border-color:var(--v221-sky-bd);}
+  .rs-batch{margin-top:9px;}
+  .rs-batch .btn{width:100%;justify-content:center;}
+  .rs-batch .rs-bhint{font-size:11px;font-weight:700;color:var(--muted);text-align:center;margin-top:5px;line-height:1.45;}
+  @media (max-width:420px){
+    .rs-pick{flex-wrap:wrap;}
+    .rs-pick .rs-nm{flex:1 1 60%;}
+    .rs-pick .rs-mo{flex:0 0 100%;max-width:100%;order:9;}
+    .rs-pick .rs-pv{order:8;}
+  }
+
   /* ── 🏷️ 팀 배지 (A · B · C · D · E) ── */
   .team-badge{
     display:inline-block;min-width:14px;text-align:center;border-radius:5px;
@@ -3136,7 +3160,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.4.4";
+const APP_VERSION = "2.4.5";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6367,55 +6391,135 @@ function rosterDraftPreview(box, st){
   }
   box.append(wrap);
 }
-/* 📤 근무표 칸에서 바로 엑셀 근무표 올리기 (설정에 들어가지 않아도 됨) */
-function openRosterUploadModal(month){
+/* 📤 근무표 칸에서 바로 엑셀 근무표 올리기 (설정에 들어가지 않아도 됨)
+   v2.4.5 — 엑셀 파일 한 번으로 여러 달(예: 2026.12 · 2027.1) 근무표를 함께 저장합니다.
+   · 파일 안의 모든 시트를 훑어 '이름 + 1~31일' 표가 있는 시트만 근무표로 골라 냅니다.
+     (간호사정보·02 처럼 근무표가 아닌 시트는 자동으로 빠집니다)
+   · 시트 이름에 적힌 달(2026.12 → 2026-12, 2027.1 → 2027-01)을 채우고, 목록에서 달을 고칠 수 있습니다.
+   · [💾 선택한 근무표 한 번에 저장] 한 번으로 체크한 달이 차례로 저장되고,
+     그 달에 이미 있던 이달의 근무 공지(memo)·사진(images)은 덮어쓰지 않고 그대로 남습니다. */
+function openRosterUploadModal(month, prePicks){
   if (!state.admin){ toast('근무표 올리기는 관리자만 할 수 있어요'); return; }
   const st = {month: /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : ymd(new Date()).slice(0, 7),
-    days: null, codes: {}, order: [], wb: null, sheet: '', msg: '엑셀 파일을 고르거나, 엑셀 표를 복사해 아래에 붙여넣어 주세요.'};
+    days: null, codes: {}, order: [], wb: null, sheet: '', picks: [], showPick: -1,
+    msg: '엑셀 파일을 고르거나, 엑셀 표를 복사해 아래에 붙여넣어 주세요.'};
+  if (Array.isArray(prePicks)) st.picks = prePicks.filter(p => p && p.sheet).map(p => Object.assign({}, p));
 
   const monthIn = el('input', {type:'month', class:'field', id:'rosterModalMonth', value: st.month});
   const msgEl = el('p', {class:'hint', id:'rosterModalMsg', style:{marginTop:'7px', fontWeight:'700'}, text: st.msg});
   const setMsg = (t, kind) => { msgEl.textContent = t; msgEl.style.color = kind === 'err' ? 'var(--danger)' : ''; };
   const prevBox = el('div', {id:'rosterModalPrev'});
   const sheetBox = el('div');
+  const pickBox = el('div', {class:'rs-picks', id:'rosterModalPicks'});
+  const batchBox = el('div', {class:'rs-batch', id:'rosterModalBatch'});
 
-  const readFile = async (file) => {
-    const nm = String((file && file.name) || '').toLowerCase();
-    setMsg('📎 파일을 읽는 중…');
-    let rows = null, sheet = '';
-    try {
-      if (/\.csv$/.test(nm)){
-        rows = parseCsv(await file.text());
-      } else {
-        const XLSX = await loadSheetJs();
-        const buf = await file.arrayBuffer();
-        const wb = XLSX.read(buf, {type:'array'});
-        const names = wb.SheetNames || [];
-        st.wb = {names: names, wb: wb, cache: {}};
-        const read = (sn) => {
-          if (!st.wb.cache[sn]) st.wb.cache[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
-          return st.wb.cache[sn];
-        };
-        let pick = pickRosterSheetName(names, st.month);
-        if (!pick){
-          for (const sn of names){
-            const rs = read(sn);
-            const p = parseRosterRows(rs, st.month);
-            if (p.ok && p.cols >= 20){ pick = sn; break; }
-          }
-        }
-        if (!pick) pick = names[0] || '';
-        sheet = pick;
-        st.sheet = pick;
-        rows = pick ? read(pick) : null;
-      }
-    } catch(e){
-      setMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + '). 엑셀에서 표를 복사해 아래 칸에 붙여넣어 주세요.', 'err');
+  const moLabel = (mo) => /^\d{4}-\d{2}$/.test(String(mo || ''))
+    ? (mo.slice(0, 4) + '년 ' + Number(mo.slice(5, 7)) + '월') : '달 이름 없음';
+  const pickInfo = (p) => moLabel(p.month) + ' · ' + p.people + '명 · ' +
+    (p.fromDay || 1) + '~' + (p.toDay || p.cols) + '일';
+
+  /* 체크한 달 저장 — 한 번 누르면 차례로 저장합니다 (각 달의 공지 글·사진은 그대로) */
+  async function savePicks(){
+    const on = st.picks.filter(p => p.checked !== false);
+    if (!on.length){ setMsg('⚠️ 저장할 달을 하나 이상 체크해 주세요.', 'err'); return; }
+    const noMonth = on.filter(p => !/^\d{4}-\d{2}$/.test(String(p.month || '')));
+    if (noMonth.length){
+      setMsg('⚠️ ' + noMonth.map(p => p.sheet).join(' · ') + ' 시트의 달을 골라 주세요.', 'err'); return;
+    }
+    const seen = {};
+    let dupTxt = '';
+    on.forEach(p => {
+      if (seen[p.month]) dupTxt = seen[p.month] + ' · ' + p.sheet;
+      seen[p.month] = p.sheet;
+    });
+    if (dupTxt){ setMsg('⚠️ 같은 달이 두 시트에 있어요(' + dupTxt + '). 한 시트만 체크해 주세요.', 'err'); return; }
+    const which = on.map(p => Number(p.month.slice(5, 7)) + '월').join(' · ');
+    closeModal();
+    for (const p of on) await saveRosterData(p.month, p.days, p.codes, p.order);
+    state.rosterMonth = on[on.length - 1].month;
+    toast('🗓 ' + which + ' 근무표를 저장했어요', 'ok');
+    renderAll();
+  }
+
+  function paintBatch(){
+    batchBox.textContent = '';
+    if (!st.picks.length) return;
+    const on = st.picks.filter(p => p.checked !== false);
+    const b = el('button', {class:'btn primary', type:'button', id:'rosterBatchSave',
+      text:'💾 선택한 근무표 한 번에 저장' + (on.length ? ' (' + on.length + '달)' : '')});
+    b.addEventListener('click', () => savePicks());
+    batchBox.append(b);
+    if (st.picks.length >= 2)
+      batchBox.append(el('div', {class:'rs-bhint', text:'체크한 달이 차례로 저장돼요. 이미 올려 둔 그 달의 「이달의 근무 공지」 글·사진은 그대로 남습니다.'}));
+  }
+
+  function showPickPreview(){
+    prevBox.textContent = '';
+    const p = st.showPick >= 0 ? st.picks[st.showPick] : null;
+    if (p && p.days) rosterDraftPreview(prevBox, {month: p.month || st.month, days: p.days});
+  }
+
+  function paintPicks(){
+    pickBox.textContent = '';
+    if (!st.picks.length){ paintBatch(); return; }
+    st.picks.forEach((p, i) => {
+      const cb = el('input', {type:'checkbox', class:'rs-cb', id:'rsPick' + i, 'aria-label': p.sheet + ' 근무표로 저장'});
+      cb.checked = p.checked !== false;
+      const info = el('small', {text: pickInfo(p)});
+      const nm = el('span', {class:'rs-nm', title: p.sheet + ' 시트'}, document.createTextNode(p.sheet), info);
+      const moEl = el('input', {type:'month', class:'rs-mo', id:'rsPickMo' + i,
+        value: p.month || st.month, 'aria-label': p.sheet + ' 시트의 달'});
+      const pv = el('button', {class:'rs-pv' + (st.showPick === i ? ' on' : ''), type:'button',
+        text:'👁 보기', title: p.sheet + ' 시트 근무표 미리보기'});
+      const row = el('div', {class:'rs-pick' + (p.checked !== false ? ' on' : '')}, cb, nm, moEl, pv);
+      const sync = () => { row.classList.toggle('on', p.checked !== false); };
+      cb.addEventListener('change', () => { p.checked = !!cb.checked; sync(); paintBatch(); });
+      nm.addEventListener('click', () => { cb.checked = !cb.checked; p.checked = !!cb.checked; sync(); paintBatch(); });
+      moEl.addEventListener('change', () => {
+        const v = String(moEl.value || '');
+        if (!/^\d{4}-\d{2}$/.test(v)){ setMsg('⚠️ 달을 골라 주세요.', 'err'); moEl.value = p.month || st.month; return; }
+        p.month = v;
+        info.textContent = pickInfo(p);          /* 사람 수·날짜 칸은 그대로, 달 이름만 바뀝니다 */
+        const on = st.picks.filter(x => x.checked !== false);
+        paintBatch();
+        setMsg('🗂 ' + p.sheet + ' 시트를 ' + Number(v.slice(5, 7)) + '월(' + v + ')로 바꿨어요' +
+          (on.length ? ' — 체크한 ' + on.length + '달을 [💾 선택한 근무표 한 번에 저장]으로 저장하세요.' : '.'));
+      });
+      pv.addEventListener('click', () => {
+        st.showPick = (st.showPick === i) ? -1 : i;
+        paintPicks();
+      });
+      pickBox.append(row);
+    });
+    paintBatch();
+    showPickPreview();
+  }
+
+  /* 여러 시트를 찾았을 때 / 하나만 찾았을 때 */
+  function applyPicks(picks){
+    st.picks = picks || [];
+    st.showPick = -1;
+    prevBox.textContent = '';
+    paintPicks();
+    if (st.picks.length >= 2){
+      st.days = null; st.codes = {}; st.order = [];   /* 여러 달은 목록에서 한 번에 저장합니다 */
+      setMsg('🗂 이 파일에서 ' + st.picks.length + '개 달 근무표를 찾았어요 — ' +
+        st.picks.map(p => Number(String(p.month).slice(5, 7)) + '월').join(' · ') +
+        '. 체크된 달이 [💾 선택한 근무표 한 번에 저장]으로 함께 저장됩니다.');
       return;
     }
-    if (!rows){ setMsg('⚠️ 읽을 시트를 찾지 못했어요.', 'err'); return; }
-    applyRows(rows, sheet);
-  };
+    if (st.picks.length === 1){
+      const p = st.picks[0];
+      if (/^\d{4}-\d{2}$/.test(p.month)){ st.month = p.month; monthIn.value = p.month; }
+      else p.month = st.month;
+      st.days = p.days; st.codes = p.codes || {}; st.order = p.order || [];
+      showPickPreview();
+      rosterDraftPreview(prevBox, st);
+      setMsg('✅ ' + st.month + ' · ' + p.sheet + ' 시트에서 읽었어요 · ' + p.people + '명 · ' +
+        p.cols + '일 칸 (' + p.fromDay + '~' + p.toDay + '일). 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
+    }
+  }
+
   const applyRows = (rows, sheet) => {
     const r = parseRosterRows(rows, st.month);
     if (!r.ok){ setMsg('⚠️ ' + r.error, 'err'); return r; }
@@ -6429,6 +6533,7 @@ function openRosterUploadModal(month){
   const applyText = (text) => {
     const t = String(text || '');
     if (!t.trim()){ setMsg('⚠️ 붙여넣은 내용이 없어요. 엑셀에서 표를 복사해 주세요.', 'err'); return; }
+    st.picks = []; paintPicks();
     const rows = t.split(/\r?\n/).map(line => {
       if (line.indexOf('\t') >= 0) return line.split('\t');
       if (line.indexOf(',') >= 0) return line.split(',');
@@ -6437,46 +6542,90 @@ function openRosterUploadModal(month){
     applyRows(rows, '');
   };
 
+  async function readFile(file){
+    const nm = String((file && file.name) || '').toLowerCase();
+    setMsg('📎 파일을 읽는 중…');
+    if (/\.csv$/.test(nm)){
+      let rows = null;
+      try { rows = parseCsv(await file.text()); }
+      catch(e){ setMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + ').', 'err'); return; }
+      st.picks = []; paintPicks();
+      applyRows(rows, '');
+      return;
+    }
+    let XLSX = null, wb = null;
+    try {
+      XLSX = await loadSheetJs();
+      wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
+    } catch(e){
+      setMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + '). 엑셀에서 표를 복사해 아래 칸에 붙여넣어 주세요.', 'err');
+      return;
+    }
+    const names = (wb && wb.SheetNames) || [];
+    st.wb = {names: names, wb: wb, cache: {}};
+    st.picks = [];
+    /* v2.4.5 — 파일 안의 모든 시트를 훑어 근무표로 읽히는 달 시트를 모두 찾습니다 */
+    const picks = scanRosterWorkbook(XLSX, wb, st.month, st.wb.cache);
+    if (picks.length){ st.sheet = picks[0].sheet; st.picks = picks; paintSheet(); applyPicks(picks); return; }
+    /* 근무표로 읽히는 시트가 없으면 — 시트를 직접 골라 확인할 수 있게 */
+    st.sheet = pickRosterSheetName(names, st.month) || names[0] || '';
+    paintSheet();
+    paintPicks();
+    if (!st.sheet){ setMsg('⚠️ 읽을 시트를 찾지 못했어요.', 'err'); return; }
+    const r = applyRows(rosterSheetRows(XLSX, wb, st.sheet, st.wb.cache), st.sheet);
+    if (!r || !r.ok)
+      setMsg('⚠️ 이 파일에서 근무표(이름 + 1~31일)를 찾지 못했어요. 아래 [🗂 시트 고르기]에서 시트를 직접 골라 보세요.', 'err');
+  }
+
   const fileIn = el('input', {type:'file', id:'rosterModalFile', accept:'.xlsx,.xls,.csv', class:'fileinput'});
   const pasteIn = el('textarea', {class:'field', id:'rosterModalPaste', style:{minHeight:'70px', fontSize:'12px'},
     placeholder:'엑셀에서 이름 칸부터 31일 칸까지 그대로 복사해 붙여넣기'});
 
   monthIn.addEventListener('change', () => {
     st.month = monthIn.value || ymd(new Date()).slice(0, 7);
-    st.days = null; st.codes = {}; st.order = []; st.wb = null; st.sheet = '';
-    prevBox.textContent = ''; sheetBox.textContent = '';
+    st.days = null; st.codes = {}; st.order = [];
+    prevBox.textContent = '';
+    /* 달 이름이 없던 시트는 방금 고른 달로 채워 둡니다 */
+    st.picks.forEach(p => { if (!p.month) p.month = st.month; });
+    paintPicks();
     setMsg('달을 ' + st.month + '로 바꿨어요. 엑셀을 다시 골라 주세요.');
   });
 
-  const paintSheet = () => {
+  function paintSheet(){
     sheetBox.textContent = '';
     if (!st.wb || !st.wb.names || st.wb.names.length < 2) return;
-    const sel = el('select', {class:'field'});
+    if (st.picks.length >= 2) return;      /* 여러 달을 찾았을 때는 위 목록에서 고릅니다 */
+    const sel = el('select', {class:'field', id:'rosterModalSheet'});
     st.wb.names.forEach(sn => sel.append(el('option', {value: sn, text: sn, selected: sn === st.sheet ? true : null})));
     sel.addEventListener('change', () => {
       st.sheet = sel.value;
-      const cache = st.wb.cache || {};
-      const rows = cache[st.sheet] || [];
-      applyRows(rows, st.sheet);
+      st.picks = []; paintPicks();
+      applyRows(rosterSheetRows(window.XLSX, st.wb.wb, st.sheet, st.wb.cache), st.sheet);
     });
     sheetBox.append(el('span', {class:'lbl', text:'🗂 시트 고르기'}), sel);
-  };
+  }
 
   const fileWrapIn = el('label', {class:'filepick', for:'rosterModalFile'},
     el('span', {class:'fp-ic', text:'📎'}), el('span', {class:'fp-x', text:'엑셀 근무표 파일 고르기'}), fileIn);
   fileIn.addEventListener('change', () => {
     const f = fileIn.files && fileIn.files[0];
     try { fileIn.value = ''; } catch(e){}
-    if (f) readFile(f).then(() => paintSheet());
+    if (f) readFile(f);
   });
 
   const body = el('div', {},
-    el('p', {class:'help', style:{marginTop:0}, text:'여기서 올리면 근무표 칸에 바로 반영돼요. 저장해 둔 이달의 근무 공지(글·사진)는 그대로 남습니다.'}),
-    el('span', {class:'lbl', text:'등록할 달'}), monthIn,
+    el('p', {class:'help', style:{marginTop:0},
+      text:'여기서 올리면 근무표 칸에 바로 반영돼요. 저장해 둔 이달의 근무 공지(글·사진)는 그대로 남습니다.'}),
+    el('p', {class:'hint', style:{marginTop:'4px'},
+      text:'한 엑셀 파일에 여러 달 시트(2026.12 · 2027.1 …)가 들었으면 모두 찾아 체크해 두고, [💾 선택한 근무표 한 번에 저장]으로 한 번에 올릴 수 있어요. 간호사정보·메모처럼 근무표가 아닌 시트는 자동으로 빠집니다.'}),
+    el('span', {class:'lbl', text:'등록할 달 (한 달만 올릴 때)'}), monthIn,
     el('span', {class:'lbl', style:{display:'block', marginTop:'8px'}, text:'① 엑셀 파일 올리기 (.xlsx · .xls · .csv)'}),
     el('div', {class:'row', style:{marginBottom:'6px'}}, fileWrapIn),
     sheetBox,
-    el('span', {class:'lbl', style:{display:'block', marginTop:'4px'}, text:'② 엑셀 표를 복사해 붙여넣기'}), pasteIn,
+    pickBox,
+    batchBox,
+    el('span', {class:'lbl', style:{display:'block', marginTop:'4px'}, text:'② 엑셀 표를 복사해 붙여넣기'}),
+    pasteIn,
     el('div', {class:'row'}, el('button', {class:'btn soft sm', type:'button', text:'표로 바꾸기', onclick: () => applyText(pasteIn.value)})),
     msgEl,
     prevBox
@@ -6486,15 +6635,21 @@ function openRosterUploadModal(month){
     title:'📤 근무표 올리기',
     body: body,
     actions:[{label:'취소'}, {label:'💾 근무표 저장', kind:'primary', onClick: async () => {
-      if (!st.days || !Object.keys(st.days).length){ setMsg('⚠️ 먼저 엑셀 파일을 고르거나 표를 붙여넣어 주세요.', 'err'); return; }
-      const month = st.month, days = st.days, codes = st.codes, order = st.order;
-      closeModal();
-      state.rosterMonth = month;
-      await saveRosterData(month, days, codes, order);
+      if (st.days && Object.keys(st.days).length){
+        const month = st.month, days = st.days, codes = st.codes, order = st.order;
+        closeModal();
+        state.rosterMonth = month;
+        await saveRosterData(month, days, codes, order);
+        return;
+      }
+      if (st.picks.some(p => p.checked !== false)){ await savePicks(); return; }
+      setMsg('⚠️ 먼저 엑셀 파일을 고르거나 표를 붙여넣어 주세요.', 'err');
     }}]
   });
   const mEl = $('#modalRoot .modal');
   if (mEl) mEl.classList.add('detail');
+  /* 설정 화면에서 여러 달 파일을 골라 넘어온 경우 — 이미 찾은 시트를 채워 둡니다 */
+  if (st.picks.length) applyPicks(st.picks);
 }
 
 /* 📅 한 사람의 근무 달력 */
@@ -9267,6 +9422,52 @@ function pickRosterSheetName(names, month){
   }
   return '';
 }
+/* v2.4.5 — 엑셀 파일 안의 모든 시트를 훑어 '근무표로 읽히는 시트'만 골라 냅니다.
+   · 시트 이름에 달이 적혀 있으면(2026.12 · 2027.1 · 12월) 그 달로 채웁니다.
+     연도가 없는 이름(1월)은 지금 고른 달의 연도를 씁니다.
+   · 이름·1~31일 표가 없는 시트(간호사정보·02 등)는 스스로 빠집니다.
+   · 달 이름이 없는 시트만 있는 파일이면 사람이 가장 많은 표 하나를 고른 달로 읽습니다. */
+function rosterSheetRows(XLSX, wb, sn, cache){
+  if (cache && cache[sn]) return cache[sn];
+  let rows = [];
+  try { rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''}); } catch(e){ rows = []; }
+  if (cache) cache[sn] = rows;
+  return rows;
+}
+function scanRosterWorkbook(XLSX, wb, fallbackMonth, cache){
+  const names = (wb && wb.SheetNames) || [];
+  const fb = /^\d{4}-\d{2}$/.test(String(fallbackMonth || '')) ? String(fallbackMonth) : ymd(new Date()).slice(0, 7);
+  const out = [], unnamed = [];
+  names.forEach(sn => {
+    const rows = rosterSheetRows(XLSX, wb, sn, cache);
+    if (!rows || !rows.length) return;
+    let mo = rosterCellMonth(sn);
+    if (mo && mo.indexOf('--') === 0) mo = fb.slice(0, 4) + '-' + mo.slice(2);
+    const r = parseRosterRows(rows, mo || '');
+    if (!r.ok || r.people < 3 || r.cols < 7) return;      /* 이름·날짜가 몇 줄 안 되는 시트는 근무표가 아님 */
+    const item = {sheet: sn, month: mo || '', days: r.days, codes: r.codes || {}, order: r.names || [],
+      people: r.people, cols: r.cols, fromDay: r.fromDay, toDay: r.toDay, checked: true};
+    if (!mo){ unnamed.push(item); return; }
+    const same = out.filter(x => x.month === mo)[0];
+    if (same){
+      /* 같은 달이 두 시트에 있으면 시트 이름이 그 달과 똑같은 쪽 → 사람이 많은 쪽을 씁니다 */
+      const sameIsNamed = rosterCellMonth(same.sheet) === mo;
+      const thisIsNamed = rosterCellMonth(sn) === mo;
+      if (sameIsNamed && !thisIsNamed) return;
+      if (!sameIsNamed || thisIsNamed){ if (same.people >= item.people) return; }
+      out[out.indexOf(same)] = item;
+      return;
+    }
+    out.push(item);
+  });
+  if (!out.length && unnamed.length){
+    unnamed.sort((a, b) => b.people - a.people);
+    unnamed[0].month = fb;
+    out.push(unnamed[0]);
+  }
+  out.sort((a, b) => String(a.month).localeCompare(String(b.month)));
+  return out;
+}
 async function handleRosterFile(file){
   const name = String((file && file.name) || '').toLowerCase();
   setRosterMsg('📎 파일을 읽는 중…');
@@ -9276,27 +9477,22 @@ async function handleRosterFile(file){
       rows = parseCsv(await file.text());
     } else {
       const XLSX = await loadSheetJs();
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, {type:'array'});
+      const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
       const names = wb.SheetNames || [];
       rosterWb = {names: names, picked: '', wb: wb, cache: {}};
-      const read = (sn) => {
-        if (!rosterWb.cache[sn]) rosterWb.cache[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
-        return rosterWb.cache[sn];
-      };
-      let pick = pickRosterSheetName(names, state.rosterMonth);
-      if (!pick){
-        /* 시트 이름에 달이 안 적혀 있으면, 그 달 표를 가장 잘 읽는 시트 */
-        for (const sn of names){
-          const rs = read(sn);
-          const p = parseRosterRows(rs, state.rosterMonth);
-          if (p.ok && p.cols >= 20){ pick = sn; break; }
-        }
+      /* v2.4.5 — 여러 달 시트가 든 파일이면 한 번에 저장하는 창으로 넘깁니다 */
+      const picks = scanRosterWorkbook(XLSX, wb, state.rosterMonth, rosterWb.cache);
+      if (picks.length >= 2){
+        setRosterMsg('🗂 이 파일에서 ' + picks.length + '개 달 근무표를 찾았어요 — 한 번에 저장하는 창에서 확인해 주세요.');
+        openRosterUploadModal(state.rosterMonth, picks);
+        return;
       }
+      let pick = picks.length ? picks[0].sheet : pickRosterSheetName(names, state.rosterMonth);
       if (!pick) pick = names[0] || '';
+      if (picks.length && /^\d{4}-\d{2}$/.test(picks[0].month)) state.rosterMonth = picks[0].month;
       sheet = pick;
       rosterWb.picked = pick;
-      rows = pick ? read(pick) : null;
+      rows = pick ? rosterSheetRows(XLSX, wb, pick, rosterWb.cache) : null;
     }
   } catch(e){
     setRosterMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + '). 엑셀에서 표를 복사해 위 ②번 칸에 붙여넣어 주세요.', 'err');
@@ -9305,7 +9501,6 @@ async function handleRosterFile(file){
   if (!rows){ setRosterMsg('⚠️ 읽을 시트를 찾지 못했어요.', 'err'); return; }
   applyRosterRows(rows, sheet);
 }
-
 async function connectStore(rawUrl){
   const url = (rawUrl || '').trim();
   if (!url){ toast('웹앱 URL을 붙여넣어 주세요', 'err'); return; }
