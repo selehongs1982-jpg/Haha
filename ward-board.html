@@ -6002,7 +6002,7 @@ function mainNoticeBox(){
 }
 
 function urgentCard(kind, item){
-  const card = el('div', {class:'card urgent' + ((kind === 'report' ? isReportStruck(item) : isStruck(item)) ? ' struck' : '')});
+  const card = el('div', {class:'card urgent' + ((kind !== 'report' && isStruck(item)) ? ' struck' : '')});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
   head.append(itemKindBadge(kind, item));
@@ -7198,7 +7198,7 @@ function pcPanel(title, rows, moreView, moreLabel, emptyText){
 
 function pcRow(kind, item, opts){
   opts = opts || {};
-  const row = el('div', {class:'pc-row' + ((kind === 'report' ? isReportStruck(item) : isStruck(item)) ? ' struck' : '')});
+  const row = el('div', {class:'pc-row' + ((kind !== 'report' && isStruck(item)) ? ' struck' : '')});
   bindCardDetail(row, kind, item);
   const t = el('div', {class:'pc-row-t'});
   const tt = el('span', {class:'pc-row-x'});
@@ -8806,7 +8806,7 @@ function reportCard(r, opts){
   opts = opts || {};
   const urg = isUrgent(r);
   const struck = isReportStruck(r);
-  const card = el('div', {class:'card' + (urg ? ' urgent' : '') + (struck ? ' struck' : '')});
+  const card = el('div', {class:'card' + (urg ? ' urgent' : '')});
   if (!opts.plain) bindCardDetail(card, 'report', r);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
@@ -10554,10 +10554,10 @@ function openCardDetail(kind, item, back){
     meta.append(el('span', {class:'grow'}));
     meta.append(el('span', {class:'time', text: fmtTime(item.createdAt)}));
   }
-  /* v2.4.6 — 오늘 자정(0시)에 지워질 글·보관될 글은 크게 보기에서도 줄과 안내 */
-  const struck = (kind === 'report') ? isReportStruck(item) : isStruck(item);
+  /* v2.4.6 — 오늘 자정(0시)에 지워질 글·보관될 글은 크게 보기에서도 줄과 안내 (전달·보고는 줄 없이 배지만) */
+  const struck = (kind === 'report') ? false : isStruck(item);
   if (struck) wrap.classList.add('struck');
-  if (struck){
+  if (struck || (kind === 'report' && isReportStruck(item))){
     if (kind === 'report') meta.append(el('span', {class:'badge b-chk', text:'✓ 확인함'}));
     meta.append(el('span', {class:'badge b-sched', text: kind === 'report' ? '0시 후 삭제 예정' : schedLabel(item)}));
   }
