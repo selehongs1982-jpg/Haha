@@ -2868,6 +2868,42 @@
   .cmt-form .btn{flex:0 0 auto;}
   .lrow .lrow-cmt{font-size:10.5px;font-weight:800;color:var(--muted);}
 
+  /* ══ v2.4.6 — ⏰ 0시 기준 삭제·보관 예약 · ✅ 전달·보고 관리자 확인 ══ */
+  .badge.b-sched{background:var(--v221-imp-bg,#FFF2F4);color:var(--v221-imp-fg,#C94057);border:1px solid var(--v221-imp-bd,#F27D8B);}
+  .badge.b-chk{background:var(--v221-sky-bg,#EDF6FF);color:var(--v221-sky-fg,#4A89C8);border:1px solid var(--v221-sky-bd,#BFDDF6);}
+  /* 오늘 자정(0시)에 지워질 글 — 가운데 줄 */
+  .card.struck .title,
+  .card.struck .body,
+  .card.struck .room-line,
+  .card.struck .who,
+  .card.struck .qbox .qtext{text-decoration:line-through;text-decoration-thickness:1.4px;text-decoration-color:rgba(0,0,0,.45);}
+  .card.struck{opacity:.94;}
+  .card.struck .badge,.card.struck .btn{text-decoration:none;}
+  .lrow.struck .lrow-t,
+  .mn-row.struck .mn-x,
+  .pc-row.struck .pc-row-x{text-decoration:line-through;text-decoration-thickness:1.3px;text-decoration-color:rgba(0,0,0,.45);}
+  .lrow.struck .badge{text-decoration:none;}
+  @media (max-width:420px){
+    .lrow .badge.b-sched{font-size:9.5px;padding:2px 4px;}
+  }
+  /* ✅ 확인 체크박스 (관리자만 누름 — 일반 간호사는 배지만) */
+  .chk{display:inline-flex;align-items:center;gap:4px;border:1.4px solid var(--border-strong);background:var(--surface);
+    color:var(--muted);border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:800;font-family:inherit;
+    line-height:1.2;cursor:pointer;white-space:nowrap;}
+  .chk.big{padding:7px 12px;font-size:12.5px;border-radius:10px;}
+  .chk.on{background:var(--v221-sky-bg,#EDF6FF);border-color:var(--v221-sky-bd,#BFDDF6);color:var(--v221-sky-fg,#4A89C8);}
+  .chk.ro{cursor:default;}
+  .chk:active{transform:scale(.97);}
+  .chk.compact{padding:4px 7px;font-size:13px;border-radius:8px;min-width:26px;justify-content:center;line-height:1;}
+  /* 🗑 삭제 · 📦 보관 예약 창 */
+  .del-choice .del-choice-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .del-choice .del-choice-btns .btn{width:100%;justify-content:center;padding:13px;font-size:14px;border-radius:12px;}
+  .del-choice .link.danger-link{margin-top:12px;background:none;border:0;color:var(--v221-imp-fg,#C94057);
+    font-size:11.5px;font-weight:800;text-decoration:underline;padding:2px;cursor:pointer;font-family:inherit;}
+  /* 크게 보기에서도 예약된 글은 줄 */
+  .detail-wrap.struck .detail-title,
+  .detail-wrap.struck .detail-body{text-decoration:line-through;text-decoration-thickness:1.4px;text-decoration-color:rgba(0,0,0,.45);}
+
 </style>
 </head>
 <body>
@@ -3111,6 +3147,7 @@
         <button data-f="기타">📌 기타</button>
         <button data-f="open">⏳ 미처리</button>
       </div>
+      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">✅ 관리자가 확인(☑)한 보고는 그날 자정(0시)이 지나면 목록에서 사라져요.</p>
       <div id="reportList"></div>
     </section>
 
@@ -3164,7 +3201,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.4.5";
+const APP_VERSION = "2.4.6";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3395,6 +3432,30 @@ function reportHeadText(r, roomFallback){
   if (rp) return rp;
   return reportIsFree(r) ? '' : (roomFallback === undefined ? '호실 미기재' : roomFallback);
 }
+/* ── ✅ 전달·보고 관리자 확인 (v2.4.6)
+   세정님 요청: "보고를 하면 나만 확인하면 되는거니깐 체크박스 만들어주고
+   내가 확인하면 확인함으로 뜨고 그날이 지나면 삭제되도록" — 확인은 관리자(수간호사)만.
+   reports 시트에는 확인 칸이 없어서, 이미 있는 acks 시트에 「보고 id = 확인한 사람 · 확인 시각」
+   한 줄로 남깁니다(noticeId 칸에 보고 id 를 넣는 방식 · 앱스 스크립트 재배포 없음).
+   · 확인한 날은 「✓ 확인함」으로 보이고, 그날 자정(0시)이 지나면 목록·검색·요약·인쇄에서
+     바로 빠지며, 관리자 화면이 열릴 때 시트에서도 정리됩니다. */
+function reportAckRec(r){
+  if (!r || !r.id || r.category === undefined) return null;   /* 보고에만 쓰는 확인 기록 */
+  return (state.data.acks || []).find(a => a && a.noticeId === r.id) || null;
+}
+function reportAckDate(r){
+  const a = reportAckRec(r);
+  if (!a) return '';
+  const d = parseDate(a.at);
+  return d ? ymd(d) : '';
+}
+function isReportChecked(r){ return !!reportAckRec(r); }
+/* 확인한 날이 오늘이 아니면(0시가 지났으면) → 사라집니다 */
+function isReportGone(r){ const d = reportAckDate(r); return !!d && d < todayKey(); }
+function isReportStruck(r){ const d = reportAckDate(r); return !!d && d === todayKey(); }
+/* 화면·검색·인쇄에 쓰는 살아 있는 전달·보고 */
+function liveReports(){ return (state.data.reports || []).filter(r => !isReportGone(r)); }
+
 /* 🏷️ 직책 표시 — 화면에 보이는 이름 앞에만 붙습니다. 저장 키(state.me·acks.name·nurses·근무표·팀설정)는 순수 이름 그대로! */
 const NURSE_ROLES = {'김세정':'HN', '성은정':'CN'};
 const ROLE_TITLES = {'HN':'수간호사', 'CN':'책임간호사'};
@@ -3740,6 +3801,56 @@ function withUrgentBody(raw, on){
   if (AUTHOR_RE.test(first)) return first + '\n' + URGENT_TAG + (nl >= 0 ? b.slice(nl + 1) : '');
   return URGENT_TAG + b;
 }
+
+/* ── ⏰ 0시 기준 삭제·보관 예약 꼬리표 [[SDEL:YYYY-MM-DD:d|a:말머리]] (v2.4.6)
+   세정님 요청: 삭제·보관을 누르면 바로 지우지 않고, 오늘은 가운데 줄만 그어 두었다가
+   그날 자정(0시)이 지나면 삭제하거나 보관함으로 옮깁니다.
+   시트 열을 늘리지 않으려고 본문에 꼬리표로 저장합니다(앱스 스크립트 재배포 없음).
+   · :d        → 그날 0시가 지나면 삭제
+   · :a:말머리 → 그날 0시가 지나면 보관함으로 이동(말머리는 보관함 분류)
+   꼬리표는 itemBody() 에서 떼어 내 화면·복사·인쇄에는 보이지 않습니다. */
+const SDEL_RE_SRC = '\\[\\[SDEL:(\\d{4}-\\d{2}-\\d{2}):([da])(?::([^\\]\\n]{0,12}))?\\]\\]\\s*';
+const SDEL_RE = new RegExp(SDEL_RE_SRC, 'g');
+function stripSchedTags(s){ return String(s === undefined || s === null ? '' : s).replace(SDEL_RE, ''); }
+function schedTagSrc(n){ return String((n && n.title) || '') + '\n' + String((n && n.body) || ''); }
+/* 예약 내용 — 없으면 null, 있으면 {date:'YYYY-MM-DD', kind:'del'|'arch', cat:'말머리'} */
+function schedOf(n){
+  const m = new RegExp(SDEL_RE_SRC).exec(schedTagSrc(n));
+  if (!m) return null;
+  return {date: m[1], kind: (m[2] === 'a' ? 'arch' : 'del'), cat: String(m[3] || '').trim()};
+}
+function isSchedToday(n){ const s = schedOf(n); return !!s && s.date === todayKey(); }
+function isSchedPast(n){ const s = schedOf(n); return !!s && s.date < todayKey(); }
+/* 0시가 지나 보관함으로 넘어간 글 — 제목에 [보관] 이 아직 안 붙었어도 보관함 글로 봅니다 */
+function isSchedArchived(n){ const s = schedOf(n); return !!s && s.kind === 'arch' && s.date < todayKey(); }
+function isSchedDeleted(n){ const s = schedOf(n); return !!s && s.kind === 'del' && s.date < todayKey(); }
+/* 0시가 지나 화면에서 완전히 빠지는 글 (목록·검색·요약·인쇄·보관함 모두) */
+function isGone(n){ return isSchedDeleted(n); }
+/* 예약한 날(오늘) — 목록에 남아 있고 가운데 줄이 그어지는 글 */
+function isStruck(n){ return isSchedToday(n); }
+/* 목록·카드에 붙는 예약 배지 글자 */
+function schedLabel(n, short){
+  const s = schedOf(n);
+  if (!s || !isSchedToday(n)) return '';
+  if (short) return s.kind === 'arch' ? '0시 후 보관' : '0시 후 삭제';
+  return s.kind === 'arch' ? '📦 0시 후 보관 예정' : '🗑 0시 후 삭제 예정';
+}
+/* 예약 꼬리표만 붙이거나 뗀 본문 — 작성자 줄·[[D:]]·[[URGENT]]·[[FILES]] 는 그대로 둡니다.
+   예약을 걸지 않으면(null) 꼬리표만 지웁니다. */
+function withSchedBody(raw, sched){
+  const sf = splitFiles(String(raw === undefined || raw === null ? '' : raw));
+  let text = stripSchedTags(sf.body).replace(/^\n+/, '');
+  if (sched && sched.date){
+    const tag = '[[SDEL:' + sched.date + ':' + (sched.kind === 'arch' ? 'a' : 'd')
+      + (sched.kind === 'arch' ? ':' + (String(sched.cat || '').trim() || '기타') : '') + ']]';
+    const nl = text.indexOf('\n');
+    const first = nl >= 0 ? text.slice(0, nl) : text;
+    text = AUTHOR_RE.test(first)
+      ? first + '\n' + tag + (nl >= 0 ? text.slice(nl + 1) : '')
+      : tag + (text ? '\n' + text : '');
+  }
+  return withFiles(text, sf.files);
+}
 function ymd(d){
   const x = d || new Date();
   return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
@@ -3770,7 +3881,7 @@ function itemDate(n){
 /* 작성자·날짜·긴급·물품정리 꼬리표를 뺀 본문(색 태그는 남김) */
 function itemBody(n){
   /* 화면에 보이는 본문 — 끝에 붙은 [[FILES]] 첨부 정보·[[DONE:날짜]]·[[RCAT:분류]] 꼬리표는 뗍니다 */
-  return splitFiles(stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body)).body.replace(DONE_RE, '').replace(RCAT_RE, '').replace(RTTL_RE, '');
+  return splitFiles(stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body)).body.replace(DONE_RE, '').replace(RCAT_RE, '').replace(RTTL_RE, '').replace(SDEL_RE, '').replace(/^\n+/, '');
 }
 /* 본문을 한 번에 만들기 — [작성자 줄][날짜 꼬리표][[URGENT]][본문][[[Q]]질문] */
 function composeBody(opts){
@@ -4425,7 +4536,7 @@ const ARCHIVE_TAG = '[보관]';
 const ARCHIVE_RE = /^\s*\[보관(?::([^\]\n]{0,12}))?\]\s*/;
 const ARCHIVE_CATS = ['공지', '과별', '인계사항', '물품', '기타'];
 const ARCHIVE_ICON = {'공지':'📣', '과별':'🏥', '인계사항':'🔄', '물품':'🧰', '기타':'📌'};
-function isArchived(n){ return ARCHIVE_RE.test(String((n && n.title) || '')); }
+function isArchived(n){ return ARCHIVE_RE.test(String((n && n.title) || '')) || isSchedArchived(n); }
 function stripArchive(title){
   return String(title === undefined || title === null ? '' : title).replace(ARCHIVE_RE, '').trim();
 }
@@ -4441,7 +4552,7 @@ function archiveKindOf(n){
 }
 /* 화면·필터에 쓰는 실제 말머리 */
 function archiveCatEffective(n){
-  return archiveCatOf(n) || archiveKindOf(n) || '기타';
+  return archiveCatOf(n) || (schedOf(n) || {}).cat || archiveKindOf(n) || '기타';
 }
 function archiveIcon(cat){ return ARCHIVE_ICON[cat] || '📌'; }
 function archiveBadgeOf(n){
@@ -5164,6 +5275,10 @@ async function refresh(silent){
       state._refreshing = null;
       state.ready = true;
       checkLock();
+      /* v2.4.6 — 0시가 지났으면(날짜가 바뀌었으면) 예약·확인 글이 바로 빠지게 다시 그립니다 */
+      if (state._dayKey !== todayKey()){ state._dayKey = todayKey(); changed = true; }
+      /* 관리자 화면이면 0시 지난 예약을 뒤에서 시트에도 반영 */
+      try { cleanupSoon(1200); } catch(e){}
       if (changed || !state._drawnOnce){
         state._drawnOnce = true;
         renderAll();
@@ -5298,7 +5413,8 @@ function write(action, payload, okMsg){
 function sortedNotices(kind){
   const want = kind === 'part' ? 'part' : 'head';
   return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want
-    && !isRoster(n) && !isTeamSetting(n) && !isTicker(n) && !isReportFormRec(n) && !isCommentRec(n)).sort((a,b) => {
+    && !isRoster(n) && !isTeamSetting(n) && !isTicker(n) && !isReportFormRec(n) && !isCommentRec(n)
+    && !isGone(n)).sort((a,b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0);
   });
@@ -5342,7 +5458,7 @@ function stats(){
   let doneCells = 0;
   notices.forEach(n => { doneCells += Math.min(ackNames(n.id).length, nurseNames().length); });
   const rate = totalCells ? Math.round(doneCells / totalCells * 100) : 0;
-  const openReports = state.data.reports.filter(r => r.status !== '처리완료').length;
+  const openReports = liveReports().filter(r => r.status === '접수').length;
   const unreadHandovers = handovers.filter(n => state.me ? !iAcked(n.id) : false).length;
   const myUnread = unreadItems().length;
   const pendingCount = pendingNurses().length;
@@ -5375,7 +5491,7 @@ function urgentItems(){
   const out = [];
   activeNotices('head').forEach(n => { if (isUrgent(n)) out.push({kind:'notice', item:n}); });
   activeNotices('part').forEach(n => { if (isUrgent(n)) out.push({kind: isSupply(n) ? 'supply' : 'handover', item:n}); });
-  (state.data.reports || []).forEach(r => { if (isUrgent(r)) out.push({kind:'report', item:r}); });
+  liveReports().forEach(r => { if (isUrgent(r)) out.push({kind:'report', item:r}); });
   out.sort((a, b) => (parseDate(b.item.createdAt) || 0) - (parseDate(a.item.createdAt) || 0));
   return out;
 }
@@ -5569,7 +5685,7 @@ function countOnDate(ds){
   let n = 0;
   activeNotices('head').forEach(x => { if (itemDate(x) === ds) n++; });
   activeNotices('part').forEach(x => { if (itemDate(x) === ds) n++; });
-  state.data.reports.forEach(x => { if (itemDate(x) === ds) n++; });
+  liveReports().forEach(x => { if (itemDate(x) === ds) n++; });
   return n;
 }
 function paintDateBar(){
@@ -5862,7 +5978,7 @@ function mainNoticeBox(){
   }
   list.forEach(x => {
     const n = x.n, isHand = x.kind === 'handover';
-    const row = el('div', {class:'mn-row'});
+    const row = el('div', {class:'mn-row' + (isStruck(n) ? ' struck' : '')});
     const t = el('button', {class:'mn-t', type:'button', title:'자세히 보기'});
     const top = el('span', {class:'mn-top'});
     top.append(el('span', {class:'mn-badge ' + (isHand ? 'hand' : 'notice'), text: isHand ? '인계' : '공지'}));
@@ -5886,7 +6002,7 @@ function mainNoticeBox(){
 }
 
 function urgentCard(kind, item){
-  const card = el('div', {class:'card urgent'});
+  const card = el('div', {class:'card urgent' + ((kind === 'report' ? isReportStruck(item) : isStruck(item)) ? ' struck' : '')});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
   head.append(itemKindBadge(kind, item));
@@ -5958,7 +6074,7 @@ function mainSearchResults(q){
     if (!matchNotice(n, t)) return;
     out.push({kind: isSupply(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice'), item:n, ds: itemDate(n) || ''});
   });
-  (state.data.reports || []).forEach(r => {
+  liveReports().forEach(r => {
     if (!matchReport(r, t)) return;
     out.push({kind:'report', item:r, ds: itemDate(r) || ''});
   });
@@ -7082,7 +7198,7 @@ function pcPanel(title, rows, moreView, moreLabel, emptyText){
 
 function pcRow(kind, item, opts){
   opts = opts || {};
-  const row = el('div', {class:'pc-row'});
+  const row = el('div', {class:'pc-row' + ((kind === 'report' ? isReportStruck(item) : isStruck(item)) ? ' struck' : '')});
   bindCardDetail(row, kind, item);
   const t = el('div', {class:'pc-row-t'});
   const tt = el('span', {class:'pc-row-x'});
@@ -7151,7 +7267,7 @@ function pcFeed(s){
     })), 'handover', '인수인계 전체 →', selDs ? '이 날 인수인계가 없어요.' : '아직 인수인계가 없어요.'));
 
   /* ④ 최근 전달·보고 (날짜를 고르면 그날 보고) */
-  const reps = state.data.reports.slice()
+  const reps = liveReports().slice()
     .filter(r => !selDs || itemDate(r) === selDs)
     .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
   box.append(pcPanel(selDs ? ('📝 ' + fmtDateBadge(selDs) + ' 전달·보고') : '📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
@@ -7237,7 +7353,7 @@ function postCountsByDate(monthStr){
   const add = (ds) => { if (ds && String(ds).slice(0, 7) === monthStr) map[ds] = (map[ds] || 0) + 1; };
   activeNotices('head').forEach(n => add(itemDate(n)));
   activeNotices('part').forEach(n => add(itemDate(n)));
-  (state.data.reports || []).forEach(r => add(itemDate(r)));
+  liveReports().forEach(r => add(itemDate(r)));
   return map;
 }
 function shiftMonthStr(ms, delta){
@@ -7316,8 +7432,9 @@ function rowTitle(n){
 function listRow(kind, n){
   const archived = isArchived(n);
   const urg = isUrgent(n);
+  const struck = isStruck(n);
   const unread = !!state.me && !archived && kind !== 'report' && !iAcked(n.id);
-  const row = el('div', {class:'lrow' + (urg && !archived ? ' urgent' : '') + (archived ? ' arch' : '') + (unread ? ' unread' : ''), role:'button', tabindex:'0'});
+  const row = el('div', {class:'lrow' + (urg && !archived ? ' urgent' : '') + (archived ? ' arch' : '') + (unread ? ' unread' : '') + (struck ? ' struck' : ''), role:'button', tabindex:'0'});
   const go = () => openItemDetail(kind, n);
   row.addEventListener('click', go);
   row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
@@ -7336,6 +7453,7 @@ function listRow(kind, n){
   } else {
     row.append(el('span', {class:'badge b-part', text:'🔄'}));
   }
+  if (struck) row.append(el('span', {class:'badge b-sched', text: schedLabel(n, true), title: schedLabel(n)}));
 
   /* 목록 제목 — 「기타」 제목이 있으면 제목만, 없으면 예전처럼 호실 + 첫 줄 */
   let rowLabel;
@@ -7354,7 +7472,12 @@ function listRow(kind, n){
   if (who) row.append(el('span', {class:'lrow-who', text: displayName(who)}));
 
   if (kind === 'report'){
-    row.append(el('span', {class:'status-pill ' + (STATUS_CLASS[n.status] || 's-received'), text:n.status}));
+    const chk = reportCheckNode(n, {compact:true});
+    /* 관리자면 체크박스가 확인 상태를 보여 주니 「확인완료」 칸은 겹치지 않게 뺍니다 */
+    if (!(state.admin && n.status === '확인완료')){
+      row.append(el('span', {class:'status-pill ' + (STATUS_CLASS[n.status] || 's-received'), text:n.status}));
+    }
+    if (chk) row.append(chk);
   } else if (!archived){
     const done = ackNames(n.id).length, total = nurseNames().length;
     const ok = state.me ? iAcked(n.id) : false;
@@ -7368,7 +7491,10 @@ let detailCtx = null;
 function currentDetailItem(){
   if (!detailCtx) return null;
   const id = detailCtx.id;
-  if (detailCtx.kind === 'report') return (state.data.reports || []).find(r => r.id === id) || null;
+  if (detailCtx.kind === 'report'){
+    const r = (state.data.reports || []).find(x => x.id === id) || null;
+    return (r && !isReportGone(r)) ? r : null;   /* 0시가 지난 보고는 상세도 열리지 않습니다 */
+  }
   return state.data.notices.find(n => n.id === id) || null;
 }
 function openItemDetail(kind, item){
@@ -7503,13 +7629,15 @@ function noticeCard(n, opts){
   const archived = isArchived(n);
   const qa = splitQuestion(itemBody(n));
   const urg = isUrgent(n);
-  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
+  const struck = isStruck(n);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '') + (struck ? ' struck' : '')});
   if (!opts.plain) bindCardDetail(card, 'notice', n);
   const head = el('div', {class:'card-head'});
   if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
   else {
     if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
     if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 필독'}));
+    if (struck) head.append(el('span', {class:'badge b-sched', text: schedLabel(n)}));
   }
   appendPending(head, n);
   head.append(dateBadge(n));
@@ -7565,10 +7693,15 @@ function noticeCard(n, opts){
     cardActions.append(el('button', {class:'btn ghost sm', text: isUrgent(n) ? '🚨 긴급 해제' : '🚨 긴급', title:'긴급으로 표시하면 메인 화면 맨 위에 빨간 카드로 보여요',
       onclick: () => toggleUrgentNotice(n)}));
     cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openNoticeForm(n)}));
-    cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
-      onclick: () => openArchiveModal(n)}));
-    cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
-      onclick: () => openPurgeConfirm(n)}));
+    if (struck){
+      cardActions.append(el('button', {class:'btn soft sm', text:'↩️ 예약 취소', title:'오늘 안에는 되돌릴 수 있어요',
+        onclick: () => unschedNotice(n)}));
+    } else {
+      cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 바로 옮깁니다 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+        onclick: () => openArchiveModal(n)}));
+      cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'오늘 자정(0시)이 지나면 삭제하거나 보관함으로 옮겨요 — 오늘은 줄만 그어져 있어요',
+        onclick: () => openDeleteChoice(n)}));
+    }
   }
   if (cardActions.childNodes.length) card.append(cardActions);
 
@@ -7726,14 +7859,133 @@ function openArchiveModal(n, suggested){
   });
 }
 
+/* 기존 글을 고칠 때도 0시 예약을 잊지 않게 본문 꼬리표를 그대로 옮깁니다 (v2.4.6) */
+function withCarriedSched(body, oldItem){
+  const s = schedOf(oldItem);
+  return s ? withSchedBody(body, s) : body;
+}
 /* 보관 · 복구 · 완전 삭제 */
 async function archiveNotice(n, cat){
   const c = String(cat === undefined || cat === null ? '' : cat).trim() || '기타';
-  return write('updateNotice', {id:n.id, type:n.type, title: archiveTitle(n.title, c), body:n.body, pinned:false},
+  return write('updateNotice', {id:n.id, type:n.type, title: archiveTitle(n.title, c), body: withSchedBody(n.body, null), pinned:false},
     '📦 ' + c + '으로 보관했어요 — 중요사항 보관함에서 볼 수 있어요');
 }
 async function restoreNotice(n){
-  return write('updateNotice', {id:n.id, type:n.type, title: stripArchive(n.title), body:n.body, pinned:false}, '♻️ 다시 목록에 올렸어요');
+  return write('updateNotice', {id:n.id, type:n.type, title: stripArchive(n.title), body: withSchedBody(n.body, null), pinned:false}, '♻️ 다시 목록에 올렸어요');
+}
+
+/* ── 🗑 삭제 · 📦 보관을 오늘 자정(0시) 이후로 미루기 (v2.4.6)
+   세정님 요청: "내가 삭제하면 0시 이후 삭제되고 그날은 줄만 그어지게.
+   삭제 또는 보관함으로 이동을 선택하게 해서 누가 삭제하면 0시이후 보관함또는 삭제가 되도록"
+   · 오늘은 목록에 그대로 남고 가운데 줄 + 「0시 후 삭제·보관 예정」 배지
+   · 자정(0시)이 지나면 화면에서 바로 빠지고, 시트에서도 관리자 화면이 열릴 때 정리됩니다 */
+function openDeleteChoice(n){
+  const s = schedOf(n);
+  const who = handoverAuthor(n);
+  const box = el('div', {class:'del-choice'});
+  box.append(el('p', {class:'help', style:{marginTop:0},
+    text:'바로 지우지 않고 오늘 자정(0시)이 지나면 처리해요. 오늘은 목록에 그대로 남아 있고 가운데 줄만 그어집니다.'}));
+  box.append(el('p', {class:'small', style:{marginTop:'8px', fontWeight:'800'}, text:'「' + (baseTitle(n) || '(제목 없음)') + '」'}));
+  if (who) box.append(el('p', {class:'small muted', style:{marginTop:'3px'}, text:'작성: ' + displayName(who)}));
+  if (s && isSchedToday(n)){
+    box.append(el('p', {class:'hint', text:'지금은 「' + (s.kind === 'arch' ? '📦 0시 후 보관함' : '🗑 0시 후 삭제') + '」으로 예약되어 있어요.'}));
+  }
+  const bDel = el('button', {class:'btn danger', type:'button', text:'🗑 0시 이후 삭제',
+    onclick: async () => { closeModal(); await schedNotice(n, 'del'); }});
+  const bArc = el('button', {class:'btn soft', type:'button', text:'📦 0시 이후 보관함 이동',
+    onclick: async () => { closeModal(); await schedNotice(n, 'arch', defaultArchiveCat(n)); }});
+  box.append(el('div', {class:'del-choice-btns'}, bDel, bArc));
+  box.append(el('p', {class:'hint', text:'보관함으로 옮기면 기본으로 「' + defaultArchiveCat(n) + '」 말머리로 들어가요. 바로 지우려면 아래를 누르세요.'}));
+  box.append(el('button', {class:'link danger-link', type:'button', text:'지금 바로 완전 삭제',
+    onclick: () => { closeModal(); openPurgeConfirm(n); }}));
+  openModal({ title:'🗑 삭제 · 📦 보관 예약', body: box, actions:[{label:'취소'}] });
+}
+/* 예약 걸기 · 풀기 — 본문 꼬리표만 바꿔 updateNotice로 저장(시트 스키마 그대로) */
+async function schedNotice(n, kind, cat){
+  const s = {date: todayKey(), kind: (kind === 'arch' ? 'arch' : 'del'), cat: String(cat || '').trim()};
+  const msg = s.kind === 'arch'
+    ? '📦 오늘 자정(0시)이 지나면 보관함으로 옮겨요 — 오늘은 줄만 그어 둡니다'
+    : '🗑 오늘 자정(0시)이 지나면 삭제해요 — 오늘은 줄만 그어 둡니다';
+  return write('updateNotice', {id:n.id, type:n.type, title:n.title, body: withSchedBody(n.body, s), pinned: !!n.pinned}, msg);
+}
+async function unschedNotice(n){
+  return write('updateNotice', {id:n.id, type:n.type, title:n.title, body: withSchedBody(n.body, null), pinned: !!n.pinned},
+    '↩️ 예약을 취소했어요 — 그대로 남아 있어요');
+}
+
+/* ── ⏰ 0시가 지난 예약을 시트에도 반영 (관리자 화면에서만 · 조용히)
+   화면은 todayKey()가 바뀌는 순간부터 이미 숨니다. 이 함수는 시트 정리만 합니다.
+   · 예약 삭제 → deleteNotice  · 예약 보관 → updateNotice([보관:말머리])
+   · 확인한 보고 → deleteReport (+ 그 보고의 확인 줄도 함께 정리)
+   같은 글을 여러 번 부르지 않도록 이 화면(세션)에서 처리한 id는 기억합니다. */
+let _cleanupRunning = false;
+const _cleanupDone = {};
+async function cleanupExpired(){
+  if (!isRemote() || !state.admin) return {ok:false, reason:'not-admin'};
+  if (_cleanupRunning) return {ok:false, reason:'running'};
+  if (state.pendingWrites > 0) return {ok:false, reason:'busy'};
+  const dels = [], arcs = [], reps = [];
+  (state.data.notices || []).forEach(n => {
+    if (!n || !n.id || isTempId(n.id) || _cleanupDone['n:' + n.id]) return;
+    if (isSchedDeleted(n)) dels.push(n);
+    else if (isSchedArchived(n) && !ARCHIVE_RE.test(String(n.title || ''))) arcs.push(n);
+  });
+  (state.data.reports || []).forEach(r => {
+    if (!r || !r.id || isTempId(r.id) || _cleanupDone['r:' + r.id]) return;
+    if (isReportGone(r)) reps.push(r);
+  });
+  const jobs = dels.length + arcs.length + reps.length;
+  if (!jobs) return {ok:true, done:0};
+  _cleanupRunning = true;
+  let done = 0, failed = 0;
+  try {
+    for (const n of dels.slice(0, 20)){
+      _cleanupDone['n:' + n.id] = 1;
+      try { await api('deleteNotice', {id: n.id}); done++; } catch(e){ failed++; }
+    }
+    for (const n of arcs.slice(0, 20)){
+      _cleanupDone['n:' + n.id] = 1;
+      const cat = (schedOf(n) || {}).cat || defaultArchiveCat(n);
+      try {
+        await api('updateNotice', {id:n.id, type:n.type, title: archiveTitle(n.title, cat),
+          body: withSchedBody(n.body, null), pinned:false});
+        done++;
+      } catch(e){ failed++; }
+    }
+    for (const r of reps.slice(0, 20)){
+      _cleanupDone['r:' + r.id] = 1;
+      const a = reportAckRec(r);
+      try {
+        await api('deleteReport', {id: r.id});
+        if (a) await api('unack', {noticeId: r.id, name: a.raw || a.name});
+        done++;
+      } catch(e){ failed++; }
+    }
+  } finally {
+    _cleanupRunning = false;
+  }
+  if (done) reconcile();
+  return {ok:true, done:done, failed:failed, jobs:jobs};
+}
+/* 관리자 화면이 열릴 때·자정이 지날 때 뒤에서 한 번만 */
+function cleanupSoon(delay){
+  if (!isRemote() || !state.admin) return;
+  setTimeout(() => { try { cleanupExpired(); } catch(e){} }, delay || 900);
+}
+/* 자정(0시)이 지나면 화면을 다시 그리고 예약을 처리 — 폰을 저녁에 옆에 두어도 다음 날 아침 바로 반영 */
+function msToNextMidnight(){
+  const n = new Date();
+  const t = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
+  return t.getTime() - n.getTime();
+}
+function startMidnightTick(){
+  setTimeout(() => {
+    state._dayKey = todayKey();
+    try { renderAll(); updateChrome(); } catch(e){}
+    try { cleanupSoon(400); } catch(e){}
+    try { if (isRemote()) refresh(true); } catch(e){}
+    startMidnightTick();
+  }, Math.max(4000, msToNextMidnight()));
 }
 /* 진짜 영구 삭제 — 지우기 전에 한 번 더 확인 */
 function openPurgeConfirm(n, after){
@@ -7817,7 +8069,7 @@ function openNoticeForm(existing){
           const m = String((err && err.message) || '파일을 올리지 못했어요');
           attach.fail(m); toast(m, 'err'); return;
         }
-        const finalBody = withFiles(composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value, urgent: urgentChk.checked}), files);
+        const finalBody = withCarriedSched(withFiles(composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value, urgent: urgentChk.checked}), files), existing);
         if (!existing) draftClear(DKEY);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:finalBody, pinned:pinned}, '공지를 수정했어요');
@@ -7877,7 +8129,8 @@ function handoverCard(n, opts){
   const meta = splitAuthor(n.body);
   const archived = isArchived(n);
   const urg = isUrgent(n);
-  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
+  const struck = isStruck(n);
+  const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '') + (struck ? ' struck' : '')});
   if (!opts.plain) bindCardDetail(card, 'handover', n);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
@@ -7886,6 +8139,7 @@ function handoverCard(n, opts){
   else {
     if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
     if (n.pinned) head.append(el('span', {class:'badge b-head', text:'📌 고정'}));
+    if (struck) head.append(el('span', {class:'badge b-sched', text: schedLabel(n)}));
   }
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
@@ -7947,10 +8201,15 @@ function handoverCard(n, opts){
     }
     if (canEdit) cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', title:'누구나 고칠 수 있어요 — 지우기는 쓴 사람·관리자만', onclick: () => openHandoverForm(n)}));
     if (canManage){
-      cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
-        onclick: () => openArchiveModal(n)}));
-      cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
-        onclick: () => openPurgeConfirm(n)}));
+      if (struck){
+        cardActions.append(el('button', {class:'btn soft sm', text:'↩️ 예약 취소', title:'오늘 안에는 되돌릴 수 있어요',
+          onclick: () => unschedNotice(n)}));
+      } else {
+        cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 바로 옮깁니다 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+          onclick: () => openArchiveModal(n)}));
+        cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'오늘 자정(0시)이 지나면 삭제하거나 보관함으로 옮겨요 — 오늘은 줄만 그어져 있어요',
+          onclick: () => openDeleteChoice(n)}));
+      }
     }
   }
   if (cardActions.childNodes.length) card.append(cardActions);
@@ -8066,7 +8325,7 @@ async function openHandoverForm(existing){
           const m = String((err && err.message) || '파일을 올리지 못했어요');
           attach.fail(m); toast(m, 'err'); return;
         }
-        const payloadBody = withFiles(composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked}), files);
+        const payloadBody = withCarriedSched(withFiles(composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked}), files), existing);
         if (!existing) draftClear(DKEY);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 고쳤어요');
@@ -8492,13 +8751,13 @@ function renderReportList(){
     for (let i=0;i<2;i++) root.append(el('div', {class:'skel'}));
     return;
   }
-  let list = state.data.reports.slice().sort((a,b) => (parseDate(b.createdAt)||0) - (parseDate(a.createdAt)||0));
+  let list = liveReports().slice().sort((a,b) => (parseDate(b.createdAt)||0) - (parseDate(a.createdAt)||0));
   const q = String(state.reportQuery || '').trim();
   const fd = filterDate();
   if (q) list = list.filter(r => matchReport(r, q));
   if (fd) list = list.filter(r => itemDate(r) === fd);
   const f = state.reportFilter;
-  if (f === 'open') list = list.filter(r => r.status !== '처리완료');
+  if (f === 'open') list = list.filter(r => r.status === '접수');
   else if (f !== 'all') list = list.filter(r => r.category === f);
   paintSearchSum($('#reportSearchSum'), q, list);
 
@@ -8513,14 +8772,46 @@ function renderReportList(){
   list.forEach(r => root.append(listRow('report', r)));
 }
 
+/* ✅ 전달·보고 확인 체크박스 (관리자만 누를 수 있어요 · 일반 간호사는 확인했을 때 배지만) */
+function reportCheckNode(r, opts){
+  opts = opts || {};
+  if (!r || isReportGone(r)) return null;
+  const on = isReportChecked(r);
+  if (state.admin){
+    const b = el('button', {class:'chk' + (on ? ' on' : '') + (opts.big ? ' big' : '') + (opts.compact ? ' compact' : ''), type:'button',
+      'aria-pressed': on ? 'true' : 'false',
+      title: on ? '확인을 풀면 그대로 남아요' : '내가 확인했다고 체크 — 그날 자정(0시)이 지나면 사라져요',
+      text: opts.compact ? (on ? '☑' : '☐') : (on ? '☑ 확인함' : '☐ 확인')});
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleReportCheck(r); });
+    return b;
+  }
+  return (on && !opts.compact) ? el('span', {class:'chk on ro', text:'✓ 확인함'}) : null;
+}
+/* 확인 체크 / 해제 — 확인한 날은 그대로 보이고, 0시가 지나면 목록·시트에서 사라집니다 */
+async function toggleReportCheck(r){
+  if (!state.admin || !r || isReportGone(r)) return false;
+  if (!state.me){ await ensureMe(); if (!state.me) return false; }
+  const rec = reportAckRec(r);
+  if (rec){
+    write('unack', {noticeId: r.id, name: rec.raw || rec.name}, '확인을 풀었어요');
+    if (r.status === '확인완료') write('setReportStatus', {id: r.id, status:'접수'});
+    return true;
+  }
+  write('ack', {noticeId: r.id, name: state.me}, '✓ 확인함 — 오늘 자정(0시)이 지나면 사라져요');
+  if (r.status === '접수') write('setReportStatus', {id: r.id, status:'확인완료'});
+  return true;
+}
+
 function reportCard(r, opts){
   opts = opts || {};
   const urg = isUrgent(r);
-  const card = el('div', {class:'card' + (urg ? ' urgent' : '')});
+  const struck = isReportStruck(r);
+  const card = el('div', {class:'card' + (urg ? ' urgent' : '') + (struck ? ' struck' : '')});
   if (!opts.plain) bindCardDetail(card, 'report', r);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
   if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+  if (struck) head.append(el('span', {class:'badge b-sched', text:'✓ 확인함 · 0시 후 삭제 예정'}));
   appendPending(head, r);
   head.append(dateBadge(r));
   head.append(el('span', {class:'grow'}));
@@ -8539,14 +8830,16 @@ function reportCard(r, opts){
   const fpRC = filesNode(r); if (fpRC) card.append(fpRC);
 
   const foot = el('div', {class:'card-foot'});
+  const chkNode = reportCheckNode(r, {big:true});
+  if (chkNode) foot.append(chkNode);
   foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[r.status]||'s-received'), text: r.status}));
   foot.append(el('span', {class:'count'}, r.reporter ? el('span', {}, '🙋 ', teamChipName(r.reporter), ' 선생님') : ''));
   foot.append(copyBtn(reportCopyText(r)));
   if (state.admin){
-    const idx = STATUS_FLOW.indexOf(r.status);
-    if (idx >= 0 && idx < STATUS_FLOW.length - 1){
-      foot.append(el('button', {class:'btn soft sm', text: STATUS_FLOW[idx+1] + '로',
-        onclick: () => write('setReportStatus', {id:r.id, status: STATUS_FLOW[idx+1]}, r.status + ' → ' + STATUS_FLOW[idx+1])}));
+    /* v2.4.6 — 「확인완료」는 위 체크박스가 맡으니, 여기는 「처리완료로」만 남깁니다 */
+    if (r.status === '확인완료'){
+      foot.append(el('button', {class:'btn soft sm', text:'처리완료로',
+        onclick: () => write('setReportStatus', {id:r.id, status:'처리완료'}, r.status + ' → 처리완료')}));
     }
     foot.append(el('button', {class:'btn ghost sm', text:'🗑',
       onclick: () => openModal({
@@ -9587,6 +9880,7 @@ function setAdmin(v){
   try { localStorage.setItem(K.admin, v ? '1' : '0'); } catch(e){}
   renderAll();
   toast(v ? '관리자 모드 켜짐 — 공지를 쓰실 수 있어요' : '일반 모드');
+  if (v) cleanupSoon(700);   /* v2.4.6 — 0시 지난 예약·확인 글 정리 */
 }
 
 function ensureMe(force){
@@ -9886,7 +10180,7 @@ function buildPrintSheet(dateStr){
   /* 머리글 */
   const allHead = activeNotices('head');
   const allHand = activeNotices('part').filter(n => !isSupply(n));
-  const allRep = state.data.reports.slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
+  const allRep = liveReports().slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
   const allSup = activeNotices('part').filter(n => isSupply(n) && !isSupplyDonePast(n))
     .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
 
@@ -10260,6 +10554,13 @@ function openCardDetail(kind, item, back){
     meta.append(el('span', {class:'grow'}));
     meta.append(el('span', {class:'time', text: fmtTime(item.createdAt)}));
   }
+  /* v2.4.6 — 오늘 자정(0시)에 지워질 글·보관될 글은 크게 보기에서도 줄과 안내 */
+  const struck = (kind === 'report') ? isReportStruck(item) : isStruck(item);
+  if (struck) wrap.classList.add('struck');
+  if (struck){
+    if (kind === 'report') meta.append(el('span', {class:'badge b-chk', text:'✓ 확인함'}));
+    meta.append(el('span', {class:'badge b-sched', text: kind === 'report' ? '0시 후 삭제 예정' : schedLabel(item)}));
+  }
   wrap.append(meta);
 
   const title = kind === 'report'
@@ -10297,9 +10598,14 @@ function openCardDetail(kind, item, back){
     wrap.append(sec);
   }
 
+  /* v2.4.6 — 전달·보고는 크게 보기에서도 관리자 확인 체크박스 */
+  if (kind === 'report'){
+    const chkD = reportCheckNode(item, {big:true});
+    if (chkD) wrap.append(el('div', {class:'row', style:{marginTop:'10px'}}, chkD));
+  }
+
   const copy = kind === 'report' ? reportCopyText(item)
-    : (supplyCatOf(item) ? supplyCopyText(item)
-    : (kind === 'handover' ? handoverCopyText(item) : noticeCopyText(item)));
+    : (supplyCatOf(item) ? supplyCopyText(item) : (kind === 'handover' ? handoverCopyText(item) : noticeCopyText(item)));
   wrap.append(el('div', {class:'row', style:{marginTop:'12px'}}, copyBtn(copy)));
 
   openModal({
@@ -10981,6 +11287,7 @@ async function init(){
     renderAll();
   }
   startAutoRefresh();
+  startMidnightTick();   /* v2.4.6 — 0시에 예약 글·확인한 보고가 화면에서 바로 빠지게 */
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -10997,6 +11304,14 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   isCommentRec: isCommentRec, commentTargetOf: commentTargetOf,
   itemDate: itemDate, filterDate: filterDate, setDateFilter: setDateFilter,
   richHtml: richHtml, stripColor: stripColor, saveRosterDraft: saveRosterDraft,
+  /* v2.4.6 — ⏰ 0시 기준 삭제·보관 예약 · ✅ 전달·보고 관리자 확인 */
+  schedOf: schedOf, schedLabel: schedLabel, isStruck: isStruck, isGone: isGone,
+  isSchedArchived: isSchedArchived, isSchedDeleted: isSchedDeleted,
+  withSchedBody: withSchedBody, openDeleteChoice: openDeleteChoice, schedNotice: schedNotice, unschedNotice: unschedNotice,
+  reportAckRec: reportAckRec, reportAckDate: reportAckDate, isReportChecked: isReportChecked,
+  isReportGone: isReportGone, liveReports: liveReports, reportCheckNode: reportCheckNode,
+  toggleReportCheck: toggleReportCheck, cleanupExpired: cleanupExpired, openItemDetail: openItemDetail,
+  resetCleanupGuard: () => { Object.keys(_cleanupDone).forEach(k => delete _cleanupDone[k]); },
   /* v1.9 */
   teamOf: teamOf, teamMap: teamMap, teamWrite: teamWrite, isTeamSetting: isTeamSetting,
   isArchived: isArchived, stripArchive: stripArchive, archiveCatOf: archiveCatOf,
