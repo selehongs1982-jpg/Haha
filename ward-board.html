@@ -312,6 +312,12 @@
   /* ── 현황 뷰 ── */
   .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
   .sum-cell{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 4px;text-align:center;box-shadow:var(--shadow);}
+  /* 누를 수 있는 요약 타일 (v2.2.10) */
+  button.sum-cell{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;}
+  .sum-cell.click{cursor:pointer;transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease, background .12s ease;}
+  .sum-cell.click:hover{border-color:var(--accent);background:var(--surface-2);box-shadow:0 3px 10px rgba(20,30,40,.08);}
+  .sum-cell.click:active{transform:scale(.97);}
+  .sum-cell.click:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .sum-cell b{display:block;font-size:17px;letter-spacing:-.5px;line-height:1.25;}
   .sum-cell span{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:-.2px;}
   .sec-title{display:flex;align-items:center;gap:7px;margin:18px 2px 8px;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:-.2px;}
@@ -667,10 +673,10 @@
   .arc-item .arc-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;}
   .arc-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:16px 4px;line-height:1.6;}
 
-  /* ── 🖨️ A4 한 장 출력 레이아웃 ── */
+  /* ── 🖨️ A4 출력 레이아웃 (2026-12-17 · 입력된 내용을 하나도 자르지 않고 모두 출력, 넘치면 다음 장으로) ── */
   .print-sheet{
     background:#fff;color:#111827;font-size:10pt;line-height:1.35;
-    width:100%;max-width:194mm;margin:0 auto;max-height:281mm;overflow:hidden;
+    width:100%;max-width:194mm;margin:0 auto;
   }
   .print-sheet *{box-sizing:border-box;}
   .ps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;
@@ -688,19 +694,27 @@
   .ps-name .ck{font-size:8.4pt;font-weight:800;color:#b45309;}
   .ps-name .ck.ok{color:#047857;}
   .ps-foot{margin:1.4mm 0 0;font-size:8.4pt;font-weight:800;color:#334155;}
-  .ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 3.2mm;align-items:start;}
-  .ps-sec{break-inside:avoid;page-break-inside:avoid;margin-bottom:2.2mm;min-width:0;}
+  .ps-grid{display:block;}
+  .ps-sec{margin:0 0 2.6mm;min-width:0;}
+  .ps-sec + .ps-sec{border-top:.7pt solid #cbd5e1;padding-top:2mm;}
   .ps-sec.wide{grid-column:1 / -1;}
   .ps-h{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;margin:0 0 1mm;
-    padding-bottom:.5mm;border-bottom:.7pt solid #64748b;font-size:9.4pt;font-weight:900;color:#0f172a;}
+    padding-bottom:.5mm;border-bottom:.7pt solid #64748b;font-size:9.4pt;font-weight:900;color:#0f172a;
+    break-after:avoid;page-break-after:avoid;}
   .ps-h .ps-cnt{font-size:7.6pt;font-weight:700;color:#475569;}
-  .ps-item{border-bottom:.4pt dotted #cbd5e1;padding:.9mm 0;break-inside:avoid;page-break-inside:avoid;}
+  .ps-item{border-bottom:.4pt dotted #cbd5e1;padding:.7mm 0;break-inside:avoid;page-break-inside:avoid;}
   .ps-item:last-child{border-bottom:0;}
   .ps-t{font-size:9pt;font-weight:800;color:#111827;line-height:1.32;}
   .ps-t .ps-tx{word-break:break-word;}
   .ps-t .ps-who{font-size:7.8pt;font-weight:700;color:#475569;margin-left:1.4mm;white-space:nowrap;}
-  .ps-b{font-size:8.6pt;color:#1f2937;line-height:1.35;white-space:pre-wrap;word-break:break-word;
-    margin-top:.3mm;max-height:4.2em;overflow:hidden;}
+  .ps-t .ps-dt{font-size:7.4pt;font-weight:700;color:#64748b;margin-left:1.4mm;white-space:nowrap;}
+  .ps-t .ps-note{font-size:8pt;font-weight:700;color:#475569;}
+  .ps-t .ps-pin{font-size:7.4pt;font-weight:800;color:#be123c;margin-right:1.2mm;white-space:nowrap;}
+  .ps-b{font-size:8.6pt;color:#1f2937;line-height:1.34;white-space:pre-wrap;word-break:break-word;
+    margin-top:.3mm;}
+  /* 물품관리 — 한 줄에 제목·내용을 붙여 종이를 아깝게 쓰지 않음 */
+  .ps-sec.ps-sup .ps-item{padding:.5mm 0;}
+  .ps-sec.ps-sup .ps-t{font-size:8.6pt;line-height:1.28;}
   .ps-empty{font-size:8.6pt;color:#64748b;margin:.4mm 0 0;}
   .ps-more{font-size:7.6pt;color:#64748b;margin:.4mm 0 0;font-weight:700;}
   .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
@@ -827,11 +841,12 @@
     body > *:not(#printRoot){ display:none !important; }
     body > #printRoot{ display:block !important; }
     #printRoot .print-sheet{
-      display:block !important;width:auto;max-width:100%;max-height:281mm;overflow:hidden;
+      display:block !important;width:auto;max-width:100%;overflow:visible;
       -webkit-print-color-adjust:exact;print-color-adjust:exact;
     }
-    #printRoot .print-sheet .ps-sec,
     #printRoot .print-sheet .ps-item{ break-inside:avoid;page-break-inside:avoid; }
+    #printRoot .print-sheet .ps-h{ break-after:avoid;page-break-after:avoid; }
+    #printRoot .print-sheet .ps-head{ break-after:avoid;page-break-after:avoid; }
   }
 
   /* ═══════════════════════════════════════════════════════════
@@ -2680,7 +2695,7 @@
     <section class="view" id="view-report">
       <div class="searchbar">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-        <input id="reportSearch" type="search" placeholder="호실·분류·작성자·내용으로 검색" autocomplete="off" />
+        <input id="reportSearch" type="search" placeholder="제목·호실·분류·작성자·내용으로 검색" autocomplete="off" />
         <button class="x" id="reportSearchClear" hidden>✕</button>
       </div>
       <div class="search-sum" id="reportSearchSum" hidden></div>
@@ -2748,7 +2763,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.9";
+const APP_VERSION = "2.2.10";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -2949,6 +2964,35 @@ function rcatInBody(body){
   return CATS.indexOf(c) >= 0 ? c : '';
 }
 function stripRcat(s){ return String(s === undefined || s === null ? '' : s).replace(RCAT_RE, ''); }
+/* 📌 전달·보고 제목 꼬리표 (v2.2.10)
+   reports 시트에는 제목 칸이 없어서, 「기타」 자유형식으로 적은 제목을
+   본문 끝에 [[RT:제목]] 으로 함께 저장합니다(시트 재배포 없이 쓰기 위해).
+   화면에서는 이 꼬리표를 떼고 제목으로 보여 줍니다. */
+const RTTL_PREFIX = '[[RT:';
+const RTTL_ONE = /\[\[RT:([^\]\n]*)\]\]/;
+const RTTL_RE = /\[\[RT:[^\]\n]*\]\]\s*/g;
+function stripRttl(s){ return String(s === undefined || s === null ? '' : s).replace(RTTL_RE, ''); }
+/* 전달·보고 한 건의 제목 — 꼬리표(또는 제목 칸)에서 읽습니다. 없으면 '' */
+function reportTitleOf(r){
+  if (!r) return '';
+  const direct = String(r.title || '').trim();
+  if (direct) return direct;
+  const m = RTTL_ONE.exec(String(r.body || ''));
+  if (!m) return '';
+  const raw = String(m[1] || '').trim();
+  try { return decodeURIComponent(raw).replace(/\s+/g, ' ').trim(); }
+  catch(e){ return raw; }
+}
+/* 「기타」 = 병실·환자 없이 제목·날짜·내용만 적는 자유형식 칸 */
+function reportIsFree(r){ return !!r && r.category === '기타'; }
+/* 목록·카드에서 제목 자리에 쓸 글 — 제목이 있으면 제목, 없으면 호실+대상 */
+function reportHeadText(r, roomFallback){
+  const t = reportTitleOf(r);
+  if (t) return t;
+  const rp = ((r.room || '') + (r.patient ? ' ' + r.patient : '')).trim();
+  if (rp) return rp;
+  return reportIsFree(r) ? '' : (roomFallback === undefined ? '호실 미기재' : roomFallback);
+}
 /* 🏷️ 직책 표시 — 화면에 보이는 이름 앞에만 붙습니다. 저장 키(state.me·acks.name·nurses·근무표·팀설정)는 순수 이름 그대로! */
 const NURSE_ROLES = {'김세정':'HN', '성은정':'CN'};
 const ROLE_TITLES = {'HN':'수간호사', 'CN':'책임간호사'};
@@ -3324,7 +3368,7 @@ function itemDate(n){
 /* 작성자·날짜·긴급·물품정리 꼬리표를 뺀 본문(색 태그는 남김) */
 function itemBody(n){
   /* 화면에 보이는 본문 — 끝에 붙은 [[FILES]] 첨부 정보·[[DONE:날짜]]·[[RCAT:분류]] 꼬리표는 뗍니다 */
-  return splitFiles(stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body)).body.replace(DONE_RE, '').replace(RCAT_RE, '');
+  return splitFiles(stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body)).body.replace(DONE_RE, '').replace(RCAT_RE, '').replace(RTTL_RE, '');
 }
 /* 본문을 한 번에 만들기 — [작성자 줄][날짜 꼬리표][[URGENT]][본문][[[Q]]질문] */
 function composeBody(opts){
@@ -3333,6 +3377,8 @@ function composeBody(opts){
   b = withDateMeta(b, o.date);
   if (o.urgent) b = URGENT_TAG + b;
   if (o.rcat) b = b + (b ? '\n' : '') + RCAT_PREFIX + o.rcat + ']]';
+  const rttl = String(o.rttl === undefined || o.rttl === null ? '' : o.rttl).replace(/\s+/g, ' ').trim();
+  if (rttl) b = b + (b ? '\n' : '') + RTTL_PREFIX + encodeURIComponent(rttl) + ']]';
   const author = String(o.author || '').trim();
   if (author) b = '작성자: ' + author + (b ? '\n' + b : '');
   const q = String(o.question || '').trim();
@@ -4085,7 +4131,7 @@ function matchNotice(n, q){
 function matchReport(r, q){
   const t = String(q || '').toLowerCase().trim();
   if (!t) return true;
-  const hay = [r.category, r.room, r.patient, stripColor(splitFiles(itemBody(r)).body), r.reporter, r.status,
+  const hay = [r.category, reportTitleOf(r), r.room, r.patient, stripColor(splitFiles(itemBody(r)).body), r.reporter, r.status,
     fmtDateBadge(itemDate(r))].join('\n').toLowerCase();
   return hay.indexOf(t) >= 0;
 }
@@ -4646,6 +4692,17 @@ function pendingNames(noticeId){
   const done = ackNames(noticeId);
   return nurseNames().filter(n => done.indexOf(n) < 0);
 }
+/* ── 요약 타일을 눌러 바로 그 칸으로 이동 (v2.2.10) ──
+   「📣 공지 · 🔄 인수인계 · 🧰 물품 · 공지 확인률 · 내 미확인 · 미처리 전달」 타일을
+   버튼으로 만들어 누르면 해당 탭/모음으로 들어갑니다 (키보드·터치 모두 됨). */
+function sumCell(label, valNode, view, tip){
+  const b = el('button', {class:'sum-cell click', type:'button',
+    title: tip || label + ' 칸으로 이동',
+    'aria-label': label + ' 칸으로 이동',
+    onclick: () => { if (view === 'status') state.sub = 'board'; setView(view); }});
+  b.append(valNode, el('span', {text: label}));
+  return b;
+}
 function stats(){
   const notices = activeNotices('head');
   const handovers = activeNotices('part').filter(n => !isSupply(n));
@@ -5127,10 +5184,13 @@ function urgentCard(kind, item){
   head.append(el('span', {class:'time', text: fmtTime(item.createdAt)}));
   card.append(head);
   if (kind === 'report'){
-    const roomLine = el('div', {class:'room-line'});
-    roomLine.append(el('span', {class:'room', text: item.room || '호실 미기재'}));
-    if (item.patient) roomLine.append(el('span', {class:'patient', text: item.patient}));
-    card.append(roomLine);
+    if (item.room || item.patient || !reportIsFree(item)){
+      const roomLine = el('div', {class:'room-line'});
+      roomLine.append(el('span', {class:'room', text: item.room || (reportIsFree(item) ? '' : '호실 미기재')}));
+      if (item.patient) roomLine.append(el('span', {class:'patient', text: item.patient}));
+      card.append(roomLine);
+    }
+    if (reportTitleOf(item)) card.append(richNode('h3', 'title', reportTitleOf(item)));
     card.append(richNode('p', 'body', splitFiles(itemBody(item)).body));
     const fpR = filesNode(item); if (fpR) card.append(fpR);
   } else {
@@ -5327,12 +5387,12 @@ function pcFeed(s){
 
   /* ① 요약 타일 */
   const sum = el('div', {class:'sum pc-sum'},
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.notices)}), el('span', {text:'📣 공지'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.handovers)}), el('span', {text:'🔄 인수인계'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.supplies)}), el('span', {text:'🧰 물품'})),
-    el('div', {class:'sum-cell'}, el('b', {text:s.rate + '%'}), el('span', {text:'공지 확인률'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.myUnread), style:{color: s.myUnread ? 'var(--v221-imp-fg)' : 'var(--mint)'}}), el('span', {text:'내 미확인'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.openReports)}), el('span', {text:'미처리 전달'}))
+    sumCell('📣 공지', el('b', {text:String(s.notices)}), 'notice'),
+    sumCell('🔄 인수인계', el('b', {text:String(s.handovers)}), 'handover'),
+    sumCell('🧰 물품', el('b', {text:String(s.supplies)}), 'supply'),
+    sumCell('공지 확인률', el('b', {text:s.rate + '%'}), 'status'),
+    sumCell('내 미확인', el('b', {text:String(s.myUnread), style:{color: s.myUnread ? 'var(--v221-imp-fg)' : 'var(--mint)'}}), 'unconfirmed'),
+    sumCell('미처리 전달', el('b', {text:String(s.openReports)}), 'report')
   );
   box.append(sum);
 
@@ -5358,7 +5418,7 @@ function pcFeed(s){
   /* ④ 최근 전달·보고 */
   const reps = state.data.reports.slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
   box.append(pcPanel('📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
-    title: (r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '') + ' · ' + r.category,
+    title: reportTitleOf(r) || ((r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '') + ' · ' + r.category),
     tag: el('span', {class:'pc-tag ' + (r.status === '처리완료' ? 'ok' : 'wait'), text:r.status})
   })), 'report', '전달·보고 전체 →', '아직 전달된 보고가 없어요.'));
 
@@ -5540,7 +5600,13 @@ function listRow(kind, n){
     row.append(el('span', {class:'badge b-part', text:'🔄'}));
   }
 
-  row.append(el('span', {class:'lrow-t', text: (kind === 'report' && n.room ? n.room + ' · ' : '') + rowTitle(n)}));
+  /* 목록 제목 — 「기타」 제목이 있으면 제목만, 없으면 예전처럼 호실 + 첫 줄 */
+  let rowLabel;
+  if (kind === 'report'){
+    const tt = reportTitleOf(n);
+    rowLabel = tt ? tt : ((n.room ? n.room + ' · ' : '') + rowTitle(n));
+  } else rowLabel = rowTitle(n);
+  row.append(el('span', {class:'lrow-t', text: rowLabel}));
   if (urg && !archived) row.append(el('span', {class:'lrow-ic', text:'🚨'}));
   if (n.pinned && !archived) row.append(el('span', {class:'lrow-ic', text:'📌'}));
   if (filesOf(n).length) row.append(el('span', {class:'lrow-ic', text:'📎'}));
@@ -6647,7 +6713,8 @@ function supplyCopyText(n){
 }
 function reportCopyText(r){
   const dt = itemDate(r);
-  return (isUrgent(r) ? '[긴급] ' : '') + '[전달·보고 · ' + r.category + '] ' + (r.room || '') + (r.patient ? ' ' + r.patient : '') + (dt ? ' · ' + fmtDateBadge(dt) : '') + '\n' + stripColor(splitFiles(itemBody(r)).body) + (r.reporter ? '\n작성: ' + displayName(r.reporter) : '') + filesLine(r);
+  const head = reportTitleOf(r) || ((r.room || '') + (r.patient ? ' ' + r.patient : '')).trim();
+  return (isUrgent(r) ? '[긴급] ' : '') + '[전달·보고 · ' + r.category + '] ' + (head ? head + (dt ? ' · ' : '') : '') + (dt ? fmtDateBadge(dt) : '') + '\n' + stripColor(splitFiles(itemBody(r)).body) + (r.reporter ? '\n작성: ' + displayName(r.reporter) : '') + filesLine(r);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -6695,10 +6762,14 @@ function reportCard(r, opts){
   head.append(el('span', {class:'time', text: fmtTime(r.createdAt)}));
   card.append(head);
 
-  const roomLine = el('div', {class:'room-line'});
-  roomLine.append(el('span', {class:'room', text: r.room || '호실 미기재'}));
-  if (r.patient) roomLine.append(el('span', {class:'patient', text: r.patient}));
-  card.append(roomLine);
+  const ttlR = reportTitleOf(r);
+  if (r.room || r.patient || !reportIsFree(r)){
+    const roomLine = el('div', {class:'room-line'});
+    roomLine.append(el('span', {class:'room', text: r.room || (reportIsFree(r) ? '' : '호실 미기재')}));
+    if (r.patient) roomLine.append(el('span', {class:'patient', text: r.patient}));
+    card.append(roomLine);
+  }
+  if (ttlR) card.append(richNode('h3', 'title', ttlR));
   card.append(richNode('p', 'body', splitFiles(itemBody(r)).body));
   const fpRC = filesNode(r); if (fpRC) card.append(fpRC);
 
@@ -6826,31 +6897,43 @@ async function openReportForm(){
   const dr = draftLoad(DKEY);
   let cat = (dr && CATS.indexOf(dr.cat) >= 0) ? dr.cat : 'VIP';
   const catWrap = el('div', {class:'opt-sel', id:'rCatChips'});
+  let paintMode = function(){};   /* 「기타」 자유형식 전환 — 아래에서 채웁니다 */
   const paintCats = () => {
     catWrap.textContent = '';
     CATS.forEach(c => catWrap.append(el('button', {class: cat === c ? 'on' : '', text: (CAT_ICON[c]||'') + ' ' + c,
-      onclick: () => { cat = c; paintCats(); saveDraft(); }})));
+      onclick: () => { cat = c; paintCats(); paintMode(); saveDraft(); }})));
   };
   paintCats();
 
+  /* 📌 제목 · 병실/대상 — v2.2.10: 「기타」를 고르면 병실·환자 간을 숨기고 제목·날짜·내용만 적는 자유형식으로 바뀝니다 */
+  const PH_BODY_DEFAULT = '상황을 적어주세요. 예) 천골부위 2단계 욕창, 드레싱 시행함.';
+  const PH_BODY_ETC = '분실 물품, 일반 전달사항 등을 자유롭게 적어 주세요. 예) 5층 체온계 1개 분실 — 보관 중인 곳 있으면 알려 주세요.';
+  const HINT_DEFAULT = '사진을 붙일 때는 환자 얼굴·이름표가 함께 찍히지 않게 확인해 주세요(호실·초성 원칙).';
+  const HINT_ETC = '기타는 병실·환자 정보 없이 제목·날짜·내용만 적으면 됩니다. 분실물품·일반 전달사항 무엇이든 자유롭게 적어 주세요.';
+  const titleLbl = el('span', {class:'lbl', text:'제목'});
+  const titleIn = el('input', {class:'field', id:'rTitle', placeholder:'예: [분실] 5층 체온계 분실 확인 요청', maxlength:'80'});
+  const roomLbl = el('span', {class:'lbl', text:'호실'});
   const roomIn = el('input', {class:'field', id:'rRoom', placeholder:'예) 103-05호', maxlength:'30'});
+  const patLbl = el('span', {class:'lbl', text:'대상 표기 (선택)'});
   const patIn = el('input', {class:'field', id:'rPat', placeholder:'예) 김OO', maxlength:'30'});
-  const bodyIn = el('textarea', {class:'field', id:'rBody', placeholder:'상황을 적어주세요. 예) 천골부위 2단계 욕창, 드레싱 시행함.', maxlength:'3000'});
+  const bodyIn = el('textarea', {class:'field', id:'rBody', placeholder:PH_BODY_DEFAULT, maxlength:'3000'});
+  const hintNode = el('p', {class:'hint', text:HINT_DEFAULT});
   const dateIn = el('input', {type:'date', class:'field', id:'rDate', value: ymd(new Date())});
   const urgentChk = el('input', {type:'checkbox'});
   const attach = attachBlock([]);
 
   /* 예전에 적다가 닫힌 내용이 있으면 그대로 되살립니다 */
   if (dr){
+    titleIn.value = String(dr.title || '');
     roomIn.value = String(dr.room || '');
     patIn.value = String(dr.patient || '');
     bodyIn.value = String(dr.body || '');
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(dr.date || ''))) dateIn.value = dr.date;
     urgentChk.checked = !!dr.urgent;
   }
-  const saveDraft = () => draftSave(DKEY, {cat:cat, room:roomIn.value, patient:patIn.value, body:bodyIn.value, date:dateIn.value, urgent:urgentChk.checked});
+  const saveDraft = () => draftSave(DKEY, {cat:cat, title:titleIn.value, room:roomIn.value, patient:patIn.value, body:bodyIn.value, date:dateIn.value, urgent:urgentChk.checked});
   const saveDraftSoon = draftDebounce(saveDraft, 450);
-  [roomIn, patIn, bodyIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
+  [titleIn, roomIn, patIn, bodyIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
   urgentChk.addEventListener('change', saveDraft);
   if (bodyIn.value) saveDraftSoon();
 
@@ -6865,6 +6948,8 @@ async function openReportForm(){
   const tplWrap = el('div', {class:'opt-sel', id:'rTplChips'});
   const fieldBox = el('div', {id:'rTplFields'});
   const tplHint = el('p', {class:'hint', style:{margin:'0 0 8px'}});
+  const tplLbl = el('span', {class:'lbl', text:'📋 보고 양식'});
+  const tplBox = el('div', {}, tplLbl, tplWrap, tplHint, fieldBox);
   let fieldInputs = [];
   const applyTpl = () => {
     const t = templateById(tplId);
@@ -6931,16 +7016,15 @@ async function openReportForm(){
   bodyIn.addEventListener('input', () => { autoBody = false; });
 
   const body = el('div', {},
-    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); roomIn.value=''; patIn.value=''; bodyIn.value=''; dateIn.value=ymd(new Date()); urgentChk.checked=false; cat='VIP'; paintCats(); tplId=''; paintTplChips(); paintTplFields(); }) : null,
-    el('span', {class:'lbl', text:'📋 보고 양식'}),
-    tplWrap,
-    tplHint,
-    fieldBox,
+    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); titleIn.value=''; roomIn.value=''; patIn.value=''; bodyIn.value=''; dateIn.value=ymd(new Date()); urgentChk.checked=false; cat='VIP'; paintCats(); tplId=''; paintTplChips(); paintTplFields(); paintMode(); }) : null,
+    tplBox,
     el('span', {class:'lbl', text:'분류'}),
     catWrap,
-    el('span', {class:'lbl', text:'호실'}),
+    titleLbl,
+    titleIn,
+    roomLbl,
     roomIn,
-    el('span', {class:'lbl', text:'대상 표기 (선택)'}),
+    patLbl,
     patIn,
     el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
     dateFieldRow(dateIn),
@@ -6949,11 +7033,24 @@ async function openReportForm(){
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
-    el('p', {class:'hint', text:'사진을 붙일 때는 환자 얼굴·이름표가 함께 찍히지 않게 확인해 주세요(호실·초성 원칙).'}),
+    hintNode,
     el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
     el('div', {class:'row', style:{marginTop:'10px'}},
       el('span', {class:'small muted', text:'작성자'}), meBtn)
   );
+
+  /* 「기타」를 고르면 보고양식·호실·대상 칸을 숨기고 제목·날짜·내용만 남깁니다(자유형식) */
+  paintMode = () => {
+    const free = (cat === '기타');
+    const show = (node, on) => { if (node) node.style.display = on ? '' : 'none'; };
+    show(tplBox, !free);
+    show(titleLbl, free); show(titleIn, free);
+    show(roomLbl, !free); show(roomIn, !free);
+    show(patLbl, !free); show(patIn, !free);
+    bodyIn.placeholder = free ? PH_BODY_ETC : PH_BODY_DEFAULT;
+    hintNode.textContent = free ? HINT_ETC : HINT_DEFAULT;
+  };
+  paintMode();
 
   openModal({
     title:'전달 남기기',
@@ -6961,9 +7058,12 @@ async function openReportForm(){
     actions:[
       {label:'취소', onClick: () => { draftClear(DKEY); closeModal(); }},
       {label:'전달하기', kind:'primary', onClick: async () => {
-        const room = roomIn.value.trim();
+        const free = (cat === '기타');
+        const room = free ? '' : roomIn.value.trim();
+        const patient = free ? '' : patIn.value.trim();
+        const ttl = free ? titleIn.value.trim() : '';
         const text = bodyIn.value.trim();
-        if (!room){ toast('호실을 적어주세요', 'err'); roomIn.focus(); return; }
+        if (!free && !room){ toast('호실을 적어주세요', 'err'); roomIn.focus(); return; }
         if (!text){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         let files = [];
         try { files = await attach.collect(); }
@@ -6973,7 +7073,7 @@ async function openReportForm(){
         }
         draftClear(DKEY);
         closeModal();
-        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked, rcat: cat === '청구물품' ? '청구물품' : ''}), files), reporter:state.me}, '전달했어요');
+        await write('addReport', {category:cat, room:room, patient:patient, body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked, rcat: cat === '청구물품' ? '청구물품' : '', rttl: ttl}), files), reporter:state.me}, '전달했어요');
       }}
     ]
   });
@@ -7043,12 +7143,12 @@ function renderStatus(){
   const nurses = nurseNames();
 
   const sum = el('div', {class:'sum'},
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.notices)}), el('span', {text:'📣 공지'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.handovers), style:{color:'var(--accent-deep)'}}), el('span', {text:'🔄 인수인계'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.supplies), style:{color:'var(--amber)'}}), el('span', {text:'🧰 물품'})),
-    el('div', {class:'sum-cell'}, el('b', {text:s.rate + '%', style:{color:'var(--accent-deep)'}}), el('span', {text:'공지 확인률'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.myUnread), style:{color:s.myUnread ? 'var(--pink)' : 'var(--mint)'}}), el('span', {text:'내 미확인'})),
-    el('div', {class:'sum-cell'}, el('b', {text:String(s.openReports), style:{color:s.openReports ? 'var(--amber)' : 'var(--mint)'}}), el('span', {text:'미처리 전달'}))
+    sumCell('📣 공지', el('b', {text:String(s.notices)}), 'notice'),
+    sumCell('🔄 인수인계', el('b', {text:String(s.handovers), style:{color:'var(--accent-deep)'}}), 'handover'),
+    sumCell('🧰 물품', el('b', {text:String(s.supplies), style:{color:'var(--amber)'}}), 'supply'),
+    sumCell('공지 확인률', el('b', {text:s.rate + '%', style:{color:'var(--accent-deep)'}}), 'status'),
+    sumCell('내 미확인', el('b', {text:String(s.myUnread), style:{color:s.myUnread ? 'var(--pink)' : 'var(--mint)'}}), 'unconfirmed'),
+    sumCell('미처리 전달', el('b', {text:String(s.openReports), style:{color:s.openReports ? 'var(--amber)' : 'var(--mint)'}}), 'report')
   );
   root.append(sum);
 
@@ -7323,6 +7423,7 @@ function renderSettings(){
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 내가 쓴 글은 직접 고치거나 지울 수 있어요. 다른 선생님 글은 관리자만 정리합니다.'}),
     el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
+    el('p', {text:'• 「기타」는 병실·환자 정보 없이 제목·날짜·내용만 적는 자유형식입니다. 분실물품·일반 전달사항처럼 무엇이든 자유롭게 적어 두세요.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
     el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기 · 📅 달력)으로 그날 것만 모아 볼 수 있어요. 달력에서 점이 있는 날을 누르면 그날 글로 바로 이동합니다.'}),
@@ -7864,7 +7965,22 @@ function stopGatePolling(){ if (gateTimer){ clearInterval(gateTimer); gateTimer 
    현재 고른 날짜(없으면 오늘)의 근무·인계·공지·보고·물품을
    전용 인쇄 레이아웃(#printRoot .print-sheet)으로 그려 window.print() 로 인쇄합니다.
    ═══════════════════════════════════════════════════════════ */
-const PRINT_LIMIT = {notice:6, handover:8, report:8, supply:6};
+/* 🖨️ 출력은 입력된 내용을 하나도 자르지 않습니다 (2026-12-17 확정)
+   · 보관([보관:…])한 글·이미 지난 완료 물품만 뺍니다
+   · 건수 상한·본문 글자수 잘라내기 없음 — 1장을 넘으면 자연스럽게 다음 장으로 */
+function psSection(title, list, opts){
+  opts = opts || {};
+  const sec = el('section', {class:'ps-sec' + (opts.wide ? ' wide' : '') + (opts.cls ? ' ' + opts.cls : '')});
+  sec.append(psHeadRow(title, opts.count === undefined ? list.length : opts.count, opts.fallback));
+  if (!list.length){ sec.append(el('p', {class:'ps-empty', text: opts.empty || '없음'})); return sec; }
+  list.forEach(it => { const x = opts.build(it); if (x) sec.append(x); });
+  return sec;
+}
+/* 항목 줄에 붙는 날짜 (전체를 모아 출력하므로 언제 글인지 함께 보여 줍니다) */
+function psDate(item){
+  const d = itemDate(item);
+  return d ? el('span', {class:'ps-dt', text: fmtDateBadge(d)}) : null;
+}
 
 function psStamp(d){
   const x = d || new Date();
@@ -7894,16 +8010,6 @@ function psBody(raw){
   d.innerHTML = richHtml(String(raw === undefined || raw === null ? '' : raw));
   return d;
 }
-function psSection(title, list, opts){
-  opts = opts || {};
-  const sec = el('section', {class:'ps-sec' + (opts.wide ? ' wide' : '')});
-  sec.append(psHeadRow(title, opts.count === undefined ? list.length : opts.count, opts.fallback));
-  if (!list.length){ sec.append(el('p', {class:'ps-empty', text: opts.empty || '없음'})); return sec; }
-  const lim = opts.limit || list.length;
-  list.slice(0, lim).forEach(it => { const x = opts.build(it); if (x) sec.append(x); });
-  if (list.length > lim) sec.append(el('p', {class:'ps-more', text:'+ ' + (list.length - lim) + '건 더 (보드에서 확인)'}));
-  return sec;
-}
 /* 그날 인수인계를 누가 확인했는지 (renderDuty 와 같은 규칙) */
 function dayHandoverStat(ds){
   const notes = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
@@ -7924,18 +8030,23 @@ function buildPrintSheet(dateStr){
   const ds = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : dutyDate();
   const sheet = el('div', {class:'print-sheet', 'data-date': ds});
   const total = nurseNames().length;
-  const st = stats();
   const hs = dayHandoverStat(ds);
 
   /* 머리글 */
+  const allHead = activeNotices('head');
+  const allHand = activeNotices('part').filter(n => !isSupply(n));
+  const allRep = state.data.reports.slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
+  const allSup = activeNotices('part').filter(n => isSupply(n) && !isSupplyDonePast(n))
+    .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
+
   const head = el('div', {class:'ps-head'});
   const tl = el('div');
   tl.append(el('h1', {text:'103병동 전달사항'}));
-  tl.append(el('p', {class:'ps-sub', text:'데일리 요약 · ' + fmtDateLong(ds) + ' · ' + (isTodayDs(ds) ? '오늘' : '해당일') + ' 인계 확인'}));
+  tl.append(el('p', {class:'ps-sub', text:'보드 전체 요약 · ' + fmtDateLong(ds) + ' 출력 · 보관·지난 완료 물품 제외'}));
   head.append(tl);
   const meta = el('div', {class:'ps-meta'});
   meta.append(el('p', {text:'근무표 ' + Number(ds.slice(5, 7)) + '월 · 출력 ' + psStamp(new Date())}));
-  meta.append(el('p', {text:'공지 ' + st.notices + ' · 인수인계 ' + st.handovers + ' · 물품 ' + st.supplies + ' · 미처리 보고 ' + st.openReports}));
+  meta.append(el('p', {text:'공지 ' + allHead.length + ' · 인수인계 ' + allHand.length + ' · 전달·보고 ' + allRep.length + ' · 물품 ' + allSup.length}));
   head.append(meta);
   sheet.append(head);
 
@@ -7971,20 +8082,17 @@ function buildPrintSheet(dateStr){
   const grid = el('div', {class:'ps-grid'});
   sheet.append(grid);
 
-  /* 📣 공지 — 그날 공지 + 필독, 없으면 최근 공지 */
-  const allHead = activeNotices('head');
-  let nlist = allHead.filter(n => itemDate(n) === ds);
-  allHead.forEach(n => { if (n.pinned && nlist.indexOf(n) < 0) nlist.push(n); });
-  let nFallback = false;
-  if (!nlist.length){ nlist = allHead.slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 4); nFallback = nlist.length > 0; }
-  grid.append(psSection('📣 공지', nlist, {
-    count: nlist.length, fallback: nFallback, limit: PRINT_LIMIT.notice,
-    empty: '이 날 올라온 공지가 없어요.',
+  /* 📣 공지 — 보관한 글만 빼고 현재 공지 전부 (고정 먼저, 최신 순) */
+  grid.append(psSection('📣 공지', allHead, {
+    count: allHead.length,
+    empty: '아직 올라온 공지가 없어요.',
     build: (n) => {
       const it = el('div', {class:'ps-item'});
       const t = el('div', {class:'ps-t'});
       const um = psUrgMark(n); if (um) t.append(um);
+      if (n.pinned) t.append(el('span', {class:'ps-pin', text:'📌 고정'}));
       t.append(richNode('span', 'ps-tx', baseTitle(n) || '(제목 없음)'));
+      const pdt = psDate(n); if (pdt) t.append(pdt);
       t.append(el('span', {class:'ps-who', text:'확인 ' + ackNames(n.id).length + '/' + total}));
       it.append(t);
       const qa = splitQuestion(itemBody(n));
@@ -7996,11 +8104,10 @@ function buildPrintSheet(dateStr){
     }
   }));
 
-  /* 🔄 인수인계 */
-  const dayH = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
-  grid.append(psSection('🔄 인수인계', dayH, {
-    count: dayH.length, limit: PRINT_LIMIT.handover,
-    empty: '이 날 올라온 인수인계가 없어요.',
+  /* 🔄 인수인계 — 보관한 글만 빼고 전부 */
+  grid.append(psSection('🔄 인수인계', allHand, {
+    count: allHand.length,
+    empty: '아직 올라온 인수인계가 없어요.',
     build: (n) => {
       const it = el('div', {class:'ps-item'});
       const t = el('div', {class:'ps-t'});
@@ -8011,6 +8118,7 @@ function buildPrintSheet(dateStr){
       if (a){ const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a) + ' · ')); }
       who.append(document.createTextNode('확인 ' + ackNames(n.id).length + '/' + total));
       t.append(who);
+      const hdt = psDate(n); if (hdt) t.append(hdt);
       it.append(t);
       const b = restOfBody(baseTitle(n), splitQuestion(itemBody(n)).body);
       if (b.trim()) it.append(psBody(b));
@@ -8019,18 +8127,18 @@ function buildPrintSheet(dateStr){
     }
   }));
 
-  /* 📝 전달·보고 */
-  const dayR = state.data.reports.filter(r => itemDate(r) === ds)
-    .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
-  grid.append(psSection('📝 전달·보고', dayR, {
-    count: dayR.length, limit: PRINT_LIMIT.report,
-    empty: '이 날 전달된 내용이 없어요.',
+  /* 📝 전달·보고 — 전부 */
+  grid.append(psSection('📝 전달·보고', allRep, {
+    count: allRep.length,
+    empty: '아직 전달된 내용이 없어요.',
     build: (r) => {
       const it = el('div', {class:'ps-item'});
       const t = el('div', {class:'ps-t'});
       const um = psUrgMark(r); if (um) t.append(um);
-      t.append(el('span', {class:'ps-tx', text:(CAT_ICON[r.category] || '📌') + ' ' + (r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '')}));
+      t.append(el('span', {class:'ps-tx', text:(CAT_ICON[r.category] || '📌') + ' ' + reportHeadText(r)}));
       t.append(el('span', {class:'ps-st', text:r.status}));
+      const rdt = psDate(r); if (rdt) t.append(rdt);
+      if (r.reporter) t.append(el('span', {class:'ps-who', text:'🙋 ' + displayName(r.reporter)}));
       it.append(t);
       const b = splitFiles(itemBody(r)).body;
       if (b.trim()) it.append(psBody(b));
@@ -8039,11 +8147,10 @@ function buildPrintSheet(dateStr){
     }
   }));
 
-  /* 🧰 물품관리 — 체크한 지 하루가 지난 물품은 인쇄에서 빠집니다 (v2.2.4) */
-  const dayS = activeNotices('part').filter(n => isSupply(n) && itemDate(n) === ds && !isSupplyDonePast(n));
-  grid.append(psSection('🧰 물품관리', dayS, {
-    count: dayS.length, limit: PRINT_LIMIT.supply,
-    empty: '이 날 물품 기록이 없어요.',
+  /* 🧰 물품관리 — 보관한 글·체크한 지 하루 지난 물품만 빼고 전부 (한 줄에 제목·내용을 모아 종이를 아깝게) */
+  grid.append(psSection('🧰 물품관리', allSup, {
+    count: allSup.length, cls:'ps-sup',
+    empty: '보고 있는 물품이 없어요.',
     build: (n) => {
       const it = el('div', {class:'ps-item'});
       const cat = supplyCatOf(n);
@@ -8053,9 +8160,10 @@ function buildPrintSheet(dateStr){
       t.append(el('span', {class:'ps-tx', text: mm.icon + ' ' + (baseTitle(n) || '(제목 없음)') + (isSupplyDone(n) ? ' (✓ ' + supplyDoneLabel(n) + ')' : '')}));
       const a = handoverAuthor(n);
       if (a){ const who = el('span', {class:'ps-who'}); const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a))); t.append(who); }
+      const sdt = psDate(n); if (sdt) t.append(sdt);
+      const b = restOfBody(baseTitle(n), itemBody(n)).replace(/\s+/g, ' ').trim();
+      if (b) t.append(el('span', {class:'ps-note', text:' · ' + b}));
       it.append(t);
-      const b = restOfBody(baseTitle(n), itemBody(n));
-      if (b.trim()) it.append(psBody(b));
       const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
       return it;
     }
@@ -8088,9 +8196,9 @@ function openPrintPreview(dateStr, back){
   const mini = el('div', {class:'print-mini'});
   mini.innerHTML = sheet.outerHTML;
   const body = el('div', {},
-    el('p', {class:'hint', style:{marginTop:0, marginBottom:'9px'}, text: fmtDateLong(ds) + ' 데일리 요약 · A4 세로 한 장(여백 8mm)에 맞춰 인쇄돼요.'}),
+    el('p', {class:'hint', style:{marginTop:0, marginBottom:'9px'}, text: fmtDateLong(ds) + ' 보드 전체 요약 · 입력된 내용을 자르지 않고 모두 인쇄해요 (A4 세로 · 여백 8mm · 넘치면 다음 장).'}),
     mini,
-    el('p', {class:'hint', text:'인쇄 대화상자에서 용지는 A4, 배율은 100%로 두세요. 휴대폰에서는 [PDF로 저장]을 골라도 됩니다.'})
+    el('p', {class:'hint', text:'인쇄 대화상자에서 용지는 A4, 배율은 100%로 두세요. 내용이 많으면 2장 이상으로 이어서 인쇄됩니다. 휴대폰에서는 [PDF로 저장]을 골라도 됩니다.'})
   );
   openModal({
     title: '🖨️ 한 장 출력 미리보기',
@@ -8300,7 +8408,7 @@ function openCardDetail(kind, item, back){
   wrap.append(meta);
 
   const title = kind === 'report'
-    ? ((item.room || '호실 미기재') + (item.patient ? ' ' + item.patient : ''))
+    ? (reportTitleOf(item) || reportHeadText(item, '호실 미기재') || '(제목 없음)')
     : (baseTitle(item) || '(제목 없음)');
   wrap.append(richNode('h2', 'detail-title', title));
 
