@@ -2111,78 +2111,95 @@
   }
 
   /* ═══════════════════════════════════════════════════════════
-     v2.2.4 — 🧰 물품관리 3창 (빌린 · 빌려준 · 수리 내려간)
-     · 창마다 바로 입력해 [＋ 추가] · 맨 앞 네모로 갚음/회수/수리완료 체크
-     · 간호사 확인(확인했어요·누가 봤나·미확인 테두리)은 두지 않음
+     v2.2.5 — 🧰 물품관리: 실제 병동 종이 대장처럼 초심플 1줄 체크리스트
+     · 작성자·작성 시간·메모 줄·버튼 줄 없이  [☐] 이름  한 줄만
+     · 창마다 한 줄 입력창 + [＋]  (오늘 날짜는 자동으로 기록)
+     · 오른쪽 끝에 아주 작고 연한 ✏️ · × 만 (실수 고치기·지우기)
      ═══════════════════════════════════════════════════════════ */
   .sup-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;}
   .sup-panel{
     background:var(--surface);border:1px solid var(--border);border-radius:10px;
-    padding:9px 9px 8px;min-width:0;
+    padding:8px 9px 6px;min-width:0;
   }
   .sup-panel.sp-borrow{border-top:3px solid var(--v221-sky-bd);}
   .sup-panel.sp-lend{border-top:3px solid var(--v221-pink-bd);}
   .sup-panel.sp-fix{border-top:3px solid #EBD08C;}
-  .sup-panel-head{display:flex;align-items:center;gap:6px;margin-bottom:7px;}
+  .sup-tip{font-size:11px;line-height:1.5;font-weight:600;color:var(--muted);margin:0 1px 8px;}
+  .sup-tip b{font-weight:800;color:var(--text);}
+  .sup-panel-head{display:flex;align-items:center;gap:5px;margin-bottom:6px;}
   .sup-panel-ic{
-    width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:7px;
-    background:var(--surface-2);border:1px solid var(--border);font-size:14px;
+    width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:6px;
+    background:var(--surface-2);border:1px solid var(--border);font-size:13px;
   }
-  .sup-panel-t{font-size:13.5px;font-weight:800;letter-spacing:-.4px;color:var(--text);}
+  .sup-panel-t{font-size:13px;font-weight:800;letter-spacing:-.4px;color:var(--text);}
   .sup-panel-n{
-    margin-left:auto;font-size:11px;font-weight:800;color:var(--muted);
-    background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:1px 8px;
+    margin-left:auto;font-size:10.5px;font-weight:800;color:var(--muted);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:1px 7px;
   }
-  .sup-add{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
-  .sup-add .field{padding:7px 9px;font-size:12.5px;border-radius:8px;}
-  .sup-add-row{display:flex;gap:5px;align-items:stretch;}
-  .sup-add-row .field{flex:1 1 auto;min-width:0;padding:6px 8px;font-size:11.5px;}
-  .sup-add-btn{flex:0 0 auto;padding:6px 11px;font-size:12px;font-weight:800;border-radius:8px;}
-  .sup-list{display:flex;flex-direction:column;gap:5px;}
-  .sup-empty{
-    font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;
-    padding:9px 6px;border:1px dashed var(--border-strong);border-radius:8px;background:var(--surface-2);
+  /* 한 줄 입력창 + [＋] */
+  .sup-add{display:flex;gap:4px;align-items:stretch;margin-bottom:4px;}
+  .sup-add .field{flex:1 1 auto;min-width:0;padding:6px 8px;font-size:12px;border-radius:7px;}
+  .sup-add-btn{
+    flex:0 0 30px;display:grid;place-items:center;padding:0;cursor:pointer;font-family:inherit;
+    border:1px solid var(--v221-sky-bd);background:var(--v221-sky-bg);color:var(--v221-sky-fg);
+    border-radius:7px;font-size:15px;font-weight:900;line-height:1;
   }
+  .sup-add-btn:active{transform:scale(.94);}
+  /* 종이 목록처럼 촘촘한 1줄 */
+  .sup-list{display:flex;flex-direction:column;}
   .sup-item{
-    display:flex;gap:7px;align-items:flex-start;padding:7px 8px 6px;
-    border:1px solid var(--border);border-radius:9px;background:var(--surface-2);
+    display:flex;align-items:center;gap:6px;min-height:27px;padding:4px 0;
+    border-bottom:1px solid var(--border);
   }
-  .sup-item.done{background:var(--surface);border-style:dashed;}
-  .sup-item.urgent{border:2px solid var(--v221-imp-bd);background:var(--v221-imp-bg);}
-  .sup-item.arch{border-style:dashed;}
+  .sup-item:last-child{border-bottom:0;}
+  .sup-item.arch{opacity:.75;}
+  .sup-item.urgent{background:var(--v221-imp-bg);border-radius:6px;padding-left:4px;padding-right:4px;}
   .sup-ck{
-    flex:0 0 auto;width:23px;height:23px;margin-top:1px;padding:0;border-radius:6px;
-    border:1.7px solid var(--border-strong);background:var(--surface);color:transparent;
-    font-size:13px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;
+    flex:0 0 17px;width:17px;height:17px;padding:0;border-radius:4px;cursor:pointer;
+    border:1.6px solid var(--border-strong);background:var(--surface);color:transparent;
+    font-size:10.5px;font-weight:900;line-height:1;display:grid;place-items:center;
   }
-  .sup-ck:active{transform:scale(.93);}
+  .sup-ck:active{transform:scale(.9);}
   .sup-item.done .sup-ck{background:var(--v221-sky-fg);border-color:var(--v221-sky-fg);color:#fff;}
-  .sup-item-b{flex:1 1 auto;min-width:0;}
-  .sup-item-t{font-size:12.8px;font-weight:800;line-height:1.35;color:var(--text);word-break:break-word;}
+  .sup-tx{flex:1 1 auto;min-width:0;font-size:12.8px;line-height:1.35;word-break:break-word;}
+  .sup-name{font-weight:700;color:var(--text);}
   .sup-item.done .sup-name{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--border-strong);}
+  .sup-memo{font-size:10.8px;font-weight:600;color:var(--muted);}
   .sup-done-badge{
-    display:inline-block;margin-left:5px;font-size:10px;font-weight:900;vertical-align:1px;
+    flex:0 0 auto;font-size:9.6px;font-weight:900;line-height:1.6;
     color:var(--v221-sky-fg);background:var(--v221-sky-bg);border:1px solid var(--v221-sky-bd);
-    border-radius:5px;padding:0 5px;text-decoration:none;
+    border-radius:4px;padding:0 4px;text-decoration:none;white-space:nowrap;
   }
-  .sup-urg{display:inline-block;margin-left:5px;font-size:10px;font-weight:900;color:var(--v221-imp-fg);background:var(--v221-imp-bg);border:1px solid var(--v221-imp-bd);border-radius:5px;padding:0 5px;}
-  .sup-arch{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:0 5px;}
-  .sup-item-memo{font-size:11.6px;line-height:1.45;color:var(--muted);margin-top:2px;white-space:pre-wrap;word-break:break-word;}
-  .sup-item.done .sup-item-memo{color:#A6959C;}
-  .sup-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px;font-size:10.5px;font-weight:700;color:var(--muted);}
-  .sup-item-meta .time{color:var(--muted);font-weight:600;}
-  .sup-item .filerow{margin-top:5px;}
-  .sup-acts{display:flex;flex-wrap:wrap;gap:1px;margin-top:4px;}
-  .sup-act{
-    border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:800;
-    padding:3px 5px;border-radius:5px;cursor:pointer;font-family:inherit;
+  .sup-urg{flex:0 0 auto;font-size:9.6px;font-weight:900;color:var(--v221-imp-fg);background:var(--v221-imp-bg);border:1px solid var(--v221-imp-bd);border-radius:4px;padding:0 4px;}
+  .sup-arch{flex:0 0 auto;font-size:9.6px;font-weight:800;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 4px;}
+  /* 오른쪽 끝 — 아주 작고 연한 ✏️ · × */
+  .sup-tools{flex:0 0 auto;display:flex;align-items:center;gap:0;}
+  .sup-ico{
+    border:0;background:transparent;color:var(--muted);opacity:.3;
+    font-size:11px;line-height:1;padding:5px 2px;border-radius:5px;
+    cursor:pointer;font-family:inherit;
   }
-  .sup-act:active{background:var(--v221-sky-bg);color:var(--v221-sky-fg);}
-  .sup-more{
-    width:100%;margin-top:6px;padding:5px 6px;border:0;border-radius:7px;background:transparent;
-    color:var(--muted);font-size:10.8px;font-weight:800;font-family:inherit;cursor:pointer;
+  .sup-ico:active{opacity:1;background:var(--surface-2);}
+  .sup-del{font-size:13px;font-weight:700;padding:4px 2px 5px;}
+  @media (hover:hover){
+    .sup-item:hover .sup-ico{opacity:.72;}
   }
-  .sup-more:active{background:var(--surface-2);}
+  .sup-ask{font-size:10px;font-weight:900;color:var(--v221-imp-fg);white-space:nowrap;}
+  .sup-ask-yes,.sup-ask-no{
+    border:0;font-family:inherit;font-size:10px;font-weight:900;border-radius:4px;
+    padding:3px 5px;cursor:pointer;white-space:nowrap;
+  }
+  .sup-ask-yes{background:var(--v221-imp-bg);color:var(--v221-imp-fg);border:1px solid var(--v221-imp-bd);}
+  .sup-ask-no{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);}
+  .sup-edit-in{
+    width:100%;min-width:0;font-family:inherit;font-size:12.6px;font-weight:700;
+    padding:3px 6px;border:1.5px solid var(--v221-sky-bd);border-radius:6px;
+    background:var(--surface);color:var(--text);
+  }
+  .sup-empty{
+    font-size:11px;font-weight:600;color:var(--muted);text-align:center;
+    padding:11px 4px;
+  }
   .sup-done-box{margin-top:9px;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
   .sup-done-head{
     width:100%;display:flex;align-items:center;gap:7px;padding:9px 10px;border:0;background:transparent;
@@ -2192,9 +2209,8 @@
   .sup-done-caret{font-size:11px;color:var(--muted);width:12px;text-align:center;}
   .sup-done-body{padding:0 9px 9px;}
   .sup-done-day{margin-top:7px;}
-  .sup-done-day-h{display:flex;align-items:center;gap:6px;margin:0 1px 5px;font-size:11px;font-weight:900;color:var(--v221-sky-fg);}
+  .sup-done-day-h{display:flex;align-items:center;gap:6px;margin:0 1px 4px;font-size:11px;font-weight:900;color:var(--v221-sky-fg);}
   .sup-done-day-h .line{flex:1 1 auto;height:1px;background:var(--border);}
-  .sup-done-day .sup-list{gap:5px;}
   .tab-badge.cnt{background:var(--v221-sky-bg);color:var(--v221-sky-fg);border-color:var(--surface);}
   /* 메인 물품관리 타일 — 확인 알림이 아니라 등록된 물품 수이므로 조용한 하늘색 */
   #hubSupply .hub-badge{
@@ -2207,11 +2223,11 @@
   @media (min-width:900px){
     .sup-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
     .sup-panel{padding:11px 11px 10px;}
-    .sup-item-t{font-size:13.2px;}
+    .sup-tx{font-size:13.2px;}
   }
   @media (prefers-color-scheme:dark){
     .sup-panel.sp-fix{border-top-color:#6A5A22;}
-    .sup-item.done .sup-item-memo{color:#9C8790;}
+    .sup-item.done .sup-name{color:#A6959C;}
   }
 
 </style>
@@ -2330,15 +2346,12 @@
       <div id="handoverList"></div>
     </section>
 
-    <!-- 물품관리 (누구나 작성 · 확인 없음) v2.2.4 — 3개 창 -->
+    <!-- 물품관리 (누구나 작성 · 확인 없음) v2.2.5 — 실제 병동 대장처럼 1줄 체크리스트 -->
     <section class="view" id="view-supply">
-      <div class="banner">
-        <span>🧰</span>
-        <span class="txt"><b>빌린 물품 · 빌려준 물품 · 수리 내려간 물품</b>을 창마다 바로 적어 두는 칸이에요. 선생님 누구나 적고 고칠 수 있어요. <b>갚았으면 맨 앞 네모를 눌러 체크</b>하면 되고, 체크한 물품은 다음 날이 되면 이 창에서 조용히 내려가 <b>📜 지난 완료 기록</b>에 날짜와 함께 남아요.</span>
-      </div>
+      <div class="sup-tip"><b>누구나 적고 고칠 수 있어요.</b> 맨 앞 네모를 누르면 갚음·회수·수리완료(✓)로 바뀌고, 다음 날 이 칸에서 내려가요.</div>
       <div class="searchbar">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-        <input id="supplySearch" type="search" placeholder="물품 이름·내용·작성자로 검색 (지난 기록·보관한 글도)" autocomplete="off" />
+        <input id="supplySearch" type="search" placeholder="물품 이름으로 검색 (지난 기록·보관한 글도)" autocomplete="off" />
         <button class="x" id="supplySearchClear" hidden>✕</button>
       </div>
       <div class="search-sum" id="supplySearchSum" hidden></div>
@@ -2350,15 +2363,10 @@
             <span class="sup-panel-n" id="supNBorrow">0</span>
           </div>
           <div class="sup-add">
-            <input class="field sup-in-name" id="supNameBorrow" maxlength="60" placeholder="빌린 물품 (예: 휠체어)" autocomplete="off" />
-            <input class="field sup-in-memo" id="supMemoBorrow" maxlength="200" placeholder="어디서 · 언제까지 (선택)" autocomplete="off" />
-            <div class="sup-add-row">
-              <input class="field sup-in-date" id="supDateBorrow" type="date" />
-              <button class="btn primary sup-add-btn" type="button" data-add="빌린물품">＋ 추가</button>
-            </div>
+            <input class="field sup-in-name" id="supNameBorrow" maxlength="120" placeholder="예) 53W) EKG 3,4 (장기차용)" autocomplete="off" />
+            <button class="sup-add-btn" type="button" data-add="빌린물품" aria-label="빌린 물품에 추가" title="추가">＋</button>
           </div>
           <div class="sup-list" id="supListBorrow"></div>
-          <button class="sup-more" type="button" data-form="빌린물품">📎 사진 · 자세히 적기</button>
         </section>
         <section class="sup-panel sp-lend" data-cat="빌려준물품">
           <div class="sup-panel-head">
@@ -2367,15 +2375,10 @@
             <span class="sup-panel-n" id="supNLend">0</span>
           </div>
           <div class="sup-add">
-            <input class="field sup-in-name" id="supNameLend" maxlength="60" placeholder="빌려준 물품 (예: 주입펌프)" autocomplete="off" />
-            <input class="field sup-in-memo" id="supMemoLend" maxlength="200" placeholder="누구에게 · 언제 돌려받기로 (선택)" autocomplete="off" />
-            <div class="sup-add-row">
-              <input class="field sup-in-date" id="supDateLend" type="date" />
-              <button class="btn primary sup-add-btn" type="button" data-add="빌려준물품">＋ 추가</button>
-            </div>
+            <input class="field sup-in-name" id="supNameLend" maxlength="120" placeholder="예) 52W) DVT pump (No. 4)" autocomplete="off" />
+            <button class="sup-add-btn" type="button" data-add="빌려준물품" aria-label="빌려준 물품에 추가" title="추가">＋</button>
           </div>
           <div class="sup-list" id="supListLend"></div>
-          <button class="sup-more" type="button" data-form="빌려준물품">📎 사진 · 자세히 적기</button>
         </section>
         <section class="sup-panel sp-fix" data-cat="수리필요">
           <div class="sup-panel-head">
@@ -2384,15 +2387,10 @@
             <span class="sup-panel-n" id="supNFix">0</span>
           </div>
           <div class="sup-add">
-            <input class="field sup-in-name" id="supNameFix" maxlength="60" placeholder="수리 맡긴 물품 (예: 침상 모니터)" autocomplete="off" />
-            <input class="field sup-in-memo" id="supMemoFix" maxlength="200" placeholder="어디에 맡겼는지 · 언제 오는지 (선택)" autocomplete="off" />
-            <div class="sup-add-row">
-              <input class="field sup-in-date" id="supDateFix" type="date" />
-              <button class="btn primary sup-add-btn" type="button" data-add="수리필요">＋ 추가</button>
-            </div>
+            <input class="field sup-in-name" id="supNameFix" maxlength="120" placeholder="예) 53W) 침상 모니터" autocomplete="off" />
+            <button class="sup-add-btn" type="button" data-add="수리필요" aria-label="수리 물품에 추가" title="추가">＋</button>
           </div>
           <div class="sup-list" id="supListFix"></div>
-          <button class="sup-more" type="button" data-form="수리필요">📎 사진 · 자세히 적기</button>
         </section>
       </div>
 
@@ -2500,7 +2498,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.4";
+const APP_VERSION = "2.2.5";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5619,10 +5617,10 @@ async function openHandoverForm(existing){
 
 /* ═══════════════════════════════════════════════════════════
    7-C. 화면: 물품관리 (type 'part' + [물품:분류] · 누구나 작성)
-   v2.2.4 — 📥 빌린 물품 · 📤 빌려준 물품 · 🔧 수리 내려간 물품 3개 창
-   · 창마다 바로 적어 [＋ 추가] · 맨 앞 네모로 「갚음 / 회수 / 수리완료」 체크
-   · 간호사 확인(확인했어요 · 누가 봤나 · 미확인 테두리)은 두지 않습니다.
-     체크는 확인이 아니라 물품이 정리됐다는 표시이고, 체크한 날짜가 지나면
+   v2.2.5 — 📥 빌린 물품 · 📤 빌려준 물품 · 🔧 수리 내려간 물품 3개 창
+   · 실제 병동 종이 대장처럼 「[☐] 이름」 1줄만 — 작성자·시간·메모·버튼 줄 없음
+   · 창마다 한 줄 입력창 + [＋] (날짜는 오늘로 자동) · 오른쪽 끝 연한 ✏️ · ×
+   · 체크는 확인이 아니라 물품이 정리됐다는 표시이고, 체크한 날짜가 지나면
      창에서는 내려가 📜 지난 완료 기록에 날짜와 함께 남습니다.
    ═══════════════════════════════════════════════════════════ */
 /* 한 창에 보여 줄 목록 — 검색·날짜 고르기 규칙을 세 창에 똑같이 적용 */
@@ -5657,14 +5655,6 @@ function supplyOpenCount(){
   SUPPLY_CATS.forEach(c => { n += supplyPanelList(c, '', '').length; });
   return n;
 }
-/* 날짜 칸이 비어 있으면 오늘로 채워 둠 */
-function ensureSupplyDates(){
-  ['supDateBorrow', 'supDateLend', 'supDateFix'].forEach(id => {
-    const inp = $('#' + id);
-    if (inp && !inp.value) inp.value = todayKey();
-  });
-}
-
 function renderSupplyList(){
   const q = String(state.supplyQuery || '').trim();
   const fd = filterDate();
@@ -5695,7 +5685,6 @@ function renderSupplyList(){
   });
   paintSearchSum($('#supplySearchSum'), q, all);
   renderSupplyDoneBox();
-  ensureSupplyDates();
 }
 
 /* 📜 지난 완료 기록 상자 — 접기/펼치기 + 체크한 날짜별 묶음 */
@@ -5738,13 +5727,12 @@ function renderSupplyDoneBox(){
   if (caret) caret.textContent = open ? '▴' : '▾';
 }
 
-/* 물품 한 줄 — 맨 앞 네모(갚음/회수/수리완료) + 이름·메모·작성자·날짜 + 작은 정리 버튼 */
+/* 물품 한 줄 — 종이 대장처럼 [☐] 이름  (✓ 갚음)  ✏️ × */
 function supplyItem(n){
   const archived = isArchived(n);
   const doneDate = supplyDoneDate(n);
   const done = !!doneDate;
   const label = supplyDoneLabel(n);
-  const author = splitAuthor(n.body).author;
   const item = el('div', {class:'sup-item' + (done ? ' done' : '') + (archived ? ' arch' : '') + (isUrgent(n) && !done && !archived ? ' urgent' : ''),
     'data-id': n.id});
 
@@ -5752,54 +5740,79 @@ function supplyItem(n){
     'aria-checked': done ? 'true' : 'false',
     'aria-label': done ? ('✓ ' + label + ' 표시됨 — 누르면 되돌리기') : (label + ' 표시'),
     title: archived ? '보관한 물품이에요'
-      : (done ? '누르면 다시 진행 중으로 돌려요' : ('갚았으면 눌러서 「' + label + '」 표시')),
+      : (done ? '누르면 다시 진행 중으로 돌려요' : ('눌러서 「' + label + '」 표시')),
     text: done ? '✓' : ''});
   if (archived){
     ck.disabled = true;
-    ck.style.opacity = '.6';
+    ck.style.opacity = '.5';
   } else {
     ck.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleSupplyDone(n); });
   }
   item.append(ck);
 
-  const b = el('div', {class:'sup-item-b'});
-  const t = el('div', {class:'sup-item-t'});
-  t.append(el('span', {class:'sup-name', text: baseTitle(n) || '(제목 없음)'}));
-  if (done) t.append(el('span', {class:'sup-done-badge', text:'✓ ' + label}));
-  if (isUrgent(n) && !done) t.append(el('span', {class:'sup-urg', text:'🚨 긴급'}));
-  if (archived) t.append(el('span', {class:'sup-arch', text:'🗄 보관됨'}));
-  b.append(t);
+  /* 이름만 한 줄 — 예전에 적어 둔 메모가 있으면 이름 뒤에 연하게 붙여 보여 줌 */
+  const tx = el('span', {class:'sup-tx'});
+  tx.append(el('span', {class:'sup-name', text: baseTitle(n) || '(이름 없음)'}));
+  const memo = restOfBody(baseTitle(n), itemBody(n)).replace(/\s+/g, ' ').trim();
+  if (memo) tx.append(el('span', {class:'sup-memo', text:' · ' + memo}));
+  item.append(tx);
 
-  const memo = restOfBody(baseTitle(n), itemBody(n));
-  if (memo.trim()) b.append(richNode('div', 'sup-item-memo', memo));
+  if (done) item.append(el('span', {class:'sup-done-badge', text:'✓ ' + label}));
+  if (isUrgent(n) && !done) item.append(el('span', {class:'sup-urg', text:'🚨'}));
+  if (archived) item.append(el('span', {class:'sup-arch', text:'🗄'}));
 
-  const meta = el('div', {class:'sup-item-meta'});
-  if (author) meta.append(el('span', {}, '🙋 ', teamChipName(author)));
-  const dt = itemDate(n);
-  if (dt) meta.append(el('span', {text: fmtDateBadge(dt)}));
-  if (done && doneDate !== 'unknown') meta.append(el('span', {class:'sup-when', text:'✓ ' + (doneDate === todayKey() ? '오늘 ' : (fmtDateBadge(doneDate) + ' ')) + label}));
-  meta.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
-  b.append(meta);
-
-  const fnode = filesNode(n);
-  if (fnode) b.append(fnode);
-
-  const acts = el('div', {class:'sup-acts'});
-  acts.append(el('button', {class:'sup-act', type:'button', text:'📋 복사',
-    onclick: (e) => { if (e) e.stopPropagation(); copyText(supplyCopyText(n)); }}));
-  if (canManageSupply(n)){
-    if (!archived){
-      acts.append(el('button', {class:'sup-act', type:'button', text:'✏️ 수정', onclick: () => openSupplyForm(n)}));
-      acts.append(el('button', {class:'sup-act', type:'button', text:'📦 보관', onclick: () => openArchiveModal(n)}));
-      acts.append(el('button', {class:'sup-act', type:'button', text:'🗑 삭제', onclick: () => openPurgeConfirm(n)}));
-    } else {
-      acts.append(el('button', {class:'sup-act', type:'button', text:'♻️ 복구', onclick: () => restoreNotice(n)}));
-      acts.append(el('button', {class:'sup-act', type:'button', text:'🗑 완전 삭제', onclick: () => confirmPurgeNotice(n)}));
-    }
+  /* 오른쪽 끝 — 실수 수정·삭제용 아주 작고 연한 버튼 (누가 썼든 누구나) */
+  if (!archived){
+    const tools = el('span', {class:'sup-tools'});
+    tools.append(el('button', {class:'sup-ico sup-edit', type:'button', text:'✏️', title:'이 줄 고치기', 'aria-label':'이 줄 고치기',
+      onclick: (e) => { if (e) e.stopPropagation(); startSupplyEdit(n, item); }}));
+    tools.append(el('button', {class:'sup-ico sup-del', type:'button', text:'×', title:'이 줄 지우기', 'aria-label':'이 줄 지우기',
+      onclick: (e) => { if (e) e.stopPropagation(); askSupplyDelete(n, item); }}));
+    item.append(tools);
   }
-  b.append(acts);
-  item.append(b);
   return item;
+}
+
+/* ✏️ 이 줄 고치기 — 줄 안에서 글자만 바로 바꿈 (Enter 저장 · Esc 취소 · 다른 곳 누르면 저장) */
+function startSupplyEdit(n, row){
+  if (!n || !row || row.dataset.editing === '1' || isArchived(n)) return;
+  const tx = row.querySelector('.sup-tx');
+  if (!tx) return;
+  row.dataset.editing = '1';
+  const tools = row.querySelector('.sup-tools');
+  if (tools) tools.hidden = true;
+  const before = baseTitle(n) || '';
+  tx.textContent = '';
+  const inp = el('input', {class:'sup-edit-in', type:'text', maxlength:'120', value: before, 'aria-label':'물품 이름 고치기'});
+  tx.append(inp);
+  let closed = false;
+  const finish = async (save) => {
+    if (closed) return;
+    closed = true;
+    const val = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!save || !val || val === before){ renderSupplyList(); return; }
+    await write('updateNotice', {id:n.id, type:'part', title: buildPartTitle(val, supplyCatOf(n), ''), body:n.body, pinned:!!n.pinned}, '고쳤어요');
+  };
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); finish(true); }
+    else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finish(false); }
+  });
+  inp.addEventListener('blur', () => { if (!closed) finish(true); });
+  setTimeout(() => { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){} }, 30);
+}
+
+/* × 이 줄 지우기 — 줄 안에서 한 번만 물어보고 지움 */
+function askSupplyDelete(n, row){
+  if (!n || !row || row.dataset.asking === '1' || isArchived(n)) return;
+  const tools = row.querySelector('.sup-tools');
+  if (!tools) return;
+  row.dataset.asking = '1';
+  tools.textContent = '';
+  tools.append(el('span', {class:'sup-ask', text:'지울까요?'}));
+  tools.append(el('button', {class:'sup-ask-yes', type:'button', text:'지우기',
+    onclick: async (e) => { if (e) e.stopPropagation(); await write('deleteNotice', {id:n.id}, '지웠어요'); }}));
+  tools.append(el('button', {class:'sup-ask-no', type:'button', text:'취소',
+    onclick: (e) => { if (e) e.stopPropagation(); renderSupplyList(); }}));
 }
 
 /* ✅ 맨 앞 네모 — 갚음(빌린) / 회수(빌려준) / 수리완료(수리) 표시. 누르면 바로 화면이 바뀌고 뒤에서 저장됩니다. */
@@ -5818,60 +5831,53 @@ async function toggleSupplyDone(n){
          : '다시 진행 중으로 돌렸어요');
 }
 
-/* 창 위 [＋ 추가] — 이름·메모·날짜만 적고 바로 올리기 */
+/* 창 위 한 줄 입력창 [＋] — 이름만 적으면 오늘 날짜로 바로 올라감 */
 async function quickAddSupply(cat){
   const meta = SUPPLY_PANEL[cat];
   if (!meta) return;
   const panel = document.querySelector('#supplyGrid .sup-panel[data-cat="' + cat + '"]');
   if (!panel) return;
+  const nameEl = panel.querySelector('.sup-in-name');
+  if (!nameEl) return;
+  const name = String(nameEl.value || '').replace(/\s+/g, ' ').trim();
+  if (!name){
+    toast('물품 이름을 적어 주세요', 'err');
+    nameEl.focus();
+    return;
+  }
   if (!state.me){
     await ensureMe();
     if (!state.me) return;
   }
-  const nameEl = panel.querySelector('.sup-in-name');
-  const memoEl = panel.querySelector('.sup-in-memo');
-  const dateEl = panel.querySelector('.sup-in-date');
-  const name = String((nameEl && nameEl.value) || '').trim();
-  const memo = String((memoEl && memoEl.value) || '').trim();
-  if (!name && !memo){
-    toast('물품 이름을 적어 주세요', 'err');
-    if (nameEl) nameEl.focus();
-    return;
-  }
-  const date = String((dateEl && dateEl.value) || '').trim() || todayKey();
-  const title = buildPartTitle(name || firstLine(memo, 60), cat, '');
-  const body = composeBody({author: state.me, text: memo, date: date});
-  if (nameEl) nameEl.value = '';
-  if (memoEl) memoEl.value = '';
-  if (nameEl) nameEl.focus();
+  const title = buildPartTitle(name, cat, '');
+  const body = composeBody({text:'', date: todayKey()});
+  nameEl.value = '';
   await write('addNotice', {type:'part', title:title, body:body, pinned:false},
     '＋ ' + SUPPLY_META[cat].label + '에 올렸어요');
+  nameEl.focus();
 }
 
-/* 3개 창의 [＋ 추가]·[사진·자세히 적기]·📜 지난 기록 접기/펼치기 연결 (한 번만) */
+/* 3개 창의 한 줄 입력창 · [＋] · 📜 지난 기록 접기/펼치기 연결 (한 번만) */
 function initSupplyPanels(){
   document.querySelectorAll('#supplyGrid .sup-add-btn').forEach(btn => {
     btn.addEventListener('click', () => quickAddSupply(btn.dataset.add));
   });
   document.querySelectorAll('#supplyGrid .sup-panel').forEach(panel => {
     const cat = panel.dataset.cat;
-    panel.querySelectorAll('.sup-in-name, .sup-in-memo').forEach(inp => {
+    panel.querySelectorAll('.sup-in-name').forEach(inp => {
       inp.addEventListener('keydown', (e) => {
         if (e.key === 'Enter'){ e.preventDefault(); quickAddSupply(cat); }
       });
     });
-  });
-  document.querySelectorAll('#supplyGrid .sup-more').forEach(btn => {
-    btn.addEventListener('click', () => openSupplyForm(null, btn.dataset.form));
   });
   const head = $('#supDoneHead');
   if (head) head.addEventListener('click', () => {
     state.supplyDoneOpen = !state.supplyDoneOpen;
     renderSupplyList();
   });
-  ensureSupplyDates();
 }
 
+/* 예전 「자세히 적기」 폼 — 지금은 쓰지 않지만 기록 호환용으로 남겨 둡니다 */
 async function openSupplyForm(existing, catHint){
   if (!state.me){
     await ensureMe();
@@ -7780,7 +7786,8 @@ function bind(){
     } else if (state.view === 'handover'){
       openHandoverForm(null);
     } else if (state.view === 'supply'){
-      openSupplyForm(null);
+      const inp = $('#supNameBorrow');
+      if (inp){ try { inp.scrollIntoView({block:'center'}); } catch(e){} inp.focus(); }
     } else if (state.view === 'report'){
       openReportForm();
     }
