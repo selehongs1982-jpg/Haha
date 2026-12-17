@@ -209,6 +209,7 @@
   .b-complain{background:var(--violet-soft);color:var(--violet);}
   .b-fall{background:var(--accent-soft);color:var(--accent-deep);}
   .b-bleed{background:var(--danger-soft);color:var(--danger);}
+  .b-claim{background:var(--violet-soft);color:var(--violet);}
   .b-etc{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);}
   .b-supply-borrow{background:var(--accent-soft);color:var(--accent-deep);}
   .b-supply-lend{background:var(--amber-soft);color:var(--amber);}
@@ -388,7 +389,9 @@
   }
   @media (min-width:640px){ .modal{border-radius:22px;padding-bottom:16px;} }
   @keyframes sheet{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
-  .modal-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .modal-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:sticky;top:-16px;z-index:3;background:var(--surface);padding:4px 0 6px;}
+  .modal.dragging{animation:none;box-shadow:0 22px 54px rgba(38,32,34,.34);}
+  .modal.dragging .modal-head{cursor:grabbing;}
   .modal-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.3px;}
   .modal-head .x{margin-left:auto;border:0;background:var(--surface-2);border-radius:10px;width:30px;height:30px;font-size:16px;color:var(--muted);}
   .modal-actions{display:flex;gap:8px;margin-top:14px;}
@@ -755,7 +758,7 @@
   }
   .hub-badge[hidden]{display:none;}
   .hub-badge.yellow{background:#f59e0b;box-shadow:0 3px 8px rgba(245,158,11,.38);}
-  .main-quick{display:flex;gap:8px;margin:0 0 12px;}
+  .main-quick{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap;}
   .main-quick .btn{
     flex:1 1 0;justify-content:center;padding:11px 8px;font-size:13px;border-radius:14px;
     background:var(--surface);box-shadow:var(--shadow);
@@ -922,6 +925,7 @@
   .b-complain{background:#f0edff;color:#6552c8;}
   .b-fall{background:#e8f4ff;color:#2a7cba;}
   .b-bleed{background:#ffe9ea;color:#d23f4b;}
+  .b-claim{background:#f0edff;color:#6552c8;}
   .b-etc{background:#f7f1f4;color:#8e7885;border:1px solid var(--border);}
   .b-supply-borrow{background:#e8f4ff;color:#2a7cba;}
   .b-supply-lend{background:#fff4d8;color:#b47413;}
@@ -1852,9 +1856,62 @@
   .badge.b-head,.badge.b-vip,.badge.b-bleed,.badge.b-supply-lend,.badge.b-supply-fix{
     background:var(--v221-pink-bg);color:var(--v221-pink-fg);border:1px solid var(--v221-pink-bd);
   }
+  .badge.b-claim{
+    background:var(--v223-night-bg,#F1ECFF);color:var(--v223-night-fg,#5C469C);border:1px solid var(--v223-night-bd,#CFC2F5);
+  }
   .badge.b-etc,.badge.b-date{
     background:var(--surface-2);color:var(--muted);border:1px solid var(--border);
   }
+
+  /* ── 📢 상단 흘림 공지 (전광판 마키) v2.2.6 ── */
+  .ticker{
+    display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:7px 9px;
+    background:linear-gradient(90deg,var(--v221-pink-bg,#FFEBF0) 0%,var(--v221-sky-bg,#EBF5FF) 100%);
+    border:1px solid var(--v221-pink-bd,#F5C6D3);border-radius:12px;overflow:hidden;
+  }
+  .ticker[hidden]{display:none;}
+  .ticker .tk-ic{flex:0 0 auto;font-size:13px;line-height:1;}
+  .ticker .tk-view{flex:1 1 auto;min-width:0;overflow:hidden;height:20px;display:flex;align-items:center;}
+  .ticker .tk-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:tk-scroll linear infinite;}
+  .ticker .tk-track span{font-size:12.5px;font-weight:800;color:var(--v221-imp-fg,#C94057);letter-spacing:-.2px;padding-right:56px;}
+  .ticker:hover .tk-track,.ticker:focus-within .tk-track{animation-play-state:paused;}
+  @keyframes tk-scroll{from{transform:translate3d(0,0,0);}to{transform:translate3d(-50%,0,0);}}
+  @media (prefers-reduced-motion: reduce){ .ticker .tk-track{animation:none;} .ticker .tk-track span:last-child{display:none;} }
+  .ticker .tk-edit{flex:0 0 auto;border:0;background:transparent;font-size:13px;line-height:1;padding:3px 4px;border-radius:8px;color:var(--v221-imp-fg,#C94057);cursor:pointer;}
+  .ticker .tk-edit[hidden]{display:none;}
+  .ticker-add{display:block;width:100%;margin:0 0 8px;padding:6px 4px;border:1px dashed var(--border);border-radius:10px;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;}
+  .ticker-add[hidden]{display:none;}
+
+  /* ── 📋 한 줄 목록 (v2.2.6) ── */
+  .lrow{
+    display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 10px;
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    margin-bottom:6px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box;
+  }
+  .lrow:hover{background:var(--surface-2);}
+  .lrow:active{transform:scale(.996);}
+  .lrow:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .lrow.urgent{border-color:var(--v221-imp-bd,#F27D8B);background:var(--v221-imp-bg,#FFF2F4);}
+  .lrow.unread{border-left:3px solid var(--v221-pink-fg,#D96B8A);}
+  .lrow.arch{background:var(--surface-2);}
+  .lrow-date{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 5px;white-space:nowrap;}
+  .lrow .badge{flex:0 0 auto;white-space:nowrap;}
+  .lrow-t{flex:1 1 auto;min-width:0;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lrow-t .c{color:inherit;}
+  .lrow-ic{flex:0 0 auto;font-size:11px;line-height:1;}
+  .lrow-who{flex:0 0 auto;max-width:78px;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lrow-state{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .lrow-state.ok{color:var(--v221-sky-fg,#4A89C8);}
+  .lrow-state.no{color:var(--v221-pink-fg,#D96B8A);}
+  .lrow .status-pill{font-size:10.5px;padding:2px 7px;white-space:nowrap;}
+  @media (max-width:420px){
+    .lrow-who{display:none;}
+    .lrow{padding:8px 9px;gap:6px;}
+    .lrow-t{font-size:12.5px;}
+  }
+  /* 상세 보기 모달 안의 카드 — 여백만 다듬기 */
+  .detail-wrap > .card{border:0;box-shadow:none;background:transparent;padding:0;margin:0;}
+  .detail-wrap > .card > .card-foot{margin-top:8px;}
   .status-pill{border:1px solid var(--border);}
   .s-received{background:var(--v221-sky-bg);color:var(--v221-sky-fg);border-color:var(--v221-sky-bd);}
   .s-checked{background:var(--v221-pink-bg);color:var(--v221-pink-fg);border-color:var(--v221-pink-bd);}
@@ -2088,9 +2145,9 @@
     .pc-empty{padding:14px 13px;font-size:12px;color:var(--muted);font-weight:600;}
     .pc-sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0;}
     .pc-sum .sum-cell{padding:9px 6px;}
-    /* 목록 탭: 넓은 화면에서는 카드 2열 */
-    #noticeList,#handoverList,#supplyList,#reportList,#archiveList,#unconfirmedRoot{
-      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;
+    /* 목록 탭: 한 줄 리스트 (v2.2.6 — 넓은 화면도 한 줄씩) */
+    #noticeList,#handoverList,#reportList,#archiveList,#unconfirmedRoot{
+      display:block;
     }
     #noticeList > .card,#handoverList > .card,#supplyList > .card,
     #reportList > .card,#unconfirmedRoot > .card{margin-bottom:0;}
@@ -2258,6 +2315,14 @@
       <button class="icon-btn" id="btnAdmin" title="관리자 모드" aria-label="관리자 모드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </header>
+
+  <!-- 📢 상단 흘림 공지 (전광판) — 관리자가 문구를 저장하면 모든 화면 위에서 계속 흘러갑니다 -->
+  <div class="ticker" id="tickerBar" hidden>
+    <span class="tk-ic" aria-hidden="true">📢</span>
+    <div class="tk-view"><div class="tk-track" id="tickerTrack"></div></div>
+    <button class="tk-edit" id="tickerEdit" type="button" title="흘림 공지 고치기" aria-label="흘림 공지 고치기" hidden>✏️</button>
+  </div>
+  <button class="ticker-add" id="tickerAdd" type="button" hidden>＋ 상단 흘림 공지 추가</button>
 
   <!-- 🖥 PC 전용 메뉴 (900px 이상에서만 보입니다 — 모바일은 아래 하단 탭바) -->
   <nav class="pcnav" id="pcNav" aria-label="PC 메뉴">
@@ -2446,6 +2511,7 @@
         <button data-f="낙상">🩼 낙상</button>
         <button data-f="일혈">🩸 일혈</button>
         <button data-f="민원">💬 민원</button>
+        <button data-f="청구물품">🧾 청구물품</button>
         <button data-f="기타">📌 기타</button>
         <button data-f="open">⏳ 미처리</button>
       </div>
@@ -2502,7 +2568,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.5";
+const APP_VERSION = "2.2.6";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -2646,9 +2712,9 @@ function openFontPicker(){
   if (m) m.classList.add('detail');
 }
 
-const CATS = ['VIP','욕창','낙상','일혈','민원','기타'];
-const CAT_CLASS = {VIP:'b-vip','욕창':'b-pressure','낙상':'b-fall','일혈':'b-bleed','민원':'b-complain','기타':'b-etc'};
-const CAT_ICON = {VIP:'💎','욕창':'🩹','낙상':'🩼','일혈':'🩸','민원':'💬','기타':'📌'};
+const CATS = ['VIP','욕창','낙상','일혈','민원','청구물품','기타'];
+const CAT_CLASS = {VIP:'b-vip','욕창':'b-pressure','낙상':'b-fall','일혈':'b-bleed','민원':'b-complain','청구물품':'b-claim','기타':'b-etc'};
+const CAT_ICON = {VIP:'💎','욕창':'🩹','낙상':'🩼','일혈':'🩸','민원':'💬','청구물품':'🧾','기타':'📌'};
 const STATUS_FLOW = ['접수','확인완료','처리완료'];
 const STATUS_CLASS = {'접수':'s-received','확인완료':'s-checked','처리완료':'s-done'};
 /* 공지 = type 'head' (관리자만 작성) / 인수인계 = type 'part' (누구나 작성) — 구글 시트 스키마 그대로 사용 */
@@ -2687,6 +2753,21 @@ const DATE_META_RE = /\[\[D:(\d{4})-(\d{2})-(\d{2})\]\]\s*/;
 /* 🚨 긴급 — 시트 스키마를 건드리지 않도록 본문에 [[URGENT]] 꼬리표로 저장합니다 */
 const URGENT_TAG = '[[URGENT]]';
 const URGENT_RE = /\[\[URGENT\]\]\s*/g;
+/* 🧾 청구물품 분류 꼬리표 (v2.2.6)
+   구글 시트 Apps Script의 CATEGORIES 화이트리스트에는 '기타'까지만 있어서
+   '청구물품'으로 보내면 '기타'로 덮어쓰입니다(재배포 없이 쓰기 위해).
+   그래서 본문에 [[RCAT:청구물품]] 을 함께 저장하고, 불러올 때 이 꼬리표를 읽어
+   화면에서는 '청구물품'으로 보여 주고 분류 칩으로 골라 볼 수 있게 합니다. */
+const RCAT_PREFIX = '[[RCAT:';
+const RCAT_ONE = /\[\[RCAT:([^\]]+)\]\]/;
+const RCAT_RE = /\[\[RCAT:[^\]]+\]\]\s*/g;
+function rcatInBody(body){
+  const m = RCAT_ONE.exec(String(body === undefined || body === null ? '' : body));
+  if (!m) return '';
+  const c = String(m[1] || '').trim();
+  return CATS.indexOf(c) >= 0 ? c : '';
+}
+function stripRcat(s){ return String(s === undefined || s === null ? '' : s).replace(RCAT_RE, ''); }
 /* 🏷️ 직책 표시 — 화면에 보이는 이름 앞에만 붙습니다. 저장 키(state.me·acks.name·nurses·근무표·팀설정)는 순수 이름 그대로! */
 const NURSE_ROLES = {'김세정':'HN', '성은정':'CN'};
 const ROLE_TITLES = {'HN':'수간호사', 'CN':'책임간호사'};
@@ -3061,8 +3142,8 @@ function itemDate(n){
 }
 /* 작성자·날짜·긴급·물품정리 꼬리표를 뺀 본문(색 태그는 남김) */
 function itemBody(n){
-  /* 화면에 보이는 본문 — 끝에 붙은 [[FILES]] 첨부 정보·[[DONE:날짜]] 꼬리표는 뗍니다 */
-  return splitFiles(stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body)).body.replace(DONE_RE, '');
+  /* 화면에 보이는 본문 — 끝에 붙은 [[FILES]] 첨부 정보·[[DONE:날짜]]·[[RCAT:분류]] 꼬리표는 뗍니다 */
+  return splitFiles(stripUrgent(splitDateMeta(splitAuthor(n && n.body).body).body)).body.replace(DONE_RE, '').replace(RCAT_RE, '');
 }
 /* 본문을 한 번에 만들기 — [작성자 줄][날짜 꼬리표][[URGENT]][본문][[[Q]]질문] */
 function composeBody(opts){
@@ -3070,6 +3151,7 @@ function composeBody(opts){
   let b = String(o.text === undefined || o.text === null ? '' : o.text).replace(/^\n+/, '').replace(/\s+$/, '');
   b = withDateMeta(b, o.date);
   if (o.urgent) b = URGENT_TAG + b;
+  if (o.rcat) b = b + (b ? '\n' : '') + RCAT_PREFIX + o.rcat + ']]';
   const author = String(o.author || '').trim();
   if (author) b = '작성자: ' + author + (b ? '\n' + b : '');
   const q = String(o.question || '').trim();
@@ -3083,6 +3165,100 @@ function rosterMonthOf(n){
   return m ? m[1] : '';
 }
 function isRoster(n){ return !!rosterMonthOf(n); }
+
+/* ══════════════════════════════════════════════════════════
+   📢 상단 흘림 공지 (전광판) v2.2.6
+   시트 스키마를 건드리지 않도록 notices 시트에 제목 '[흘림공지]' 인 글 한 건으로 저장합니다.
+   (팀설정·근무표와 같은 방식) 이 글은 공지·인수인계 목록, 확인현황 집계, 인쇄,
+   검색·보관함에서 완전히 빠지고, 오직 위쪽 띠에서만 보입니다.
+   꺼 두는 것은 본문 앞에 [[OFF]] 를 붙여 표시하고, 문구는 그대로 남겨 둡니다.
+   ══════════════════════════════════════════════════════════ */
+const TICKER_TAG = '[흘림공지]';
+const TICKER_OFF = '[[OFF]]';
+const TICKER_MAX = 200;
+function isTicker(n){
+  return stripArchive(String((n && n.title) || '')).trim() === TICKER_TAG;
+}
+function tickerRecord(){
+  return state.data.notices.find(n => !isArchived(n) && isTicker(n)) || null;
+}
+/* 저장된 본문 — [[OFF]] 를 떼고 한 줄로 정리한 문구 (꺼 둔 상태면 off=true) */
+function tickerInfo(){
+  const rec = tickerRecord();
+  if (!rec) return {rec:null, text:'', off:false};
+  let b = splitFiles(String(rec.body || '')).body;
+  b = splitAuthor(b).body;
+  const off = b.trim().indexOf(TICKER_OFF) === 0;
+  b = b.replace(TICKER_OFF, '');
+  b = stripRcat(stripUrgent(splitDateMeta(b).body));
+  return {rec:rec, text: stripColor(b).replace(/\s+/g, ' ').trim(), off:off};
+}
+function tickerText(){
+  const t = tickerInfo();
+  return t.off ? '' : t.text;
+}
+
+/* ═══════════════════════════════════════════════════════
+   📋 보고 양식 (v2.2.6)
+   · 기본 양식 'VIP 보고'는 코드에 들어 있고,
+   · 세정님이 추가한 양식은 notices 시트에 제목 '[보고양식]' + JSON 한 건으로 저장합니다.
+     (팀설정·근무표·흘림공지와 같은 방식 — Apps Script 재배포 없이 모두에게 공유)
+   이 글도 공지·인수인계 목록, 카운트, 검색·인쇄에서는 빠집니다.
+   ═══════════════════════════════════════════════════════ */
+const RFORM_TAG = '[보고양식]';
+function isReportFormRec(n){
+  return stripArchive(String((n && n.title) || '')).trim() === RFORM_TAG;
+}
+function reportFormRecord(){
+  return state.data.notices.find(n => !isArchived(n) && isReportFormRec(n)) || null;
+}
+/* 기본 제공 양식 — 실제 환자·교수 이름은 절대 넣지 않고 가상 예시만 */
+const BUILTIN_TEMPLATES = [{
+  id: 'tpl-vip', builtin: true, name: 'VIP 보고', icon: '💎', cat: 'VIP',
+  fields: ['호실-병상', '성함(초성)', '성별/나이', '진료과', 'Pf.교수', '관계', '진단명', '사유'],
+  tpl: '103 {호실-병상} {성함(초성)} ({성별/나이}세, {진료과} Pf.{Pf.교수})\n1. 관계 : {관계}\n2. 진단명: {진단명}\n3. 사유: {사유}',
+  ph: {'호실-병상':'101-1', '성함(초성)':'김○○', '성별/나이':'M/65', '진료과':'GS', 'Pf.교수':'박○○', '관계':'배우자', '진단명':'폐렴', '사유':'VIP 병실 배정 요청'}
+}];
+function customTemplates(){
+  const rec = reportFormRecord();
+  if (!rec) return [];
+  try {
+    const o = JSON.parse(splitFiles(String(rec.body || '')).body);
+    const arr = Array.isArray(o) ? o : (o && Array.isArray(o.templates) ? o.templates : []);
+    return arr.map((t, i) => {
+      if (!t || typeof t !== 'object') return null;
+      const fields = Array.isArray(t.fields) ? t.fields.map(x => String(x || '').trim()).filter(Boolean) : [];
+      const name = String(t.name || '').trim();
+      if (!name) return null;
+      return {
+        id: String(t.id || ('tpl-u' + i)), builtin: false, name: name,
+        icon: String(t.icon || '📋'),
+        cat: CATS.indexOf(t.cat) >= 0 ? t.cat : '',
+        fields: fields,
+        tpl: String(t.tpl || ''),
+        ph: (t.ph && typeof t.ph === 'object') ? t.ph : {}
+      };
+    }).filter(Boolean);
+  } catch(e){ return []; }
+}
+function allTemplates(){ return BUILTIN_TEMPLATES.concat(customTemplates()); }
+function templateById(id){ return allTemplates().filter(t => t.id === id)[0] || null; }
+/* 칸 값을 양식 본문에 끼워 넣기 — {칸이름} 자리에 입력값 */
+function composeTemplate(tpl, values){
+  let out = String(tpl || '');
+  Object.keys(values || {}).forEach(k => {
+    const v = String(values[k] === undefined || values[k] === null ? '' : values[k]).trim();
+    out = out.split('{' + k + '}').join(v);
+  });
+  return out.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+function saveCustomTemplates(list){
+  const rec = reportFormRecord();
+  const body = JSON.stringify({v:1, templates:list});
+  return rec
+    ? write('updateNotice', {id:rec.id, type:'head', title:RFORM_TAG, body:body, pinned:false}, '보고 양식을 저장했어요')
+    : write('addNotice', {type:'head', title:RFORM_TAG, body:body, pinned:false}, '보고 양식을 저장했어요');
+}
 function rosterRecord(month){
   return state.data.notices.find(n => !isArchived(n) && rosterMonthOf(n) === month) || null;
 }
@@ -3777,7 +3953,13 @@ function normalize(raw){
   }).filter(a => a.noticeId && a.name);
   d.reports = arr(raw.reports).map(r => ({
     id: String(r.id || newId()),
-    category: CATS.indexOf(r.category) >= 0 ? r.category : '기타',
+    category: (function(){
+      const rc = String(r.category === undefined || r.category === null ? '' : r.category).trim();
+      if (CATS.indexOf(rc) >= 0 && rc !== '기타') return rc;
+      const bc = rcatInBody(r.body);
+      if (bc) return bc;
+      return CATS.indexOf(rc) >= 0 ? rc : '기타';
+    })(),
     room: String(r.room || ''),
     patient: String(r.patient || ''),
     body: String(r.body || ''),
@@ -4229,7 +4411,7 @@ async function write(action, payload, okMsg){
 function sortedNotices(kind){
   const want = kind === 'part' ? 'part' : 'head';
   return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want
-    && !isRoster(n) && !isTeamSetting(n)).sort((a,b) => {
+    && !isRoster(n) && !isTeamSetting(n) && !isTicker(n) && !isReportFormRec(n)).sort((a,b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0);
   });
@@ -4787,9 +4969,12 @@ function renderMain(){
   const quick = el('div', {class:'main-quick'});
   const arcN = archivedItems('all').length;
   const arcBtn = el('button', {class:'btn quick-arc', type:'button', onclick: () => setView('archive')});
-  arcBtn.append(svgIconSpan('mq-ic', ICONS.archive), el('span', {text:'중요사항 보관함'}));
+  arcBtn.append(svgIconSpan('mq-ic', ICONS.archive), el('span', {text:'보관함'}));
   if (arcN) arcBtn.append(el('span', {class:'mq-n', text:String(arcN)}));
   quick.append(arcBtn);
+  const doneBtn = el('button', {class:'btn quick-done', type:'button', title:'물품관리에서 지난 완료 기록을 펜쳐서 보여줘요', onclick: () => openSupplyDoneRecords()});
+  doneBtn.append(el('span', {style:{fontSize:'15px', lineHeight:'1'}, text:'📜'}), el('span', {text:'물품 완료 기록'}));
+  quick.append(doneBtn);
   const printBtn = el('button', {class:'btn quick-print', type:'button', onclick: () => openPrintPreview()});
   printBtn.append(svgIconSpan('mq-ic', ICONS.printer), el('span', {text:'한 장 출력'}));
   quick.append(printBtn);
@@ -4929,7 +5114,7 @@ function renderUnconfirmedList(){
     ));
     return;
   }
-  list.forEach(x => root.append(unconfirmedCard(x.kind, x.item)));
+  list.forEach(x => root.append(listRow(x.kind, x.item)));
 }
 
 function unconfirmedCard(kind, n){
@@ -5038,6 +5223,145 @@ function openCalendar(monthStr){
 /* ═══════════════════════════════════════════════════════════
    7. 화면: 공지
    ═══════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════
+   📋 한 줄 목록 + 자세히 보기 (v2.2.6)
+   · 목록은 제목 중심 한 줄 행만 보여 주고,
+   · 행을 누르면 전체 본문·첨부·확인·관리 버튼이 있는 상세 팝업이 열립니다.
+   ═══════════════════════════════════════════════════════════ */
+function rowTitle(n){
+  const t = stripColor(baseTitle(n) || '').trim();
+  if (t) return t;
+  const b = stripColor(splitQuestion(itemBody(n)).body).trim();
+  return firstLine(b, 60) || '(제목 없음)';
+}
+function listRow(kind, n){
+  const archived = isArchived(n);
+  const urg = isUrgent(n);
+  const unread = !!state.me && !archived && kind !== 'report' && !iAcked(n.id);
+  const row = el('div', {class:'lrow' + (urg && !archived ? ' urgent' : '') + (archived ? ' arch' : '') + (unread ? ' unread' : ''), role:'button', tabindex:'0'});
+  const go = () => openItemDetail(kind, n);
+  row.addEventListener('click', go);
+  row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+
+  row.append(el('span', {class:'lrow-date', text:(fmtDateBadge(itemDate(n)) || '—')}));
+
+  if (kind === 'report'){
+    row.append(el('span', {class:'badge ' + (CAT_CLASS[n.category] || 'b-etc'), text:(CAT_ICON[n.category] || '📌') + ' ' + n.category}));
+  } else if (archived){
+    row.append(el('span', {class:'badge b-etc', text:'🗄'}));
+  } else if (kind === 'notice'){
+    row.append(el('span', {class:'badge b-head', text:'📣'}));
+  } else if (kind === 'supply'){
+    const mm = SUPPLY_META[supplyCatOf(n)] || {icon:'🧰'};
+    row.append(el('span', {class:'badge b-etc', text: mm.icon}));
+  } else {
+    row.append(el('span', {class:'badge b-part', text:'🔄'}));
+  }
+
+  row.append(el('span', {class:'lrow-t', text: (kind === 'report' && n.room ? n.room + ' · ' : '') + rowTitle(n)}));
+  if (urg && !archived) row.append(el('span', {class:'lrow-ic', text:'🚨'}));
+  if (n.pinned && !archived) row.append(el('span', {class:'lrow-ic', text:'📌'}));
+  if (filesOf(n).length) row.append(el('span', {class:'lrow-ic', text:'📎'}));
+
+  const who = kind === 'report' ? n.reporter : handoverAuthor(n);
+  if (who) row.append(el('span', {class:'lrow-who', text: displayName(who)}));
+
+  if (kind === 'report'){
+    row.append(el('span', {class:'status-pill ' + (STATUS_CLASS[n.status] || 's-received'), text:n.status}));
+  } else if (!archived){
+    const done = ackNames(n.id).length, total = nurseNames().length;
+    const ok = state.me ? iAcked(n.id) : false;
+    row.append(el('span', {class:'lrow-state' + (ok ? ' ok' : (unread ? ' no' : '')),
+      text: ok ? '✓ 확인' : ('확인 ' + done + (total ? '/' + total : ''))}));
+  }
+  return row;
+}
+
+let detailCtx = null;
+function currentDetailItem(){
+  if (!detailCtx) return null;
+  const id = detailCtx.id;
+  if (detailCtx.kind === 'report') return (state.data.reports || []).find(r => r.id === id) || null;
+  return state.data.notices.find(n => n.id === id) || null;
+}
+function openItemDetail(kind, item){
+  if (!item) return;
+  detailCtx = {kind: kind, id: item.id};
+  if (kind !== 'report' && !isArchived(item)) state.openPanels[item.id] = true;
+  const body = el('div', {class:'detail-wrap', id:'detailHolder'});
+  body.append(buildDetailNode());
+  openModal({title:'자세히 보기', body: body, actions:[{label:'닫기'}]});
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+  /* 안쪽 버튼(확인·누가 봤나·상태 변경 등)을 누르면 상세 내용을 다시 그려 반영 */
+  body.addEventListener('click', () => { setTimeout(() => { if (detailCtx) repaintDetail(); }, 420); });
+}
+function buildDetailNode(){
+  const it = currentDetailItem();
+  if (!it) return el('p', {class:'help', text:'이 글은 지금 볼 수 없어요. 삭제되었거나 보관이 풀렸을 수 있어요.'});
+  if (isArchived(it)) return archivedDetailNode(it);
+  if (detailCtx.kind === 'report') return reportCard(it, {plain:true});
+  if (detailCtx.kind === 'supply' || isSupply(it)) return supplyDetailNode(it);
+  if (detailCtx.kind === 'notice' || it.type !== 'part') return noticeCard(it, {plain:true});
+  return handoverCard(it, {plain:true});
+}
+function repaintDetail(){
+  const holder = $('#detailHolder');
+  if (!holder || !detailCtx) return;
+  holder.textContent = '';
+  holder.append(buildDetailNode());
+}
+/* 📦 보관한 글 상세 — 본문·첨부·되돌리기·완전 삭제 */
+function archivedDetailNode(n){
+  const card = el('div', {class:'card'});
+  const head = el('div', {class:'card-head'});
+  head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
+  head.append(el('span', {class:'badge b-etc', text: archiveIcon(archiveCatEffective(n)) + ' ' + archiveCatEffective(n)}));
+  head.append(dateBadge(n));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(n.updatedAt || n.createdAt)}));
+  card.append(head);
+  card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
+  const a = handoverAuthor(n);
+  if (a) card.append(el('div', {class:'who'}, el('span', {class:'lbl-mini', text:'작성'}), el('span', {class:'chip author'}, '🙋 ', teamChipName(a))));
+  const bd = stripColor(restOfBody('', itemBody(n))).trim();
+  if (bd) card.append(richNode('p', 'body', bd));
+  const fp = filesNode(n);
+  if (fp) card.append(fp);
+  const acts = el('div', {class:'card-actions'});
+  if (canManageArchived(n)){
+    acts.append(el('span', {class:'act-lbl', text:'관리'}));
+    acts.append(el('button', {class:'btn soft sm', text:'♻️ 원래 자리로 되돌리기',
+      onclick: async () => { closeModal(); await restoreNotice(n); renderAll(); }}));
+    acts.append(el('button', {class:'btn danger sm', text:'🗑 완전 삭제',
+      onclick: () => { closeModal(); openPurgeConfirm(n, () => renderAll()); }}));
+  } else {
+    acts.append(el('span', {class:'small muted', text:'복원·삭제는 관리자·작성자만 할 수 있어요'}));
+  }
+  card.append(acts);
+  return card;
+}
+/* 🧰 물품 한 건 상세 */
+function supplyDetailNode(n){
+  const c = supplyCatOf(n);
+  const mm = SUPPLY_META[c] || {icon:'🧰', label:'물품', cls:'b-etc'};
+  const card = el('div', {class:'card'});
+  const head = el('div', {class:'card-head'});
+  head.append(el('span', {class:'badge ' + (mm.cls || 'b-etc'), text: mm.icon + ' ' + (mm.label || '물품')}));
+  if (isUrgent(n)) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
+  if (isSupplyDone(n)) head.append(el('span', {class:'badge b-etc', text:'✓ ' + supplyDoneLabel(n)}));
+  head.append(dateBadge(n));
+  head.append(el('span', {class:'grow'}));
+  head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
+  card.append(head);
+  card.append(el('h3', {class:'title', text: baseTitle(n) || '(이름 없음)'}));
+  const bd = stripColor(restOfBody(baseTitle(n), itemBody(n))).trim();
+  if (bd) card.append(richNode('p', 'body', bd));
+  const fp = filesNode(n);
+  if (fp) card.append(fp);
+  return card;
+}
+
 function renderNoticeList(){
   const root = $('#noticeList');
   root.textContent = '';
@@ -5066,7 +5390,7 @@ function renderNoticeList(){
     ));
     return;
   }
-  list.forEach(n => root.append(noticeCard(n)));
+  list.forEach(n => root.append(listRow('notice', n)));
 }
 
 function dateBadge(n){
@@ -5083,12 +5407,13 @@ function appendPending(head, n){
   return head;
 }
 
-function noticeCard(n){
+function noticeCard(n, opts){
+  opts = opts || {};
   const archived = isArchived(n);
   const qa = splitQuestion(itemBody(n));
   const urg = isUrgent(n);
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
-  bindCardDetail(card, 'notice', n);
+  if (!opts.plain) bindCardDetail(card, 'notice', n);
   const head = el('div', {class:'card-head'});
   if (archived){ head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'})); head.append(archiveBadgeOf(n)); }
   else {
@@ -5342,21 +5667,29 @@ function confirmArchive(n){ openArchiveModal(n); }
 
 function openNoticeForm(existing){
   const type = existing ? existing.type : 'head';
-  let pinned = existing ? existing.pinned : false;
+  const DKEY = 'notice:new';
+  const dr = existing ? null : draftLoad(DKEY);
+  let pinned = existing ? existing.pinned : !!(dr && dr.pinned);
   const oldQ = existing ? splitQuestion(itemBody(existing)) : {body:'', question:''};
-  const titleIn = el('input', {class:'field', id:'fTitle', placeholder:'예) 12월 넷째 주 인수인계 정비', value: existing ? stripArchive(existing.title) : '', maxlength:'120'});
+  const titleIn = el('input', {class:'field', id:'fTitle', placeholder:'예) 12월 넷째 주 인수인계 정비', value: existing ? stripArchive(existing.title) : (dr ? String(dr.title || '') : ''), maxlength:'120'});
   const bodyIn = el('textarea', {class:'field', id:'fBody', placeholder:'내용을 적어주세요. 줄바꿈도 그대로 보입니다.', maxlength:'4000'});
-  bodyIn.value = oldQ.body;
-  const qIn = el('input', {class:'field', id:'fQ', placeholder:'예) 새 혈압계 보관 장소는 어디인가요?', value: oldQ.question || '', maxlength:'160'});
-  const dateIn = el('input', {type:'date', class:'field', id:'fDate', value: existing ? itemDate(existing) : ymd(new Date())});
+  bodyIn.value = dr ? String(dr.body || '') : oldQ.body;
+  const qIn = el('input', {class:'field', id:'fQ', placeholder:'예) 새 혈압계 보관 장소는 어디인가요?', value: existing ? (oldQ.question || '') : (dr ? String(dr.q || '') : ''), maxlength:'160'});
+  const dateIn = el('input', {type:'date', class:'field', id:'fDate', value: existing ? itemDate(existing) : (dr && /^\d{4}-\d{2}-\d{2}$/.test(String(dr.date || '')) ? dr.date : ymd(new Date()))});
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
-  pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+  pinChk.addEventListener('change', () => { pinned = pinChk.checked; saveDraft(); });
   const urgentChk = el('input', {type:'checkbox'});
-  urgentChk.checked = existing ? isUrgent(existing) : false;
+  urgentChk.checked = existing ? isUrgent(existing) : !!(dr && dr.urgent);
   const attach = attachBlock(existing ? filesOf(existing) : []);
 
+  const saveDraft = () => { if (existing) return; draftSave(DKEY, {title:titleIn.value, body:bodyIn.value, q:qIn.value, date:dateIn.value, pinned:pinChk.checked, urgent:urgentChk.checked}); };
+  const saveDraftSoon = draftDebounce(saveDraft, 450);
+  [titleIn, bodyIn, qIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
+  urgentChk.addEventListener('change', saveDraft);
+
   const body = el('div', {},
+    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); titleIn.value=''; bodyIn.value=''; qIn.value=''; dateIn.value=ymd(new Date()); pinChk.checked=false; pinned=false; urgentChk.checked=false; }) : null,
     el('span', {class:'lbl', text:'제목'}),
     titleIn,
     el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
@@ -5378,7 +5711,7 @@ function openNoticeForm(existing){
     title: existing ? '공지 수정' : '새 공지 쓰기',
     body: body,
     actions:[
-      {label:'취소'},
+      {label:'취소', onClick: () => { if (!existing) draftClear(DKEY); closeModal(); }},
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
         const title = titleIn.value.trim();
         if (!title){ toast('제목을 적어주세요', 'err'); titleIn.focus(); return; }
@@ -5389,6 +5722,7 @@ function openNoticeForm(existing){
           attach.fail(m); toast(m, 'err'); return;
         }
         const finalBody = withFiles(composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value, urgent: urgentChk.checked}), files);
+        if (!existing) draftClear(DKEY);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:finalBody, pinned:pinned}, '공지를 수정했어요');
         else await write('addNotice', {type:type, title:title, body:finalBody, pinned:pinned}, '공지를 올렸어요');
@@ -5436,15 +5770,16 @@ function renderHandoverList(){
     ));
     return;
   }
-  list.forEach(n => root.append(handoverCard(n)));
+  list.forEach(n => root.append(listRow('handover', n)));
 }
 
-function handoverCard(n){
+function handoverCard(n, opts){
+  opts = opts || {};
   const meta = splitAuthor(n.body);
   const archived = isArchived(n);
   const urg = isUrgent(n);
   const card = el('div', {class:'card' + (n.pinned && !archived ? ' pinned' : '') + (urg && !archived ? ' urgent' : '')});
-  bindCardDetail(card, 'handover', n);
+  if (!opts.plain) bindCardDetail(card, 'handover', n);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-part', text:'🔄 인수인계'}));
   appendPending(head, n);
@@ -5555,18 +5890,25 @@ async function openHandoverForm(existing){
     if (!state.me) return;
   }
   let author = existing ? (splitAuthor(existing.body).author || state.me) : state.me;
-  let pinned = existing ? existing.pinned : false;
+  const DKEY = 'handover:new';
+  const dr = existing ? null : draftLoad(DKEY);
+  let pinned = existing ? existing.pinned : !!(dr && dr.pinned);
 
   const bodyIn = el('textarea', {class:'field', id:'hBody', placeholder:'인계할 내용을 적어주세요. 예) 16시 수술 후 복귀, 활력을 1시간 간격으로 확인 부탁드려요.', maxlength:'4000'});
-  bodyIn.value = existing ? splitQuestion(itemBody(existing)).body : '';
-  const titleIn = el('input', {class:'field', id:'hTitle', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? baseTitle(existing) : '', maxlength:'120'});
-  const dateIn = el('input', {type:'date', class:'field', id:'hDate', value: existing ? itemDate(existing) : ymd(new Date())});
+  bodyIn.value = existing ? splitQuestion(itemBody(existing)).body : (dr ? String(dr.body || '') : '');
+  const titleIn = el('input', {class:'field', id:'hTitle', placeholder:'비워두면 첫 줄이 제목이 돼요', value: existing ? baseTitle(existing) : (dr ? String(dr.title || '') : ''), maxlength:'120'});
+  const dateIn = el('input', {type:'date', class:'field', id:'hDate', value: existing ? itemDate(existing) : (dr && /^\d{4}-\d{2}-\d{2}$/.test(String(dr.date || '')) ? dr.date : ymd(new Date()))});
   const pinChk = el('input', {type:'checkbox'});
   pinChk.checked = !!pinned;
-  pinChk.addEventListener('change', () => { pinned = pinChk.checked; });
+  pinChk.addEventListener('change', () => { pinned = pinChk.checked; saveDraft(); });
   const urgentChk = el('input', {type:'checkbox'});
-  urgentChk.checked = existing ? isUrgent(existing) : false;
+  urgentChk.checked = existing ? isUrgent(existing) : !!(dr && dr.urgent);
   const attach = attachBlock(existing ? filesOf(existing) : []);
+
+  const saveDraft = () => { if (existing) return; draftSave(DKEY, {title:titleIn.value, body:bodyIn.value, date:dateIn.value, pinned:pinChk.checked, urgent:urgentChk.checked}); };
+  const saveDraftSoon = draftDebounce(saveDraft, 450);
+  [titleIn, bodyIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
+  urgentChk.addEventListener('change', saveDraft);
 
   const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.'});
   const who = existing
@@ -5579,15 +5921,16 @@ async function openHandoverForm(existing){
       }});
 
   const body = el('div', {},
+    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); bodyIn.value=''; titleIn.value=''; dateIn.value=ymd(new Date()); pinChk.checked=false; pinned=false; urgentChk.checked=false; }) : null,
+    el('span', {class:'lbl', text:'제목 (선택)'}),
+    titleIn,
+    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+    dateFieldRow(dateIn),
     el('span', {class:'lbl', text:'내용'}),
     bodyTools([titleIn, bodyIn], bodyIn),
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
-    el('span', {class:'lbl', text:'제목 (선택)'}),
-    titleIn,
-    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
-    dateFieldRow(dateIn),
     el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
     el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
     el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
@@ -5598,7 +5941,7 @@ async function openHandoverForm(existing){
     title: existing ? '인수인계 수정' : '인수인계 적기',
     body: body,
     actions:[
-      {label:'취소'},
+      {label:'취소', onClick: () => { if (!existing) draftClear(DKEY); closeModal(); }},
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
         const text = bodyIn.value.trim();
         const typedTitle = titleIn.value.trim();
@@ -5611,6 +5954,7 @@ async function openHandoverForm(existing){
           attach.fail(m); toast(m, 'err'); return;
         }
         const payloadBody = withFiles(composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked}), files);
+        if (!existing) draftClear(DKEY);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 고쳤어요');
         else await write('addNotice', {type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 올렸어요');
@@ -5929,15 +6273,15 @@ async function openSupplyForm(existing, catHint){
     body: el('div', {},
       el('span', {class:'lbl', text:'분류'}),
       catWrap,
+      el('span', {class:'lbl', text:'제목 (선택)'}),
+      titleIn,
+      el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+      dateFieldRow(dateIn),
       el('span', {class:'lbl', text:'내용'}),
       bodyTools([titleIn, bodyIn], bodyIn),
       bodyIn,
       bodyPreview(bodyIn),
       attach.node,
-      el('span', {class:'lbl', text:'제목 (선택)'}),
-      titleIn,
-      el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
-      dateFieldRow(dateIn),
       el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
       el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
       el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
@@ -6052,13 +6396,14 @@ function renderReportList(){
     ));
     return;
   }
-  list.forEach(r => root.append(reportCard(r)));
+  list.forEach(r => root.append(listRow('report', r)));
 }
 
-function reportCard(r){
+function reportCard(r, opts){
+  opts = opts || {};
   const urg = isUrgent(r);
   const card = el('div', {class:'card' + (urg ? ' urgent' : '')});
-  bindCardDetail(card, 'report', r);
+  if (!opts.plain) bindCardDetail(card, 'report', r);
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge ' + (CAT_CLASS[r.category] || 'b-etc'), text: (CAT_ICON[r.category]||'📌') + ' ' + r.category}));
   if (urg) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
@@ -6100,17 +6445,109 @@ function reportCard(r){
   return card;
 }
 
+/* ── 📋 보고 양식 관리 (관리자) ── */
+function openTemplateManager(){
+  const custom = customTemplates();
+  const body = el('div', {});
+  body.append(el('p', {class:'hint', style:{margin:'0 0 8px'}, text:'여기서 만든 양식은 모든 선생님의 [전달·보고] 작성창에 함께 뜨고, 저장소(구글 시트)에 보관됩니다.'}));
+  BUILTIN_TEMPLATES.forEach(t => {
+    const row = el('div', {class:'list-item'});
+    row.append(el('span', {class:'grow', text:(t.icon||'📋') + ' ' + t.name}));
+    row.append(el('span', {class:'badge b-claim', text:'기본 제공'}));
+    body.append(row);
+  });
+  if (!custom.length) body.append(el('p', {class:'hint', style:{margin:'8px 0'}, text:'아직 직접 만든 양식이 없어요.'}));
+  custom.forEach(t => {
+    const row = el('div', {class:'list-item'});
+    row.append(el('span', {class:'grow', text:(t.icon||'📋') + ' ' + t.name + (t.cat ? ' · ' + t.cat : '')}));
+    row.append(el('button', {class:'btn ghost sm', type:'button', text:'✏️', title:'수정', onclick: () => openTemplateEditor(t)}));
+    row.append(el('button', {class:'btn ghost sm', type:'button', text:'🗑', title:'삭제', onclick: () => {
+      openModal({
+        title:'양식 삭제',
+        body: el('p', {class:'help', text:'「' + t.name + '」 양식을 지울까요? 지우면 모든 선생님 작성창에서 사라집니다.'}),
+        actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
+          closeModal();
+          await saveCustomTemplates(customTemplates().filter(x => x.id !== t.id));
+          closeModal(); openReportForm();
+        }}]
+      });
+    }}));
+    body.append(row);
+  });
+  openModal({
+    title:'📋 보고 양식 관리',
+    body: body,
+    actions:[{label:'닫기'}, {label:'＋ 새 양식', kind:'primary', onClick: () => openTemplateEditor(null)}]
+  });
+}
+
+function openTemplateEditor(tpl){
+  const isNew = !tpl;
+  const nameIn = el('input', {class:'field', placeholder:'예) VIP 보고, 낙상 보고', value: isNew ? '' : tpl.name, maxlength:'30'});
+  let cat = isNew ? '' : (tpl.cat || '');
+  const catWrap = el('div', {class:'opt-sel'});
+  const paintCats = () => {
+    catWrap.textContent = '';
+    [''].concat(CATS).forEach(c => catWrap.append(el('button', {class: cat === c ? 'on' : '',
+      text: c || '분류 그대로', onclick: () => { cat = c; paintCats(); }})));
+  };
+  paintCats();
+  const fieldsIn = el('input', {class:'field', placeholder:'예) 호실-병상, 성함(초성), 성별/나이, 진료과, Pf.교수, 관계, 진단명, 사유', value: isNew ? '' : (tpl.fields || []).join(', '), maxlength:'300'});
+  const tplIn = el('textarea', {class:'field', style:{minHeight:'140px'}, maxlength:'2000',
+    placeholder:'예)\n103 {호실-병상} {성함(초성)} ({성별/나이}세, {진료과} Pf.{Pf.교수})\n1. 관계 : {관계}\n2. 진단명: {진단명}\n3. 사유: {사유}'});
+  tplIn.value = isNew ? '' : (tpl.tpl || '');
+
+  const body = el('div', {},
+    el('span', {class:'lbl', text:'양식 이름'}),
+    nameIn,
+    el('span', {class:'lbl', text:'기본 분류'}),
+    catWrap,
+    el('span', {class:'lbl', text:'칸 이름 (콤마로 구분)'}),
+    fieldsIn,
+    el('span', {class:'lbl', text:'양식 본문'}),
+    tplIn,
+    el('p', {class:'hint', style:{marginTop:'6px'}, text:'칸 이름을 { } 안에 그대로 넣으면 그 자리에 입력값이 들어갑니다. 비워 두면 「칸이름: 값」 줄로 자동으로 만들었습니다.'})
+  );
+
+  openModal({
+    title: isNew ? '＋ 새 보고 양식' : '✏️ 보고 양식 수정',
+    body: body,
+    actions:[{label:'취소'}, {label:'저장', kind:'primary', onClick: async () => {
+      const name = nameIn.value.trim();
+      if (!name){ toast('양식 이름을 적어 주세요', 'err'); nameIn.focus(); return; }
+      const fields = fieldsIn.value.split(/[,，、;]/).map(s => s.trim()).filter(Boolean);
+      let tplText = tplIn.value.trim();
+      if (!tplText) tplText = fields.length ? fields.map(f => f + ': {' + f + '}').join('\n') : '{내용}';
+      const list = customTemplates();
+      const item = {
+        id: isNew ? ('tpl-' + Date.now().toString(36)) : tpl.id,
+        name: name, cat: cat, fields: fields, tpl: tplText, icon: '📋'
+      };
+      if (isNew) list.push(item);
+      else {
+        const i = list.findIndex(x => x.id === item.id);
+        if (i >= 0) list[i] = item; else list.push(item);
+      }
+      const ok = await saveCustomTemplates(list);
+      closeModal();
+      if (ok !== false) setTimeout(() => openReportForm(), 60);
+    }}]
+  });
+}
+
 async function openReportForm(){
   if (!state.me){
     await ensureMe();
     if (!state.me) return;
   }
-  let cat = 'VIP';
-  const catWrap = el('div', {class:'opt-sel'});
+  const DKEY = 'report:new';
+  const dr = draftLoad(DKEY);
+  let cat = (dr && CATS.indexOf(dr.cat) >= 0) ? dr.cat : 'VIP';
+  const catWrap = el('div', {class:'opt-sel', id:'rCatChips'});
   const paintCats = () => {
     catWrap.textContent = '';
     CATS.forEach(c => catWrap.append(el('button', {class: cat === c ? 'on' : '', text: (CAT_ICON[c]||'') + ' ' + c,
-      onclick: () => { cat = c; paintCats(); }})));
+      onclick: () => { cat = c; paintCats(); saveDraft(); }})));
   };
   paintCats();
 
@@ -6120,26 +6557,117 @@ async function openReportForm(){
   const dateIn = el('input', {type:'date', class:'field', id:'rDate', value: ymd(new Date())});
   const urgentChk = el('input', {type:'checkbox'});
   const attach = attachBlock([]);
+
+  /* 예전에 적다가 닫힌 내용이 있으면 그대로 되살립니다 */
+  if (dr){
+    roomIn.value = String(dr.room || '');
+    patIn.value = String(dr.patient || '');
+    bodyIn.value = String(dr.body || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(dr.date || ''))) dateIn.value = dr.date;
+    urgentChk.checked = !!dr.urgent;
+  }
+  const saveDraft = () => draftSave(DKEY, {cat:cat, room:roomIn.value, patient:patIn.value, body:bodyIn.value, date:dateIn.value, urgent:urgentChk.checked});
+  const saveDraftSoon = draftDebounce(saveDraft, 450);
+  [roomIn, patIn, bodyIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
+  urgentChk.addEventListener('change', saveDraft);
+  if (bodyIn.value) saveDraftSoon();
+
   const meBtn = el('button', {class:'btn sm soft', text:'🙋 ' + displayName(state.me), onclick: async () => {
     await ensureMe(true);
     meBtn.textContent = '🙋 ' + displayName(state.me);
   }});
 
+  /* 📋 보고 양식 — 칸을 고르면 본문이 양식대로 자동으로 채워집니다 */
+  let tplId = '';
+  let autoBody = !(dr && String(dr.body || '').trim());
+  const tplWrap = el('div', {class:'opt-sel', id:'rTplChips'});
+  const fieldBox = el('div', {id:'rTplFields'});
+  const tplHint = el('p', {class:'hint', style:{margin:'0 0 8px'}});
+  let fieldInputs = [];
+  const applyTpl = () => {
+    const t = templateById(tplId);
+    if (!t) return;
+    const vals = {};
+    let any = false;
+    fieldInputs.forEach(f => { vals[f.label] = f.input.value; if (String(f.input.value).trim()) any = true; });
+    if (!t.fields.length) any = true;
+    if (!any) return;
+    bodyIn.value = composeTemplate(t.tpl, vals);
+    autoBody = true;
+    saveDraftSoon();
+  };
+  const paintTplFields = () => {
+    fieldBox.textContent = '';
+    fieldInputs = [];
+    const t = templateById(tplId);
+    if (!t){ tplHint.style.display = 'none'; return; }
+    tplHint.style.display = '';
+    tplHint.textContent = t.fields.length
+      ? '칸을 채우면 아래 [내용]에 이 양식대로 자동으로 들어갑니다. (직접 고쳐도 돼요)'
+      : '이 양식은 본문에 그대로 들어갑니다. 아래 [내용]을 고쳐 쓰세요.';
+    if (t.fields.length){
+      const grid = el('div', {style:{display:'grid', gridTemplateColumns:'repeat(2,minmax(0,1fr))', gap:'6px'}});
+      t.fields.forEach(label => {
+        const input = el('input', {class:'field', style:{marginBottom:'0', fontSize:'12.5px', padding:'9px 10px'}, placeholder:(t.ph && t.ph[label]) || label, maxlength:'60'});
+        input.addEventListener('input', () => { if (autoBody) applyTpl(); });
+        fieldInputs.push({label:label, input:input});
+        grid.append(el('label', {style:{display:'block', minWidth:'0'}},
+          el('span', {class:'hint', style:{display:'block', fontSize:'10.5px', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}, text:label}),
+          input));
+      });
+      fieldBox.append(grid);
+    }
+    const row = el('div', {class:'row', style:{marginTop:'6px'}});
+    row.append(el('button', {class:'btn ghost sm', type:'button', text:'↺ 본문에 다시 넣기',
+      onclick: () => { autoBody = true; applyTpl(); }}));
+    row.append(el('span', {class:'grow'}));
+    if (state.admin) row.append(el('button', {class:'btn ghost sm', type:'button', text:'⚙️ 양식 관리',
+      onclick: () => { saveDraft(); openTemplateManager(); }}));
+    fieldBox.append(row);
+  };
+  const paintTplChips = () => {
+    tplWrap.textContent = '';
+    tplWrap.append(el('button', {class: tplId ? '' : 'on', text:'✍️ 직접 쓰기',
+      onclick: () => { tplId = ''; paintTplChips(); paintTplFields(); }}));
+    allTemplates().forEach(t => tplWrap.append(el('button', {class: tplId === t.id ? 'on' : '',
+      text:(t.icon || '📋') + ' ' + t.name,
+      onclick: () => {
+        tplId = t.id; autoBody = true;
+        paintTplChips(); paintTplFields();
+        const tt = templateById(tplId);
+        if (tt && tt.cat && CATS.indexOf(tt.cat) >= 0){ cat = tt.cat; paintCats(); }
+        applyTpl(); saveDraft();
+        const first = fieldBox.querySelector('input');
+        if (first) { try { first.focus(); } catch(e){} }
+      }})));
+    if (state.admin) tplWrap.append(el('button', {class:'', title:'새 보고 양식 만들기', text:'＋ 양식 추가',
+      onclick: () => { saveDraft(); openTemplateEditor(null); }}));
+  };
+  paintTplChips();
+  paintTplFields();
+  /* 본문을 직접 고치기 시작하면 양식 자동 채우기를 멈춥니다 */
+  bodyIn.addEventListener('input', () => { autoBody = false; });
+
   const body = el('div', {},
+    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); roomIn.value=''; patIn.value=''; bodyIn.value=''; dateIn.value=ymd(new Date()); urgentChk.checked=false; cat='VIP'; paintCats(); tplId=''; paintTplChips(); paintTplFields(); }) : null,
+    el('span', {class:'lbl', text:'📋 보고 양식'}),
+    tplWrap,
+    tplHint,
+    fieldBox,
     el('span', {class:'lbl', text:'분류'}),
     catWrap,
     el('span', {class:'lbl', text:'호실'}),
     roomIn,
     el('span', {class:'lbl', text:'대상 표기 (선택)'}),
     patIn,
+    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
+    dateFieldRow(dateIn),
     el('span', {class:'lbl', text:'내용'}),
     bodyTools([bodyIn], bodyIn),
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
     el('p', {class:'hint', text:'사진을 붙일 때는 환자 얼굴·이름표가 함께 찍히지 않게 확인해 주세요(호실·초성 원칙).'}),
-    el('span', {class:'lbl', text:'🗓 날짜 (이 날짜로 모아 봐요)'}),
-    dateFieldRow(dateIn),
     el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
     el('div', {class:'row', style:{marginTop:'10px'}},
       el('span', {class:'small muted', text:'작성자'}), meBtn)
@@ -6149,7 +6677,7 @@ async function openReportForm(){
     title:'전달 남기기',
     body: body,
     actions:[
-      {label:'취소'},
+      {label:'취소', onClick: () => { draftClear(DKEY); closeModal(); }},
       {label:'전달하기', kind:'primary', onClick: async () => {
         const room = roomIn.value.trim();
         const text = bodyIn.value.trim();
@@ -6161,8 +6689,9 @@ async function openReportForm(){
           const m = String((err && err.message) || '파일을 올리지 못했어요');
           attach.fail(m); toast(m, 'err'); return;
         }
+        draftClear(DKEY);
         closeModal();
-        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked}), files), reporter:state.me}, '전달했어요');
+        await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked, rcat: cat === '청구물품' ? '청구물품' : ''}), files), reporter:state.me}, '전달했어요');
       }}
     ]
   });
@@ -6245,6 +6774,7 @@ function renderStatus(){
   const tools = el('div', {class:'row', style:{marginBottom:'10px'}});
   tools.append(el('button', {class:'btn soft', style:{flex:'1 1 auto', justifyContent:'center'},
     text:'📦 중요사항 보관함' + (archivedItems('all').length ? ' ' + archivedItems('all').length : ''), onclick: () => setView('archive')}));
+  tools.append(el('button', {class:'btn ghost', style:{flex:'0 0 auto'}, text:'📜 물품 완료 기록', onclick: () => openSupplyDoneRecords()}));
   tools.append(el('button', {class:'btn ghost', style:{flex:'0 0 auto'}, text:'🖨️ 한 장 출력', onclick: () => openPrintPreview()}));
   root.append(tools);
 
@@ -6510,7 +7040,7 @@ function renderSettings(){
     el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 내가 쓴 글은 직접 고치거나 지울 수 있어요. 다른 선생님 글은 관리자만 정리합니다.'}),
-    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
+    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
     el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기 · 📅 달력)으로 그날 것만 모아 볼 수 있어요. 달력에서 점이 있는 날을 누르면 그날 글로 바로 이동합니다.'}),
@@ -7312,7 +7842,7 @@ function archivedItems(cat){
   const want = String(cat || 'all');
   const out = [];
   state.data.notices.forEach(n => {
-    if (!isArchived(n) || isRoster(n) || isTeamSetting(n)) return;
+    if (!isArchived(n) || isRoster(n) || isTeamSetting(n) || isTicker(n) || isReportFormRec(n)) return;
     const c = archiveCatEffective(n);
     if (want !== 'all' && want !== c) return;
     out.push({n: n, cat: c, kind: supplyCatOf(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice')});
@@ -7410,40 +7940,7 @@ function renderArchiveList(){
       lastDay = ds;
       box.append(el('div', {class:'arc-day', text:'🗓 ' + (fmtDateBadge(ds) || '날짜 없음')}));
     }
-    const it = el('div', {class:'arc-card'});
-    bindCardDetail(it, x.kind, n);
-    const top = el('div', {class:'arc-top'});
-    top.append(el('span', {class:'badge b-etc arch-badge', text: archiveIcon(x.cat) + ' ' + x.cat}));
-    const sc = supplyCatOf(n);
-    if (sc){
-      const mm = SUPPLY_META[sc] || {icon:'🧰', label:'물품', cls:'b-etc'};
-      top.append(el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label}));
-    }
-    top.append(el('span', {class:'grow'}));
-    top.append(el('span', {class:'time', text: fmtTime(n.updatedAt || n.createdAt)}));
-    it.append(top);
-    it.append(richNode('div', 'arc-t', baseTitle(n) || '(제목 없음)'));
-    const a = handoverAuthor(n);
-    it.append(el('p', {class:'small muted arc-meta'},
-      a ? ['작성 ', teamChipName(a), el('span', {class:'arc-dot', text:'·'})] : null,
-      (fmtDateBadge(ds) || '날짜 없음') + ' 보관'));
-    const bd = stripColor(restOfBody(baseTitle(n), itemBody(n))).trim();
-    if (bd) it.append(el('div', {class:'arc-b', text: bd}));
-    const fpA = filesNode(n, {compact:true}); if (fpA) it.append(fpA);
-    const acts = el('div', {class:'arc-acts'});
-    if (canManageArchived(n)){
-      acts.append(el('button', {class:'btn sm soft', type:'button', text:'♻️ 원래 자리로 되돌리기',
-        title:'보관을 풀고 원래 탭 목록으로 다시 올립니다', onclick: async () => { await restoreNotice(n); renderAll(); }}));
-      acts.append(el('button', {class:'btn sm danger', type:'button', text:'🗑 완전 삭제',
-        title:'되돌릴 수 없어요', onclick: () => openPurgeConfirm(n, () => renderAll())}));
-    } else {
-      acts.append(el('span', {class:'small muted', text:'복원·삭제는 관리자·작성자만'}));
-    }
-    acts.append(el('button', {class:'btn sm ghost', type:'button', text:'🔎 크게 보기',
-      title:'두 번 눌러도 크게 볼 수 있어요', onclick: () => openCardDetail(x.kind, n, () => renderAll())}));
-    acts.append(el('button', {class:'btn sm ghost', type:'button', text:'📋 복사', onclick: () => copyText(archiveCopyText(n))}));
-    it.append(acts);
-    box.append(it);
+    box.append(listRow('arch', n));
   });
 }
 
@@ -7573,18 +8070,87 @@ function openCardDetail(kind, item, back){
    12. 모달 · 잠금
    ═══════════════════════════════════════════════════════════ */
 let modalCloser = null;
+let _renderPending = false;
+
+/* 모달이 떠 있나 */
+function modalOpenNow(){
+  const r = $('#modalRoot');
+  return !!(r && r.children.length);
+}
+/* 모달 안에 적어 둔 내용이 있나 — 있으면 Esc·바깥 누름으로 닫히지 않습니다 */
+function modalBusy(){
+  const m = $('#modalRoot .modal');
+  if (!m) return false;
+  const fields = m.querySelectorAll('input, textarea');
+  for (let i = 0; i < fields.length; i++){
+    const f = fields[i];
+    const t = String(f.type || '').toLowerCase();
+    if (t === 'checkbox' || t === 'radio'){ if (f.checked) return true; continue; }
+    if (t === 'date' || t === 'button' || t === 'submit') continue;
+    if (String(f.value || '').trim()) return true;
+  }
+  return false;
+}
+
+/* ── 📝 임시저장 (localStorage) — 예기치 않게 닫혀도 적은 내용이 살아 있게 ── */
+const DRAFT_KEY = 'ward_draft_v226';
+function draftsAll(){
+  try { const o = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; }
+}
+function draftLoad(key){
+  const o = draftsAll();
+  const v = o[key];
+  return (v && typeof v === 'object') ? v : null;
+}
+function draftSave(key, val){
+  try {
+    const o = draftsAll();
+    o[key] = val;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(o));
+  } catch(e){}
+}
+function draftClear(key){
+  try {
+    const o = draftsAll();
+    delete o[key];
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(o));
+  } catch(e){}
+}
+function draftDebounce(fn, ms){
+  let t = 0;
+  return function(){ clearTimeout(t); t = setTimeout(fn, ms || 450); };
+}
+/* 저장해 둔 내용이 있으면 알려 주는 작은 안내줄 */
+function draftNoteNode(draftKey, onReset){
+  return el('div', {class:'hint', style:{display:'flex',alignItems:'center',gap:'6px',margin:'0 0 8px',padding:'6px 8px',borderRadius:'9px',background:'var(--v221-sky-bg,#e8f4ff)',color:'var(--v221-sky-fg,#2a7cba)'}},
+    el('span', {text:'📝 적어 두신 내용을 불러왔어요'}),
+    el('span', {style:{flex:'1 1 auto'}}),
+    el('button', {class:'btn ghost sm', style:{padding:'3px 8px',fontSize:'11px'}, text:'새로 쓰기',
+      onclick: () => { draftClear(draftKey); if (onReset) onReset(); }}));
+}
+
 function closeModal(){
   const root = $('#modalRoot');
-  root.textContent = '';
+  if (root) root.textContent = '';
   modalCloser = null;
+  /* 모달이 떠 있는 동안 미뤄 둔 다시 그리기를 여기서 한 번에 */
+  if (_renderPending){
+    _renderPending = false;
+    try { renderAll(); } catch(e){}
+  }
 }
+
+/* 모달 열기
+   ─ 바깥 배경 누름으로는 절대 닫히지 않습니다 (저장·취소·✕ 버튼만)
+   ─ 제목 줄을 마우스·터치로 잡아 위아래·좌우로 옮길 수 있습니다 */
 function openModal(opts){
+  opts = opts || {};
   closeModal();
   const overlay = el('div', {class:'modal-overlay'});
   const modal = el('div', {class:'modal'});
   const head = el('div', {class:'modal-head'});
   head.append(el('h2', {text: opts.title || ''}));
-  head.append(el('button', {class:'x', text:'✕', onclick: () => { closeModal(); if (opts.onClose) opts.onClose(); }}));
+  head.append(el('button', {class:'x', text:'✕', title:'닫기', onclick: () => { closeModal(); if (opts.onClose) opts.onClose(); }}));
   modal.append(head);
   if (opts.body) modal.append(opts.body);
   if (opts.actions && opts.actions.length){
@@ -7599,10 +8165,72 @@ function openModal(opts){
     modal.append(acts);
   }
   overlay.append(modal);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  /* 바깥 배경(backdrop) 클릭은 무시 — 실수로 닫혀 적은 내용이 날아가지 않게 */
+  overlay.addEventListener('click', (e) => {
+    if (e.target !== overlay) return;
+    e.stopPropagation();
+  });
   $('#modalRoot').append(overlay);
+  enableModalDrag(modal, head);
   modalCloser = closeModal;
   return closeModal;
+}
+
+/* 제목 줄을 잡아 끌어 모달 옮기기 (Pointer Events — 마우스·터치 공통) */
+function enableModalDrag(modal, head){
+  let dx = 0, dy = 0, sx = 0, sy = 0, ox = 0, oy = 0, pid = null, dragging = false;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const apply = () => { modal.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)'; };
+  const down = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, textarea, select, label')) return;
+    dragging = true; pid = e.pointerId;
+    /* 열릴 때의 시트 애니메이션이 transform을 덮어쓰지 않게 잠급니다 */
+    modal.style.animation = 'none';
+    sx = e.clientX; sy = e.clientY; ox = dx; oy = dy;
+    modal.classList.add('dragging');
+    try { head.setPointerCapture(pid); } catch(err){}
+    e.preventDefault();
+  };
+  const move = (e) => {
+    if (!dragging) return;
+    if (pid !== null && e.pointerId !== pid) return;
+    const r = modal.getBoundingClientRect();
+    const baseLeft = r.left - dx, baseTop = r.top - dy;
+    const w = r.width, h = r.height;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const nx = ox + (e.clientX - sx);
+    const ny = oy + (e.clientY - sy);
+    /* 좌우: 모달이 화면보다 좁으면 화면 안에 꽉 넣고, 폭이 화면과 같으면(폰 시트) 좌우로 움직이지 않습니다 */
+    if (w >= vw - 2) dx = 0;
+    else dx = clamp(nx, 8 - baseLeft, Math.max(8 - baseLeft, vw - 8 - w - baseLeft));
+    dy = clamp(ny, 8 - baseTop, Math.max(8 - baseTop, vh - 8 - h - baseTop));
+    apply();
+    e.preventDefault();
+  };
+  const up = (e) => {
+    if (!dragging) return;
+    dragging = false; pid = null;
+    modal.classList.remove('dragging');
+    try { if (e && e.pointerId !== undefined) head.releasePointerCapture(e.pointerId); } catch(err){}
+  };
+  head.addEventListener('pointerdown', down);
+  head.addEventListener('pointermove', move);
+  head.addEventListener('pointerup', up);
+  head.addEventListener('pointercancel', up);
+  head.addEventListener('lostpointercapture', up);
+  /* 화면 밖으로 나간 상태로 창 크기가 바뀌면 제자리로 */
+  window.addEventListener('resize', () => {
+    if (!modal.isConnected) return;
+    if (!dx && !dy) return;
+    const r = modal.getBoundingClientRect();
+    const baseLeft = r.left - dx, baseTop = r.top - dy;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    dx = clamp(dx, 24 - r.width - baseLeft, Math.max(24 - r.width - baseLeft, vw - 24 - baseLeft));
+    dy = clamp(dy, 8 - baseTop, Math.max(8 - baseTop, vh - 8 - r.height - baseTop));
+    apply();
+  });
 }
 
 /* 잠금 화면 */
@@ -7656,8 +8284,137 @@ function pinInput(d){
 /* ═══════════════════════════════════════════════════════════
    13. 렌더 · 이벤트
    ═══════════════════════════════════════════════════════════ */
+/* ── 📢 상단 흘림 공지 (전광판) ── */
+function renderTicker(){
+  const bar = $('#tickerBar'), track = $('#tickerTrack');
+  const addBtn = $('#tickerAdd'), editBtn = $('#tickerEdit');
+  if (!bar || !track) return;
+  const text = tickerText();
+  if (!text){
+    bar.hidden = true;
+    if (track.dataset.text){ track.textContent = ''; delete track.dataset.text; }
+    if (editBtn) editBtn.hidden = true;
+    if (addBtn) addBtn.hidden = !state.admin;
+    return;
+  }
+  if (addBtn) addBtn.hidden = true;
+  if (editBtn) editBtn.hidden = !state.admin;
+  bar.hidden = false;
+  if (track.dataset.text === text) return;   /* 같은 문구면 흐름을 처음부터 다시 시작하지 않음 */
+  track.dataset.text = text;
+  track.textContent = '';
+  /* 같은 문구를 이어 붙여 두 번 — 애니메이션이 끊기지 않고 계속 흘러갑니다 */
+  for (let i = 0; i < 2; i++) track.append(el('span', {text: text}));
+  const dur = Math.max(9, Math.min(30, (text.length + 10) * 0.26));
+  track.style.animation = 'none';
+  void track.offsetWidth;
+  track.style.animation = '';
+  track.style.animationDuration = dur.toFixed(1) + 's';
+}
+
+/* 띠를 누르면 문구 전체를 한눈에 보는 창 (관리자는 여기서 바로 수정) */
+function openTickerView(){
+  const info = tickerInfo();
+  if (!info.rec || !info.text){
+    if (state.admin){ openTickerForm(); return; }
+    toast('등록된 흘림 공지가 없어요');
+    return;
+  }
+  const body = el('div', {},
+    el('div', {style:{whiteSpace:'pre-wrap', fontSize:'15px', lineHeight:'1.7', fontWeight:'800', color:'var(--v221-imp-fg,#c94057)', padding:'12px 13px', borderRadius:'12px', background:'var(--v221-pink-bg,#ffebf0)', border:'1px solid var(--v221-pink-bd,#f5c6d3)'}, text: info.text}),
+    info.off ? el('p', {class:'hint', style:{marginTop:'8px'}, text:'지금은 꺼 두어 위 띠에 흐르지 않아요.'}) : null,
+    state.admin ? el('p', {class:'hint', style:{marginTop:'8px'}, text:'✏️ 수정을 누르면 문구를 바꾸거나 끌 수 있어요.'}) : null
+  );
+  const acts = [{label:'닫기'}];
+  if (state.admin) acts.push({label:'✏️ 수정', kind:'primary', onClick: () => { closeModal(); openTickerForm(); }});
+  openModal({title:'📢 상단 흘림 공지', body: body, actions: acts});
+}
+
+/* 관리자: 흘림 공지 문구 적기·고치기·끄기 */
+function openTickerForm(){
+  if (!state.admin){ toast('관리자 모드에서 바꿀 수 있어요'); return; }
+  const info = tickerInfo();
+  const onChk = el('input', {type:'checkbox'});
+  onChk.checked = info.rec ? !info.off : true;
+  const ta = el('textarea', {class:'field', maxlength:String(TICKER_MAX), placeholder:'예) ⚠️ 환자 안전 사고 주의 · 낙상 예방 철저'});
+  ta.value = info.text || '';
+  const cnt = el('p', {class:'hint', style:{margin:'0 0 8px', text:''}});
+  const paint = () => { cnt.textContent = ta.value.length + ' / ' + TICKER_MAX + '자 · 이 문구가 위 띠에서 오른쪽→왼쪽으로 계속 흐릅니다.'; };
+  paint();
+  ta.addEventListener('input', paint);
+  ta.addEventListener('input', draftDebounce(() => draftSave('ticker', {text: ta.value, on: onChk.checked}), 450));
+
+  const body = el('div', {},
+    el('p', {class:'hint', style:{margin:'0 0 8px'}, text:'간호사 화면 맨 위에 계속 흘러가는 띠 공지입니다. 공지·미확인 카운트에는 잡히지 않아요.'}),
+    el('span', {class:'lbl', text:'문구'}),
+    ta,
+    cnt,
+    el('label', {class:'check-row'}, onChk, el('span', {text:'위 띠에 계속 흘려 보내기 (끄면 잠시 숨김)'})),
+    info.rec ? el('div', {style:{marginTop:'10px'}},
+      el('button', {class:'btn ghost sm', type:'button', text:'🗑 흘림 공지 지우기',
+        onclick: () => {
+          openModal({
+            title:'흘림 공지 지우기',
+            body: el('p', {class:'help', text:'저장된 흘림 공지 문구를 지울까요? 지우면 모든 선생님 화면에서 띠가 사라집니다.'}),
+            actions:[{label:'취소'}, {label:'지우기', kind:'danger', onClick: async () => {
+              closeModal(); draftClear('ticker');
+              await write('deleteNotice', {id: info.rec.id}, '흘림 공지를 지웠어요');
+            }}]
+          });
+        }})) : null,
+    (draftLoad('ticker') && !info.text) ? draftNoteNode('ticker', () => { ta.value = ''; paint(); }) : null
+  );
+
+  openModal({
+    title: info.rec ? '흘림 공지 고치기' : '흘림 공지 추가',
+    body: body,
+    actions:[
+      {label:'취소', onClick: () => { draftClear('ticker'); closeModal(); }},
+      {label:'저장', kind:'primary', onClick: async () => {
+        const text = ta.value.trim();
+        const on = !!onChk.checked;
+        if (on && !text){ toast('흘려 보낼 문구를 적어주세요', 'err'); ta.focus(); return; }
+        const saved = (on ? '' : TICKER_OFF) + text;
+        draftClear('ticker');
+        closeModal();
+        if (info.rec) await write('updateNotice', {id: info.rec.id, type:'head', title: TICKER_TAG, body: saved, pinned:false}, on ? '상단 흘림 공지를 저장했어요' : '상단 흘림 공지를 꼈어요');
+        else if (text) await write('addNotice', {type:'head', title: TICKER_TAG, body: saved, pinned:false}, '상단 흘림 공지를 올렸어요');
+      }}
+    ]
+  });
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+}
+
+/* 메인·확인현황에서 한 번에 「📜 지난 완료 기록」 펼치기 */
+function openSupplyDoneRecords(){
+  state.supplyQuery = '';
+  const qin = $('#supplySearch');
+  if (qin) qin.value = '';
+  const qclr = $('#supplySearchClear');
+  if (qclr) qclr.hidden = true;
+  state.supplyDoneOpen = true;
+  setView('supply');
+  renderSupplyList();
+  const go = () => {
+    const box = $('#supDoneBox');
+    if (!box || box.hidden){
+      toast('지난 완료 기록이 아직 없어요');
+      return;
+    }
+    try { box.scrollIntoView({block:'center', behavior:'smooth'}); }
+    catch(e){ try { box.scrollIntoView(); } catch(err){} }
+  };
+  setTimeout(go, 130);
+}
+
 function renderAll(){
   updateChrome();
+  /* 작성 중인 모달이 떠 있으면 뒤 화면을 다시 그리지 않습니다.
+     (자동 새로고침이 돌아도 입력 중인 칸과 내용이 그대로 남도록)
+     모달을 닫을 때 한 번에 다시 그립니다. */
+  if (modalOpenNow()){ _renderPending = true; return; }
+  renderTicker();
   paintQuickBar();
   paintDateBar();
   renderDuty();
@@ -7783,6 +8540,26 @@ function bind(){
   });
   $('#btnAdmin').addEventListener('click', toggleAdmin);
   $('#btnFont').addEventListener('click', openFontPicker);
+  /* 📢 흘림 공지 — 띠를 누르면 전체 보기, 관리자는 ✏️·추가 버튼으로 고치기 */
+  const tickerBar = $('#tickerBar');
+  if (tickerBar) tickerBar.addEventListener('click', (e) => {
+    if (e.target.closest('#tickerEdit')) return;
+    openTickerView();
+  });
+  const tickerEdit = $('#tickerEdit');
+  if (tickerEdit) tickerEdit.addEventListener('click', (e) => { e.stopPropagation(); openTickerForm(); });
+  const tickerAdd = $('#tickerAdd');
+  if (tickerAdd) tickerAdd.addEventListener('click', () => openTickerForm());
+  /* Esc — 작성 중인 내용이 있으면 실수로 닫히지 않게 */
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' && e.key !== 'Esc') return;
+    if (!modalOpenNow()) return;
+    if (modalBusy()){
+      toast('작성 중인 내용이 있어요. [저장]이나 [취소]를 눌러 주세요');
+      return;
+    }
+    closeModal();
+  });
   $('#fab').addEventListener('click', () => {
     if (state.view === 'notice'){
       if (!state.admin){ toast('공지 작성은 관리자 모드에서 할 수 있어요'); return; }
