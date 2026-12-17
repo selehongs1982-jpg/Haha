@@ -2006,6 +2006,7 @@
 
   .attach{border:1px dashed var(--border-strong);border-radius:8px;padding:10px;margin:4px 0 8px;background:var(--surface-2);}
   .attach > .lbl{margin-top:0;}
+  .attach .hint.fp-err{color:var(--v221-imp-fg);font-weight:800;background:var(--v221-imp-bg);border:1px solid var(--v221-imp-bd);border-radius:6px;padding:7px 9px;}
   .fileinput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);}
   .filepick{
     display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
@@ -3447,6 +3448,7 @@ function attachBlock(existingFiles){
   const list = el('div', {class:'filepick-list'});
   const msg = el('p', {class:'hint', id:'fFileMsg'});
   const paintMsg = () => {
+    msg.classList.remove('fp-err');
     const total = st.existing.length + st.picked.length;
     msg.textContent = total
       ? ('첨부 ' + total + '개 · 한 파일 ' + FILE_MAX_MB + 'MB까지 · 파일은 구글 드라이브에 저장되고 링크를 아는 선생님은 로그인 없이 볼 수 있어요.')
@@ -3483,6 +3485,8 @@ function attachBlock(existingFiles){
   return {
     node: wrap,
     count: () => st.existing.length + st.picked.length,
+    /* 파일 올리기가 실패하면 폼 안에 이유를 남긴다(토스트는 잠깐이라) */
+    fail: (text) => { msg.classList.add('fp-err'); msg.textContent = String(text || '파일을 올리지 못했어요'); },
     collect: async () => {
       const out = st.existing.slice();
       const todo = st.picked.slice();
@@ -5160,7 +5164,10 @@ function openNoticeForm(existing){
         if (!title){ toast('제목을 적어주세요', 'err'); titleIn.focus(); return; }
         let files = [];
         try { files = await attach.collect(); }
-        catch(err){ toast(String((err && err.message) || '파일을 올리지 못했어요'), 'err'); return; }
+        catch(err){
+          const m = String((err && err.message) || '파일을 올리지 못했어요');
+          attach.fail(m); toast(m, 'err'); return;
+        }
         const finalBody = withFiles(composeBody({text: bodyIn.value, date: dateIn.value, question: qIn.value, urgent: urgentChk.checked}), files);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:type, title:title, body:finalBody, pinned:pinned}, '공지를 수정했어요');
@@ -5379,7 +5386,10 @@ async function openHandoverForm(existing){
         const title = typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)';
         let files = [];
         try { files = await attach.collect(); }
-        catch(err){ toast(String((err && err.message) || '파일을 올리지 못했어요'), 'err'); return; }
+        catch(err){
+          const m = String((err && err.message) || '파일을 올리지 못했어요');
+          attach.fail(m); toast(m, 'err'); return;
+        }
         const payloadBody = withFiles(composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked}), files);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:KIND.handover, title:title, body:payloadBody, pinned:pinned}, '인수인계를 고쳤어요');
@@ -5598,7 +5608,10 @@ async function openSupplyForm(existing){
         const title = buildPartTitle(typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)', cat, existing ? archivePrefixOf(existing) : '');
         let files = [];
         try { files = await attach.collect(); }
-        catch(err){ toast(String((err && err.message) || '파일을 올리지 못했어요'), 'err'); return; }
+        catch(err){
+          const m = String((err && err.message) || '파일을 올리지 못했어요');
+          attach.fail(m); toast(m, 'err'); return;
+        }
         const payloadBody = withFiles(composeBody({author: author, text: text, date: dateIn.value, urgent: urgentChk.checked}), files);
         closeModal();
         if (existing) await write('updateNotice', {id:existing.id, type:'part', title:title, body:payloadBody, pinned:pinned}, '물품 기록을 고쳤어요');
@@ -5796,7 +5809,10 @@ async function openReportForm(){
         if (!text){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         let files = [];
         try { files = await attach.collect(); }
-        catch(err){ toast(String((err && err.message) || '파일을 올리지 못했어요'), 'err'); return; }
+        catch(err){
+          const m = String((err && err.message) || '파일을 올리지 못했어요');
+          attach.fail(m); toast(m, 'err'); return;
+        }
         closeModal();
         await write('addReport', {category:cat, room:room, patient:patIn.value.trim(), body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked}), files), reporter:state.me}, '전달했어요');
       }}
@@ -6013,7 +6029,8 @@ function renderSettings(){
       el('li', {text:'나오는 웹 앱 URL(…/exec)을 복사해 위 칸에 붙여넣고 [연결하고 불러오기]'}),
       el('li', {text:'스프레드시트에 notices·acks·reports·nurses 시트가 자동으로 만들어집니다'})
     ),
-    el('p', {style:{marginTop:'8px'}, text:'※ 코드를 고친 뒤에는 배포 → 배포 관리 → 수정 → 새 버전으로 다시 배포해야 반영됩니다.'})
+    el('p', {style:{marginTop:'8px'}, text:'※ 코드를 고친 뒤에는 배포 → 배포 관리 → 수정 → 새 버전으로 다시 배포해야 반영됩니다.'}),
+    el('p', {style:{marginTop:'8px', fontWeight:'700'}, text:'📎 파일 첨부를 쓰려면 코드 v1.1로 한 번 더 배포해 주세요. (권한 검토 화면에서 [허용]을 누르면 드라이브 폴더 「103병동 전달사항 첨부파일」에 사진·문서가 저장됩니다)'})
   ));
   root.append(storeCard);
 
