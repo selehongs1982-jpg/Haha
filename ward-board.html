@@ -1244,6 +1244,10 @@
     --v221-sky-bg:#EBF5FF; --v221-sky-bd:#BDDDFC; --v221-sky-fg:#4A89C8;
     --v221-pink-bg:#FFEBF0; --v221-pink-bd:#F5C6D3; --v221-pink-fg:#D96B8A;
     --v221-imp-bg:#FFF2F4; --v221-imp-bd:#F27D8B; --v221-imp-fg:#C94057;
+    /* v2.2.3 D·E·N 배지 전용 파스텔 (버터 · 민트 · 라벤더) */
+    --v223-day-bg:#FFF6D8; --v223-day-bd:#EAD38E; --v223-day-fg:#8F6912;
+    --v223-eve-bg:#E8F7EF; --v223-eve-bd:#B4E2C9; --v223-eve-fg:#2A784E;
+    --v223-night-bg:#F1ECFF; --v223-night-bd:#CFC2F5; --v223-night-fg:#5C469C;
   }
   html{background:var(--bg);}
   body{
@@ -1728,6 +1732,10 @@
       --v221-sky-bg:#223347; --v221-sky-bd:#3D5A78; --v221-sky-fg:#A8CCF0;
       --v221-pink-bg:#3B232B; --v221-pink-bd:#5C3A46; --v221-pink-fg:#EFA9BE;
       --v221-imp-bg:#3B2126; --v221-imp-bd:#E07C8B; --v221-imp-fg:#F4B0BB;
+      /* v2.2.3 D·E·N 배지 다크 버전 (버터 · 민트 · 라벤더) */
+      --v223-day-bg:#3A3214; --v223-day-bd:#6A5A22; --v223-day-fg:#F5D982;
+      --v223-eve-bg:#16352A; --v223-eve-bd:#2E6349; --v223-eve-fg:#8FE0B8;
+      --v223-night-bg:#2C2547; --v223-night-bd:#4E427F; --v223-night-fg:#C9BBF5;
     }
     html{background:var(--bg);}
     body{background:linear-gradient(180deg,var(--bg-2) 0%,var(--bg) 100%);}
@@ -1861,12 +1869,12 @@
   .banner.warn{background:var(--v221-imp-bg);border:2px solid var(--v221-imp-bd);color:var(--v221-imp-fg);}
   .banner.warn button.link{color:var(--v221-imp-fg);}
 
-  /* ── D·E·N 배지: 하늘·핑크 번갈아 ── */
+  /* ── D·E·N 배지: 버터·민트·라벤더 (v2.2.3 — 핑크·하늘색 대신 전용 3색) ── */
   .duty-head .duty-ic{background:var(--v221-sky-bg);color:var(--v221-sky-fg);}
   .duty-head .pick{background:var(--surface-2);border-color:var(--border);}
-  .duty-tag.d{background:var(--v221-sky-bg);color:var(--v221-sky-fg);border-color:var(--v221-sky-bd);}
-  .duty-tag.e{background:var(--v221-pink-bg);color:var(--v221-pink-fg);border-color:var(--v221-pink-bd);}
-  .duty-tag.n{background:var(--v221-sky-bg);color:var(--v221-sky-fg);border-color:var(--v221-sky-bd);}
+  .duty-tag.d{background:var(--v223-day-bg);color:var(--v223-day-fg);border-color:var(--v223-day-bd);}
+  .duty-tag.e{background:var(--v223-eve-bg);color:var(--v223-eve-fg);border-color:var(--v223-eve-bd);}
+  .duty-tag.n{background:var(--v223-night-bg);color:var(--v223-night-fg);border-color:var(--v223-night-bd);}
   .duty-who .nm,
   .duty-who .nm.ok{background:var(--surface);border:1px solid var(--border);color:var(--text);}
   .duty-who .nm.me,
@@ -2334,7 +2342,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.2";
+const APP_VERSION = "2.2.3";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
