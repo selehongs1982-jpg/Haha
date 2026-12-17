@@ -4489,6 +4489,11 @@ function urgentCard(kind, item){
 function renderMain(){
   const root = $('#mainRoot');
   if (!root) return;
+  /* 근무 배너 자리는 mainRoot 바깥(#dutyHomeSlot)에 두고, PC일 때만 왼쪽 칸으로 옮겨 그린다.
+     mainRoot를 비우기 전에 먼저 바깥으로 빼 두어야 배너가 사라지지 않는다. */
+  const homeSlot = $('#dutyHomeSlot');
+  const dutyNow = $('#dutyRoot');
+  if (homeSlot && dutyNow && dutyNow.parentNode !== homeSlot) homeSlot.append(dutyNow);
   root.textContent = '';
   if (!state.ready && isRemote()){
     root.append(el('div', {class:'skel', style:{height:'220px'}}));
