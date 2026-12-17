@@ -2638,6 +2638,8 @@
   .rv-acks{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:6px;align-items:center;font-size:11px;}
   .rv-acks .rv-albl{font-size:10.5px;font-weight:900;color:var(--muted);margin-right:1px;}
   .rv-acks .chip{font-size:10.5px;padding:1px 6px;}
+  .rv-acks .rv-more{border:1px dashed var(--border-strong);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:800;font-family:inherit;line-height:1.5;}
   .rv-ack-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);}
   .rv-ack-bar .rv-ack-n{font-size:11px;font-weight:800;color:var(--muted);margin-left:auto;}
   .rv-people{display:flex;gap:5px;overflow-x:auto;padding:0 0 8px;scrollbar-width:none;}
@@ -4642,6 +4644,7 @@ const state = {
   rosterMonth: ymd(new Date()).slice(0, 7),
   rosterMode: 'cal',          // v2.3.0 — 'cal'(내 근무 달력) | 'table'(전체 월간 표)
   rosterWho: '',              // v2.3.0 — 달력에서 보고 있는 선생님 (비었으면 내 이름)
+  rosterAckMore: false,       // v2.3.0 — 근무표 확인/미확인 이름 모두 보기
   gateInput: '',
   openPanels: {},
   unlocked: false,
@@ -5896,16 +5899,28 @@ function rosterMemoCard(month, r){
   const pend = pool.filter(nm => !done.some(d => normNameKey(d) === normNameKey(nm)));
   if (done.length || pend.length){
     const ackBox = el('div', {class:'rv-acks'});
+    const CAP = 6;                       /* 이름이 많으면 6명만 보이고 [＋N명]으로 펼칩니다 */
+    const showAll = !!state.rosterAckMore;
+    const chips = (arr, make) => {
+      const shown = showAll ? arr : arr.slice(0, CAP);
+      shown.forEach(nm => ackBox.append(make(nm)));
+      if (arr.length > CAP){
+        ackBox.append(el('button', {class:'rv-more', type:'button',
+          title: showAll ? '접어 두기' : '이름 모두 보기',
+          text: showAll ? '접기' : '＋' + (arr.length - CAP) + '명',
+          onclick: () => { state.rosterAckMore = !showAll; renderRosterView(); }}));
+      }
+    };
     if (done.length){
       ackBox.append(el('span', {class:'rv-albl', text:'확인'}));
-      done.forEach(nm => {
+      chips(done, (nm) => {
         const rec = ackRecord(r.id, nm);
-        ackBox.append(el('span', {class:'chip ok' + (state.me && normNameKey(nm) === normNameKey(state.me) ? ' me' : ''), title: rec ? fmtTime(rec.at) : ''}, teamChipName(nm)));
+        return el('span', {class:'chip ok' + (state.me && normNameKey(nm) === normNameKey(state.me) ? ' me' : ''), title: rec ? fmtTime(rec.at) : ''}, teamChipName(nm));
       });
     }
     if (pend.length){
       ackBox.append(el('span', {class:'rv-albl', text:'미확인'}));
-      pend.forEach(nm => ackBox.append(el('span', {class:'chip no'}, teamChipName(nm))));
+      chips(pend, (nm) => el('span', {class:'chip no'}, teamChipName(nm)));
     }
     card.append(ackBox);
   }
