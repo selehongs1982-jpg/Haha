@@ -1594,6 +1594,8 @@
     padding:0;margin:0 0 12px;background:transparent;border:0;border-radius:0;
     box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
   }
+  /* v2.4.1 — 허브는 🔔 내 미확인 · 🗓 근무표 2개만 두므로 화면이 넓어도 2열 1줄로 */
+  .hub#mainHub{grid-template-columns:repeat(2,minmax(0,1fr));}
   .hub-btn{
     display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;
     min-width:0;min-height:52px;padding:12px 12px;
@@ -2388,6 +2390,24 @@
   .mack-empty{padding:8px 2px 9px;font-size:12px;font-weight:600;color:var(--muted);}
   @media (min-width:900px){ .main-ackbox{display:none;} }
 
+  /* v2.4.1 — 폰 메인 📣 최근 공지 (PC는 오른쪽 「최근 공지」 패널이 맡음)
+     · PC의 「최근 공지」와 같은 내용: 날짜 · 제목 · 확인 상태 · [✓ 확인했어요]
+     · 제목을 누르면 상세 창, 헤더의 「공지 전체 →」는 공지 탭으로 */
+  .main-notebox{margin:0 0 8px;padding:9px 10px 5px;}
+  .main-notebox .mack-h{color:var(--v221-sky-fg,#4A89C8);}
+  .mn-row{display:flex;align-items:center;gap:7px;padding:7px 0;border-top:1px dashed var(--border);}
+  .mn-row:first-of-type{border-top:0;}
+  .mn-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;
+    border:0;background:transparent;padding:0;font-family:inherit;text-align:left;cursor:pointer;}
+  .mn-x{display:block;font-size:12.5px;font-weight:700;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mn-t:hover .mn-x{color:var(--v221-sky-fg,#4A89C8);}
+  .mn-m{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--muted);}
+  .mn-tag{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;line-height:1.5;
+    border:1px solid var(--v221-imp-bd,#F3C3CC);background:var(--v221-imp-bg,#FDECEF);color:var(--v221-imp-fg,#C94057);}
+  .mn-tag.ok{border-color:var(--v221-sky-bd,#CBE2F8);background:var(--v221-sky-bg,#EBF5FF);color:var(--v221-sky-fg,#4A89C8);}
+  @media (min-width:900px){ .main-notebox{display:none;} }
+
   /* ③ 흘림 공지 — CSS 애니메이션·hover 정지·애니메이션 줄이기 설정과 무관하게 JS(rAF)로 움직입니다 */
   .ticker .tk-track{flex:0 0 auto;animation:none !important;will-change:transform;transform:translate3d(0,0,0);}
   .ticker .tk-track span{display:inline-block !important;}
@@ -2568,7 +2588,7 @@
   .main-compose .mc-btn:active{transform:scale(.97);}
   .main-compose .mc-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
 
-  /* 메인 도구 모음 (물품 완료 기록 + 관리자 도구 — 겹치는 보관함·인쇄·달력·근무표는 다른 곳에 있음) */
+  /* 메인 도구 모음 (물품관리 바로가기 + 관리자 도구 — 겹치는 보관함·인쇄·달력·근무표는 다른 곳에 있음) */
   .main-tools{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 9px;margin:0 0 10px;}
   .main-tools-t{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.2px;margin:0 1px 6px;display:flex;align-items:center;gap:4px;}
   .main-tools-t .grow{flex:1;}
@@ -2585,6 +2605,11 @@
   .mt-btn.on{background:var(--v221-pink-bg);border-color:var(--v221-pink-bd);color:var(--v221-pink-fg);}
   .mt-btn.adm{background:var(--surface);border-color:var(--v221-sky-bd);color:var(--v221-sky-fg);}
   .mt-btn:active{transform:scale(.97);}
+  /* v2.4.1 — 폰에서는 관리자 도구 4개를 2열로 가지런히 (3+1로 흘리지 않게) */
+  @media (max-width:899px){
+    .main-tools .mt-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+    .main-tools .mt-btn{justify-content:center;}
+  }
   /* v2.3.1 — 넓은 화면: 관리자 도구까지 한 줄에 가지런히 (폰은 지금처럼 두 줄) */
   @media (min-width:900px){
     .main-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
@@ -3075,7 +3100,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.4.1";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5701,6 +5726,43 @@ function mainAckBox(){
   return box;
 }
 
+/* v2.4.1 — 폰 메인 📣 최근 공지 (PC 메인 오른쪽 「최근 공지」 패널과 같은 내용)
+   · 최근 공지 3건 · 날짜 · 제목(누르면 상세 창) · 확인 상태 · [✓ 확인했어요]
+   · 날짜를 골라 둔 때는 그날 공지 · PC는 오른쪽 패널이 있으므로 그리지 않습니다. */
+function mainNoticeBox(){
+  const selDs = filterDate();
+  const list = (selDs
+    ? sortedNotices('head').filter(n => !isArchived(n) && itemDate(n) === selDs)
+    : activeNotices('head').filter(n => !isArchived(n))).slice(0, 3);
+  const box = el('div', {class:'card main-notebox', id:'mainNoticeBox'});
+  const head = el('div', {class:'mack-h'});
+  head.append(el('span', {text:'📣'}));
+  head.append(el('span', {text: selDs ? fmtDateBadge(selDs) + ' 공지' : '최근 공지'}));
+  head.append(el('button', {class:'mack-more', type:'button', text:'공지 전체 →', onclick: () => setView('notice')}));
+  box.append(head);
+  if (!list.length){
+    box.append(el('div', {class:'mack-empty', text: selDs ? '이 날 올라온 공지가 없어요.' : '아직 올라온 공지가 없어요.'}));
+    return box;
+  }
+  list.forEach(n => {
+    const row = el('div', {class:'mn-row'});
+    const t = el('button', {class:'mn-t', type:'button', title:'자세히 보기'});
+    t.append(richNode('span', 'mn-x', rowTitle(n)));
+    const m = el('div', {class:'mn-m'});
+    m.append(el('span', {text:'🗓 ' + (fmtDateBadge(itemDate(n)) || '—')}));
+    const done = !!state.me && iAcked(n.id);
+    m.append(el('span', {class:'mn-tag' + (done ? ' ok' : ''),
+      text: done ? '✔ 확인 ' + ackNames(n.id).length + '/' + nurseNames().length : '미확인'}));
+    t.append(m);
+    t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail('notice', n); });
+    row.append(t);
+    const ab = mainAckButton('notice', n);
+    if (ab) row.append(ab);
+    box.append(row);
+  });
+  return box;
+}
+
 function urgentCard(kind, item){
   const card = el('div', {class:'card urgent'});
   const head = el('div', {class:'card-head'});
@@ -5826,9 +5888,11 @@ function mainComposeRow(){
   return row;
 }
 
-/* 🧰 바로가기 — 물품 완료 기록 (+관리자 도구)
+/* 🧰 바로가기 → v2.4.1 관리자 도구 카드 (관리자 모드에서만 · 관리자 4개)
    v2.3.1 — 보관함·인쇄·달력·근무표는 이미 다른 곳(하단 탭/PC 메뉴·근무 배너·날짜 줄·메인 허브·근무 배너의 「12월 근무표 ›」)에
-   있어서 여기서는 겹치는 단추를 빼고, 다른 곳에 없는 물품 완료 기록과 관리자 도구만 남깁니다. */
+   있어서 여기서는 겹치는 단추를 뺐습니다.
+   v2.4.1 — 물품관리·물품 완료 기록 단추도 빼고(물품관리 = 하단 탭, 지난 완료 기록 = 물품관리 탭 맨 아래),
+   관리자 모드에서만 보이는 관리자 도구 카드로 남겼습니다. 일반 화면에는 카드 자체가 안 보입니다. */
 function mtButton(icon, label, fn, opts){
   opts = opts || {};
   const b = el('button', {class:'mt-btn' + (opts.adm ? ' adm' : '') + (opts.on ? ' on' : ''),
@@ -5838,21 +5902,20 @@ function mtButton(icon, label, fn, opts){
   return b;
 }
 function mainToolsBox(){
+  /* v2.4.1 — 관리자 모드에서만 나오는 관리자 도구 카드 (기능마다 1루트: 물품관리 = 하단 탭)
+     일반 화면에서는 카드 자체를 그리지 않습니다. */
+  if (!state.admin) return null;
   const box = el('div', {class:'main-tools', id:'mainTools'});
   const t = el('div', {class:'main-tools-t'});
-  t.append(el('span', {text:'🧰 바로가기'}));
+  t.append(el('span', {text:'⚙️ 관리자 도구'}));
   t.append(el('span', {class:'grow'}));
-  t.append(el('span', {class:'mt-badge', text: filterDate() ? fmtDateBadge(dutyDate()) + ' 기준' : '오늘 기준'}));
   box.append(t);
 
   /* v2.3.1 — 겹치는 단추(📦 보관함 · 🖨️ 인쇄 · 📅 달력 · 🗓 근무표)는 뺐습니다.
      · 보관함 = 폰 하단 탭 · PC 메뉴 / 달력 = 날짜 줄 [📅 달력] / 인쇄 = 근무 배너 오른쪽 [🖨️ 인쇄]
-     · 근무표 = 폰 메인 허브 아이콘 · PC 메뉴 · 근무 배너의 「12월 근무표 ›」 */
-  const row1 = el('div', {class:'mt-row'});
-  row1.append(mtButton('📜', '물품 완료 기록', () => openSupplyDoneRecords()));
-  box.append(row1);
-
-  if (state.admin){
+     · 근무표 = 폰 하단 탭·허브 · PC 메뉴 · 근무 배너의 「12월 근무표 ›」
+     v2.4.1 — 물품관리·물품 완료 기록 단추도 뺐습니다. */
+  {
     const row2 = el('div', {class:'mt-row'});
     row2.append(mtButton('⚙️', '명단·설정', () => openSettingsTo(''), {adm:true, title:'간호사 명단·입장 잠금·설정'}));
     row2.append(mtButton('📢', '흘림 공지', () => openTickerForm(), {adm:true, title:'상단 흘림 공지 고치기'}));
@@ -6633,18 +6696,15 @@ function renderMain(){
   /* ✍️ 빠른 쓰기 — 탭을 옳기지 않고 바로 쓱니다 (v2.2.11) */
   colL.append(mainComposeRow());
 
-  colL.append(mainToolsBox());
+  /* v2.4.1 — 바로가기 카드는 관리자 모드에서만 (일반 화면은 카드 없이 깔끔하게) */
+  const mtBox = mainToolsBox();
+  if (mtBox) colL.append(mtBox);
 
-  /* 모바일 허브 (PC에서는 CSS로 숨김 — 위쪽 PC 메뉴가 대신함) */
+  /* 모바일 허브 (PC에서는 CSS로 숨김 — 위쪽 PC 메뉴가 대신함)
+     v2.4.1 — 하단 탭바에 이미 있는 6개(공지·인수인계·전달·보고·물품관리·보관함·확인현황)는 빼고,
+     하단 탭에 없는 🔔 내 미확인 · 🗓 근무표 2개만 2열 1줄로 남깁니다. */
   const hub = el('div', {class:'hub', id:'mainHub'});
   hub.append(hubButton('hb-unread', 'hb-unread', '내 미확인', () => setView('unconfirmed'), {badge: state.me ? s.myUnread : 0, id:'hubUnread', point:true}));
-  hub.append(hubButton('hb-notice', 'hb-notice', '공지', () => setView('notice'), {id:'hubNotice'}));
-  hub.append(hubButton('hb-handover', 'hb-handover', '인수인계', () => setView('handover'), {id:'hubHandover'}));
-  hub.append(hubButton('hb-report', 'hb-report', '전달·보고', () => setView('report'), {id:'hubReport'}));
-  /* v2.2.4 — 물품관리 타일에는 확인 배지가 아니라 등록된 물품 건수만 조용히 */
-  hub.append(hubButton('hb-supply', 'hb-supply', '물품관리', () => setView('supply'), {badge: s.supplies, id:'hubSupply'}));
-  hub.append(hubButton('hb-archive', 'hb-archive', '보관함', () => setView('archive'), {badge: archivedItems('all').length, id:'hubArchive'}));
-  hub.append(hubButton('hb-status', 'hb-status', '확인현황', () => setView('status'), {id:'hubStatus'}));
   hub.append(hubButton('hb-roster', 'hb-roster', '근무표', () => setView('roster'), {id:'hubRoster'}));
   colL.append(hub);
 
@@ -6661,6 +6721,9 @@ function renderMain(){
     urg.forEach(x => urgBox.append(urgentCard(x.kind, x.item)));
   }
   colL.append(urgBox);
+
+  /* 📣 최근 공지 — 폰 메인에서도 (v2.4.1). PC는 오른쪽 패널이 맡습니다. */
+  if (!pc) colL.append(mainNoticeBox());
 
   /* 🔔 내가 확인 안 한 글 — 메인에서 바로 [✓ 확인했어요] (v2.2.7, 폰 전용) */
   const mack = mainAckBox();
