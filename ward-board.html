@@ -2682,6 +2682,7 @@
   .rv-code.cE{background:var(--v223-eve-bg);color:var(--v223-eve-fg);border-color:var(--v223-eve-bd);}
   .rv-code.cN{background:var(--v223-night-bg);color:var(--v223-night-fg);border-color:var(--v223-night-bd);}
   .rv-code.cOff{background:var(--surface-2);color:var(--muted);border-color:var(--border);}
+  .rv-admbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 9px;}
   .rv-note{font-size:11px;font-weight:700;color:var(--muted);line-height:1.5;margin:8px 2px 0;}
   .rv-empty{padding:22px 12px;text-align:center;background:var(--surface);border:1px dashed var(--border-strong);border-radius:12px;}
   .rv-empty .rv-et{font-size:13px;font-weight:900;color:var(--text);}
@@ -2694,6 +2695,71 @@
     .rv-sum, .rv-people{max-width:720px;margin-left:auto;margin-right:auto;}
     .rv-cal{max-width:440px;margin-left:auto;margin-right:auto;}
     .rv-note{max-width:720px;margin-left:auto;margin-right:auto;text-align:center;}
+  }
+  /* ═══════════════════════════════════════════════════════════
+     v2.4.0 — 이달의 근무 공지(여러 줄 + 근무표 캡처 사진) · 엑셀식 전체 근무표 가로 표
+     ═══════════════════════════════════════════════════════════ */
+  .rv-card-h .rv-by{font-size:10.5px;font-weight:800;color:var(--v221-sky-fg);background:var(--v221-sky-bg);
+    border:1px solid var(--v221-sky-bd);border-radius:999px;padding:1px 7px;}
+  .rv-imgs{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0;}
+  .rv-img{flex:0 0 auto;width:104px;max-width:44%;display:flex;flex-direction:column;gap:3px;padding:4px;
+    border:1px solid var(--border);border-radius:10px;background:var(--surface-2);font-family:inherit;cursor:pointer;}
+  .rv-img:active{transform:scale(.97);}
+  .rv-img .rv-img-i{width:100%;height:78px;object-fit:cover;border-radius:7px;display:block;background:var(--surface);}
+  .rv-img .rv-img-no{display:grid;place-items:center;font-size:24px;color:var(--muted);}
+  .rv-img .rv-img-n{font-size:9.8px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rv-imgpick-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .rv-imgpick{position:relative;width:84px;height:84px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface-2);}
+  .rv-imgpick .rv-imgpick-i{width:100%;height:100%;object-fit:cover;display:block;}
+  .rv-imgpick .rv-imgpick-no{display:grid;place-items:center;font-size:24px;color:var(--muted);}
+  .rv-imgpick .rv-imgpick-x{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:999px;border:0;
+    background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;}
+  /* 📊 엑셀식 가로 표 */
+  .rv-tseg{max-width:280px;margin:0 auto 8px;}
+  .rv-gwrap{overflow-x:auto;overflow-y:visible;border:1px solid var(--border);border-radius:12px;background:var(--surface);
+    -webkit-overflow-scrolling:touch;}
+  .rv-g{border-collapse:separate;border-spacing:0;font-family:inherit;font-size:11px;width:100%;}
+  .rv-g th,.rv-g td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);}
+  .rv-g tr:last-child th,.rv-g tr:last-child td{border-bottom:0;}
+  .rv-g thead th{position:sticky;top:0;z-index:3;background:var(--surface-2);}
+  .rv-g thead th.rv-gd{min-width:32px;padding:3px 2px;cursor:pointer;}
+  .rv-g thead .rv-gdn{display:block;font-size:11px;font-weight:900;color:var(--text);line-height:1.25;}
+  .rv-g thead .rv-gdw{display:block;font-size:8.6px;font-weight:800;color:var(--muted);line-height:1.2;}
+  .rv-g thead th.sun .rv-gdn{color:#e0607e;} .rv-g thead th.sat .rv-gdn{color:var(--v221-sky-fg,#4A89C8);}
+  .rv-g thead th.today{background:var(--v221-pink-bg);}
+  .rv-g .rv-gn{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;white-space:nowrap;
+    padding:5px 8px;min-width:82px;max-width:120px;font-size:11.5px;font-weight:800;color:var(--text);
+    border-right:1px solid var(--border-strong);cursor:pointer;}
+  .rv-g .rv-gn .rv-gnm{display:inline-block;max-width:88px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;}
+  .rv-g .rv-gn .rv-gme{font-size:8.6px;font-weight:900;color:var(--v221-pink-fg);background:var(--v221-pink-bg);
+    border:1px solid var(--v221-pink-bd);border-radius:999px;padding:0 4px;margin-left:3px;}
+  .rv-g .rv-gcorner{z-index:4;}
+  .rv-g tbody tr.me > .rv-gn{background:var(--v221-pink-bg);color:var(--v221-pink-fg);}
+  .rv-g tbody tr.me > .rv-gc{background:rgba(255,236,244,.45);}
+  .rv-g .rv-gc{text-align:center;padding:3px 1px;height:26px;}
+  .rv-g .rv-gc.sun{background:rgba(255,240,245,.5);} .rv-g .rv-gc.sat{background:rgba(240,247,255,.6);}
+  .rv-g .rv-gc.today{box-shadow:inset 0 0 0 1.4px var(--accent);}
+  .rv-g .rv-code{min-width:18px;padding:0 3px;font-size:9.8px;border-radius:5px;line-height:1.5;}
+  .rv-g tbody tr.rv-gsum > .rv-gn{background:var(--surface-2);font-weight:900;color:var(--muted);cursor:default;}
+  /* 날짜별 인원수 3줄은 표 아래에 붙여 두어 스크롤해도 계속 보이게 */
+  .rv-g tbody tr.rv-gsum{position:sticky;z-index:1;background:var(--surface-2);}
+  .rv-g tbody tr.rv-gsum:nth-last-child(1){bottom:0;}
+  .rv-g tbody tr.rv-gsum:nth-last-child(2){bottom:27px;}
+  .rv-g tbody tr.rv-gsum:nth-last-child(3){bottom:54px;}
+  .rv-g tbody tr.rv-gsum > .rv-gn{position:sticky;left:0;z-index:3;border-top:1px solid var(--border-strong);}
+  .rv-g .rv-gsum-k{display:flex;align-items:center;gap:4px;}
+  .rv-g .rv-gsum-b{display:inline-flex;align-items:center;justify-content:center;min-width:16px;font-size:9.5px;font-weight:900;}
+  .rv-g .rv-gsum-t{font-size:10px;}
+  .rv-g tbody tr.rv-gsum > .rv-gc{font-size:10px;font-weight:800;color:var(--border-strong);background:var(--surface-2);}
+  .rv-g tbody tr.rv-gsum > .rv-gc.has{color:var(--text);}
+  @media (prefers-color-scheme: dark){
+    .rv-g tbody tr.me > .rv-gc{background:rgba(255,166,196,.10);}
+    .rv-g .rv-gc.sun{background:rgba(255,166,196,.07);} .rv-g .rv-gc.sat{background:rgba(159,208,245,.07);}
+  }
+  @media (min-width:900px){
+    /* PC에서는 표만 따로 스크롤 — 인원수 줄이 아래에 붙어 늘 보입니다 */
+    .rv-gwrap{max-width:100%;max-height:76vh;overflow-y:auto;}
+    .rv-g .rv-gc{height:28px;}
   }
   /* 💬 글 아래 한 줄 댓글 */
   .cmt-box{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);}
@@ -2799,7 +2865,7 @@
       <div id="mainRoot"></div>
     </section>
 
-    <!-- 🗓 근무표 전용 칸 (v2.3.0 — 내 근무 달력 · 전체 월간 표 · 근무표 안내·확인) -->
+    <!-- 🗓 근무표 전용 칸 (v2.4.0 — 이달의 근무 공지(글·사진) · 내 근무 달력 · 전체 근무표(엑셀식 가로 표) · 확인) -->
     <section class="view" id="view-roster">
       <div id="rosterRoot"></div>
     </section>
@@ -3009,7 +3075,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.3.1";
+const APP_VERSION = "2.4.0";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3884,6 +3950,22 @@ function saveCustomTemplates(list){
 function rosterRecord(month){
   return state.data.notices.find(n => !isArchived(n) && rosterMonthOf(n) === month) || null;
 }
+/* v2.4.0 — 이달의 근무 공지에 붙인 근무표 캡처 사진 목록 (드라이브 파일 id·주소만 저장) */
+function rosterImagesOf(raw){
+  const out = [];
+  const arr = Array.isArray(raw) ? raw : [];
+  arr.forEach(x => {
+    if (!x || typeof x !== 'object') return;
+    const fileId = String(x.fileId || '').trim();
+    const url = String(x.url || '').trim();
+    if (!fileId && !url) return;
+    if (out.length >= 8) return;
+    out.push({fileId: fileId, name: String(x.name || '근무표 사진').trim().slice(0, 80),
+      url: url, viewUrl: String(x.viewUrl || '').trim(), downloadUrl: String(x.downloadUrl || '').trim(),
+      mimeType: String(x.mimeType || '').trim(), size: Number(x.size) || 0});
+  });
+  return out;
+}
 function parseRosterJson(body){
   try {
     const o = JSON.parse(String(body === undefined || body === null ? '' : body));
@@ -3913,7 +3995,8 @@ function parseRosterJson(body){
     });
     return {month: String(o.month || ''), days: days, codes: codes,
       memo: String(o.memo === undefined || o.memo === null ? '' : o.memo),
-      announcedAt: String(o.announcedAt || ''), memoBy: String(o.memoBy || '')};
+      announcedAt: String(o.announcedAt || ''), memoBy: String(o.memoBy || ''),
+      images: rosterImagesOf(o.images)};
   } catch(e){ return null; }
 }
 function rosterOf(month){
@@ -4650,9 +4733,10 @@ const state = {
   dateFilter: 'all',          // 'all' | 'today' | 'YYYY-MM-DD'
   mainQuery: '',              // v2.2.11 — 메인 전체 검색어
   rosterMonth: ymd(new Date()).slice(0, 7),
-  rosterMode: 'cal',          // v2.3.0 — 'cal'(내 근무 달력) | 'table'(전체 월간 표)
+  rosterMode: 'cal',          // 'cal'(내 근무 달력) | 'table'(전체 근무표 — v2.4.0 가로 표·날짜별 목록)
   rosterWho: '',              // v2.3.0 — 달력에서 보고 있는 선생님 (비었으면 내 이름)
   rosterAckMore: false,       // v2.3.0 — 근무표 확인/미확인 이름 모두 보기
+  rosterTableMode: 'grid',    // v2.4.0 — 전체 근무표 보기: 'grid'(엑셀식 가로 표) | 'list'(날짜별 목록)
   gateInput: '',
   openPanels: {},
   unlocked: false,
@@ -5836,7 +5920,8 @@ function openRosterMonth(monthStr){
    v2.3.0 — 🗓 근무표 전용 칸 (view-roster)
    · 상단 ◀ 2026년 12월 ▶ + 등록된 달 바로 고르기
    · 📣 근무표 안내 문구(관리자 작성) + [✅ 근무표 확인했어요] (누가/미확인)
-   · 📅 내 근무 달력(사람별 D·E·N·OFF·F·연차) / 📋 전체 월간 표
+   · 📅 내 근무 달력(사람별 D·E·N·OFF·F·연차) / 📊 전체 근무표(엑셀식 가로 표 · 날짜별 목록)
+   · v2.4.0 — 이달의 근무 공지(여러 줄 글 + 근무표 캡처 사진) · 근무표 칸에서 바로 엑셀 올리기
    · 안내 문구는 근무표 JSON(notices 시트) 안의 memo·announcedAt 으로 저장 —
      Apps Script 재배포 없이 모든 선생님께 같이 보입니다.
    ═══════════════════════════════════════════════════════════ */
@@ -5846,7 +5931,8 @@ function rosterMonthsList(){
   return out.sort();
 }
 function rosterMetaOf(r){
-  return {memo: String((r && r.memo) || ''), announcedAt: String((r && r.announcedAt) || ''), by: String((r && r.memoBy) || '')};
+  return {memo: String((r && r.memo) || ''), announcedAt: String((r && r.announcedAt) || ''), by: String((r && r.memoBy) || ''),
+    images: (r && Array.isArray(r.images)) ? r.images : []};
 }
 /* 근무표 JSON 을 통째로 다시 만들지 않고, 기존 값(days·codes)을 그대로 두고 memo 만 덮어씁니다 */
 async function saveRosterMemo(month, memo){
@@ -5861,23 +5947,6 @@ async function saveRosterMemo(month, memo){
   const out = Object.assign({}, base, {month: month, memo: text, memoBy: state.me || '', announcedAt: nowIso()});
   return write('updateNotice', {id:rec.id, type:'head', title: ROSTER_TAG + ' ' + month, body: JSON.stringify(out), pinned:false},
     '📣 ' + Number(month.slice(5, 7)) + '월 근무표 안내를 올렸어요');
-}
-function openRosterMemoForm(month){
-  if (!state.admin){ toast('근무표 안내는 관리자만 쓸 수 있어요'); return; }
-  const r = rosterOf(month);
-  if (!r){ toast('이 달 근무표가 아직 없어요. 먼저 엑셀을 올려 주세요', 'err'); return; }
-  const meta = rosterMetaOf(r);
-  const ta = el('textarea', {class:'field', maxlength:'300', style:{minHeight:'84px'}, placeholder:'예) 1월 근무표 확정되었습니다. 변경 요청은 말씀해 주세요.'});
-  ta.value = meta.memo;
-  openModal({
-    title:'📣 ' + Number(month.slice(5, 7)) + '월 근무표 안내',
-    body: el('div', {},
-      el('p', {class:'help', style:{marginTop:0}, text:'이 문구가 근무표 위에 보입니다. 선생님들은 [✅ 근무표 확인했어요]로 이 달 근무표를 봤다고 남길 수 있어요.'}),
-      ta,
-      el('p', {class:'hint', text:'300자까지 적을 수 있어요. 비우고 저장하면 안내 문구가 지워져요.'})
-    ),
-    actions:[{label:'취소'}, {label:'저장', kind:'primary', onClick: async () => { const v = ta.value; closeModal(); await saveRosterMemo(month, v); }}]
-  });
 }
 function rosterAckButton(r){
   if (!state.me){
@@ -5895,12 +5964,32 @@ function rosterMemoCard(month, r){
   const meta = rosterMetaOf(r);
   const card = el('div', {class:'rv-card rv-memo-card'});
   const head = el('div', {class:'rv-card-h'});
-  head.append(el('span', {text:'📣 근무표 안내'}));
+  head.append(el('span', {text:'📣 이달의 근무 공지'}));
+  if (meta.by) head.append(el('span', {class:'rv-by', text: displayName(meta.by)}));
   if (meta.announcedAt) head.append(el('span', {class:'rv-at', text: fmtTime(meta.announcedAt)}));
   card.append(head);
   const memo = String(meta.memo || '').trim();
   card.append(el('p', {class:'rv-memo' + (memo ? '' : ' empty'),
-    text: memo || (state.admin ? '아직 안내 문구가 없어요. 아래 [✏️ 안내 문구]로 이 달 안내를 남겨 보세요.' : '이 달 근무표 안내 문구가 아직 없어요.')}));
+    text: memo || (state.admin ? '아직 이 달 근무 공지가 없어요. [✏️ 공지 쓰기]로 안내 글과 근무표 사진을 남겨 보세요.' : '이 달 근무 공지가 아직 없어요.')}));
+  /* v2.4.0 — 근무표 캡처 사진 (누르면 크게 보기) */
+  if (meta.images.length){
+    const gal = el('div', {class:'rv-imgs'});
+    meta.images.forEach(f => {
+      const b = el('button', {class:'rv-img', type:'button', title: f.name + ' — 크게 보기', onclick: () => openFileViewer(f)});
+      const src = fileThumbUrl(f);
+      if (src){
+        const im = el('img', {class:'rv-img-i', alt: f.name, src: src, loading:'lazy'});
+        im.addEventListener('error', () => { im.replaceWith(el('span', {class:'rv-img-i rv-img-no', text:'🖼'})); });
+        b.append(im);
+      } else {
+        b.append(el('span', {class:'rv-img-i rv-img-no', text:'🖼'}));
+      }
+      b.append(el('span', {class:'rv-img-n', text: f.name}));
+      gal.append(b);
+    });
+    card.append(gal);
+    card.append(el('p', {class:'rv-note', style:{margin:'4px 0 0'}, text:'📷 사진을 누르면 크게 볼 수 있어요.'}));
+  }
 
   const done = ackNames(r.id);
   const pool = rosterPeopleOf(r);
@@ -5953,12 +6042,300 @@ function rosterMemoCard(month, r){
 
   if (state.admin){
     const acts = el('div', {class:'rv-acts'});
-    acts.append(el('button', {class:'btn soft sm', type:'button', text:'✏️ 안내 문구', onclick: () => openRosterMemoForm(month)}));
-    acts.append(el('button', {class:'btn ghost sm', type:'button', text:'📤 새 근무표 올리기', onclick: () => { state.rosterMonth = month; openSettingsTo('roster'); }}));
+    acts.append(el('button', {class:'btn soft sm', type:'button', title:'이달의 근무 공지 글·근무표 캡처 사진 고치기', text:'✏️ 공지 쓰기', onclick: () => openRosterNoticeForm(month)}));
+    acts.append(el('button', {class:'btn ghost sm', type:'button', title:'이 달 근무표 엑셀을 여기서 바로 올리기', text:'📤 엑셀 근무표 올리기', onclick: () => openRosterUploadModal(month)}));
     card.append(acts);
   }
   return card;
 }
+/* ═══════════════════════════════════════════════════════════
+   v2.4.0 — 이달의 근무 공지(여러 줄 글 + 근무표 캡처 사진) · 근무표 칸에서 바로 엑셀 올리기
+   · 근무표 JSON(notices 시트) 안에 memo(여러 줄)·images([{fileId,name,...}]) 로 저장합니다.
+   · 사진은 기존 Apps Script 의 uploadFile 로 드라이브에 올리고, 근무표 JSON에는 파일 id·주소만 담습니다.
+     (Apps Script 재배포 없이 그대로 호환)
+   ═══════════════════════════════════════════════════════════ */
+const ROSTER_MEMO_MAX = 1000;
+const ROSTER_IMAGES_MAX = 6;
+/* 근무표 저장 한 곳 — 설정의 [근무표 저장]과 근무표 칸의 [엑셀 근무표 올리기]가 함께 씁니다.
+   기존 값(안내 글·사진·사람별 코드)은 지우지 않고 이어 받습니다. */
+async function saveRosterData(month, days, codesIn){
+  const ex = rosterRecord(month);
+  let base = {};
+  if (ex){
+    try {
+      const o = JSON.parse(String(ex.body || ''));
+      if (o && typeof o === 'object' && !Array.isArray(o)) base = o;
+    } catch(e){}
+  }
+  const codes = JSON.parse(JSON.stringify(base.codes || {}));
+  Object.keys(codesIn || {}).forEach(nm => {
+    const per = codesIn[nm] || {};
+    Object.keys(per).forEach(dd => { codes[nm] = codes[nm] || {}; if (!codes[nm][dd]) codes[nm][dd] = per[dd]; });
+  });
+  /* 날짜별 D·E·N 명단과 사람별 코드가 어긋나지 않게 맞춥니다 */
+  Object.keys(days || {}).forEach(dd => {
+    Object.keys(codes).forEach(nm => {
+      const v = String((codes[nm] || {})[dd] || '').toUpperCase();
+      if (v === 'D' || v === 'E' || v === 'N') delete codes[nm][dd];
+    });
+    ['D', 'E', 'N'].forEach(k => {
+      ((days[dd] || {})[k] || []).forEach(nm => { codes[nm] = codes[nm] || {}; codes[nm][dd] = k; });
+    });
+  });
+  Object.keys(codes).forEach(nm => { if (!Object.keys(codes[nm] || {}).length) delete codes[nm]; });
+  const out = Object.assign({}, base, {month: month, days: days, codes: codes, at: nowIso()});
+  const body = JSON.stringify(out);
+  const title = ROSTER_TAG + ' ' + month;
+  if (ex) return write('updateNotice', {id:ex.id, type:'head', title:title, body:body, pinned:false}, month + ' 근무표를 저장했어요');
+  return write('addNotice', {type:'head', title:title, body:body, pinned:false}, month + ' 근무표를 저장했어요');
+}
+/* 이달의 근무 공지 저장 — 기존 값(days·codes)은 그대로 두고 memo·images 만 덮어씁니다 */
+async function saveRosterNotice(month, memo, images){
+  const rec = rosterRecord(month);
+  if (!rec){ toast('이 달 근무표가 아직 없어요. 먼저 엑셀을 올려 주세요', 'err'); return false; }
+  let base = {};
+  try {
+    const o = JSON.parse(String(rec.body || ''));
+    if (o && typeof o === 'object' && !Array.isArray(o)) base = o;
+  } catch(e){}
+  const text = String(memo === undefined || memo === null ? '' : memo).trim().slice(0, ROSTER_MEMO_MAX);
+  const imgs = rosterImagesOf(images).map(f => ({fileId: f.fileId, name: f.name, url: f.url,
+    viewUrl: f.viewUrl, downloadUrl: f.downloadUrl, mimeType: f.mimeType, size: f.size}));
+  const out = Object.assign({}, base, {month: month, memo: text, memoBy: state.me || '', announcedAt: nowIso(), images: imgs});
+  return write('updateNotice', {id:rec.id, type:'head', title: ROSTER_TAG + ' ' + month, body: JSON.stringify(out), pinned:false},
+    '📣 ' + Number(month.slice(5, 7)) + '월 근무 공지를 올렸어요');
+}
+/* ✏️ 이달의 근무 공지 쓰기 — 여러 줄 글 + 근무표 캡처 사진 */
+function openRosterNoticeForm(month){
+  if (!state.admin){ toast('근무 공지는 관리자만 쓸 수 있어요'); return; }
+  const r = rosterOf(month);
+  if (!r){ toast('이 달 근무표가 아직 없어요. 먼저 엑셀을 올려 주세요', 'err'); return; }
+  const meta = rosterMetaOf(r);
+  const mo = Number(month.slice(5, 7));
+  const st = {images: meta.images.slice()};
+  const ta = el('textarea', {class:'field', id:'rosterMemo', maxlength:String(ROSTER_MEMO_MAX),
+    style:{minHeight:'116px', lineHeight:'1.55'}, placeholder:
+      '예) ' + mo + '월 근무표 확정되었습니다.\n· 당직 변경은 20일까지 말씀해 주세요.\n· 연차·오프 신청은 아래 달력에서 확인해 주세요.'});
+  ta.value = meta.memo;
+
+  const thumbs = el('div', {class:'rv-imgpick-list'});
+  const input = el('input', {type:'file', id:'rosterImgFile', class:'fileinput', accept:'image/*', multiple:true, 'aria-label':'근무표 캡처 사진'});
+  const pick = el('label', {class:'filepick', for:'rosterImgFile'},
+    el('span', {class:'fp-ic', text:'📷'}), el('span', {class:'fp-x', text:'근무표 캡처 사진 넣기'}), input);
+  const msg = el('p', {class:'hint', style:{marginTop:'5px'}, text:'사진은 구글 드라이브에 올라가고, 선생님들은 근무 공지에서 눌러 크게 볼 수 있어요.'});
+  const paint = () => {
+    thumbs.textContent = '';
+    if (!st.images.length){ thumbs.append(el('span', {class:'hint', text:'아직 붙인 사진이 없어요.'})); return; }
+    st.images.forEach((f, i) => {
+      const cell = el('div', {class:'rv-imgpick'});
+      const src = fileThumbUrl(f);
+      if (src) cell.append(el('img', {class:'rv-imgpick-i', alt: f.name, src: src}));
+      else cell.append(el('span', {class:'rv-imgpick-i rv-imgpick-no', text:'🖼'}));
+      cell.append(el('button', {class:'rv-imgpick-x', type:'button', title:'이 사진 빼기', text:'✕',
+        onclick: () => { st.images.splice(i, 1); paint(); }}));
+      thumbs.append(cell);
+    });
+  };
+  input.addEventListener('change', async () => {
+    const files = Array.from(input.files || []);
+    try { input.value = ''; } catch(e){}
+    const imgs = files.filter(f => /^image\//.test(String(f.type || '')) || /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(String(f.name || '')));
+    if (!imgs.length){ msg.textContent = '사진 파일만 넣을 수 있어요 (JPG·PNG 등).'; return; }
+    for (const f of imgs){
+      if (st.images.length >= ROSTER_IMAGES_MAX){ msg.textContent = '사진은 ' + ROSTER_IMAGES_MAX + '장까지 넣을 수 있어요.'; break; }
+      msg.textContent = '📷 ' + f.name + ' 올리는 중…';
+      try {
+        const up = await apiUpload(f);
+        st.images.push({fileId: up.fileId || '', name: up.name || f.name, url: up.url || '',
+          viewUrl: up.viewUrl || '', downloadUrl: up.downloadUrl || '', mimeType: up.mimeType || '', size: up.size || 0});
+        paint();
+        msg.textContent = '✅ 사진을 붙였어요. [저장]을 눌러야 선생님들께 보입니다.';
+      } catch(e){
+        msg.textContent = '⚠️ 사진을 올리지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
+      }
+    }
+  });
+  paint();
+
+  openModal({
+    title:'📣 ' + mo + '월 이달의 근무 공지',
+    body: el('div', {},
+      el('p', {class:'help', style:{marginTop:0}, text:'근무표 칸 맨 위에 그대로 보입니다. 줄을 바꿔 쓰면 그 줄 그대로 나와요. 선생님들은 [✅ 근무표 확인했어요]로 이 달 근무표를 봤다고 남길 수 있어요.'}),
+      ta,
+      el('p', {class:'hint', style:{marginTop:'5px'}, text:ROSTER_MEMO_MAX + '자까지 적을 수 있어요. 비우고 저장하면 공지 글이 지워져요.'}),
+      el('span', {class:'lbl', style:{display:'block', marginTop:'10px'}, text:'📷 근무표 캡처 사진 (' + ROSTER_IMAGES_MAX + '장까지)'}),
+      el('div', {class:'row', style:{marginBottom:'6px'}}, pick),
+      input,
+      thumbs,
+      msg
+    ),
+    actions:[{label:'취소'}, {label:'저장', kind:'primary', onClick: async () => {
+      const v = ta.value;
+      const imgs = st.images.slice();
+      closeModal();
+      await saveRosterNotice(month, v, imgs);
+    }}]
+  });
+  const mEl = $('#modalRoot .modal');
+  if (mEl) mEl.classList.add('detail');
+}
+/* 한 사람의 그날 코드를 고칠 수 있는 미리보기 줄 (근무표 칸 모달용) */
+function rosterDraftPreview(box, st){
+  box.textContent = '';
+  if (!st.days) return;
+  const month = st.month;
+  const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
+  const last = new Date(y, mo, 0).getDate();
+  const wrap = el('div', {class:'roster-prev'});
+  for (let day = 1; day <= last; day++){
+    const key = ('0' + day).slice(-2);
+    const v = st.days[key] || {D: [], E: [], N: []};
+    const row = el('div', {class:'roster-row'});
+    row.append(el('span', {class:'d', text: fmtDateBadge(month + '-' + key)}));
+    const tri = el('div', {class:'tri'});
+    [['D', '☀️'], ['E', '🌆'], ['N', '🌙']].forEach(pair => {
+      const k = pair[0], ic = pair[1];
+      const inp = el('input', {type:'text', value:(v[k] || []).join(', '), placeholder:'—', 'aria-label':fmtDateBadge(month + '-' + key) + ' ' + k});
+      inp.addEventListener('input', () => {
+        st.days[key] = st.days[key] || {D: [], E: [], N: []};
+        st.days[key][k] = String(inp.value || '').split(/[,、\/]/).map(x => x.trim()).filter(Boolean);
+      });
+      tri.append(el('label', {}, el('span', {class:'k', text:ic}), inp));
+    });
+    row.append(tri);
+    wrap.append(row);
+  }
+  box.append(wrap);
+}
+/* 📤 근무표 칸에서 바로 엑셀 근무표 올리기 (설정에 들어가지 않아도 됨) */
+function openRosterUploadModal(month){
+  if (!state.admin){ toast('근무표 올리기는 관리자만 할 수 있어요'); return; }
+  const st = {month: /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : ymd(new Date()).slice(0, 7),
+    days: null, codes: {}, wb: null, sheet: '', msg: '엑셀 파일을 고르거나, 엑셀 표를 복사해 아래에 붙여넣어 주세요.'};
+
+  const monthIn = el('input', {type:'month', class:'field', id:'rosterModalMonth', value: st.month});
+  const msgEl = el('p', {class:'hint', id:'rosterModalMsg', style:{marginTop:'7px', fontWeight:'700'}, text: st.msg});
+  const setMsg = (t, kind) => { msgEl.textContent = t; msgEl.style.color = kind === 'err' ? 'var(--danger)' : ''; };
+  const prevBox = el('div', {id:'rosterModalPrev'});
+  const sheetBox = el('div');
+
+  const readFile = async (file) => {
+    const nm = String((file && file.name) || '').toLowerCase();
+    setMsg('📎 파일을 읽는 중…');
+    let rows = null, sheet = '';
+    try {
+      if (/\.csv$/.test(nm)){
+        rows = parseCsv(await file.text());
+      } else {
+        const XLSX = await loadSheetJs();
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, {type:'array'});
+        const names = wb.SheetNames || [];
+        st.wb = {names: names, wb: wb, cache: {}};
+        const read = (sn) => {
+          if (!st.wb.cache[sn]) st.wb.cache[sn] = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:false, defval:''});
+          return st.wb.cache[sn];
+        };
+        let pick = pickRosterSheetName(names, st.month);
+        if (!pick){
+          for (const sn of names){
+            const rs = read(sn);
+            const p = parseRosterRows(rs, st.month);
+            if (p.ok && p.cols >= 20){ pick = sn; break; }
+          }
+        }
+        if (!pick) pick = names[0] || '';
+        sheet = pick;
+        st.sheet = pick;
+        rows = pick ? read(pick) : null;
+      }
+    } catch(e){
+      setMsg('⚠️ 파일을 읽지 못했어요 (' + ((e && e.message) || '') + '). 엑셀에서 표를 복사해 아래 칸에 붙여넣어 주세요.', 'err');
+      return;
+    }
+    if (!rows){ setMsg('⚠️ 읽을 시트를 찾지 못했어요.', 'err'); return; }
+    applyRows(rows, sheet);
+  };
+  const applyRows = (rows, sheet) => {
+    const r = parseRosterRows(rows, st.month);
+    if (!r.ok){ setMsg('⚠️ ' + r.error, 'err'); return r; }
+    st.days = r.days; st.codes = r.codes || {};
+    rosterDraftPreview(prevBox, st);
+    setMsg('✅ ' + st.month + (sheet ? ' · ' + sheet + ' 시트' : '') + '에서 읽었어요 · ' + r.people + '명 · ' +
+      r.cols + '일 칸 (' + r.fromDay + '~' + r.toDay + '일). 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
+    return r;
+  };
+  const applyText = (text) => {
+    const t = String(text || '');
+    if (!t.trim()){ setMsg('⚠️ 붙여넣은 내용이 없어요. 엑셀에서 표를 복사해 주세요.', 'err'); return; }
+    const rows = t.split(/\r?\n/).map(line => {
+      if (line.indexOf('\t') >= 0) return line.split('\t');
+      if (line.indexOf(',') >= 0) return line.split(',');
+      return line.split(/\s{2,}/);
+    });
+    applyRows(rows, '');
+  };
+
+  const fileIn = el('input', {type:'file', id:'rosterModalFile', accept:'.xlsx,.xls,.csv', class:'fileinput'});
+  const pasteIn = el('textarea', {class:'field', id:'rosterModalPaste', style:{minHeight:'70px', fontSize:'12px'},
+    placeholder:'엑셀에서 이름 칸부터 31일 칸까지 그대로 복사해 붙여넣기'});
+
+  monthIn.addEventListener('change', () => {
+    st.month = monthIn.value || ymd(new Date()).slice(0, 7);
+    st.days = null; st.codes = {}; st.wb = null; st.sheet = '';
+    prevBox.textContent = ''; sheetBox.textContent = '';
+    setMsg('달을 ' + st.month + '로 바꿨어요. 엑셀을 다시 골라 주세요.');
+  });
+
+  const paintSheet = () => {
+    sheetBox.textContent = '';
+    if (!st.wb || !st.wb.names || st.wb.names.length < 2) return;
+    const sel = el('select', {class:'field'});
+    st.wb.names.forEach(sn => sel.append(el('option', {value: sn, text: sn, selected: sn === st.sheet ? true : null})));
+    sel.addEventListener('change', () => {
+      st.sheet = sel.value;
+      const cache = st.wb.cache || {};
+      const rows = cache[st.sheet] || [];
+      applyRows(rows, st.sheet);
+    });
+    sheetBox.append(el('span', {class:'lbl', text:'🗂 시트 고르기'}), sel);
+  };
+
+  const fileWrapIn = el('label', {class:'filepick', for:'rosterModalFile'},
+    el('span', {class:'fp-ic', text:'📎'}), el('span', {class:'fp-x', text:'엑셀 근무표 파일 고르기'}), fileIn);
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files && fileIn.files[0];
+    try { fileIn.value = ''; } catch(e){}
+    if (f) readFile(f).then(() => paintSheet());
+  });
+
+  const body = el('div', {},
+    el('p', {class:'help', style:{marginTop:0}, text:'여기서 올리면 근무표 칸에 바로 반영돼요. 저장해 둔 이달의 근무 공지(글·사진)는 그대로 남습니다.'}),
+    el('span', {class:'lbl', text:'등록할 달'}), monthIn,
+    el('span', {class:'lbl', style:{display:'block', marginTop:'8px'}, text:'① 엑셀 파일 올리기 (.xlsx · .xls · .csv)'}),
+    el('div', {class:'row', style:{marginBottom:'6px'}}, fileWrapIn),
+    sheetBox,
+    el('span', {class:'lbl', style:{display:'block', marginTop:'4px'}, text:'② 엑셀 표를 복사해 붙여넣기'}), pasteIn,
+    el('div', {class:'row'}, el('button', {class:'btn soft sm', type:'button', text:'표로 바꾸기', onclick: () => applyText(pasteIn.value)})),
+    msgEl,
+    prevBox
+  );
+
+  openModal({
+    title:'📤 근무표 올리기',
+    body: body,
+    actions:[{label:'취소'}, {label:'💾 근무표 저장', kind:'primary', onClick: async () => {
+      if (!st.days || !Object.keys(st.days).length){ setMsg('⚠️ 먼저 엑셀 파일을 고르거나 표를 붙여넣어 주세요.', 'err'); return; }
+      const month = st.month, days = st.days, codes = st.codes;
+      closeModal();
+      state.rosterMonth = month;
+      await saveRosterData(month, days, codes);
+    }}]
+  });
+  const mEl = $('#modalRoot .modal');
+  if (mEl) mEl.classList.add('detail');
+}
+
 /* 📅 한 사람의 근무 달력 */
 function rosterCalView(box, month, r){
   const people = rosterPeopleOf(r);
@@ -6027,8 +6404,85 @@ function rosterCalView(box, month, r){
     box.append(el('p', {class:'rv-note', text:'엑셀에 적힌 근무 코드를 그대로 보여 줍니다. 날짜를 누르면 그날 보드로 이동해요.'}));
   }
 }
-/* 📋 날짜별 D·E·N 전체 명단 */
-function rosterTableView(box, month, r){
+/* 📊 전체 근무표 — 엑셀처럼 보는 가로 표 (이름 줄 고정 · 1일~31일 · 파스텔 코드 배지 · 날짜별 인원수)
+   📋 날짜별 목록으로 바꿔 볼 수도 있습니다. */
+function rosterGridTable(box, month, r){
+  const all = rosterPeopleOf(r);
+  /* 내 이름 줄을 맨 위에 (찾기 쉽게) */
+  const mineKey = state.me ? normNameKey(state.me) : '';
+  const people = mineKey ? all.filter(nm => normNameKey(nm) === mineKey).concat(all.filter(nm => normNameKey(nm) !== mineKey)) : all;
+  const days = Object.keys(r.days || {}).sort();
+  if (!people.length || !days.length){
+    box.append(el('div', {class:'rv-empty'}, el('div', {class:'rv-et', text:'이 달 근무표에 이름·날짜가 없어요.'}),
+      el('div', {class:'rv-es', text:'관리자가 근무표를 다시 올리면 여기에 보입니다.'})));
+    return;
+  }
+  const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
+  const last = new Date(y, mo, 0).getDate();
+  const today = ymd(new Date());
+  const dayList = [];
+  for (let d = 1; d <= last; d++){
+    const dd = ('0' + d).slice(-2);
+    const ds = month + '-' + dd;
+    dayList.push({dd: dd, d: d, ds: ds, wd: new Date(y, mo - 1, d).getDay()});
+  }
+  const wrap = el('div', {class:'rv-gwrap', tabindex:'0', role:'region', 'aria-label':mo + '월 전체 근무표 표'});
+  const table = el('table', {class:'rv-g'});
+  const thead = el('thead');
+  const hr = el('tr');
+  const corner = el('th', {class:'rv-gn rv-gcorner', scope:'col'});
+  corner.append(el('span', {text:'이름'}));
+  hr.append(corner);
+  dayList.forEach(d => {
+    const th = el('th', {class:'rv-gd' + (d.wd === 0 ? ' sun' : (d.wd === 6 ? ' sat' : '')) + (d.ds === today ? ' today' : ''), scope:'col',
+      title: fmtDateLong(d.ds) + ' 인원 보기', onclick: () => { setDateFilter(d.ds); setView('main'); }});
+    th.append(el('span', {class:'rv-gdn', text:String(d.d)}));
+    th.append(el('span', {class:'rv-gdw', text: WEEKDAY[d.wd]}));
+    hr.append(th);
+  });
+  thead.append(hr);
+  table.append(thead);
+
+  const tbody = el('tbody');
+  people.forEach(nm => {
+    const mine = !!(state.me && normNameKey(nm) === normNameKey(state.me));
+    const tr = el('tr', {class: mine ? 'me' : ''});
+    const nc = el('th', {class:'rv-gn' + (mine ? ' me' : ''), scope:'row',
+      title: displayName(nm) + ' 근무 달력 보기',
+      onclick: () => { state.rosterWho = nm; state.rosterMode = 'cal'; renderRosterView(); }});
+    nc.append(el('span', {class:'rv-gnm', text: nm}));
+    if (mine) nc.append(el('span', {class:'rv-gme', text:'나'}));
+    tr.append(nc);
+    dayList.forEach(d => {
+      const info = rosterCodeOf(r, nm, d.dd);
+      const td = el('td', {class:'rv-gc' + (d.wd === 0 ? ' sun' : (d.wd === 6 ? ' sat' : '')) + (d.ds === today ? ' today' : '')});
+      if (info.code){
+        td.append(el('span', {class:'rv-code ' + info.cls, title: fmtDateBadge(d.ds) + ' · ' + info.label, text: info.code}));
+      }
+      tr.append(td);
+    });
+    tbody.append(tr);
+  });
+  [['D', '데이'], ['E', '이브'], ['N', '나잇']].forEach(pair => {
+    const k = pair[0];
+    const tr = el('tr', {class:'rv-gsum'});
+    const th = el('th', {class:'rv-gn rv-gsum-k', scope:'row'});
+    th.append(el('span', {class:'rv-gsum-b rv-code c' + k, text:k}));
+    th.append(el('span', {class:'rv-gsum-t', text:'인원'}));
+    tr.append(th);
+    dayList.forEach(d => {
+      const n = (((r.days[d.dd] || {})[k]) || []).length;
+      tr.append(el('td', {class:'rv-gc' + (n ? ' has' : ''), text: n ? String(n) : '·'}));
+    });
+    tbody.append(tr);
+  });
+  table.append(tbody);
+  wrap.append(table);
+  box.append(wrap);
+  box.append(el('p', {class:'rv-note', text:'← → 로 옆 날짜를 볼 수 있어요. 이름을 누르면 그 선생님의 근무 달력으로, 날짜 칸을 누르면 그날 보드로 넘어갑니다.' + (rosterHasCodes(r) ? '' : ' (이 달 근무표는 코드 없이 올라간 것이라 D·E·N만 보여요.)')}));
+}
+/* 📋 날짜별 D·E·N 전체 명단 (세로 목록) */
+function rosterListView(box, month, r){
   const wrap = el('div', {class:'rv-table'});
   const days = Object.keys(r.days || {}).sort();
   if (!days.length){
@@ -6067,6 +6521,18 @@ function rosterTableView(box, month, r){
   box.append(wrap);
   box.append(el('p', {class:'rv-note', text:'날짜를 누르면 그날 보드(근무·인수인계·공지)로 바로 넘어갑니다. 내 이름은 굵게 보여요.'}));
 }
+function rosterTableView(box, month, r){
+  const mode = state.rosterTableMode === 'list' ? 'list' : 'grid';
+  const seg = el('div', {class:'seg rv-tseg'});
+  [['grid', '📊 가로 표'], ['list', '📋 날짜별 목록']].forEach(p => {
+    seg.append(el('button', {type:'button', 'data-t':p[0], class: mode === p[0] ? 'on' : '',
+      'aria-pressed': mode === p[0] ? 'true' : 'false', text:p[1],
+      onclick: () => { state.rosterTableMode = p[0]; renderRosterView(); }}));
+  });
+  box.append(seg);
+  if (mode === 'list') rosterListView(box, month, r);
+  else rosterGridTable(box, month, r);
+}
 function rosterEmptyCard(month){
   const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
   const box = el('div', {class:'rv-empty'});
@@ -6104,6 +6570,14 @@ function renderRosterView(){
     onclick: () => { state.rosterMonth = shiftMonthStr(mo, 1); renderRosterView(); }}));
   root.append(nav);
 
+  /* v2.4.0 — 관리자: 근무표 칸에서 바로 엑셀 올리기 · 이달의 근무 공지 쓰기 */
+  if (state.admin){
+    const admbar = el('div', {class:'rv-admbar'});
+    admbar.append(el('button', {class:'btn soft sm', type:'button', text:'📤 엑셀 근무표 올리기',
+      title:mo + ' 근무표 엑셀 올리기', onclick: () => openRosterUploadModal(mo)}));
+    root.append(admbar);
+  }
+
   if (months.length){
     const chips = el('div', {class:'rv-months'});
     months.forEach(m => chips.append(el('button', {class:'rv-mbtn' + (m === mo ? ' on' : ''), type:'button',
@@ -6116,7 +6590,7 @@ function renderRosterView(){
   root.append(rosterMemoCard(mo, r));
 
   const seg = el('div', {class:'seg', id:'rosterSeg'});
-  [['cal', '📅 내 근무 달력'], ['table', '📋 전체 월간 표']].forEach(p => {
+  [['cal', '📅 내 근무 달력'], ['table', '📊 전체 근무표']].forEach(p => {
     seg.append(el('button', {type:'button', 'data-m':p[0], class: state.rosterMode === p[0] ? 'on' : '',
       'aria-pressed': state.rosterMode === p[0] ? 'true' : 'false', text:p[1],
       onclick: () => { state.rosterMode = p[0]; renderRosterView(); }}));
@@ -8347,7 +8821,7 @@ function renderSettings(){
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
     el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기 · 📅 달력)으로 그날 것만 모아 볼 수 있어요. 달력에서 점이 있는 날을 누르면 그날 글로 바로 이동합니다.'}),
     el('p', {text:'• [🗓 월간 근무표 등록]에 엑셀을 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보입니다.'}),
-    el('p', {text:'• [🗓 근무표] 칸에서는 달을 골라 📅 내 근무 달력(D·E·N·OFF·F·연차)과 📋 전체 월간 표를 보고, 관리자가 적은 안내 문구를 확인한 뒤 [✅ 근무표 확인했어요]를 누릅니다.'}),
+    el('p', {text:'• [🗓 근무표] 칸에서는 달을 골라 📅 내 근무 달력(D·E·N·OFF·F·연차)과 📊 전체 근무표(엑셀처럼 이름·1~31일 가로 표, 아래에 날짜별 D·E·N 인원수)를 보고, 맨 위 「이달의 근무 공지」 글과 근무표 캡처 사진을 확인한 뒤 [✅ 근무표 확인했어요]를 누릅니다. 관리자는 이 칸에서 바로 [📤 엑셀 근무표 올리기]와 [✏️ 공지 쓰기]를 할 수 있어요.'}),
     el('p', {text:'• 공지·인수인계를 크게 열면 맨 아래에 💬 댓글·추가 메모 한 줄을 남길 수 있어요. 내 댓글은 직접 지우고, 관리자는 모두 지울 수 있습니다.'}),
     el('p', {text:'• 🏷️ 팀(A~E)은 관리자 없이 누구나 정할 수 있어요. 위쪽 [🏷️ 팀] 버튼으로 내 팀을, 근무 배너에서 이름을 눌러 동료 팀을 바로 바꿀 수 있습니다.'}),
     el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
@@ -10102,7 +10576,7 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   parseRosterRows: parseRosterRows, dutyClass: dutyClass, rosterOf: rosterOf, dutyOf: dutyOf,
   /* v2.3.0 — 근무표 전용 칸 · 한 줄 댓글 */
   renderRosterView: renderRosterView, rosterMonthsList: rosterMonthsList, rosterPeopleOf: rosterPeopleOf,
-  rosterCodeOf: rosterCodeOf, dutyCodeInfo: dutyCodeInfo, saveRosterMemo: saveRosterMemo,
+  rosterCodeOf: rosterCodeOf, dutyCodeInfo: dutyCodeInfo, saveRosterMemo: saveRosterMemo, saveRosterData: saveRosterData,
   commentsOf: commentsOf, addComment: addComment, deleteComment: deleteComment, commentBox: commentBox,
   isCommentRec: isCommentRec, commentTargetOf: commentTargetOf,
   itemDate: itemDate, filterDate: filterDate, setDateFilter: setDateFilter,
