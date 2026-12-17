@@ -2405,6 +2405,72 @@
     .topbar .icon-btn.me-btn{background:#33242e;}
   }
 
+  /* ═══════════════════════════════════════════════════════════
+     v2.2.9 — 이름 칩 색을 그 사람의 근무(D·E·N) 배지 색과 똑같이
+              (미확인 붉은 바탕·붉은 아이콘 제거, 눈이 편한 파스텔)
+     ═══════════════════════════════════════════════════════════ */
+
+  /* 내 이름만 같은 색 계열에서 한 톤 진하게 (테두리·그림자 없이) */
+  :root{
+    --v229-d-me-bg:#FBEDB4; --v229-d-me-fg:#7C5907;
+    --v229-e-me-bg:#D2EFDF; --v229-e-me-fg:#1F6B45;
+    --v229-n-me-bg:#E4DCFF; --v229-n-me-fg:#4E388F;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --v229-d-me-bg:#4C4018; --v229-d-me-fg:#FFE9A8;
+      --v229-e-me-bg:#1C4433; --v229-e-me-fg:#A6EDC6;
+      --v229-n-me-bg:#3A3160; --v229-n-me-fg:#D8CDFF;
+    }
+  }
+
+  /* D 줄 — 배지와 같은 버터 톤 */
+  .duty-who.dw-d .nm,
+  .duty-who.dw-d .nm.ok,
+  .duty-who.dw-d .nm.wait{background:var(--v223-day-bg,#FFF6D8);color:var(--v223-day-fg,#8F6912);}
+  /* E 줄 — 배지와 같은 민트 톤 */
+  .duty-who.dw-e .nm,
+  .duty-who.dw-e .nm.ok,
+  .duty-who.dw-e .nm.wait{background:var(--v223-eve-bg,#E8F7EF);color:var(--v223-eve-fg,#2A784E);}
+  /* N 줄 — 배지와 같은 라벤더 톤 */
+  .duty-who.dw-n .nm,
+  .duty-who.dw-n .nm.ok,
+  .duty-who.dw-n .nm.wait{background:var(--v223-night-bg,#F1ECFF);color:var(--v223-night-fg,#5C469C);}
+
+  /* 내 이름 — 색 계열은 그대로, 한 톤만 진하게 */
+  .duty-who.dw-d .nm.me,
+  .duty-who.dw-d .nm.me.ok,
+  .duty-who.dw-d .nm.me.wait{background:var(--v229-d-me-bg,#FBEDB4);color:var(--v229-d-me-fg,#7C5907);font-weight:800;}
+  .duty-who.dw-e .nm.me,
+  .duty-who.dw-e .nm.me.ok,
+  .duty-who.dw-e .nm.me.wait{background:var(--v229-e-me-bg,#D2EFDF);color:var(--v229-e-me-fg,#1F6B45);font-weight:800;}
+  .duty-who.dw-n .nm.me,
+  .duty-who.dw-n .nm.me.ok,
+  .duty-who.dw-n .nm.me.wait{background:var(--v229-n-me-bg,#E4DCFF);color:var(--v229-n-me-fg,#4E388F);font-weight:800;}
+
+  /* ⏱·✓·개수 — 이름 위에 얹지 않고 이름 색에 묻히게 조용히 */
+  .duty-who .chk-ok,
+  .duty-who .chk-wait{color:inherit;}
+  .duty-who .chk-wait{opacity:.5;}
+  .duty-who .chk-ok{opacity:.68;}
+  .duty-who .chk svg{width:11.5px;height:11.5px;}
+  .duty-who .chk-n{color:inherit;opacity:.68;font-size:10px;}
+  /* 칩 안 팀·직책 배지(HN·CN·A…) — 회색·분홍 상자 대신 이름 색에 어울리는 반투명 알약 */
+  .duty-who .nm .team-badge,
+  .duty-who .nm .role-pill{
+    background:rgba(255,255,255,.55);border:0;color:inherit;opacity:.82;font-weight:900;
+  }
+  @media (prefers-color-scheme: dark){
+    .duty-who .nm .team-badge,
+    .duty-who .nm .role-pill{background:rgba(255,255,255,.10);}
+  }
+
+  /* 다른 곳의 이름·상태 칩 — 과한 분홍 바탕을 한 단계 눅임 */
+  .chip.no{background:#FCF2F4;color:#BC5C6D;}
+  .oldmiss-card .chip.no{background:#FCF2F4;color:#BC5C6D;}
+  .chip.author{background:#FDEEF2;color:#C56A85;}
+  .duty-foot .df-r:not(.all){background:var(--surface-2);color:var(--muted);}
+
 </style>
 </head>
 <body>
@@ -2682,7 +2748,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.8";
+const APP_VERSION = "2.2.9";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4911,7 +4977,8 @@ function renderDuty(){
     if (!names.length) return;
     const row = el('div', {class:'duty-row'});
     row.append(el('span', {class:'duty-tag ' + k}, svgIconSpan('dt-ic', DUTY_ICON[k]), el('b', {text:label})));
-    const who = el('div', {class:'duty-who'});
+    /* v2.2.9 — 이름 칩 색을 그 줄의 근무 배지(D·E·N) 색과 똑같이 맞추기 위해 줄 표시를 붙입니다 */
+    const who = el('div', {class:'duty-who dw-' + k});
     names.forEach(nm => {
       const mineOut = normNameKey(nm) === normNameKey(state.me) && !!normNameKey(state.me);
       const got = doneOf(nm);
