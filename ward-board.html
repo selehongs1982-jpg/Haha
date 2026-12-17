@@ -5974,6 +5974,9 @@ function rosterCalView(box, month, r){
     pick.append(b);
   });
   box.append(pick);
+  /* 고른 선생님 칩이 가로 줄 밖에 있으면 가운데로 당겨 옵니다 */
+  const onChip = pick.querySelector('.rv-p.on');
+  if (onChip && onChip.scrollIntoView){ try { onChip.scrollIntoView({inline:'center', block:'nearest'}); } catch(e){} }
 
   const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
   const last = new Date(y, mo, 0).getDate();
