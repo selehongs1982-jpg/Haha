@@ -6419,9 +6419,10 @@ function openRosterUploadModal(month, prePicks){
 
   const moLabel = (mo) => /^\d{4}-\d{2}$/.test(String(mo || ''))
     ? (mo.slice(0, 4) + '년 ' + Number(mo.slice(5, 7)) + '월') : '달 이름 없음';
+  /* 이번 달보다 지난 달 시트인지 — 목록에서 접어 두고 체크를 풀어 둡니다 */
   const isPast = (p) => /^\d{4}-\d{2}$/.test(String(p.month || '')) && String(p.month) < ymd(new Date()).slice(0, 7);
   const pickInfo = (p) => moLabel(p.month) + ' · ' + p.people + '명 · ' +
-    (p.fromDay || 1) + '~' + (p.toDay || p.cols) + '일' + (isPast(p) ? ' · 지난달' : '');
+    (p.fromDay || 1) + '~' + (p.toDay || p.cols) + '일';
 
   /* 체크한 달 저장 — 한 번 누르면 차례로 저장합니다 (각 달의 공지 글·사진은 그대로) */
   async function savePicks(){
