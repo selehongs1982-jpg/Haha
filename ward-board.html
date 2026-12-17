@@ -2159,6 +2159,8 @@
     border:1.6px solid var(--border-strong);background:var(--surface);color:transparent;
     font-size:10.5px;font-weight:900;line-height:1;display:grid;place-items:center;
   }
+  .sup-ck{position:relative;}
+  .sup-ck::after{content:'';position:absolute;inset:-5px -8px;}   /* 손가락으로 누르기 쉽게 누름 영역만 넓힘 */
   .sup-ck:active{transform:scale(.9);}
   .sup-item.done .sup-ck{background:var(--v221-sky-fg);border-color:var(--v221-sky-fg);color:#fff;}
   .sup-tx{flex:1 1 auto;min-width:0;font-size:12.8px;line-height:1.35;word-break:break-word;}
@@ -2179,6 +2181,8 @@
     font-size:11px;line-height:1;padding:5px 2px;border-radius:5px;
     cursor:pointer;font-family:inherit;
   }
+  .sup-ico{position:relative;}
+  .sup-ico::after{content:'';position:absolute;inset:-6px -4px;}
   .sup-ico:active{opacity:1;background:var(--surface-2);}
   .sup-del{font-size:13px;font-weight:700;padding:4px 2px 5px;}
   @media (hover:hover){
