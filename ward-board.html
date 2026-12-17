@@ -708,7 +708,10 @@
   }
   .print-sheet *{box-sizing:border-box;}
   .ps-head{display:flex;align-items:flex-end;justify-content:space-between;gap:5mm;
-    border-bottom:1.2pt solid #111827;padding-bottom:1.6mm;margin-bottom:2.2mm;}
+    border-bottom:1.2pt solid #111827;padding-bottom:1.6mm;margin-bottom:2.2mm;flex-wrap:wrap;row-gap:1mm;}
+  /* v2.4.6 — 건수 줄이 종이 오른쪽에서 잘리지 않게 (머리글 두 칸이 같이 줄어들 수 있게) */
+  .ps-head > *{min-width:0;}
+  .ps-meta p{white-space:normal;word-break:keep-all;}
   .ps-head h1{margin:0;font-size:15pt;font-weight:900;letter-spacing:-.4pt;}
   .ps-head .ps-sub{margin:.6mm 0 0;font-size:9.5pt;font-weight:700;color:#374151;}
   .ps-meta{font-size:7.8pt;color:#4b5563;text-align:right;line-height:1.4;font-weight:600;}
@@ -749,6 +752,17 @@
   /* 물품관리 — 한 줄에 제목·내용을 붙여 종이를 아깝게 쓰지 않음 */
   .ps-sec.ps-sup .ps-item{padding:.5mm 0;}
   .ps-sec.ps-sup .ps-t{font-size:8.6pt;line-height:1.28;}
+  /* 🧰 물품관리 3분할 — 빌린 · 빌려준 · 수리 내려간 물품을 종이에서도 구역으로 갈라 보이게 (v2.4.6) */
+  .ps-grp{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;
+    margin:2mm 0 1mm;padding:.9mm 1.8mm;background:#e8f0fa;border-left:2.2pt solid #5b8cc4;border-radius:.8mm;
+    break-after:avoid;page-break-after:avoid;}
+  .ps-grp .ps-grp-n{font-size:8.8pt;font-weight:900;color:#16324f;letter-spacing:-.15pt;}
+  .ps-grp .ps-grp-c{font-size:7.4pt;font-weight:800;color:#3f5b78;}
+  .ps-grp-empty{margin:.2mm 0 1.2mm;padding-left:2mm;font-size:8pt;}
+  .ps-sup-item .ps-done{font-size:7.4pt;font-weight:800;color:#0f766e;background:#ecfdf5;border:.4pt solid #99d6c9;
+    border-radius:1mm;padding:0 1mm;margin-left:1.2mm;white-space:nowrap;}
+  .ps-sup-item.done .ps-tx{text-decoration:line-through;text-decoration-thickness:.5pt;text-decoration-color:#64748b;color:#64748b;}
+  .ps-sup-item.done .ps-note{color:#94a3b8;}
   .ps-empty{font-size:8.6pt;color:#64748b;margin:.4mm 0 0;}
   .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
   .ps-st{font-size:7.6pt;font-weight:800;border:.4pt solid #94a3b8;border-radius:1mm;padding:0 1mm;color:#334155;margin-left:1.2mm;}
@@ -2876,12 +2890,12 @@
   .card.struck .body,
   .card.struck .room-line,
   .card.struck .who,
-  .card.struck .qbox .qtext{text-decoration:line-through;text-decoration-thickness:1.4px;text-decoration-color:rgba(0,0,0,.45);}
+  .card.struck .qbox .qtext{text-decoration:line-through;text-decoration-thickness:1.4px;text-decoration-color:currentColor;}
   .card.struck{opacity:.94;}
   .card.struck .badge,.card.struck .btn{text-decoration:none;}
   .lrow.struck .lrow-t,
   .mn-row.struck .mn-x,
-  .pc-row.struck .pc-row-x{text-decoration:line-through;text-decoration-thickness:1.3px;text-decoration-color:rgba(0,0,0,.45);}
+  .pc-row.struck .pc-row-x{text-decoration:line-through;text-decoration-thickness:1.3px;text-decoration-color:currentColor;}
   .lrow.struck .badge{text-decoration:none;}
   @media (max-width:420px){
     .lrow .badge.b-sched{font-size:9.5px;padding:2px 4px;}
@@ -2902,7 +2916,7 @@
     font-size:11.5px;font-weight:800;text-decoration:underline;padding:2px;cursor:pointer;font-family:inherit;}
   /* 크게 보기에서도 예약된 글은 줄 */
   .detail-wrap.struck .detail-title,
-  .detail-wrap.struck .detail-body{text-decoration:line-through;text-decoration-thickness:1.4px;text-decoration-color:rgba(0,0,0,.45);}
+  .detail-wrap.struck .detail-body{text-decoration:line-through;text-decoration-thickness:1.4px;text-decoration-color:currentColor;}
 
 </style>
 </head>
@@ -10106,20 +10120,37 @@ function psSection(title, list, opts){
   th.append(psHeadRow(title, opts.count === undefined ? list.length : opts.count, opts.fallback));
   trh.append(th); thead.append(trh); tbl.append(thead);
   const tb = el('tbody');
-  if (!list.length){
-    const tr = el('tr'), td = el('td');
-    td.append(el('p', {class:'ps-empty', text: opts.empty || '없음'}));
-    tr.append(td); tb.append(tr);
+  const addRow = (node) => { const tr = el('tr'), td = el('td'); td.append(node); tr.append(td); tb.append(tr); };
+  if (opts.groups && opts.groups.length){
+    /* v2.4.6 — 소제목으로 갈라 찍기 (물품관리: 빌린 · 빌려준 · 수리 내려간) */
+    opts.groups.forEach((g, i) => {
+      addRow(psGroupHead(g.title, g.list.length, i === 0));
+      if (!g.list.length){
+        addRow(el('p', {class:'ps-empty ps-grp-empty', text: g.empty || '없어요'}));
+        return;
+      }
+      g.list.forEach(it => {
+        const x = opts.build(it);
+        if (x) addRow(x);
+      });
+    });
+  } else if (!list.length){
+    addRow(el('p', {class:'ps-empty', text: opts.empty || '없음'}));
   } else {
     list.forEach(it => {
       const x = opts.build(it);
-      if (!x) return;
-      const tr = el('tr'), td = el('td');
-      td.append(x); tr.append(td); tb.append(tr);
+      if (x) addRow(x);
     });
   }
   tbl.append(tb);
   return tbl;
+}
+/* 🧰 물품관리 소제목 바 — 세 구역이 한눈에 갈라 보이게 (v2.4.6) */
+function psGroupHead(title, count, first){
+  const h = el('div', {class:'ps-grp', style: first ? {marginTop:'.6mm'} : null});
+  h.append(el('span', {class:'ps-grp-n', text: title}));
+  h.append(el('span', {class:'ps-grp-c', text: count + '건'}));
+  return h;
 }
 /* 항목 줄에 붙는 날짜 (전체를 모아 출력하므로 언제 글인지 함께 보여 줍니다) */
 function psDate(item){
@@ -10292,26 +10323,33 @@ function buildPrintSheet(dateStr){
     }
   }));
 
-  /* 🧰 물품관리 — 보관한 글·체크한 지 하루 지난 물품만 빼고 전부 (한 줄에 제목·내용을 모아 종이를 아깝게) */
+  /* 🧰 물품관리 — 빌린 · 빌려준 · 수리 내려간 물품을 종이에서도 세 구역으로 나누어 출력 (v2.4.6)
+     세정님 요청: "물품 관리는 빌려준 물건, 빌린 물건, 수리 내려간 물건 이렇게 나눠서 나와야지
+     저렇게 하나로 나오면 안 되. 출력할 때." — 소제목 바 + 구분선으로 3구역을 갈라 찍습니다. */
+  const supItem = (n) => {
+    const it = el('div', {class:'ps-item ps-sup-item' + (isSupplyDone(n) ? ' done' : '')});
+    const t = el('div', {class:'ps-t'});
+    const um = psUrgMark(n); if (um) t.append(um);
+    t.append(el('span', {class:'ps-tx', text: baseTitle(n) || '(제목 없음)'}));
+    const a = handoverAuthor(n);
+    if (a){ const who = el('span', {class:'ps-who'}); const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a))); t.append(who); }
+    const sdt = psDate(n); if (sdt) t.append(sdt);
+    if (isSupplyDone(n)) t.append(el('span', {class:'ps-done', text:'✓ ' + supplyDoneLabel(n)}));
+    const b = restOfBody(baseTitle(n), itemBody(n)).replace(/\s+/g, ' ').trim();
+    if (b) t.append(el('span', {class:'ps-note', text:' · ' + b}));
+    it.append(t);
+    const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
+    return it;
+  };
   grid.append(psSection('🧰 물품관리', allSup, {
     count: allSup.length, cls:'ps-sup',
     empty: '보고 있는 물품이 없어요.',
-    build: (n) => {
-      const it = el('div', {class:'ps-item'});
-      const cat = supplyCatOf(n);
-      const mm = SUPPLY_META[cat] || {icon:'🧰', label:'물품'};
-      const t = el('div', {class:'ps-t'});
-      const um = psUrgMark(n); if (um) t.append(um);
-      t.append(el('span', {class:'ps-tx', text: mm.icon + ' ' + (baseTitle(n) || '(제목 없음)') + (isSupplyDone(n) ? ' (✓ ' + supplyDoneLabel(n) + ')' : '')}));
-      const a = handoverAuthor(n);
-      if (a){ const who = el('span', {class:'ps-who'}); const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a))); t.append(who); }
-      const sdt = psDate(n); if (sdt) t.append(sdt);
-      const b = restOfBody(baseTitle(n), itemBody(n)).replace(/\s+/g, ' ').trim();
-      if (b) t.append(el('span', {class:'ps-note', text:' · ' + b}));
-      it.append(t);
-      const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
-      return it;
-    }
+    groups: allSup.length ? SUPPLY_CATS.map(cat => {
+      const mm = SUPPLY_META[cat] || {icon:'🧰', label:cat};
+      const list = allSup.filter(n => supplyCatOf(n) === cat);
+      return {title: mm.icon + ' ' + mm.label, list: list, empty: mm.label + '이 없어요.'};
+    }) : null,
+    build: supItem
   }));
 
   return sheet;
