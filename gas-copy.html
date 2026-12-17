@@ -20,7 +20,15 @@ textarea{width:100%;height:260px;font-family:monospace;font-size:12px;padding:10
 <div id="msg"></div>
 <textarea id="code" readonly>/*************************************************************
  *  103병동 공지·보고 보드 — 구글 시트 공용 저장소 (Google Apps Script)
- *  버전 1.0
+ *  버전 1.1  (2026-12-17: 📎 파일 첨부 uploadFile 추가)
+ *
+ *  ▶ v1.1에서 달라진 점
+ *    · 파일 첨부 기능이 생겼습니다. 글에 붙인 파일은 구글 드라이브
+ *      '103병동 전달사항 첨부파일' 폴더에 저장되고, 링크를 아는 사람은
+ *      로그인 없이 볼 수 있게(링크 공개 · 보기) 설정됩니다.
+ *    · 이 기능은 DriveApp 권한이 필요합니다. 새 버전으로 배포할 때
+ *      [권한 검토] → [허용] 화면이 한 번 더 나오면 그대로 허용해 주세요.
+ *      (파일을 올리지 않고 읽기만 할 때는 아무 영향이 없습니다)
  *
  *  ▶ 이 코드를 어디에 붙여넣나요?
  *   1) 구글 드라이브(drive.google.com) → 새로 만들기 → Google 스프레드시트
@@ -51,25 +59,25 @@ textarea{width:100%;height:260px;font-family:monospace;font-size:12px;padding:10
  *************************************************************/
 
 var SHEETS = {
-  notices:  [&#x27;id&#x27;, &#x27;type&#x27;, &#x27;title&#x27;, &#x27;body&#x27;, &#x27;pinned&#x27;, &#x27;createdAt&#x27;, &#x27;updatedAt&#x27;],
-  acks:     [&#x27;id&#x27;, &#x27;noticeId&#x27;, &#x27;name&#x27;, &#x27;at&#x27;],
-  reports:  [&#x27;id&#x27;, &#x27;category&#x27;, &#x27;room&#x27;, &#x27;patient&#x27;, &#x27;body&#x27;, &#x27;reporter&#x27;, &#x27;status&#x27;, &#x27;createdAt&#x27;, &#x27;updatedAt&#x27;],
-  nurses:   [&#x27;name&#x27;, &#x27;addedAt&#x27;],
-  settings: [&#x27;key&#x27;, &#x27;value&#x27;]
+  notices:  ['id', 'type', 'title', 'body', 'pinned', 'createdAt', 'updatedAt'],
+  acks:     ['id', 'noticeId', 'name', 'at'],
+  reports:  ['id', 'category', 'room', 'patient', 'body', 'reporter', 'status', 'createdAt', 'updatedAt'],
+  nurses:   ['name', 'addedAt'],
+  settings: ['key', 'value']
 };
 
-var STATUS_FLOW = [&#x27;접수&#x27;, &#x27;확인완료&#x27;, &#x27;처리완료&#x27;];
-var CATEGORIES = [&#x27;VIP&#x27;, &#x27;욕창&#x27;, &#x27;낙상&#x27;, &#x27;일혈&#x27;, &#x27;민원&#x27;, &#x27;기타&#x27;];
+var STATUS_FLOW = ['접수', '확인완료', '처리완료'];
+var CATEGORIES = ['VIP', '욕창', '낙상', '일혈', '민원', '기타'];
 
 /* ───────────────────────── 웹 요청 ───────────────────────── */
 
 function doGet(e) {
   var p = (e &amp;&amp; e.parameter) ? e.parameter : {};
-  var callback = p.callback || &#x27;&#x27;;
+  var callback = p.callback || '';
   var out;
   try {
-    var action = p.action || &#x27;load&#x27;;
-    if (action === &#x27;load&#x27;) {
+    var action = p.action || 'load';
+    if (action === 'load') {
       out = { ok: true, data: readAll_() };
     } else if (p.payload) {
       out = handleAction_(action, JSON.parse(p.payload));
@@ -84,7 +92,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  var callback = &#x27;&#x27;;
+  var callback = '';
   var out;
   try {
     var body = {};
@@ -93,8 +101,8 @@ function doPost(e) {
     } else if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.payload) {
       body = JSON.parse(e.parameter.payload);
     }
-    callback = body.callback || &#x27;&#x27;;
-    out = handleAction_(body.action || &#x27;&#x27;, body);
+    callback = body.callback || '';
+    out = handleAction_(body.action || '', body);
   } catch (err) {
     out = { ok: false, error: String(err &amp;&amp; err.message ? err.message : err) };
   }
@@ -103,14 +111,14 @@ function doPost(e) {
 
 // CORS 사전 요청(프리플라이트)이 오는 경우를 대비한 빈 응답
 function doOptions() {
-  return ContentService.createTextOutput(&#x27;&#x27;).setMimeType(ContentService.MimeType.TEXT);
+  return ContentService.createTextOutput('').setMimeType(ContentService.MimeType.TEXT);
 }
 
 function respond_(obj, callback) {
   var json = JSON.stringify(obj);
   if (callback) {
     return ContentService
-      .createTextOutput(callback + &#x27;(&#x27; + json + &#x27;);&#x27;)
+      .createTextOutput(callback + '(' + json + ');')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   return ContentService
@@ -127,59 +135,65 @@ function handleAction_(action, p) {
   try {
     var data;
     switch (action) {
-      case &#x27;load&#x27;:
+      case 'load':
         return { ok: true, data: readAll_() };
 
-      case &#x27;addNotice&#x27;:
+      case 'uploadFile':
+        /* 📎 파일 첨부 — 드라이브 폴더에 저장하고 링크를 돌려줍니다.
+           받는 값: { fileName, mimeType, base64 }
+           돌려주는 값: { ok, fileId, name, mimeType, size, url, viewUrl, downloadUrl } */
+        return Object.assign({ ok: true }, uploadFile_(p));
+
+      case 'addNotice':
         addNotice_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;updateNotice&#x27;:
+      case 'updateNotice':
         updateNotice_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;pinNotice&#x27;:
+      case 'pinNotice':
         pinNotice_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;deleteNotice&#x27;:
+      case 'deleteNotice':
         deleteNotice_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;ack&#x27;:
+      case 'ack':
         ack_(p, true);
         return { ok: true, data: readAll_() };
 
-      case &#x27;unack&#x27;:
+      case 'unack':
         ack_(p, false);
         return { ok: true, data: readAll_() };
 
-      case &#x27;addReport&#x27;:
+      case 'addReport':
         addReport_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;setReportStatus&#x27;:
+      case 'setReportStatus':
         setReportStatus_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;deleteReport&#x27;:
+      case 'deleteReport':
         deleteReport_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;addNurse&#x27;:
+      case 'addNurse':
         addNurse_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;deleteNurse&#x27;:
+      case 'deleteNurse':
         deleteNurse_(p);
         return { ok: true, data: readAll_() };
 
-      case &#x27;saveSettings&#x27;:
+      case 'saveSettings':
         saveSettings_(p);
         return { ok: true, data: readAll_() };
 
       default:
-        throw new Error(&#x27;알 수 없는 요청: &#x27; + action);
+        throw new Error('알 수 없는 요청: ' + action);
     }
   } finally {
     lock.releaseLock();
@@ -189,10 +203,10 @@ function handleAction_(action, p) {
 /* ───────────────────────── 읽기 ───────────────────────── */
 
 function readAll_() {
-  var notices = readTable_(&#x27;notices&#x27;).map(function (r) {
+  var notices = readTable_('notices').map(function (r) {
     return {
       id: r.id,
-      type: r.type === &#x27;part&#x27; ? &#x27;part&#x27; : &#x27;head&#x27;,
+      type: r.type === 'part' ? 'part' : 'head',
       title: r.title,
       body: r.body,
       pinned: toBool_(r.pinned),
@@ -200,10 +214,10 @@ function readAll_() {
       updatedAt: toIso_(r.updatedAt || r.createdAt)
     };
   });
-  var acks = readTable_(&#x27;acks&#x27;).map(function (r) {
+  var acks = readTable_('acks').map(function (r) {
     return { id: r.id, noticeId: r.noticeId, name: r.name, at: toIso_(r.at) };
   });
-  var reports = readTable_(&#x27;reports&#x27;).map(function (r) {
+  var reports = readTable_('reports').map(function (r) {
     return {
       id: r.id,
       category: r.category,
@@ -216,11 +230,11 @@ function readAll_() {
       updatedAt: toIso_(r.updatedAt || r.createdAt)
     };
   });
-  var nurses = readTable_(&#x27;nurses&#x27;).map(function (r) { return r.name; }).filter(function (n) { return !!n; });
+  var nurses = readTable_('nurses').map(function (r) { return r.name; }).filter(function (n) { return !!n; });
 
   var settings = {};
-  readTable_(&#x27;settings&#x27;).forEach(function (r) {
-    if (r.key) settings[r.key] = r.value === undefined || r.value === null ? &#x27;&#x27; : String(r.value);
+  readTable_('settings').forEach(function (r) {
+    if (r.key) settings[r.key] = r.value === undefined || r.value === null ? '' : String(r.value);
   });
 
   return {
@@ -228,7 +242,7 @@ function readAll_() {
     acks: acks,
     reports: reports,
     nurses: nurses,
-    settings: { pin: settings.pin || &#x27;&#x27;, adminPin: settings.adminPin || &#x27;&#x27; },
+    settings: { pin: settings.pin || '', adminPin: settings.adminPin || '' },
     serverTime: new Date().toISOString()
   };
 }
@@ -245,7 +259,7 @@ function readTable_(name) {
     var obj = {};
     for (var i = 0; i &lt; width; i++) {
       var v = row[i];
-      if (v !== &#x27;&#x27; &amp;&amp; v !== null &amp;&amp; v !== undefined) empty = false;
+      if (v !== '' &amp;&amp; v !== null &amp;&amp; v !== undefined) empty = false;
       obj[SHEETS[name][i]] = v;
     }
     if (!empty) out.push(obj);
@@ -257,11 +271,11 @@ function readTable_(name) {
 
 function addNotice_(p) {
   var title = trim_(p.title);
-  if (!title) throw new Error(&#x27;제목이 비어 있어요&#x27;);
+  if (!title) throw new Error('제목이 비어 있어요');
   var now = new Date().toISOString();
-  appendRow_(&#x27;notices&#x27;, [
+  appendRow_('notices', [
     newId_(),
-    p.type === &#x27;part&#x27; ? &#x27;part&#x27; : &#x27;head&#x27;,
+    p.type === 'part' ? 'part' : 'head',
     title,
     trim_(p.body),
     p.pinned ? true : false,
@@ -271,13 +285,13 @@ function addNotice_(p) {
 }
 
 function updateNotice_(p) {
-  var found = findRowById_(&#x27;notices&#x27;, p.id);
-  if (!found) throw new Error(&#x27;공지를 찾을 수 없어요&#x27;);
+  var found = findRowById_('notices', p.id);
+  if (!found) throw new Error('공지를 찾을 수 없어요');
   var title = trim_(p.title);
-  if (!title) throw new Error(&#x27;제목이 비어 있어요&#x27;);
-  var sh = sheet_(&#x27;notices&#x27;);
+  if (!title) throw new Error('제목이 비어 있어요');
+  var sh = sheet_('notices');
   var r = found.row;
-  sh.getRange(r, 2).setValue(p.type === &#x27;part&#x27; ? &#x27;part&#x27; : &#x27;head&#x27;);
+  sh.getRange(r, 2).setValue(p.type === 'part' ? 'part' : 'head');
   sh.getRange(r, 3).setValue(title);
   sh.getRange(r, 4).setValue(trim_(p.body));
   sh.getRange(r, 5).setValue(p.pinned ? true : false);
@@ -285,18 +299,18 @@ function updateNotice_(p) {
 }
 
 function pinNotice_(p) {
-  var found = findRowById_(&#x27;notices&#x27;, p.id);
-  if (!found) throw new Error(&#x27;공지를 찾을 수 없어요&#x27;);
-  var sh = sheet_(&#x27;notices&#x27;);
+  var found = findRowById_('notices', p.id);
+  if (!found) throw new Error('공지를 찾을 수 없어요');
+  var sh = sheet_('notices');
   sh.getRange(found.row, 5).setValue(p.pinned ? true : false);
   sh.getRange(found.row, 7).setValue(new Date().toISOString());
 }
 
 function deleteNotice_(p) {
-  var found = findRowById_(&#x27;notices&#x27;, p.id);
-  if (!found) throw new Error(&#x27;공지를 찾을 수 없어요&#x27;);
+  var found = findRowById_('notices', p.id);
+  if (!found) throw new Error('공지를 찾을 수 없어요');
   // 확인 기록도 함께 정리
-  var ackSheet = sheet_(&#x27;acks&#x27;);
+  var ackSheet = sheet_('acks');
   var last = ackSheet.getLastRow();
   if (last &gt;= 2) {
     var vals = ackSheet.getRange(2, 1, last - 1, 4).getValues();
@@ -304,14 +318,14 @@ function deleteNotice_(p) {
       if (String(vals[i][1]) === String(p.id)) ackSheet.deleteRow(i + 2);
     }
   }
-  sheet_(&#x27;notices&#x27;).deleteRow(found.row);
+  sheet_('notices').deleteRow(found.row);
 }
 
 function ack_(p, on) {
   var noticeId = trim_(p.noticeId);
   var name = trim_(p.name);
-  if (!noticeId || !name) throw new Error(&#x27;공지와 이름이 필요해요&#x27;);
-  var sh = sheet_(&#x27;acks&#x27;);
+  if (!noticeId || !name) throw new Error('공지와 이름이 필요해요');
+  var sh = sheet_('acks');
   var last = sh.getLastRow();
   var hitRow = -1;
   if (last &gt;= 2) {
@@ -321,7 +335,7 @@ function ack_(p, on) {
     }
   }
   if (on) {
-    if (hitRow &lt; 0) appendRow_(&#x27;acks&#x27;, [newId_(), noticeId, name, new Date().toISOString()]);
+    if (hitRow &lt; 0) appendRow_('acks', [newId_(), noticeId, name, new Date().toISOString()]);
     addNurse_(p); // 확인한 이름은 명단에도 없으면 추가
   } else {
     if (hitRow &gt; 0) sh.deleteRow(hitRow);
@@ -331,44 +345,44 @@ function ack_(p, on) {
 function addReport_(p) {
   var room = trim_(p.room);
   var body = trim_(p.body);
-  if (!room) throw new Error(&#x27;호실이 비어 있어요&#x27;);
-  if (!body) throw new Error(&#x27;내용이 비어 있어요&#x27;);
-  var cat = CATEGORIES.indexOf(p.category) &gt;= 0 ? p.category : &#x27;기타&#x27;;
+  if (!room) throw new Error('호실이 비어 있어요');
+  if (!body) throw new Error('내용이 비어 있어요');
+  var cat = CATEGORIES.indexOf(p.category) &gt;= 0 ? p.category : '기타';
   var now = new Date().toISOString();
-  appendRow_(&#x27;reports&#x27;, [
-    newId_(), cat, room, trim_(p.patient), body, trim_(p.reporter), &#x27;접수&#x27;, now, now
+  appendRow_('reports', [
+    newId_(), cat, room, trim_(p.patient), body, trim_(p.reporter), '접수', now, now
   ]);
   if (p.reporter) addNurse_(p);
 }
 
 function setReportStatus_(p) {
-  if (STATUS_FLOW.indexOf(p.status) &lt; 0) throw new Error(&#x27;상태 값이 올바르지 않아요&#x27;);
-  var found = findRowById_(&#x27;reports&#x27;, p.id);
-  if (!found) throw new Error(&#x27;보고를 찾을 수 없어요&#x27;);
-  var sh = sheet_(&#x27;reports&#x27;);
+  if (STATUS_FLOW.indexOf(p.status) &lt; 0) throw new Error('상태 값이 올바르지 않아요');
+  var found = findRowById_('reports', p.id);
+  if (!found) throw new Error('보고를 찾을 수 없어요');
+  var sh = sheet_('reports');
   sh.getRange(found.row, 7).setValue(p.status);
   sh.getRange(found.row, 9).setValue(new Date().toISOString());
 }
 
 function deleteReport_(p) {
-  var found = findRowById_(&#x27;reports&#x27;, p.id);
-  if (!found) throw new Error(&#x27;보고를 찾을 수 없어요&#x27;);
-  sheet_(&#x27;reports&#x27;).deleteRow(found.row);
+  var found = findRowById_('reports', p.id);
+  if (!found) throw new Error('보고를 찾을 수 없어요');
+  sheet_('reports').deleteRow(found.row);
 }
 
 function addNurse_(p) {
   var name = trim_(p.name);
   if (!name) return;
-  var rows = readTable_(&#x27;nurses&#x27;);
+  var rows = readTable_('nurses');
   for (var i = 0; i &lt; rows.length; i++) {
     if (String(rows[i].name) === name) return;
   }
-  appendRow_(&#x27;nurses&#x27;, [name, new Date().toISOString()]);
+  appendRow_('nurses', [name, new Date().toISOString()]);
 }
 
 function deleteNurse_(p) {
   var name = trim_(p.name);
-  var sh = sheet_(&#x27;nurses&#x27;);
+  var sh = sheet_('nurses');
   var last = sh.getLastRow();
   if (last &lt; 2) return;
   var vals = sh.getRange(2, 1, last - 1, 1).getValues();
@@ -380,15 +394,15 @@ function deleteNurse_(p) {
 function saveSettings_(p) {
   var s = (p &amp;&amp; p.settings) || {};
   Object.keys(s).forEach(function (k) {
-    if (k !== &#x27;pin&#x27; &amp;&amp; k !== &#x27;adminPin&#x27;) return;
-    var v = String(s[k] === undefined || s[k] === null ? &#x27;&#x27; : s[k]);
-    if (v &amp;&amp; !/^\d{0,4}$/.test(v)) throw new Error(&#x27;PIN은 숫자 4자리여야 해요&#x27;);
+    if (k !== 'pin' &amp;&amp; k !== 'adminPin') return;
+    var v = String(s[k] === undefined || s[k] === null ? '' : s[k]);
+    if (v &amp;&amp; !/^\d{0,4}$/.test(v)) throw new Error('PIN은 숫자 4자리여야 해요');
     setSetting_(k, v);
   });
 }
 
 function setSetting_(key, value) {
-  var sh = sheet_(&#x27;settings&#x27;);
+  var sh = sheet_('settings');
   var last = sh.getLastRow();
   if (last &gt;= 2) {
     var vals = sh.getRange(2, 1, last - 1, 2).getValues();
@@ -396,27 +410,78 @@ function setSetting_(key, value) {
       if (String(vals[i][0]) === key) { sh.getRange(i + 2, 2).setValue(value); return; }
     }
   }
-  appendRow_(&#x27;settings&#x27;, [key, value]);
+  appendRow_('settings', [key, value]);
+}
+
+/* ───────────────────────── 📎 파일 첨부 ─────────────────────────
+   글에 붙인 파일은 이 스프레드시트와 같은 드라이브의
+   '103병동 전달사항 첨부파일' 폴더에 저장되고,
+   링크를 아는 사람은 로그인 없이 볼 수 있게(링크 공개 · 보기) 됩니다.
+
+   ▶ 권한 안내
+     이 기능을 쓰려면 DriveApp 권한이 필요합니다. 새 버전으로 배포할 때
+     [권한 검토] → [계정 선택] → [허용] 화면이 한 번 나오면 그대로 허용해 주세요.
+     (파일을 올리지 않고 읽기만 할 때는 아무 영향이 없습니다)
+
+   ▶ 개인정보 주의
+     환자 실명·등록번호가 적힌 서류는 올리지 마세요.
+     호실·초성(예: 103-02호 김OO)만 적은 자료만 올리는 것을 원칙으로 합니다.
+
+   ▶ 크기
+     웹앱 요청 한도 때문에 한 파일 10MB까지만 받습니다. 더 큰 파일은
+     드라이브에 직접 올린 뒤 본문에 링크를 적어 주세요. */
+var UPLOAD_FOLDER = '103병동 전달사항 첨부파일';
+var UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+
+function uploadFolder_() {
+  var it = DriveApp.getFoldersByName(UPLOAD_FOLDER);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(UPLOAD_FOLDER);
+}
+
+function uploadFile_(p) {
+  var name = trim_(p.fileName) || ('첨부_' + new Date().getTime());
+  var mime = trim_(p.mimeType) || 'application/octet-stream';
+  var b64 = String(p.base64 || '');
+  if (!b64) throw new Error('파일 내용이 비어 있어요.');
+  /* data:image/png;base64,.... 처럼 온 경우 앞머리를 버린다 */
+  if (b64.indexOf('base64,') &gt;= 0) b64 = b64.slice(b64.indexOf('base64,') + 7);
+  var bytes = Utilities.base64Decode(b64);
+  if (bytes.length &gt; UPLOAD_MAX_BYTES) throw new Error('파일이 너무 커요. 한 파일 10MB까지 올릴 수 있어요.');
+  var folder = uploadFolder_();
+  var file = folder.createFile(Utilities.newBlob(bytes, mime, name));
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { /* 공유 설정 실패해도 저장은 된다 */ }
+  var id = file.getId();
+  return {
+    fileId: id,
+    name: name,
+    mimeType: mime,
+    size: bytes.length,
+    url: file.getUrl(),
+    viewUrl: 'https://drive.google.com/file/d/' + id + '/view',
+    downloadUrl: 'https://drive.google.com/uc?export=download&amp;id=' + id,
+    uploadedAt: new Date().toISOString()
+  };
 }
 
 /* ───────────────────────── 시트 도우미 ───────────────────────── */
 
 function ss_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error(&#x27;구글 시트에서 [확장 프로그램 → Apps Script]로 열어 주세요.&#x27;);
+  if (!ss) throw new Error('구글 시트에서 [확장 프로그램 → Apps Script]로 열어 주세요.');
   return ss;
 }
 
 function sheet_(name) {
-  if (!SHEETS[name]) throw new Error(&#x27;알 수 없는 시트: &#x27; + name);
+  if (!SHEETS[name]) throw new Error('알 수 없는 시트: ' + name);
   var ss = ss_();
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
     sh.appendRow(SHEETS[name]);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, SHEETS[name].length).setFontWeight(&#x27;bold&#x27;);
-    sh.getRange(1, 1, 1, SHEETS[name].length).setBackground(&#x27;#e8f1ff&#x27;);
+    sh.getRange(1, 1, 1, SHEETS[name].length).setFontWeight('bold');
+    sh.getRange(1, 1, 1, SHEETS[name].length).setBackground('#e8f1ff');
     return sh;
   }
   if (sh.getLastRow() === 0) {
@@ -444,16 +509,16 @@ function findRowById_(name, id) {
 /* ───────────────────────── 값 도우미 ───────────────────────── */
 
 function newId_() {
-  return Utilities.getUuid().replace(/-/g, &#x27;&#x27;).slice(0, 12);
+  return Utilities.getUuid().replace(/-/g, '').slice(0, 12);
 }
 function trim_(v) {
-  return v === undefined || v === null ? &#x27;&#x27; : String(v).trim();
+  return v === undefined || v === null ? '' : String(v).trim();
 }
 function toBool_(v) {
-  return v === true || v === &#x27;TRUE&#x27; || v === &#x27;true&#x27; || v === 1 || v === &#x27;1&#x27;;
+  return v === true || v === 'TRUE' || v === 'true' || v === 1 || v === '1';
 }
 function toIso_(v) {
-  if (!v) return &#x27;&#x27;;
+  if (!v) return '';
   if (v instanceof Date) return v.toISOString();
   var d = new Date(v);
   return isNaN(d.getTime()) ? String(v) : d.toISOString();
@@ -464,13 +529,13 @@ function toIso_(v) {
 // 편집기에서 한 번 실행하면 시트 5개와 머리글이 만들어집니다.
 function setUpSheets() {
   Object.keys(SHEETS).forEach(function (name) { sheet_(name); });
-  SpreadsheetApp.getActiveSpreadsheet().toast(&#x27;준비 완료: notices / acks / reports / nurses / settings&#x27;, &#x27;103병동 공지보드&#x27;, 5);
+  SpreadsheetApp.getActiveSpreadsheet().toast('준비 완료: notices / acks / reports / nurses / settings', '103병동 공지보드', 5);
 }
 
 // 저장소가 잘 읽히는지 확인 (실행 → 보기 → 로그)
 function testLoad() {
   var data = readAll_();
-  Logger.log(&#x27;공지 %s건 / 확인 %s건 / 보고 %s건 / 명단 %s명&#x27;,
+  Logger.log('공지 %s건 / 확인 %s건 / 보고 %s건 / 명단 %s명',
     data.notices.length, data.acks.length, data.reports.length, data.nurses.length);
   Logger.log(JSON.stringify(data).slice(0, 800));
 }
