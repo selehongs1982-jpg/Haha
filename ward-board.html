@@ -2406,6 +2406,16 @@
   .mn-tag{font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;line-height:1.5;
     border:1px solid var(--v221-imp-bd,#F3C3CC);background:var(--v221-imp-bg,#FDECEF);color:var(--v221-imp-fg,#C94057);}
   .mn-tag.ok{border-color:var(--v221-sky-bd,#CBE2F8);background:var(--v221-sky-bg,#EBF5FF);color:var(--v221-sky-fg,#4A89C8);}
+  /* v2.4.2 — 공지 · 인수인계를 한 카드에: 줄 앞 「공지」(분홍) / 「인계」(하늘) 배지 */
+  .mn-top{display:flex;align-items:center;gap:5px;min-width:0;}
+  .mn-badge{flex:0 0 auto;font-size:9px;font-weight:800;padding:1px 5px;border-radius:5px;line-height:1.45;border:1px solid;}
+  .mn-badge.notice{border-color:var(--v221-imp-bd,#F3C3CC);background:var(--v221-imp-bg,#FDECEF);color:var(--v221-imp-fg,#C94057);}
+  .mn-badge.hand{border-color:var(--v221-sky-bd,#CBE2F8);background:var(--v221-sky-bg,#EBF5FF);color:var(--v221-sky-fg,#4A89C8);}
+  .mn-x{flex:0 1 auto;min-width:0;}
+  .mn-m{min-width:0;overflow:hidden;}
+  .mn-who{min-width:0;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mack-links{margin-left:auto;display:inline-flex;align-items:center;gap:1px;}
+  .mack-links .mack-more{margin-left:0;}
   @media (min-width:900px){ .main-notebox{display:none;} }
 
   /* ③ 흘림 공지 — CSS 애니메이션·hover 정지·애니메이션 줄이기 설정과 무관하게 JS(rAF)로 움직입니다 */
@@ -2884,7 +2894,7 @@
       <!-- v2.2.11 — 메인에서 바로 쓰는 전체 검색 (공지·인수인계·전달·보고·물품·보관함) -->
       <div class="searchbar main-search" id="mainSearchBar">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-        <input id="mainSearch" type="text" inputmode="search" placeholder="🔍 공지·인수인계·전달·보고·물품 한 번에 찾기" autocomplete="off" />
+        <input id="mainSearch" type="text" inputmode="search" placeholder="검색" autocomplete="off" />
         <button class="x" id="mainSearchClear" hidden>✕</button>
       </div>
       <div id="mainRoot"></div>
@@ -2930,7 +2940,7 @@
     <section class="view" id="view-handover">
       <div class="banner">
         <span>🔄</span>
-        <span class="txt">선생님 <b>누구나</b> 인계할 내용을 남길 수 있어요. 내 이름으로 기록되고, 다른 선생님도 보고 <b>확인</b>을 눌러요. 내가 쓴 글은 고치거나 지울 수 있어요.</span>
+        <span class="txt">선생님 <b>누구나</b> 인계할 내용을 남길 수 있어요. 내 이름으로 기록되고, 다른 선생님도 보고 <b>확인</b>을 눌러요. 글은 <b>누구나</b> 고칠 수 있고(✏️ 수정), 지우기는 쓴 사람과 관리자만 해요.</span>
       </div>
       <div class="searchbar">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
@@ -3100,7 +3110,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.4.1";
+const APP_VERSION = "2.4.2";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5726,37 +5736,59 @@ function mainAckBox(){
   return box;
 }
 
-/* v2.4.1 — 폰 메인 📣 최근 공지 (PC 메인 오른쪽 「최근 공지」 패널과 같은 내용)
-   · 최근 공지 3건 · 날짜 · 제목(누르면 상세 창) · 확인 상태 · [✓ 확인했어요]
-   · 날짜를 골라 둔 때는 그날 공지 · PC는 오른쪽 패널이 있으므로 그리지 않습니다. */
+/* v2.4.2 — 폰 메인 📣 최근 공지 · 인수인계 (공지 + 인수인계를 최신순으로 합쳐 최대 5건)
+   · 줄 앞에 「공지」(분홍) · 「인계」(하늘) 작은 배지로 한눈에 구분
+   · 제목(누르면 상세 창) · 날짜 · 인계는 쓴 사람 · 확인 상태 · [✓ 확인했어요] 또는 ✔ 확인 N/20
+   · 날짜를 골라 둔 때는 그날 공지·인수인계만 · 물품은 인수인계가 아니므로 뺍니다.
+   · PC(900px 이상)는 오른쪽 「최근 공지」·「오늘 인수인계」 패널이 맡으므로 그리지 않습니다. */
 function mainNoticeBox(){
   const selDs = filterDate();
-  const list = (selDs
+  const heads = selDs
     ? sortedNotices('head').filter(n => !isArchived(n) && itemDate(n) === selDs)
-    : activeNotices('head').filter(n => !isArchived(n))).slice(0, 3);
+    : activeNotices('head');
+  const hands = selDs
+    ? sortedNotices('part').filter(n => !isArchived(n) && !isSupply(n) && itemDate(n) === selDs)
+    : activeNotices('part').filter(n => !isSupply(n));
+  const list = heads.map(n => ({kind:'notice', n:n}))
+    .concat(hands.map(n => ({kind:'handover', n:n})))
+    .sort((a, b) => {
+      const da = itemDate(a.n) || '', db = itemDate(b.n) || '';
+      if (da !== db) return da < db ? 1 : -1;
+      return (parseDate(b.n.createdAt) || 0) - (parseDate(a.n.createdAt) || 0);
+    })
+    .slice(0, 5);
   const box = el('div', {class:'card main-notebox', id:'mainNoticeBox'});
   const head = el('div', {class:'mack-h'});
   head.append(el('span', {text:'📣'}));
-  head.append(el('span', {text: selDs ? fmtDateBadge(selDs) + ' 공지' : '최근 공지'}));
-  head.append(el('button', {class:'mack-more', type:'button', text:'공지 전체 →', onclick: () => setView('notice')}));
+  head.append(el('span', {text: selDs ? fmtDateBadge(selDs) + ' 공지 · 인수인계' : '최근 공지 · 인수인계'}));
+  const links = el('span', {class:'mack-links'});
+  links.append(el('button', {class:'mack-more', type:'button', text:'공지 →', title:'공지 탭으로', onclick: () => setView('notice')}));
+  links.append(el('button', {class:'mack-more', type:'button', text:'인계 →', title:'인수인계 탭으로', onclick: () => setView('handover')}));
+  head.append(links);
   box.append(head);
   if (!list.length){
-    box.append(el('div', {class:'mack-empty', text: selDs ? '이 날 올라온 공지가 없어요.' : '아직 올라온 공지가 없어요.'}));
+    box.append(el('div', {class:'mack-empty', text: selDs ? '이 날 올라온 공지·인수인계가 없어요.' : '아직 올라온 공지·인수인계가 없어요.'}));
     return box;
   }
-  list.forEach(n => {
+  list.forEach(x => {
+    const n = x.n, isHand = x.kind === 'handover';
     const row = el('div', {class:'mn-row'});
     const t = el('button', {class:'mn-t', type:'button', title:'자세히 보기'});
-    t.append(richNode('span', 'mn-x', rowTitle(n)));
+    const top = el('span', {class:'mn-top'});
+    top.append(el('span', {class:'mn-badge ' + (isHand ? 'hand' : 'notice'), text: isHand ? '인계' : '공지'}));
+    top.append(richNode('span', 'mn-x', rowTitle(n)));
+    t.append(top);
     const m = el('div', {class:'mn-m'});
     m.append(el('span', {text:'🗓 ' + (fmtDateBadge(itemDate(n)) || '—')}));
+    const who = isHand ? handoverAuthor(n) : '';
+    if (who) m.append(el('span', {class:'mn-who', text:'· ' + displayName(who)}));
     const done = !!state.me && iAcked(n.id);
     m.append(el('span', {class:'mn-tag' + (done ? ' ok' : ''),
       text: done ? '✔ 확인 ' + ackNames(n.id).length + '/' + nurseNames().length : '미확인'}));
     t.append(m);
-    t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail('notice', n); });
+    t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(x.kind, n); });
     row.append(t);
-    const ab = mainAckButton('notice', n);
+    const ab = mainAckButton(x.kind, n);
     if (ab) row.append(ab);
     box.append(row);
   });
@@ -7543,6 +7575,9 @@ function canManageHandover(n){
   return !!a && !!state.me && a === state.me;
 }
 function canManageSupply(n){ return canManageHandover(n); }
+/* v2.4.2 — 인수인계는 선생님 누구나 다른 사람 글도 고칠 수 있어요 (물품은 물품 칸에서 따로)
+   · 보관·삭제는 실수로 남의 글을 지우지 않도록 기존처럼 쓴 사람·관리자만 */
+function canEditHandover(n){ return !!n && !isSupply(n); }
 
 function renderHandoverList(){
   const root = $('#handoverList');
@@ -7636,18 +7671,25 @@ function handoverCard(n, opts){
   foot.append(copyBtn(handoverCopyText(n)));
   card.append(foot);
 
+  /* v2.4.2 — ✏️ 수정은 선생님 누구나 (인수인계 한정) · 고정·긴급·보관·삭제는 쓴 사람·관리자만 */
   const cardActions = el('div', {class:'card-actions'});
-  if (canManageHandover(n)){
-    cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
-    cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
-      onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
-    cardActions.append(el('button', {class:'btn ghost sm', text: isUrgent(n) ? '🚨 긴급 해제' : '🚨 긴급', title:'긴급으로 표시하면 메인 화면 맨 위에 빨간 카드로 보여요',
-      onclick: () => toggleUrgentNotice(n)}));
-    cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', onclick: () => openHandoverForm(n)}));
-    cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
-      onclick: () => openArchiveModal(n)}));
-    cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
-      onclick: () => openPurgeConfirm(n)}));
+  const canManage = canManageHandover(n);
+  const canEdit = canEditHandover(n);
+  if (canManage || canEdit){
+    if (canManage) cardActions.append(el('span', {class:'act-lbl', text:'관리'}));
+    if (canManage){
+      cardActions.append(el('button', {class:'btn ghost sm', text: n.pinned ? '📌 고정 해제' : '📌 상단 고정',
+        onclick: () => write('pinNotice', {id:n.id, pinned: !n.pinned}, n.pinned ? '고정을 해제했어요' : '위로 올렸어요')}));
+      cardActions.append(el('button', {class:'btn ghost sm', text: isUrgent(n) ? '🚨 긴급 해제' : '🚨 긴급', title:'긴급으로 표시하면 메인 화면 맨 위에 빨간 카드로 보여요',
+        onclick: () => toggleUrgentNotice(n)}));
+    }
+    if (canEdit) cardActions.append(el('button', {class:'btn ghost sm', text:'✏️ 수정', title:'누구나 고칠 수 있어요 — 지우기는 쓴 사람·관리자만', onclick: () => openHandoverForm(n)}));
+    if (canManage){
+      cardActions.append(el('button', {class:'btn soft sm', text:'📦 보관', title:'중요사항 보관함으로 이동 — 목록에선 숨고 검색·보관함에서 계속 볼 수 있어요',
+        onclick: () => openArchiveModal(n)}));
+      cardActions.append(el('button', {class:'btn ghost sm', text:'🗑 삭제', title:'진짜 완전 삭제 — 저장소에서 영구 삭제됩니다',
+        onclick: () => openPurgeConfirm(n)}));
+    }
   }
   if (cardActions.childNodes.length) card.append(cardActions);
 
@@ -7694,6 +7736,8 @@ async function openHandoverForm(existing){
     if (!state.me) return;
   }
   let author = existing ? (splitAuthor(existing.body).author || state.me) : state.me;
+  /* v2.4.2 — 남의 인수인계를 고칠 때는 작성자 이름을 그대로 두고, 고정·긴급은 건드리지 않게 숨깁니다 */
+  const ownerPost = !existing || !!state.admin || author === state.me;
   const DKEY = 'handover:new';
   const dr = existing ? null : draftLoad(DKEY);
   let pinned = existing ? existing.pinned : !!(dr && dr.pinned);
@@ -7714,14 +7758,17 @@ async function openHandoverForm(existing){
   [titleIn, bodyIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
   urgentChk.addEventListener('change', saveDraft);
 
-  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.'});
+  const hintText = () => ownerPost
+    ? ('작성자 「' + displayName(author) + '」 이름으로 기록돼요. 인수인계는 선생님 누구나 고칠 수 있고, 지우기는 쓴 사람과 관리자만 할 수 있어요.')
+    : ('다른 선생님이 쓴 인수인계를 고치는 중이에요. 작성자 「' + displayName(author) + '」 이름은 그대로 남고 내용만 바뀌어요.');
+  const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text: hintText()});
   const who = existing
     ? el('span', {class:'chip author'}, '🙋 ', teamChipName(author))
     : el('button', {class:'btn sm soft', text:'🙋 ' + displayName(author), onclick: async () => {
         await ensureMe(true);
         author = state.me || author;
         who.textContent = '🙋 ' + displayName(author);
-        hint.textContent = '작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 글은 나중에 고치거나 지울 수 있어요.';
+        hint.textContent = hintText();
       }});
 
   const body = el('div', {},
@@ -7735,8 +7782,8 @@ async function openHandoverForm(existing){
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
-    el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})),
-    el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})),
+    ownerPost ? el('label', {class:'check-row'}, pinChk, el('span', {text:'📌 맨 위에 고정'})) : null,
+    ownerPost ? el('label', {class:'check-row'}, urgentChk, el('span', {text:'🚨 긴급 — 메인 화면 맨 위에 빨간 카드로 강조'})) : null,
     el('div', {class:'row', style:{marginTop:'10px'}}, el('span', {class:'small muted', text:'작성자'}), who),
     hint
   );
@@ -8877,7 +8924,7 @@ function renderSettings(){
     el('p', {text:'• [🔔 내 미확인]은 내 이름 기준으로 아직 확인하지 않은 공지·인수인계·물품만 한곳에 모아 보여줘요. 거기서 [✓ 확인]을 누르면 원래 글과 확인현황에도 똑같이 반영됩니다.'}),
     el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
-    el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 내가 쓴 글은 직접 고치거나 지울 수 있어요. 다른 선생님 글은 관리자만 정리합니다.'}),
+    el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 글은 선생님 누구나 [✏️ 수정]으로 고칠 수 있어요(작성자 이름은 그대로 남아요). 보관·삭제는 쓴 사람과 관리자만 할 수 있습니다.'}),
     el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인완료 → 처리완료로 바뀝니다.'}),
     el('p', {text:'• 「기타」는 병실·환자 정보 없이 제목·날짜·내용만 적는 자유형식입니다. 분실물품·일반 전달사항처럼 무엇이든 자유롭게 적어 두세요.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
