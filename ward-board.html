@@ -2488,6 +2488,109 @@
   .chip.author{background:#FDF0F4;color:#B85C77;}
   .duty-foot .df-r:not(.all){background:var(--surface-2);color:var(--muted);}
 
+  /* ═══════════════════════════════════════════════
+     v2.2.11 — 날짜 줄에 ◀ ▶ 하루 이동 · 메인에도 날짜/검색/빠른 쓰기/도구
+     ═══════════════════════════════════════════════ */
+  .datebar{flex-direction:column;align-items:stretch;gap:5px;}
+  .datebar .drow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;}
+  .datebar .dnav-b{
+    flex:0 0 auto;width:29px;height:30px;padding:0;display:inline-grid;place-items:center;
+    border:1px solid var(--border);background:var(--surface);border-radius:7px;
+    font-size:10.5px;font-weight:800;line-height:1;color:var(--v221-pink-fg);
+  }
+  .datebar .dnav-b:active{transform:scale(.94);}
+  .datebar .dnav-lbl{
+    flex:1 1 auto;min-width:0;height:30px;padding:0 8px;font-family:inherit;
+    border:1px solid var(--border);background:var(--surface-2);border-radius:7px;
+    font-size:11.5px;font-weight:800;letter-spacing:-.2px;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .datebar .dnav-lbl.on{background:var(--v221-pink-bg);border-color:var(--v221-pink-bd);color:var(--v221-pink-fg);}
+  .datebar .dsum{margin-left:auto;white-space:nowrap;}
+  /* PC(900px 이상) — 날짜 줄을 한 줄로 모아 위 공간을 아낍니다 */
+  @media (min-width:900px){
+    .datebar{flex-direction:row;align-items:center;flex-wrap:wrap;gap:7px;}
+    .datebar .drow{flex:0 1 auto;}
+    .datebar .dnav-lbl{flex:0 1 auto;min-width:160px;max-width:250px;padding:0 12px;}
+    .datebar .dsum{margin-left:2px;}
+  }
+  /* 날짜 직접 고르기 — 영어 형식(mm/dd/yyyy) 대신 작은 「📅 날짜」 알약으로 */
+  .datebar .dpick.dpick-btn{position:relative;overflow:hidden;padding:3px 10px;cursor:pointer;}
+  .datebar .dpick.dpick-btn input{
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;
+    pointer-events:none;border:0;padding:0;
+  }
+  .datebar .dpick .dpick-t{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+
+  /* 메인 전체 검색 */
+  .main-search{margin:0 0 7px;}
+  .main-search .ico svg{width:15px;height:15px;display:block;}
+  .main-search input{font-size:13px;font-weight:600;}
+
+  /* 메인 검색 결과 */
+  .ms-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 2px 8px;font-size:12px;font-weight:800;color:var(--text);}
+  .ms-head .ms-q{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ms-head .cnt{font-size:11px;font-weight:800;color:var(--v221-pink-fg);background:var(--v221-pink-bg);border:1px solid var(--v221-pink-bd);border-radius:999px;padding:2px 8px;}
+  .ms-head .ms-kinds{display:flex;gap:4px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:var(--muted);}
+  .ms-head .ms-clear{
+    border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:inherit;
+    font-size:11px;font-weight:800;border-radius:999px;padding:3px 10px;flex:0 0 auto;
+  }
+  .ms-head .ms-clear:active{background:var(--surface-2);}
+  .ms-empty{padding:18px 12px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--surface);border:1px dashed var(--border-strong);border-radius:10px;}
+
+  /* 메인 빠른 쓰기 */
+  .main-compose{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px;}
+  .main-compose .mc-btn{
+    flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:9px 8px;border-radius:10px;border:1px solid var(--v221-pink-bd);
+    background:var(--v221-pink-bg);color:var(--v221-pink-fg);font-size:12px;font-weight:800;
+    letter-spacing:-.3px;white-space:nowrap;overflow:hidden;font-family:inherit;
+  }
+  .main-compose .mc-btn.mc-report{background:var(--v221-sky-bg);border-color:var(--v221-sky-bd);color:var(--v221-sky-fg);}
+  .main-compose .mc-btn.mc-notice{background:var(--surface-2);border-color:var(--border);color:var(--text);}
+  .main-compose .mc-btn:active{transform:scale(.97);}
+  .main-compose .mc-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+
+  /* 메인 도구 모음 (보관함·완료기록·인쇄·달력·근무표 …) */
+  .main-tools{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 9px;margin:0 0 10px;}
+  .main-tools-t{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.2px;margin:0 1px 6px;display:flex;align-items:center;gap:4px;}
+  .main-tools-t .grow{flex:1;}
+  .main-tools-t .mt-badge{font-size:10px;font-weight:800;color:var(--v221-sky-fg);background:var(--v221-sky-bg);border:1px solid var(--v221-sky-bd);border-radius:999px;padding:1px 7px;}
+  .main-tools .mt-row{display:flex;gap:5px;flex-wrap:wrap;margin:0;}
+  .main-tools .mt-row + .mt-row{margin-top:5px;padding-top:6px;border-top:1px dashed var(--border);}
+  .mt-btn{
+    flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;gap:4px;
+    padding:7px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);
+    color:var(--text);font-size:11.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;font-family:inherit;
+  }
+  .mt-btn .mt-ic{font-size:12px;line-height:1;}
+  .mt-btn .mt-n{font-size:10px;font-weight:800;color:var(--muted);}
+  .mt-btn.on{background:var(--v221-pink-bg);border-color:var(--v221-pink-bd);color:var(--v221-pink-fg);}
+  .mt-btn.adm{background:var(--surface);border-color:var(--v221-sky-bd);color:var(--v221-sky-fg);}
+  .mt-btn:active{transform:scale(.97);}
+
+  /* 월간 근무표 보기 */
+  .rm-head{display:flex;align-items:center;gap:8px;margin:0 0 9px;}
+  .rm-title{flex:1;text-align:center;font-size:13.5px;font-weight:800;color:var(--text);}
+  .rm-list{display:flex;flex-direction:column;gap:4px;}
+  .rm-row{
+    width:100%;display:flex;align-items:flex-start;gap:7px;text-align:left;font-family:inherit;
+    padding:7px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);
+  }
+  .rm-row.today{border-color:var(--v221-sky-bd);background:var(--v221-sky-bg);}
+  .rm-row.sel{border-color:var(--v221-pink-bd);background:var(--v221-pink-bg);}
+  .rm-row .rm-d{flex:0 0 60px;font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;padding-top:1px;}
+  .rm-row .rm-shifts{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .rm-row .rm-sh{display:flex;align-items:flex-start;gap:5px;min-width:0;}
+  .rm-row .rm-k{flex:0 0 auto;width:14px;text-align:center;font-size:9.5px;font-weight:800;border-radius:4px;padding:1px 0;}
+  .rm-row .rm-D .rm-k{background:#FDF3D8;color:#9A7613;}
+  .rm-row .rm-E .rm-k{background:#E3F5EC;color:#177A57;}
+  .rm-row .rm-N .rm-k{background:#EDE7FB;color:#5B44A8;}
+  .rm-row .rm-n{min-width:0;font-size:11.5px;font-weight:700;color:var(--text);line-height:1.35;word-break:keep-all;}
+  .rm-row .rm-n.empty{color:var(--muted);font-weight:600;}
+  @media (max-width:360px){ .rm-row .rm-d{flex:0 0 52px;} .rm-row .rm-n{font-size:11px;} }
+
 </style>
 </head>
 <body>
@@ -2533,13 +2636,20 @@
     <button data-v="status">📊 확인현황</button>
   </nav>
 
-  <!-- 📅 날짜 고르기 (아래 목록과 근무 배너가 이 날짜 기준으로 바뀝니다) -->
+  <!-- 📅 날짜 고르기 (메인을 포함한 모든 화면에서 근무 배너·글 목록이 이 날짜 기준으로 바뀝니다) -->
   <div class="datebar" id="dateBar">
-    <button class="dbtn on" data-d="all">전체 날짜</button>
-    <button class="dbtn" data-d="today">오늘</button>
-    <label class="dpick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><input type="date" id="datePick" aria-label="날짜 고르기" /></label>
-    <button class="dbtn" id="btnCal" type="button" title="달력에서 글 있는 날 보기">달력</button>
-    <span class="dsum" id="dateSum"></span>
+    <div class="drow dnav-row">
+      <button class="dnav-b" id="btnPrevDay" type="button" title="하루 전 보기" aria-label="하루 전 보기">◀</button>
+      <button class="dnav-lbl" id="dateNavLbl" type="button" title="달력에서 글 있는 날 보기">전체 날짜</button>
+      <button class="dnav-b" id="btnNextDay" type="button" title="하루 뒤 보기" aria-label="하루 뒤 보기">▶</button>
+      <span class="dsum" id="dateSum"></span>
+    </div>
+    <div class="drow dfil-row">
+      <button class="dbtn on" data-d="all">전체 날짜</button>
+      <button class="dbtn" data-d="today">오늘</button>
+      <label class="dpick dpick-btn" id="dpickLbl" title="달력에서 날짜 직접 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span class="dpick-t">날짜</span><input type="date" id="datePick" aria-label="날짜 고르기" /></label>
+      <button class="dbtn" id="btnCal" type="button" title="달력에서 글 있는 날 보기">📅 달력</button>
+    </div>
   </div>
 
   <!-- 📦 보관함 · 🖨️ 한 장 출력 -->
@@ -2557,6 +2667,12 @@
   <main>
     <!-- 🏠 메인 (기본 첫 화면) -->
     <section class="view active" id="view-main">
+      <!-- v2.2.11 — 메인에서 바로 쓰는 전체 검색 (공지·인수인계·전달·보고·물품·보관함) -->
+      <div class="searchbar main-search" id="mainSearchBar">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <input id="mainSearch" type="text" inputmode="search" placeholder="🔍 공지·인수인계·전달·보고·물품 한 번에 찾기" autocomplete="off" />
+        <button class="x" id="mainSearchClear" hidden>✕</button>
+      </div>
       <div id="mainRoot"></div>
     </section>
 
@@ -2765,7 +2881,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.10";
+const APP_VERSION = "2.2.11";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4233,6 +4349,7 @@ const state = {
   supplyQuery: '',
   reportQuery: '',
   dateFilter: 'all',          // 'all' | 'today' | 'YYYY-MM-DD'
+  mainQuery: '',              // v2.2.11 — 메인 전체 검색어
   rosterMonth: ymd(new Date()).slice(0, 7),
   gateInput: '',
   openPanels: {},
@@ -4930,6 +5047,13 @@ function setDateFilter(v){
   state.dateFilter = v || 'all';
   renderAll();
 }
+/* v2.2.11 — ◀ ▶ 로 하루씩 이동 (전체 날짜·오늘 상태에서는 오늘 기준으로 움직입니다) */
+function shiftFilterDay(delta){
+  const base = filterDate() || ymd(new Date());
+  const d = parseYmd(base) || new Date();
+  d.setDate(d.getDate() + delta);
+  setDateFilter(ymd(d));
+}
 function countOnDate(ds){
   let n = 0;
   activeNotices('head').forEach(x => { if (itemDate(x) === ds) n++; });
@@ -4940,7 +5064,8 @@ function countOnDate(ds){
 function paintDateBar(){
   const bar = $('#dateBar');
   if (!bar) return;
-  bar.style.display = (state.view === 'status' || state.view === 'main' || state.view === 'unconfirmed' || state.view === 'archive') ? 'none' : '';
+  /* v2.2.11 — 메인(모바일·PC)에서도 날짜를 고쳐 볼 수 있게 항상 보입니다 */
+  bar.style.display = (state.view === 'status' || state.view === 'unconfirmed' || state.view === 'archive') ? 'none' : '';
   const f = state.dateFilter || 'all';
   Array.from(bar.querySelectorAll('.dbtn')).forEach(b => b.classList.toggle('on', (b.dataset.d || '') === f));
   const pick = $('#datePick');
@@ -4948,13 +5073,21 @@ function paintDateBar(){
     const want = filterDate();
     if (pick.value !== want && document.activeElement !== pick) pick.value = want;
   }
+  /* 지금 보고 있는 날짜 (◀ ▶ 옆 이름표 — 누르면 달력이 열립니다) */
+  const ds = filterDate();
+  const lbl = $('#dateNavLbl');
+  if (lbl){
+    const today = ymd(new Date());
+    lbl.textContent = ds ? (fmtDateLong(ds) + (ds === today ? ' · 오늘' : '')) : '전체 날짜 · 오늘 기준';
+    lbl.classList.toggle('on', !!ds);
+  }
   const sum = $('#dateSum');
   if (sum){
-    const ds = filterDate();
-    sum.textContent = ds ? (fmtDateBadge(ds) + ' · ' + countOnDate(ds) + '건') : '';
+    const cnt = ds ? countOnDate(ds) : 0;
+    sum.textContent = ds ? (cnt + '건') : '';
   }
 }
-function dutyDate(){ if (state.view === 'main' || state.view === 'unconfirmed' || state.view === 'archive') return ymd(new Date()); return filterDate() || ymd(new Date()); }
+function dutyDate(){ return filterDate() || ymd(new Date()); }
 function isTodayDs(ds){ return String(ds) === ymd(new Date()); }
 /* v2.2.8 — 🖨️ 인쇄 버튼 (메인 첫 화면용) */
 function printTopButton(){
@@ -4975,8 +5108,9 @@ function renderDuty(){
     mini.append(svgIconSpan('dm-ic', ICONS.cal));
     mini.append(el('span', {text: state.admin
       ? (Number(ds.slice(5, 7)) + '월 근무표가 아직 없어요 — 관리자 설정에서 엑셀을 올려 주세요.')
-      : '오늘 근무표가 아직 등록되지 않았어요.'}));
-    if (state.admin) mini.append(el('button', {class:'btn ghost sm', type:'button', text:'근무표 등록', onclick: () => setSub('settings')}));
+      : (filterDate() ? '이 날 근무표가 아직 등록되지 않았어요.' : '오늘 근무표가 아직 등록되지 않았어요.')}));
+    if (state.admin) mini.append(el('button', {class:'btn ghost sm', type:'button', text:'근무표 등록', onclick: () => openSettingsTo('roster')}));
+    if (filterDate()) mini.append(el('button', {class:'btn ghost sm', type:'button', text:'오늘로', onclick: () => setDateFilter('today')}));
     mini.append(printTopButton());
     root.append(mini);
     return;
@@ -4985,7 +5119,7 @@ function renderDuty(){
   const head = el('div', {class:'duty-head'});
   head.append(svgIconSpan('duty-ic', ICONS.cal));
   head.append(el('span', {class:'when', text: fmtDateLong(ds) + ' 근무'}));
-  if (filterDate() && state.view !== 'main' && state.view !== 'unconfirmed') head.append(el('span', {class:'pick', text:'고른 날짜'}));
+  if (filterDate()) head.append(el('span', {class:'pick', text: isTodayDs(ds) ? '오늘' : '고른 날짜'}));
   head.append(el('span', {class:'line'}));
   head.append(el('span', {class:'pick', text: Number(String(d.month).slice(5, 7)) + '월 근무표'}));
   /* v2.2.8 — 🖨️ 인쇄 버튼을 메인 첫 화면(근무 배너 오른쪽)으로 꺼냈습니다 */
@@ -5225,6 +5359,171 @@ function urgentCard(kind, item){
   return card;
 }
 
+/* ═══════════════════════════════════════════════════════════
+   v2.2.11 — 메인에서 바로 쓰는 : 전체 검색 · 빠른 쓰기 · 모든 도구 · 월간 근무표
+   (탭에 들어가야만 닿을 수 있던 기능을 메인·상단에서 한 번에 엽니다)
+   ═══════════════════════════════════════════════════════════ */
+function openSettingsTo(anchor){
+  setView('settings');                       /* setView가 status + 명단·설정으로 열어 줍니다 */
+  if (anchor === 'roster'){
+    setTimeout(() => {
+      const c = $('#rosterCard');
+      if (c){ try { c.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){} }
+    }, 180);
+  }
+}
+
+/* 🔍 메인 전체 검색 — 공지·인수인계·전달·보고·물품(+보관한 글)을 한 번에 */
+function mainSearchResults(q){
+  const t = String(q || '').trim();
+  if (!t) return [];
+  const out = [];
+  sortedNotices('head').concat(sortedNotices('part')).forEach(n => {
+    if (!matchNotice(n, t)) return;
+    out.push({kind: isSupply(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice'), item:n, ds: itemDate(n) || ''});
+  });
+  (state.data.reports || []).forEach(r => {
+    if (!matchReport(r, t)) return;
+    out.push({kind:'report', item:r, ds: itemDate(r) || ''});
+  });
+  out.sort((a, b) => (a.ds === b.ds ? 0 : (a.ds < b.ds ? 1 : -1)));
+  return out;
+}
+function clearMainSearch(){
+  state.mainQuery = '';
+  const inp = $('#mainSearch'); if (inp) inp.value = '';
+  const clr = $('#mainSearchClear'); if (clr) clr.hidden = true;
+  renderMain();
+}
+function mainSearchPanel(q){
+  const hits = mainSearchResults(q);
+  const box = el('div', {class:'main-search-res', id:'mainSearchRes'});
+  const head = el('div', {class:'ms-head'});
+  head.append(el('span', {class:'ms-q', text:'🔍 「' + q + '」'}));
+  head.append(el('span', {class:'cnt', text: hits.length + '건'}));
+  box.append(head);
+  if (!hits.length){
+    box.append(el('div', {class:'ms-empty', text:'「' + q + '」로 찾은 글이 없어요. 다른 말로 찾아보세요.'}));
+    return box;
+  }
+  const kinds = {};
+  hits.forEach(h => { kinds[h.kind] = (kinds[h.kind] || 0) + 1; });
+  const kline = el('div', {class:'ms-kinds', style:{flex:'1 1 100%'}});
+  [['notice', '📣 공지'], ['handover', '🔄 인수인계'], ['report', '📝 전달·보고'], ['supply', '🧰 물품']].forEach(k => {
+    if (kinds[k[0]]) kline.append(el('span', {text: k[1] + ' ' + kinds[k[0]]}));
+  });
+  head.append(kline);
+  const list = el('div', {class:'ms-list'});
+  hits.slice(0, 80).forEach(h => list.append(listRow(h.kind, h.item)));
+  box.append(list);
+  if (hits.length > 80) box.append(el('p', {class:'hint', text:'앞 80건만 보여요. 단어를 더 넣어 찾아보세요.'}));
+  return box;
+}
+
+/* ✍️ 빠른 쓰기 — 인수인계 · 전달·보고 · (관리자) 공지 */
+function mainComposeRow(){
+  const row = el('div', {class:'main-compose', id:'mainCompose'});
+  const mk = (cls, ic, label, fn, title) => {
+    const b = el('button', {class:'mc-btn ' + cls, type:'button', title: title || label, onclick: fn});
+    b.append(el('span', {class:'mc-ic', text: ic}), el('span', {text: label}));
+    return b;
+  };
+  row.append(mk('mc-hand', '✍️', '인수인계 쓰기', () => openHandoverForm(null)));
+  row.append(mk('mc-report', '📝', '전달·보고 쓰기', () => openReportForm()));
+  if (state.admin) row.append(mk('mc-notice', '📣', '공지 쓰기', () => openNoticeForm(null)));
+  return row;
+}
+
+/* 🧰 바로가기 — 보관함 · 물품 완료 기록 · 인쇄 · 달력 · 근무표 (+관리자 도구) */
+function mtButton(icon, label, fn, opts){
+  opts = opts || {};
+  const b = el('button', {class:'mt-btn' + (opts.adm ? ' adm' : '') + (opts.on ? ' on' : ''),
+    type:'button', title: opts.title || label, onclick: fn});
+  b.append(el('span', {class:'mt-ic', text: icon}), el('span', {text: label}));
+  if (opts.n) b.append(el('span', {class:'mt-n', text: String(opts.n)}));
+  return b;
+}
+function mainToolsBox(){
+  const box = el('div', {class:'main-tools', id:'mainTools'});
+  const t = el('div', {class:'main-tools-t'});
+  t.append(el('span', {text:'🧰 바로가기'}));
+  t.append(el('span', {class:'grow'}));
+  t.append(el('span', {class:'mt-badge', text: filterDate() ? fmtDateBadge(dutyDate()) + ' 기준' : '오늘 기준'}));
+  box.append(t);
+
+  const row1 = el('div', {class:'mt-row'});
+  const arcN = archivedItems('all').length;
+  row1.append(mtButton('📦', '보관함', () => setView('archive'), {n: arcN || '', title:'중요사항 보관함'}));
+  row1.append(mtButton('📜', '물품 완료 기록', () => openSupplyDoneRecords()));
+  row1.append(mtButton('🖨️', '인쇄', () => openPrintPreview()));
+  row1.append(mtButton('📅', '달력', () => openCalendar(), {title:'글 있는 날 달력'}));
+  row1.append(mtButton('🗓', '근무표', () => openRosterMonth(), {title:'이 달 월간 근무표 보기'}));
+  box.append(row1);
+
+  if (state.admin){
+    const row2 = el('div', {class:'mt-row'});
+    row2.append(mtButton('⚙️', '명단·설정', () => openSettingsTo(''), {adm:true, title:'간호사 명단·입장 잠금·설정'}));
+    row2.append(mtButton('📢', '흘림 공지', () => openTickerForm(), {adm:true, title:'상단 흘림 공지 고치기'}));
+    row2.append(mtButton('📋', '보고양식', () => openTemplateManager(), {adm:true, title:'보고 양식 추가·수정'}));
+    row2.append(mtButton('📤', '근무표 올리기', () => openSettingsTo('roster'), {adm:true, title:'월간 근무표 엑셀 올리기'}));
+    box.append(row2);
+  }
+  return box;
+}
+
+/* 🗓 월간 근무표 한눈에 보기 (날짜를 누르면 그날로 이동) */
+function openRosterMonth(monthStr){
+  let mo = /^\d{4}-\d{2}$/.test(String(monthStr || ''))
+    ? String(monthStr) : (filterDate() || ymd(new Date())).slice(0, 7);
+  const body = el('div', {});
+  const head = el('div', {class:'rm-head'});
+  const title = el('b', {class:'rm-title'});
+  head.append(el('button', {class:'cal-nav', type:'button', 'aria-label':'이전 달', text:'◀',
+    onclick: () => { mo = shiftMonthStr(mo, -1); paint(); }}));
+  head.append(title);
+  head.append(el('button', {class:'cal-nav', type:'button', 'aria-label':'다음 달', text:'▶',
+    onclick: () => { mo = shiftMonthStr(mo, 1); paint(); }}));
+  body.append(head);
+  const list = el('div', {class:'rm-list', id:'rmList'});
+  body.append(list);
+  const paint = () => {
+    const y = Number(mo.slice(0, 4)), m = Number(mo.slice(5, 7));
+    title.textContent = y + '년 ' + m + '월 근무표';
+    list.textContent = '';
+    const r = rosterOf(mo);
+    if (!r || !r.days || !Object.keys(r.days).length){
+      list.append(el('div', {class:'pc-empty', style:{textAlign:'center'}, text:'이 달 근무표가 아직 등록되지 않았어요.'}));
+      return;
+    }
+    const today = ymd(new Date());
+    const sel = filterDate();
+    Object.keys(r.days).sort().forEach(dd => {
+      const ds = mo + '-' + dd;
+      const day = r.days[dd] || {};
+      const p = parseYmd(ds);
+      const row = el('button', {class:'rm-row' + (ds === today ? ' today' : '') + (ds === sel ? ' sel' : ''),
+        type:'button', title: fmtDateLong(ds) + ' 내용 보기',
+        onclick: () => { closeModal(); setDateFilter(ds); }});
+      row.append(el('span', {class:'rm-d', text: Number(dd) + '일 (' + WEEKDAY[p ? p.getDay() : 0] + ')'}));
+      const shifts = el('span', {class:'rm-shifts'});
+      [['D', 'D'], ['E', 'E'], ['N', 'N']].forEach(k => {
+        const names = (day[k[0]] || []).join(', ');
+        const c = el('span', {class:'rm-sh rm-' + k[0]});
+        c.append(el('span', {class:'rm-k', text: k[1]}));
+        c.append(el('span', {class:'rm-n' + (names ? '' : ' empty'), text: names || '—'}));
+        shifts.append(c);
+      });
+      row.append(shifts);
+      list.append(row);
+    });
+  };
+  paint();
+  body.append(el('p', {class:'hint', style:{marginTop:'9px'}, text:'날짜를 누르면 그날 근무·인수인계로 바로 넘어갑니다. 근무표는 관리자 모드의 [근무표 올리기]에서 엑셀로 등록합니다.'}));
+  openModal({title:'🗓 월간 근무표', body: body, actions:[{label:'닫기'}]});
+  const mEl = $('#modalRoot .modal');
+  if (mEl) mEl.classList.add('detail');
+}
+
 function renderMain(){
   const root = $('#mainRoot');
   if (!root) return;
@@ -5234,10 +5533,14 @@ function renderMain(){
   const dutyNow = $('#dutyRoot');
   if (homeSlot && dutyNow && dutyNow.parentNode !== homeSlot) homeSlot.append(dutyNow);
   root.textContent = '';
+  const q = String(state.mainQuery || '').trim();
+  /* 검색 중에는 근무 배너를 잠시 감춰 결과를 바로 보여 줍니다 */
+  if (dutyNow) dutyNow.style.display = q ? 'none' : '';
   if (!state.ready && isRemote()){
     root.append(el('div', {class:'skel', style:{height:'220px'}}));
     return;
   }
+  if (q){ root.append(mainSearchPanel(q)); return; }
   const s = stats();
   const pc = isDesktop();
 
@@ -5247,6 +5550,11 @@ function renderMain(){
   const colR = el('div', {class:'main-col main-r', id:'pcColR'});
   wrap.append(colL, colR);
   root.append(wrap);
+
+  /* ✍️ 빠른 쓰기 — 탭을 옳기지 않고 바로 쓱니다 (v2.2.11) */
+  colL.append(mainComposeRow());
+
+  colL.append(mainToolsBox());
 
   /* 모바일 허브 (PC에서는 CSS로 숨김 — 위쪽 PC 메뉴가 대신함) */
   const hub = el('div', {class:'hub', id:'mainHub'});
@@ -5302,21 +5610,6 @@ function renderMain(){
     });
     colL.append(omCard);
   }
-
-  /* 📦 보관함 · 🖨️ 한 장 출력 */
-  const quick = el('div', {class:'main-quick'});
-  const arcN = archivedItems('all').length;
-  const arcBtn = el('button', {class:'btn quick-arc', type:'button', onclick: () => setView('archive')});
-  arcBtn.append(svgIconSpan('mq-ic', ICONS.archive), el('span', {text:'보관함'}));
-  if (arcN) arcBtn.append(el('span', {class:'mq-n', text:String(arcN)}));
-  quick.append(arcBtn);
-  const doneBtn = el('button', {class:'btn quick-done', type:'button', title:'물품관리에서 지난 완료 기록을 펜쳐서 보여줘요', onclick: () => openSupplyDoneRecords()});
-  doneBtn.append(el('span', {style:{fontSize:'15px', lineHeight:'1'}, text:'📜'}), el('span', {text:'물품 완료 기록'}));
-  quick.append(doneBtn);
-  const printBtn = el('button', {class:'btn quick-print', type:'button', onclick: () => openPrintPreview()});
-  printBtn.append(svgIconSpan('mq-ic', ICONS.printer), el('span', {text:'한 장 출력'}));
-  quick.append(printBtn);
-  colL.append(quick);
 
   /* PC 오른쪽 칸 — 한 화면을 채우는 최근 글 요약 */
   if (pc){
@@ -5398,31 +5691,36 @@ function pcFeed(s){
   );
   box.append(sum);
 
-  /* ② 최근 공지 */
-  const notices = activeNotices('head').filter(n => !isArchived(n)).slice(0, 6);
-  box.append(pcPanel('📣 최근 공지', notices.map(n => pcRow('notice', n, {
+  /* ② 최근 공지 (날짜를 고르면 그날 공지) */
+  const selDs = filterDate();
+  const notices = (selDs
+    ? sortedNotices('head').filter(n => !isArchived(n) && itemDate(n) === selDs)
+    : activeNotices('head').filter(n => !isArchived(n))).slice(0, 6);
+  box.append(pcPanel(selDs ? ('📣 ' + fmtDateBadge(selDs) + ' 공지') : '📣 최근 공지', notices.map(n => pcRow('notice', n, {
     ack: true,
     tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'})
       : el('span', {class:'pc-tag ok', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length})
-  })), 'notice', '공지 전체 →', '아직 올라온 공지가 없어요.'));
+  })), 'notice', '공지 전체 →', selDs ? '이 날 올라온 공지가 없어요.' : '아직 올라온 공지가 없어요.'));
 
-  /* ③ 오늘 인수인계 */
-  const today = ymd(new Date());
+  /* ③ 오늘(고른 날짜) 인수인계 */
+  const today = selDs || ymd(new Date());
   let hands = activeNotices('part').filter(n => !isSupply(n) && !isArchived(n));
   const todayHands = hands.filter(n => itemDate(n) === today);
-  const useHands = (todayHands.length ? todayHands : hands).slice(0, 6);
-  box.append(pcPanel(todayHands.length ? '🔄 오늘 인수인계' : '🔄 최근 인수인계',
+  const useHands = (todayHands.length ? todayHands : (selDs ? [] : hands)).slice(0, 6);
+  box.append(pcPanel(selDs ? ('🔄 ' + fmtDateBadge(selDs) + ' 인수인계') : (todayHands.length ? '🔄 오늘 인수인계' : '🔄 최근 인수인계'),
     useHands.map(n => pcRow('handover', n, {
       ack: true,
       tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'}) : null
-    })), 'handover', '인수인계 전체 →', '아직 인수인계가 없어요.'));
+    })), 'handover', '인수인계 전체 →', selDs ? '이 날 인수인계가 없어요.' : '아직 인수인계가 없어요.'));
 
-  /* ④ 최근 전달·보고 */
-  const reps = state.data.reports.slice().sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
-  box.append(pcPanel('📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
+  /* ④ 최근 전달·보고 (날짜를 고르면 그날 보고) */
+  const reps = state.data.reports.slice()
+    .filter(r => !selDs || itemDate(r) === selDs)
+    .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
+  box.append(pcPanel(selDs ? ('📝 ' + fmtDateBadge(selDs) + ' 전달·보고') : '📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
     title: reportTitleOf(r) || ((r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '') + ' · ' + r.category),
     tag: el('span', {class:'pc-tag ' + (r.status === '처리완료' ? 'ok' : 'wait'), text:r.status})
-  })), 'report', '전달·보고 전체 →', '아직 전달된 보고가 없어요.'));
+  })), 'report', '전달·보고 전체 →', selDs ? '이 날 전달된 보고가 없어요.' : '아직 전달된 보고가 없어요.'));
 
   return box;
 }
@@ -8197,7 +8495,8 @@ function paintQuickBar(){
   bar.style.display = (state.view === 'main' || state.view === 'archive') ? 'none' : '';
   const ds = dutyDate();
   const qb = $('#qbDate');
-  if (qb) qb.textContent = fmtDateLong(ds) + (filterDate() ? ' (고른 날짜)' : ' (오늘)');
+  /* v2.2.11 — 바로 위 날짜 줄에 날짜가 보여서 여기는 짧게 */
+  if (qb) qb.textContent = filterDate() ? fmtDateBadge(ds) : '오늘';
   const b = $('#btnArchiveLbl');
   if (b){
     const c = archivedItems('all').length;
@@ -8931,8 +9230,36 @@ function bind(){
   }
   const datePick = $('#datePick');
   if (datePick) datePick.addEventListener('change', () => setDateFilter(datePick.value || 'all'));
+  /* 「📅 날짜」 알약 — 누르면 기기 달력(날짜 고르기)이 바로 열립니다 */
+  const dpickLbl = $('#dpickLbl');
+  if (dpickLbl) dpickLbl.addEventListener('click', (e) => {
+    if (!datePick) return;
+    e.preventDefault();
+    try { if (datePick.showPicker){ datePick.showPicker(); return; } } catch(err){}
+    try { datePick.focus(); datePick.click(); } catch(err){}
+  });
+  /* v2.2.11 — ◀ ▶ 하루 이동 · 가운데 이름표를 누르면 닫력 */
+  const prevDay = $('#btnPrevDay');
+  if (prevDay) prevDay.addEventListener('click', () => shiftFilterDay(-1));
+  const nextDay = $('#btnNextDay');
+  if (nextDay) nextDay.addEventListener('click', () => shiftFilterDay(1));
+  const navLbl = $('#dateNavLbl');
+  if (navLbl) navLbl.addEventListener('click', () => openCalendar());
   const btnCal = $('#btnCal');
   if (btnCal) btnCal.addEventListener('click', () => openCalendar());
+  /* 🔍 메인 전체 검색 */
+  const mSearch = $('#mainSearch');
+  const mClear = $('#mainSearchClear');
+  if (mSearch){
+    const paintMS = () => {
+      state.mainQuery = mSearch.value;
+      if (mClear) mClear.hidden = !mSearch.value;
+      renderMain();
+    };
+    mSearch.addEventListener('input', paintMS);
+    mSearch.addEventListener('search', paintMS);
+  }
+  if (mClear) mClear.addEventListener('click', () => clearMainSearch());
   $('#statusSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-s]');
     if (b) setSub(b.dataset.s);
