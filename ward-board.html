@@ -2291,6 +2291,67 @@
     .sup-item.done .sup-name{color:#A6959C;}
   }
 
+  /* ═══════════════════════════════════════════════════════════
+     v2.2.7 — ① 이름 칩 테두리선만 제거(색은 그대로)
+              ② 메인 화면에서 바로 [✓ 확인했어요]
+              ③ 상단 흘림 공지를 rAF로 확실하게 계속 흘리기
+     ═══════════════════════════════════════════════════════════ */
+
+  /* ① 이름 칩 — 배경색·글자색은 그대로 두고 테두리 선만 없앱니다.
+        (미확인을 알리는 빨간 테두리 .chip.no · .duty-who .nm.wait 는 중요한 표시라 남겨 둡니다) */
+  .chip{border:0;}
+  .chip.ok{border:0;}
+  .chip.author{border:0;}
+  .chip.me{outline:0;font-weight:800;}
+  .duty-who .nm,
+  .duty-who .nm.ok{border:0;box-shadow:none;}
+  .duty-who .nm.me,
+  .duty-who .nm.me.ok{box-shadow:none;}
+  .role-pill{border:0;}
+  .team-badge,
+  .team-badge.tb-a,.team-badge.tb-b,.team-badge.tb-c,.team-badge.tb-d,.team-badge.tb-e{border:0;}
+  /* 미확인 빨간 테두리는 그대로 (중요 표시) */
+  .chip.no{border:2px solid var(--v221-imp-bd,#F27D8B);}
+  .duty-who .nm.wait,
+  .duty-who .nm.me.wait{border:2px solid var(--v221-imp-bd,#F27D8B);}
+
+  /* ② 메인 한 번 누르기 확인 버튼 */
+  .m-ack{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    border:0;border-radius:999px;padding:6px 11px;
+    background:var(--v221-sky-bg,#EBF5FF);color:var(--v221-sky-fg,#4A89C8);
+    font-family:inherit;font-size:11.5px;font-weight:800;line-height:1.15;
+    cursor:pointer;white-space:nowrap;letter-spacing:-.2px;
+    transition:transform .1s ease;
+  }
+  .m-ack:hover{filter:brightness(.97);}
+  .m-ack:active{transform:scale(.96);}
+  .m-ack.ok{background:var(--surface-2);color:var(--muted);cursor:default;}
+  .m-ack.ok:hover{filter:none;}
+  .m-ack.big{padding:9px 14px;font-size:12.5px;}
+  .m-ack.big.ok{background:var(--v221-sky-bg,#EBF5FF);color:var(--v221-sky-fg,#4A89C8);}
+  /* 폰 메인: 내가 확인 안 한 글 목록 (PC는 오른쪽 「내 미확인」 패널이 맡음) */
+  .main-ackbox{margin:0 0 8px;padding:9px 10px 5px;}
+  .mack-h{display:flex;align-items:center;gap:6px;margin:0 0 3px;font-size:12px;font-weight:900;color:var(--v221-imp-fg,#C94057);}
+  .mack-h .mack-n{font-size:11px;font-weight:800;}
+  .mack-h .mack-more{margin-left:auto;border:0;background:transparent;font-family:inherit;
+    font-size:11px;font-weight:800;color:var(--v221-sky-fg,#4A89C8);cursor:pointer;padding:2px 4px;border-radius:6px;}
+  .mack-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-top:1px dashed var(--border);}
+  .mack-row:first-of-type{border-top:0;}
+  .mack-date{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .mack-t{flex:1 1 auto;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;
+    font-size:12.5px;font-weight:700;color:var(--text);text-align:left;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mack-t:hover{color:var(--v221-sky-fg,#4A89C8);}
+  .mack-empty{padding:8px 2px 9px;font-size:12px;font-weight:600;color:var(--muted);}
+  @media (min-width:900px){ .main-ackbox{display:none;} }
+
+  /* ③ 흘림 공지 — CSS 애니메이션·hover 정지·애니메이션 줄이기 설정과 무관하게 JS(rAF)로 움직입니다 */
+  .ticker .tk-track{flex:0 0 auto;animation:none !important;will-change:transform;transform:translate3d(0,0,0);}
+  .ticker .tk-track span{display:inline-block !important;}
+  .ticker:hover .tk-track,
+  .ticker:focus-within .tk-track{animation-play-state:running;}
+
 </style>
 </head>
 <body>
@@ -2568,7 +2629,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.2.6";
+const APP_VERSION = "2.2.7";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4838,6 +4899,61 @@ function hubButton(cls, iconKey, label, go, opts){
   return btn;
 }
 
+/* ── v2.2.7 — 메인에서 바로 확인: 상세 창에 들어가지 않고 한 번에 확인 처리
+   · 공지·인수인계만 해당 (전달·보고/물품은 확인 개념이 없음)
+   · 확인 질문이 달린 공지일 때만 질문 팝업으로 연결
+   · 이미 확인한 글은 「✔ 확인했어요」로 조용히 보여 줌 */
+function mainAckButton(kind, item, opts){
+  opts = opts || {};
+  if (!item || kind === 'report' || kind === 'supply' || isArchived(item)) return null;
+  const cls = 'm-ack' + (opts.big ? ' big' : '');
+  if (state.me && iAcked(item.id)) return el('span', {class: cls + ' ok', text:'✔ 확인했어요'});
+  const hasQ = !!splitQuestion(itemBody(item)).question;
+  const b = el('button', {class: cls, type:'button',
+    title: hasQ ? '답변을 적어 확인' : '이 글을 확인했어요로 표시',
+    text: hasQ ? '✍️ 답변하고 확인' : '✓ 확인했어요'});
+  b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (hasQ) openAnswerModal(item); else doAck(item.id);
+  });
+  return b;
+}
+
+/* 폰 메인: 내가 확인 안 한 글 — 줄마다 바로 [✓ 확인했어요] (v2.2.7) */
+function mainAckBox(){
+  if (!state.me) return null;
+  const list = unreadItems();
+  const box = el('div', {class:'card main-ackbox', id:'mainAckBox'});
+  const head = el('div', {class:'mack-h'});
+  head.append(el('span', {text:'🔔'}));
+  head.append(el('span', {text:'내가 확인 안 한 글'}));
+  head.append(el('span', {class:'mack-n', text: list.length + '건'}));
+  if (list.length) head.append(el('button', {class:'mack-more', type:'button', text:'모아 보기 →', onclick: () => setView('unconfirmed')}));
+  box.append(head);
+  if (!list.length){
+    box.append(el('div', {class:'mack-empty', text:'확인하지 않은 글이 없어요 🎉'}));
+    return box;
+  }
+  list.slice(0, 5).forEach(x => {
+    const n = x.item;
+    const row = el('div', {class:'mack-row'});
+    row.append(el('span', {class:'mack-date', text: fmtDateBadge(itemDate(n)) || '—'}));
+    const t = el('button', {class:'mack-t', type:'button', title:'자세히 보기'});
+    t.append(richNode('span', null, rowTitle(n)));
+    t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(x.kind, n); });
+    row.append(t);
+    if (isUrgent(n)) row.append(el('span', {class:'lrow-ic', text:'🚨'}));
+    const ab = mainAckButton(x.kind, n);
+    if (ab) row.append(ab);
+    box.append(row);
+  });
+  if (list.length > 5){
+    box.append(el('div', {class:'mack-row', style:{justifyContent:'center'}},
+      el('button', {class:'mack-more', type:'button', text:'나머지 ' + (list.length - 5) + '건 더 보기 →', onclick: () => setView('unconfirmed')})));
+  }
+  return box;
+}
+
 function urgentCard(kind, item){
   const card = el('div', {class:'card urgent'});
   const head = el('div', {class:'card-head'});
@@ -4875,15 +4991,9 @@ function urgentCard(kind, item){
     /* v2.2.4 — 물품은 확인하지 않으므로 확인 버튼 대신「정리」표시만 */
     foot.append(el('span', {class:'count', text: isSupplyDone(item) ? ('✓ ' + supplyDoneLabel(item)) : '진행 중'}));
   } else {
-    const mine = state.me ? iAcked(item.id) : false;
-    const qa = splitQuestion(itemBody(item));
-    if (kind === 'notice' && qa.question && !mine){
-      foot.append(el('button', {class:'btn primary', text:'✍️ 답변하고 확인', onclick: () => openAnswerModal(item)}));
-    } else if (mine){
-      foot.append(el('span', {class:'btn done', text:'✔ 확인했어요'}));
-    } else {
-      foot.append(el('button', {class:'btn primary', text:'✓ 확인', onclick: () => doAck(item.id)}));
-    }
+    /* v2.2.7 — 메인에서 바로 확인 (질문이 있는 공지라도 팝업 한 번이면 끝) */
+    const ackBtn = mainAckButton(kind, item, {big:true});
+    if (ackBtn) foot.append(ackBtn);
     foot.append(el('span', {class:'count', text:'확인 ' + ackNames(item.id).length + '/' + nurseNames().length}));
   }
   foot.append(el('button', {class:'btn ghost', text:'🔎 크게 보기', onclick: () => openCardDetail(kind, item)}));
@@ -4939,6 +5049,10 @@ function renderMain(){
     urg.forEach(x => urgBox.append(urgentCard(x.kind, x.item)));
   }
   colL.append(urgBox);
+
+  /* 🔔 내가 확인 안 한 글 — 메인에서 바로 [✓ 확인했어요] (v2.2.7, 폰 전용) */
+  const mack = mainAckBox();
+  if (mack) colL.append(mack);
 
   /* ⏰ 이틀 지난 공지 미확인자 — 김세정 본인 화면에만 */
   const old = oldMissedNotices();
@@ -5028,6 +5142,9 @@ function pcRow(kind, item, opts){
   row.append(t);
   const right = el('div', {class:'pc-row-r'});
   if (opts.tag) right.append(opts.tag);
+  /* v2.2.7 — 목록에서 상세 창에 들어가지 않고 바로 확인 */
+  const ab = opts.ack ? mainAckButton(kind, item) : null;
+  if (ab) right.append(ab);
   row.append(right);
   if (opts.onClick) row.addEventListener('click', opts.onClick);
   return row;
@@ -5036,6 +5153,7 @@ function pcRow(kind, item, opts){
 function pcUnreadPanel(){
   const list = state.me ? unreadItems() : [];
   const rows = list.slice(0, 8).map(x => pcRow(x.kind, x.item, {
+    ack: true,
     tag: el('span', {class:'pc-tag imp', text: x.kind === 'notice' ? '공지' : (x.kind === 'supply' ? '물품' : '인수인계')})
   }));
   return pcPanel('🙋 내 미확인' + (list.length ? ' ' + list.length + '건' : ''), rows, 'unconfirmed', '모아 보기 →',
@@ -5059,6 +5177,7 @@ function pcFeed(s){
   /* ② 최근 공지 */
   const notices = activeNotices('head').filter(n => !isArchived(n)).slice(0, 6);
   box.append(pcPanel('📣 최근 공지', notices.map(n => pcRow('notice', n, {
+    ack: true,
     tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'})
       : el('span', {class:'pc-tag ok', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length})
   })), 'notice', '공지 전체 →', '아직 올라온 공지가 없어요.'));
@@ -5070,6 +5189,7 @@ function pcFeed(s){
   const useHands = (todayHands.length ? todayHands : hands).slice(0, 6);
   box.append(pcPanel(todayHands.length ? '🔄 오늘 인수인계' : '🔄 최근 인수인계',
     useHands.map(n => pcRow('handover', n, {
+      ack: true,
       tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'}) : null
     })), 'handover', '인수인계 전체 →', '아직 인수인계가 없어요.'));
 
@@ -8292,6 +8412,7 @@ function renderTicker(){
   const text = tickerText();
   if (!text){
     bar.hidden = true;
+    stopTicker();
     if (track.dataset.text){ track.textContent = ''; delete track.dataset.text; }
     if (editBtn) editBtn.hidden = true;
     if (addBtn) addBtn.hidden = !state.admin;
@@ -8300,17 +8421,60 @@ function renderTicker(){
   if (addBtn) addBtn.hidden = true;
   if (editBtn) editBtn.hidden = !state.admin;
   bar.hidden = false;
-  if (track.dataset.text === text) return;   /* 같은 문구면 흐름을 처음부터 다시 시작하지 않음 */
+  if (track.dataset.text === text){
+    /* 같은 문구면 처음부터 다시 시작하지 않고, 멈춰 있으면 다시 돌립니다 */
+    if (!tkRAF) startTicker();
+    return;
+  }
   track.dataset.text = text;
   track.textContent = '';
-  /* 같은 문구를 이어 붙여 두 번 — 애니메이션이 끊기지 않고 계속 흘러갑니다 */
-  for (let i = 0; i < 2; i++) track.append(el('span', {text: text}));
-  const dur = Math.max(9, Math.min(30, (text.length + 10) * 0.26));
-  track.style.animation = 'none';
-  void track.offsetWidth;
-  track.style.animation = '';
-  track.style.animationDuration = dur.toFixed(1) + 's';
+  /* 같은 문구를 이어 붙여 — 화면이 끝까지 비지 않고 끊기지 않게 흘러갑니다 */
+  track.append(el('span', {text: text}));
+  track.append(el('span', {text: text}));
+  startTicker();
 }
+
+/* ── v2.2.7 — 흘림 공지 이동
+   CSS 애니메이션·hover 정지·OS 「애니메이션 줄이기」와 상관없이
+   requestAnimationFrame으로 좌표를 매 프레임 직접 움직입니다 (오른쪽 → 왼쪽). */
+let tkRAF = null;
+const TK_MAX_COPIES = 40;
+function stopTicker(){ if (tkRAF){ cancelAnimationFrame(tkRAF); tkRAF = null; } }
+function startTicker(tries){
+  stopTicker();
+  const track = $('#tickerTrack');
+  if (!track || !track.children.length) return;
+  const view = track.parentNode;
+  const anySpan = track.children[0];
+  let cycle = anySpan ? anySpan.getBoundingClientRect().width : 0;
+  const viewW = view ? view.clientWidth : 0;
+  if (!cycle || !viewW){
+    /* 화면에 붙기 전(숨김·폰에서 아직 배치 전)이면 잠깐 뒤 다시 시도 (최대 2초) */
+    if ((tries || 0) < 10) setTimeout(() => startTicker((tries || 0) + 1), 200);
+    return;
+  }
+  /* 한 문구 폭보다 화면이 넓어도 빈틈이 보이지 않게 복사본을 채워 넣습니다 */
+  for (let i = 0; i < TK_MAX_COPIES; i++){
+    if (track.getBoundingClientRect().width >= viewW + cycle) break;
+    track.append(anySpan.cloneNode(true));
+  }
+  cycle = track.children[0].getBoundingClientRect().width;
+  if (!cycle) return;
+  const speed = Math.max(36, Math.min(72, cycle / 18));   /* 한 바퀴 18초 안팎 */
+  let x = 0, last = 0;
+  track.style.transform = 'translate3d(0,0,0)';
+  const step = (now) => {
+    if (!last) last = now;
+    const dt = Math.min(200, Math.max(0, now - last));
+    last = now;
+    x -= speed * dt / 1000;
+    if (-x >= cycle) x += cycle;
+    track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    tkRAF = requestAnimationFrame(step);
+  };
+  tkRAF = requestAnimationFrame(step);
+}
+function restartTicker(){ if (tickerText()) startTicker(); }
 
 /* 띠를 누르면 문구 전체를 한눈에 보는 창 (관리자는 여기서 바로 수정) */
 function openTickerView(){
@@ -8550,6 +8714,15 @@ function bind(){
   if (tickerEdit) tickerEdit.addEventListener('click', (e) => { e.stopPropagation(); openTickerForm(); });
   const tickerAdd = $('#tickerAdd');
   if (tickerAdd) tickerAdd.addEventListener('click', () => openTickerForm());
+  /* v2.2.7 — 창 폭이 바뀌면 흘림 공지 폭을 다시 재서 끊기지 않게 */
+  let tkResizeT = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(tkResizeT);
+    tkResizeT = setTimeout(restartTicker, 220);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !tkRAF) restartTicker();
+  });
   /* Esc — 작성 중인 내용이 있으면 실수로 닫히지 않게 */
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' && e.key !== 'Esc') return;
