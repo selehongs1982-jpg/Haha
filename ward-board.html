@@ -2808,9 +2808,19 @@
     .rv-g .rv-gc.sun{background:rgba(255,166,196,.07);} .rv-g .rv-gc.sat{background:rgba(159,208,245,.07);}
   }
   @media (min-width:900px){
-    /* PC에서는 표만 따로 스크롤 — 인원수 줄이 아래에 붙어 늘 보입니다 */
-    .rv-gwrap{max-width:100%;max-height:76vh;overflow-y:auto;}
-    .rv-g .rv-gc{height:28px;}
+    /* v2.4.4 — PC에서는 표 안쪽 세로 스크롤(max-height)을 없애고 줄을 살짝 좀게 해서
+       20명 이름이 전부 한 화면에 스크롤 없이 들어오게 했습니다. (가로 스크롤만 허용) */
+    .rv-gwrap{max-width:100%;max-height:none;overflow-y:visible;}
+    .rv-g thead th.rv-gd{padding:2px 2px;}
+    .rv-g .rv-gc{height:22px;padding:1px;}
+    .rv-g .rv-gn{padding:1px 8px;font-size:11px;}
+    .rv-g thead .rv-gdn{font-size:10.5px;}
+    /* 표 안 스크롤이 없으니 날짜별 인원수(D·E·N) 줄은 표 맨 아래에 자연스럽게 붙입니다 — 마지막 이름 줄을 가리지 않도록 */
+    .rv-g tbody tr.rv-gsum{position:static;}
+    .rv-g tbody tr.rv-gsum:nth-last-child(1){bottom:auto;}
+    .rv-g tbody tr.rv-gsum:nth-last-child(2){bottom:auto;}
+    .rv-g tbody tr.rv-gsum:nth-last-child(3){bottom:auto;}
+    .rv-g tbody tr.rv-gsum > .rv-gn{position:sticky;left:0;}
   }
   /* 💬 글 아래 한 줄 댓글 */
   .cmt-box{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);}
@@ -3126,7 +3136,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbzDGIoifVbQpBmFBPfeJeknKym5PiULqHPZvzKjKM0f08vjt4Z-Ci8XghAHbDM1N9ge/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.4.3";
+const APP_VERSION = "2.4.4";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3782,6 +3792,40 @@ function rosterPeopleOf(r){
   if (r && r.codes) Object.keys(r.codes).forEach(add);
   return out;
 }
+/* v2.4.4 — 근무표를 보여 줄 순서는 엑셀 시트에 적힌 그대로(직번 순서)입니다.
+   · 엑셀을 올릴 때 행 순서를 roster.order 로 함께 저장하고, 저장된 순서가 있으면 그대로 씁니다.
+   · order 없이 저장된 예전 근무표(2026-12·2027-01 등)는 아래 직번 순서를 씁니다.
+   · 이 명단에 없는 이름은 뒤에 붙여 빠뜨리지 않습니다. */
+const ROSTER_DEFAULT_ORDER = ['김세정', '성은정', '김송이', '김수민', '박서연', '배수진', '이아름', '이아정', '손한나',
+  '안혜림', '박수진', '정손우', '김예린', '박연옥', '임다혜', '윤다정', '김태희', '최소희', '박주휘', '최진아'];
+function rosterOrderedPeople(r){
+  const all = rosterPeopleOf(r);
+  const saved = (r && Array.isArray(r.order)) ? r.order : [];
+  const order = saved.length ? saved : ROSTER_DEFAULT_ORDER;
+  const rank = {};
+  order.forEach((nm, i) => { const k = normNameKey(nm); if (k && rank[k] === undefined) rank[k] = i; });
+  const tail = order.length;
+  return all.map((nm, i) => { const rk = rank[normNameKey(nm)]; return {nm: nm, i: i, rk: rk === undefined ? tail + i : rk}; })
+    .sort((a, b) => a.rk - b.rk || a.i - b.i)
+    .map(x => x.nm);
+}
+/* 저장할 직번 순서 — 넘겨받은 순서(엑셀 행 순서) → 저장돼 있던 순서 → 코드에 있는 이름 순서로 채우고,
+   빠진 이름은 뒤에 붙여 order 와 codes 가 어긋나지 않게 합니다. */
+function rosterOrderBuild(primary, existing, codes){
+  const out = [];
+  const push = (nm) => {
+    const s = String(nm === undefined || nm === null ? '' : nm).trim();
+    if (!s) return;
+    if (!out.some(x => normNameKey(x) === normNameKey(s))) out.push(s);
+  };
+  const prim = (Array.isArray(primary) ? primary : []).filter(x => String(x === undefined || x === null ? '' : x).trim());
+  const prev = (Array.isArray(existing) ? existing : []).filter(x => String(x === undefined || x === null ? '' : x).trim());
+  if (!prim.length && !prev.length) return [];   /* 순서를 모르면 저장하지 않고 기본 직번 순서를 그대로 씁니다 */
+  prim.forEach(push);
+  prev.forEach(push);
+  Object.keys(codes || {}).forEach(push);
+  return out;
+}
 /* 한 사람의 그날 코드 — 저장된 코드가 있으면 그대로, 없으면 D·E·N 명단으로 되짚기 */
 function rosterCodeOf(r, name, dd){
   if (!r) return {code:'', cls:'', label:''};
@@ -4044,7 +4088,9 @@ function parseRosterJson(body){
       });
       if (Object.keys(out).length) codes[String(nm).trim()] = out;
     });
-    return {month: String(o.month || ''), days: days, codes: codes,
+    /* v2.4.4 — 엑셀에 적힌 행 순서(직번 순서)를 함께 저장해 두었다면 그대로 읽습니다 */
+    const order = names(o.order).filter(nm => /[가-힣A-Za-z]/.test(nm));
+    return {month: String(o.month || ''), days: days, codes: codes, order: order,
       memo: String(o.memo === undefined || o.memo === null ? '' : o.memo),
       announcedAt: String(o.announcedAt || ''), memoBy: String(o.memoBy || ''),
       images: rosterImagesOf(o.images)};
@@ -6169,7 +6215,7 @@ const ROSTER_MEMO_MAX = 1000;
 const ROSTER_IMAGES_MAX = 6;
 /* 근무표 저장 한 곳 — 설정의 [근무표 저장]과 근무표 칸의 [엑셀 근무표 올리기]가 함께 씁니다.
    기존 값(안내 글·사진·사람별 코드)은 지우지 않고 이어 받습니다. */
-async function saveRosterData(month, days, codesIn){
+async function saveRosterData(month, days, codesIn, orderIn){
   const ex = rosterRecord(month);
   let base = {};
   if (ex){
@@ -6194,7 +6240,10 @@ async function saveRosterData(month, days, codesIn){
     });
   });
   Object.keys(codes).forEach(nm => { if (!Object.keys(codes[nm] || {}).length) delete codes[nm]; });
+  /* v2.4.4 — 엑셀 행 순서(직번 순서)를 함께 저장합니다 */
+  const order = rosterOrderBuild(orderIn, base.order, codes);
   const out = Object.assign({}, base, {month: month, days: days, codes: codes, at: nowIso()});
+  if (order.length) out.order = order;   /* 순서를 모르면 order 는 건드리지 않습니다 */
   const body = JSON.stringify(out);
   const title = ROSTER_TAG + ' ' + month;
   if (ex) return write('updateNotice', {id:ex.id, type:'head', title:title, body:body, pinned:false}, month + ' 근무표를 저장했어요');
@@ -6322,7 +6371,7 @@ function rosterDraftPreview(box, st){
 function openRosterUploadModal(month){
   if (!state.admin){ toast('근무표 올리기는 관리자만 할 수 있어요'); return; }
   const st = {month: /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : ymd(new Date()).slice(0, 7),
-    days: null, codes: {}, wb: null, sheet: '', msg: '엑셀 파일을 고르거나, 엑셀 표를 복사해 아래에 붙여넣어 주세요.'};
+    days: null, codes: {}, order: [], wb: null, sheet: '', msg: '엑셀 파일을 고르거나, 엑셀 표를 복사해 아래에 붙여넣어 주세요.'};
 
   const monthIn = el('input', {type:'month', class:'field', id:'rosterModalMonth', value: st.month});
   const msgEl = el('p', {class:'hint', id:'rosterModalMsg', style:{marginTop:'7px', fontWeight:'700'}, text: st.msg});
@@ -6371,6 +6420,7 @@ function openRosterUploadModal(month){
     const r = parseRosterRows(rows, st.month);
     if (!r.ok){ setMsg('⚠️ ' + r.error, 'err'); return r; }
     st.days = r.days; st.codes = r.codes || {};
+    st.order = r.names || [];          /* v2.4.4 — 엑셀에 적힌 행 순서(직번 순서) 그대로 */
     rosterDraftPreview(prevBox, st);
     setMsg('✅ ' + st.month + (sheet ? ' · ' + sheet + ' 시트' : '') + '에서 읽었어요 · ' + r.people + '명 · ' +
       r.cols + '일 칸 (' + r.fromDay + '~' + r.toDay + '일). 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
@@ -6393,7 +6443,7 @@ function openRosterUploadModal(month){
 
   monthIn.addEventListener('change', () => {
     st.month = monthIn.value || ymd(new Date()).slice(0, 7);
-    st.days = null; st.codes = {}; st.wb = null; st.sheet = '';
+    st.days = null; st.codes = {}; st.order = []; st.wb = null; st.sheet = '';
     prevBox.textContent = ''; sheetBox.textContent = '';
     setMsg('달을 ' + st.month + '로 바꿨어요. 엑셀을 다시 골라 주세요.');
   });
@@ -6437,10 +6487,10 @@ function openRosterUploadModal(month){
     body: body,
     actions:[{label:'취소'}, {label:'💾 근무표 저장', kind:'primary', onClick: async () => {
       if (!st.days || !Object.keys(st.days).length){ setMsg('⚠️ 먼저 엑셀 파일을 고르거나 표를 붙여넣어 주세요.', 'err'); return; }
-      const month = st.month, days = st.days, codes = st.codes;
+      const month = st.month, days = st.days, codes = st.codes, order = st.order;
       closeModal();
       state.rosterMonth = month;
-      await saveRosterData(month, days, codes);
+      await saveRosterData(month, days, codes, order);
     }}]
   });
   const mEl = $('#modalRoot .modal');
@@ -6449,7 +6499,8 @@ function openRosterUploadModal(month){
 
 /* 📅 한 사람의 근무 달력 */
 function rosterCalView(box, month, r){
-  const people = rosterPeopleOf(r);
+  /* v2.4.4 — 사람 고르는 줄도 엑셀(직번) 순서 */
+  const people = rosterOrderedPeople(r);
   const has = (nm) => !!nm && people.some(p => normNameKey(p) === normNameKey(nm));
   let who = String(state.rosterWho || '');
   if (!has(who)) who = has(state.me) ? state.me : (people[0] || '');
@@ -6518,10 +6569,8 @@ function rosterCalView(box, month, r){
 /* 📊 전체 근무표 — 엑셀처럼 보는 가로 표 (이름 줄 고정 · 1일~31일 · 파스텔 코드 배지 · 날짜별 인원수)
    📋 날짜별 목록으로 바꿔 볼 수도 있습니다. */
 function rosterGridTable(box, month, r){
-  const all = rosterPeopleOf(r);
-  /* 내 이름 줄을 맨 위에 (찾기 쉽게) */
-  const mineKey = state.me ? normNameKey(state.me) : '';
-  const people = mineKey ? all.filter(nm => normNameKey(nm) === mineKey).concat(all.filter(nm => normNameKey(nm) !== mineKey)) : all;
+  /* v2.4.4 — 엑셀(직번) 순서 그대로: 내 이름을 맨 위로 올리지 않고 김세정 → 성은정 → … → 최진아 순서로 보여 줍니다 */
+  const people = rosterOrderedPeople(r);
   const days = Object.keys(r.days || {}).sort();
   if (!people.length || !days.length){
     box.append(el('div', {class:'rv-empty'}, el('div', {class:'rv-et', text:'이 달 근무표에 이름·날짜가 없어요.'}),
@@ -9108,7 +9157,7 @@ function renderRosterPreview(box){
 function applyRosterRows(rows, sheet){
   const r = parseRosterRows(rows, state.rosterMonth);
   if (!r.ok){ setRosterMsg('⚠️ ' + r.error, 'err'); return r; }
-  rosterDraft = {month: state.rosterMonth, days: r.days, codes: r.codes || {}};
+  rosterDraft = {month: state.rosterMonth, days: r.days, codes: r.codes || {}, order: r.names || []};
   renderSettings();
   setRosterMsg('✅ ' + state.rosterMonth + (sheet ? ' · ' + sheet + ' 시트' : '') +
     '에서 읽었어요 · ' + r.people + '명 · ' + r.cols + '일 칸 (' + r.fromDay + '~' + r.toDay + '일). 이름을 고친 뒤 [💾 근무표 저장]을 눌러 주세요.');
@@ -9125,7 +9174,7 @@ function applyRosterText(text){
   applyRosterRows(rows);
 }
 function startEmptyDraft(){
-  rosterDraft = {month: state.rosterMonth, days: {}, codes: {}};
+  rosterDraft = {month: state.rosterMonth, days: {}, codes: {}, order: []};
   renderSettings();
   setRosterMsg('✏️ 빈 표를 만들었어요. 날짜별 D·E·N 칸에 이름을 적고 [💾 근무표 저장]을 눌러 주세요.');
 }
@@ -9158,7 +9207,10 @@ async function saveRosterDraft(){
     });
   });
   Object.keys(codes).forEach(nm => { if (!Object.keys(codes[nm] || {}).length) delete codes[nm]; });
+  /* v2.4.4 — 엑셀 행 순서(직번 순서)도 함께 저장합니다 */
+  const order = rosterOrderBuild(rosterDraft.order, base.order, codes);
   const out = Object.assign({}, base, {month: month, days: rosterDraft.days, codes: codes, at: nowIso()});
+  if (order.length) out.order = order;   /* 순서를 모르면 order 는 건드리지 않습니다 */
   const body = JSON.stringify(out);
   const title = ROSTER_TAG + ' ' + month;
   rosterDraft = null;
