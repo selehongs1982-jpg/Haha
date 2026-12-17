@@ -8370,7 +8370,7 @@ function renderSettings(){
    ═══════════════════════════════════════════════════════════ */
 let rosterDraft = null;        // 미리보기 중인 근무표 {month, days}
 let sheetJsLoad = null;
-const ROSTER_HINT = '행 = 간호사 이름, 열 = 1일~31일 표를 그대로 올리면 돼요. D·DZ·데이 = ☀️ / E·이브 = 🌆 / N·나이트 = 🌙 로 읽고, O·OFF·F·연차는 휴무로 봐서 표시하지 않아요.';
+const ROSTER_HINT = '행 = 간호사 이름, 열 = 1일~31일 표를 그대로 올리면 돼요. D·DZ·데이 = ☀️ / E·이브 = 🌆 / N·나이트 = 🌙 로 읽고, O·OFF·F·연차는 휴무로 봐요. 올린 코드는 그대로 저장되어 [🗓 근무표] 칸의 내 근무 달력에 D·E·N·OFF·F·연차로 보입니다. (보드 위 근무 배너에는 D·E·N만 보여요)';
 let rosterMsg = {text: ROSTER_HINT, kind: ''};
 
 function rosterStatusText(){
