@@ -3220,7 +3220,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.5.1";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5418,7 +5418,8 @@ function applyLoadResult(res){
     state.srv = res.server || pub.server || null;
     state.legacy = false;
     if (myTok()) lsSet(K.tok, '');
-    if (state.admin && adminTok()){ state.admin = false; lsSet(K.atok, ''); lsSet(K.admin, '0'); }
+    /* v2.5.1 — 예전 화면에서 켜 둔 관리자 모드(관리자 표 없음)도 끄고 입장 화면으로 */
+    if (state.admin){ state.admin = false; lsSet(K.atok, ''); lsSet(K.admin, '0'); }
     state.authed = false;
     state.pinSet = Array.isArray(pub.pinSet) ? pub.pinSet : [];
     state.data = normalize({nurses: pub.nurses || [], settings: pub.settings || {}});
