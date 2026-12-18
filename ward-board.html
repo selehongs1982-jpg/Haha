@@ -251,6 +251,21 @@
   .count{font-size:12px;color:var(--muted);font-weight:700;}
 
   /* ── v2.6.0 병동 운영 도구 ── */
+  .ops-cunit{padding:6px 0;border-bottom:1px dashed #F3D3DE;}
+  .cm-name{background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer;color:inherit;}
+  .cm-name:hover b{text-decoration:underline;} .cm-plus{font-size:12px;opacity:.6;}
+  .oc-tot{display:inline-flex;gap:4px;align-items:center;font-size:12px;}
+  .cm-x{background:none;border:0;cursor:pointer;font:inherit;font-size:12px;color:#64748b;padding:2px 4px;}
+  .cm-list{display:flex;flex-direction:column;gap:2px;margin:2px 0 0 10px;}
+  .cm-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;color:#DC2626;font-weight:700;}
+  .cm-row .cm-by{font-size:11px;font-weight:400;color:#F87171;}
+  .cm-row input{max-width:220px;}
+  .cm-add{display:flex;gap:4px;align-items:center;margin:4px 0 0 10px;} .cm-add[hidden]{display:none;}
+  .cm-add input{flex:1;min-width:0;}
+  .cm-wrap{margin-top:8px;} .cm-wrap summary{cursor:pointer;font-size:13px;font-weight:700;}
+  .cm-items{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+  .cm-item{padding:4px 0;border-top:1px dashed #F3D3DE;}
+  .cm-edit .ops-erow{grid-template-columns:1fr 90px auto auto;}
   .ops-red{border-radius:16px;background:#FEE2E2;border:2px solid #EF4444;color:#991B1B;padding:10px 12px;margin-bottom:10px;animation:opsBlink 1.6s ease-in-out 3;}
   .ops-red .orb-h{font-weight:800;font-size:15px;margin-bottom:4px;}
   .ops-red .orb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #FCA5A5;font-size:13px;font-weight:700;}
@@ -3283,7 +3298,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.4";
+const APP_VERSION = "2.6.5";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11119,7 +11134,7 @@ const GUIDE_TAG = '[병동지침]';
 const DUTIES3 = ['D', 'E', 'N'];
 const DEFAULT_TIMES = {D: '06:50', E: '14:30', N: '21:50'};
 const DEFAULT_COUNT_ITEMS = [
-  {name: '수동', expect: 4}, {name: '자동', expect: 4}, {name: '청진기', expect: 4},
+  {name: '혈압계 수동', expect: 4}, {name: '혈압계 자동', expect: 4}, {name: '청진기', expect: 4},
   {name: '체온계', expect: 5}, {name: '토니켓', expect: 4},
   {name: '마약', expect: null}, {name: '향정', expect: null}, {name: 'Key/Pad', expect: null}
 ];
@@ -11225,11 +11240,80 @@ function openWardInfoEditor(){
 }
 
 /* ── 🔢 근무별 카운트 ── */
+/* v2.6.5 — 예전 이름 「수동·자동」은 「혈압계 수동·자동」으로 보여요 (지난 기록도 그대로 맞춰 읽어요) */
+const CNT_LEGACY = {'혈압계 수동': '수동', '혈압계 자동': '자동'};
+const CNT_RENAME = {'수동': '혈압계 수동', '자동': '혈압계 자동'};
 function countItems(){
   const o = opsJson(opsRec('cntset'), null);
   const arr = o && Array.isArray(o.items) ? o.items : DEFAULT_COUNT_ITEMS;
-  return arr.map(x => ({name: String(x.name || '').trim(), expect: (x.expect === null || x.expect === '' || x.expect === undefined) ? null : Number(x.expect)}))
-    .filter(x => x.name);
+  return arr.map(x => {
+    const nm = String(x.name || '').trim();
+    return {name: CNT_RENAME[nm] || nm,
+      expect: (x.expect === null || x.expect === '' || x.expect === undefined) ? null : Number(x.expect),
+      memos: Array.isArray(x.memos) ? x.memos.filter(m => m && m.text) : []};
+  }).filter(x => x.name);
+}
+function countVal(c, name){
+  if (!c || !c.vals) return '';
+  if (c.vals[name] !== undefined) return c.vals[name];
+  const old = CNT_LEGACY[name];
+  return old && c.vals[old] !== undefined ? c.vals[old] : undefined;
+}
+/* 항목 목록 저장 (누구나) — 늘 최신 목록을 다시 읽어서 고쳐요 */
+async function saveCountItems(mutate, msg){
+  const items = countItems().map(x => Object.assign({}, x, {memos: x.memos.slice()}));
+  const next = mutate(items);
+  if (!next) return;
+  await opsSaveSingle('cntset', CNT_SET_TAG, {items: next}, msg);
+}
+/* 📝 물품 메모 — 댓글처럼 항목 아래에 빨간 글씨로 (누구나 쓰고·고치고·지울 수 있어요) */
+function countMemoList(it, onChange){
+  const box = el('div', {class: 'cm-list'});
+  (it.memos || []).forEach(m => {
+    const row = el('div', {class: 'cm-row'});
+    const show = () => {
+      row.textContent = '';
+      row.append(el('span', {class: 'cm-t', text: '↳ ' + m.text}),
+        el('span', {class: 'cm-by', text: displayName(m.by || '') + ' ' + (fmtDateBadge(ymd(parseDate(m.at) || new Date())) || '') + (m.editBy ? ' (수정 ' + displayName(m.editBy) + ')' : '')}),
+        el('button', {type: 'button', class: 'cm-x', title: '고치기', text: '✏️', onclick: edit}),
+        el('button', {type: 'button', class: 'cm-x', title: '지우기', text: '✕', onclick: async () => {
+          if (!opsNeedMe()) return;
+          if (!confirm('이 메모를 지울까요?\n「' + m.text + '」')) return;
+          await saveCountItems(items => items.map(x => x.name !== it.name ? x : Object.assign(x, {memos: x.memos.filter(y => y.id !== m.id)})), '메모를 지웠어요');
+          onChange && onChange();
+        }}));
+    };
+    const edit = () => {
+      if (!opsNeedMe()) return;
+      row.textContent = '';
+      const inp = el('input', {class: 'field', value: m.text, maxlength: '120'});
+      row.append(inp, el('button', {type: 'button', class: 'btn sm primary', text: '저장', onclick: async () => {
+        const t = inp.value.trim(); if (!t){ toast('내용을 적어 주세요', 'err'); return; }
+        await saveCountItems(items => items.map(x => x.name !== it.name ? x : Object.assign(x, {memos: x.memos.map(y => y.id !== m.id ? y : Object.assign({}, y, {text: t, editBy: state.me, editAt: nowIso()}))})), '메모를 고쳤어요');
+        onChange && onChange();
+      }}), el('button', {type: 'button', class: 'btn sm ghost', text: '취소', onclick: show}));
+      inp.focus();
+    };
+    show();
+    box.append(row);
+  });
+  return box;
+}
+function countMemoAdder(it, onChange){
+  const wrap = el('div', {class: 'cm-add', hidden: true});
+  const inp = el('input', {class: 'field', maxlength: '120', placeholder: it.name + ' 메모 예) No.2 안 켜짐 → 수리 내림'});
+  const save = async () => {
+    if (!opsNeedMe()) return;
+    const t = inp.value.trim(); if (!t){ toast('내용을 적어 주세요', 'err'); return; }
+    await saveCountItems(items => items.map(x => x.name !== it.name ? x : Object.assign(x, {memos: x.memos.concat([{id: newId(), text: t, by: state.me, at: nowIso()}])})), it.name + ' 메모를 달았어요');
+    inp.value = ''; wrap.hidden = true;
+    onChange && onChange();
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); save(); } });
+  wrap.append(inp, el('button', {type: 'button', class: 'btn sm primary', text: '달기', onclick: save}),
+    el('button', {type: 'button', class: 'btn sm ghost', text: '닫기', onclick: () => { wrap.hidden = true; }}));
+  wrap.openAdd = () => { wrap.hidden = false; inp.focus(); };
+  return wrap;
 }
 function currentDutySlot(){
   const now = new Date(), h = now.getHours();
@@ -11249,7 +11333,7 @@ function countProblems(c){
   const out = [];
   countItems().forEach(it => {
     if (it.expect === null) return;
-    const v = c.vals[it.name];
+    const v = countVal(c, it.name);
     if (v === '' || v === undefined || v === null || Number(v) !== it.expect) out.push(it.name + ' ' + (v === '' || v === undefined || v === null ? '?' : v) + '/' + it.expect);
   });
   return out;
@@ -11260,7 +11344,7 @@ function countCard(){
   card.append(el('div', {class: 'ops-head'},
     el('b', {text: '🔢 카운트 · ' + (fmtDateBadge(slot.date) || '')}), el('span', {class: 'grow'}),
     el('button', {class: 'btn sm ghost', text: '📜 기록', onclick: openCountHistory}),
-    opsCanEditAdmin() ? el('button', {class: 'btn sm ghost', text: '⚙️ 항목', onclick: openCountItemsEditor}) : null));
+    el('button', {class: 'btn sm ghost', text: '⚙️ 항목', onclick: openCountItemsEditor})));
   const row = el('div', {class: 'ops-duties'});
   DUTIES3.forEach(d => {
     const c = countLatest(slot.date, d);
@@ -11277,6 +11361,17 @@ function countCard(){
   const probs = countProblems(cur);
   if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}));
   card.append(el('button', {class: 'btn primary ops-wide', text: '🔢 ' + slot.duty + ' 카운트 하기', onclick: () => openCountForm(slot.date, slot.duty)}));
+  /* v2.6.5 — 물품 이름을 누르면 메모, 메모는 빨간 댓글로 그 아래에 */
+  const list = el('div', {class: 'cm-items'});
+  countItems().forEach(it => {
+    const adder = countMemoAdder(it, null);
+    list.append(el('div', {class: 'cm-item'},
+      el('button', {type: 'button', class: 'cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()},
+        el('b', {text: it.name}), el('span', {class: 'hint', text: it.expect !== null ? ' 총 ' + it.expect + '개' : ''}), el('span', {class: 'cm-plus', text: ' 📝'})),
+      countMemoList(it, null), adder));
+  });
+  card.append(el('details', {class: 'cm-wrap', open: countItems().some(i => i.memos.length)},
+    el('summary', {text: '📝 물품 메모 (물품 이름을 누르면 메모를 달아요)'}), list));
   return card;
 }
 function fmtHm(iso){
@@ -11293,8 +11388,9 @@ function openCountForm(date, duty){
   const inputs = {};
   const grid = el('div', {class: 'ops-cgrid'});
   items.forEach(it => {
+    const pv = countVal(prev, it.name);
     const inp = el('input', {class: 'field', type: 'number', inputmode: 'numeric', min: '0', placeholder: it.expect === null ? '개수' : String(it.expect),
-      value: prev && prev.vals && prev.vals[it.name] !== undefined && duty === prev.duty ? String(prev.vals[it.name]) : ''});
+      value: prev && pv !== undefined && pv !== '' && duty === prev.duty ? String(pv) : ''});
     const mark = el('span', {class: 'oc-mark'});
     const paint = () => {
       if (it.expect === null || inp.value === ''){ mark.textContent = ''; inp.classList.remove('ops-bad'); return; }
@@ -11303,23 +11399,53 @@ function openCountForm(date, duty){
       inp.classList.toggle('ops-bad', !ok);
     };
     inp.addEventListener('input', paint);
-    const quick = it.expect !== null ? el('button', {type: 'button', class: 'btn sm soft', text: '= ' + it.expect, onclick: () => { inp.value = String(it.expect); paint(); }}) : null;
+    const quick = el('button', {type: 'button', class: 'btn sm soft', title: '총 개수와 같아요', text: '= ' + it.expect, style: {display: it.expect === null ? 'none' : ''}, onclick: () => { inp.value = String(it.expect); paint(); }});
     inputs[it.name] = inp;
-    grid.append(el('div', {class: 'ops-crow'},
-      el('span', {class: 'oc-name', text: it.name + (it.expect !== null ? ' (' + it.expect + ')' : '')}), inp, quick, mark));
+    const memoBox = el('div', {});
+    const adder = countMemoAdder(it, () => refreshMemo());
+    const refreshMemo = () => {
+      const cur = countItems().find(x => x.name === it.name) || it;
+      memoBox.textContent = ''; memoBox.append(countMemoList(cur, refreshMemo));
+    };
+    memoBox.append(countMemoList(it, refreshMemo));
+    /* 총 개수 바로 고치기 (누구나) */
+    const totBox = el('span', {class: 'oc-tot'});
+    const showTot = () => {
+      totBox.textContent = '';
+      totBox.append(el('button', {type: 'button', class: 'cm-x', title: '총 개수 고치기', text: it.expect !== null ? '총 ' + it.expect + ' ✏️' : '총 — ✏️', onclick: () => {
+        if (!opsNeedMe()) return;
+        totBox.textContent = '';
+        const ti = el('input', {class: 'field', type: 'number', min: '0', inputmode: 'numeric', value: it.expect !== null ? String(it.expect) : '', placeholder: '없으면 비우기', style: {maxWidth: '80px'}});
+        totBox.append(ti, el('button', {type: 'button', class: 'btn sm primary', text: '저장', onclick: async () => {
+          const nv = ti.value === '' ? null : Number(ti.value);
+          await saveCountItems(items => items.map(x => x.name !== it.name ? x : Object.assign(x, {expect: nv})), it.name + ' 총 개수를 ' + (nv === null ? '없음' : nv + '개') + '로 바꿨어요');
+          it.expect = nv; inp.placeholder = nv === null ? '개수' : String(nv);
+          quick.style.display = nv === null ? 'none' : ''; quick.textContent = '= ' + nv;
+          showTot(); paint();
+        }}), el('button', {type: 'button', class: 'btn sm ghost', text: '취소', onclick: showTot}));
+        ti.focus();
+      }}));
+    };
+    showTot();
+    grid.append(el('div', {class: 'ops-cunit'},
+      el('div', {class: 'ops-crow'},
+        el('button', {type: 'button', class: 'oc-name cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()}, el('b', {text: it.name}), el('span', {class: 'cm-plus', text: ' 📝'})),
+        totBox, inp, quick, mark),
+      memoBox, adder));
     paint();
   });
   const allBtn = el('button', {type: 'button', class: 'btn sm soft', text: '정해진 개수 모두 맞음', onclick: () => {
     items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(it.expect); inputs[it.name].dispatchEvent(new Event('input')); } });
   }});
-  const memo = el('input', {class: 'field', placeholder: '메모 (선택) 예) 체온계 No.2 안 켜짐 → 수리 내림'});
+  const memo = el('input', {class: 'field', placeholder: '이번 카운트 메모 (선택)'});
   openModal({
     title: '🔢 카운트 — ' + displayName(state.me),
     body: el('div', {},
       el('div', {class: 'ops-grid2'}, el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '날짜'}), dateIn),
         el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '근무'}), dutySel)),
-      el('div', {style: {margin: '8px 0'}}, allBtn), grid,
-      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '메모'}), memo,
+      el('div', {style: {margin: '8px 0', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, allBtn,
+        el('span', {class: 'hint', style: {alignSelf: 'center'}, text: '「= 4」는 총 개수와 같다는 버튼 · 물품 이름을 누르면 메모'})), grid,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '이번 카운트 메모'}), memo,
       el('p', {class: 'hint', text: '저장하면 「누가 · 몇 시에」 센 기록이 남아요. 다시 세면 새 기록이 더해져요(앞 기록은 지워지지 않아요).'})),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
       const vals = {};
@@ -11339,10 +11465,10 @@ function countDetailNode(c){
   box.append(el('p', {class: 'hint', text: fmtDateBadge(c.date) + ' ' + c.duty + ' · ' + displayName(c.by || '') + ' · ' + fmtHm(c.at)}));
   const items = countItems();
   const names = items.map(i => i.name);
-  Object.keys(c.vals || {}).forEach(k => { if (names.indexOf(k) < 0) names.push(k); });
+  Object.keys(c.vals || {}).forEach(k => { if (names.indexOf(k) < 0 && names.indexOf(CNT_RENAME[k]) < 0) names.push(k); });
   names.forEach(nm => {
     const it = items.find(i => i.name === nm) || {expect: null};
-    const v = c.vals ? c.vals[nm] : '';
+    const v = countVal(c, nm);
     const bad = it.expect !== null && v !== '' && v !== undefined && Number(v) !== it.expect;
     box.append(el('div', {class: 'ops-crow' + (bad ? ' bad' : '')}, el('span', {class: 'oc-name', text: nm}),
       el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + it.expect : '')}), el('span', {text: bad ? '⚠️' : ''})));
@@ -11377,21 +11503,36 @@ function openCountHistory(){
   openModal({title: '📜 카운트 기록', body: body, actions: [{label: '닫기'}]});
 }
 function openCountItemsEditor(){
-  const ta = el('textarea', {class: 'field', rows: '9'});
-  ta.value = countItems().map(it => it.name + (it.expect !== null ? ' | ' + it.expect : '')).join('\n');
+  if (!opsNeedMe()) return;
+  const cur = countItems();
+  const box = el('div', {class: 'cm-edit'});
+  const rows = [];
+  const addRow = (it) => {
+    const r = {keep: it,
+      name: el('input', {class: 'field', placeholder: '물품 이름 (예: 혈압계 수동)', value: it.name || ''}),
+      exp: el('input', {class: 'field', type: 'number', min: '0', inputmode: 'numeric', placeholder: '총 개수', value: it.expect !== null && it.expect !== undefined ? String(it.expect) : ''})};
+    const line = el('div', {class: 'ops-erow'}, r.name, r.exp,
+      el('button', {type: 'button', class: 'btn sm ghost', title: '위로', text: '▲', onclick: () => { const p = line.previousElementSibling; if (p) box.insertBefore(line, p); }}),
+      el('button', {type: 'button', class: 'btn sm ghost', title: '빼기', text: '✕', onclick: () => { line.remove(); r.removed = true; }}));
+    r.line = line; rows.push(r); box.append(line);
+  };
+  cur.forEach(addRow);
   openModal({
-    title: '⚙️ 카운트 항목',
-    body: el('div', {}, el('p', {class: 'help', text: '한 줄에 하나씩 「항목 | 정해진 개수」. 개수가 정해지지 않은 항목(마약·향정 등)은 이름만 적어요.'}), ta),
+    title: '⚙️ 카운트 물품 편집',
+    body: el('div', {}, el('p', {class: 'help', text: '물품 이름 · 총 개수를 고칠 수 있어요. 총 개수가 없는 물품(마약·향정 등)은 비워 두세요. 누구나 고칠 수 있어요.'}), box,
+      el('button', {type: 'button', class: 'btn sm soft', text: '＋ 물품 추가', onclick: () => addRow({name: '', expect: null, memos: []})})),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
-      const items = String(ta.value || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-        const i = l.indexOf('|');
-        if (i < 0) return {name: l, expect: null};
-        const n = l.slice(i + 1).trim();
-        return {name: l.slice(0, i).trim(), expect: n === '' || isNaN(Number(n)) ? null : Number(n)};
-      }).filter(x => x.name);
-      if (!items.length){ toast('항목을 하나 이상 적어 주세요', 'err'); return; }
+      const order = Array.from(box.children);
+      const live = rows.filter(r => !r.removed && r.name.value.trim()).sort((x, y) => order.indexOf(x.line) - order.indexOf(y.line));
+      if (!live.length){ toast('물품을 하나 이상 적어 주세요', 'err'); return; }
+      const names = live.map(r => r.name.value.trim());
+      if (new Set(names).size !== names.length){ toast('같은 이름이 두 번 있어요', 'err'); return; }
       closeModal();
-      await opsSaveSingle('cntset', CNT_SET_TAG, {items: items}, '카운트 항목을 저장했어요');
+      await saveCountItems(latest => live.map(r => {
+        const old = latest.find(x => x.name === (r.keep.name || '')) || {memos: []};
+        const n = r.exp.value;
+        return {name: r.name.value.trim(), expect: n === '' || isNaN(Number(n)) ? null : Number(n), memos: old.memos || []};
+      }), '카운트 물품을 저장했어요');
     }}]
   });
 }
