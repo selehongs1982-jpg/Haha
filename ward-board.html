@@ -3300,7 +3300,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.6";
+const APP_VERSION = "2.6.7";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11288,6 +11288,13 @@ function countRepairs(itemName){
     return true;
   });
 }
+/* v2.6.7 — 총 5개 중 1개 수리 중이면 「4+1(수리)」: 병동에 있어야 할 개수는 4 */
+function repCount(name){ return countRepairs(name).length; }
+function totLabel(expect, rp){
+  if (expect === null || expect === undefined) return '—';
+  return rp ? (Math.max(0, expect - rp) + '+' + rp + '(수리)') : String(expect);
+}
+function onHand(expect, rp){ return expect === null || expect === undefined ? null : Math.max(0, expect - (rp || 0)); }
 function countRepairNode(itemName){
   const list = countRepairs(itemName);
   if (!list.length) return null;
@@ -11364,7 +11371,9 @@ function countProblems(c){
   countItems().forEach(it => {
     if (it.expect === null) return;
     const v = countVal(c, it.name);
-    if (v === '' || v === undefined || v === null || Number(v) !== it.expect) out.push(it.name + ' ' + (v === '' || v === undefined || v === null ? '?' : v) + '/' + it.expect);
+    const rp = (c.rep && c.rep[it.name]) || 0;
+    const want = onHand(it.expect, rp);
+    if (v === '' || v === undefined || v === null || Number(v) !== want) out.push(it.name + ' ' + (v === '' || v === undefined || v === null ? '?' : v) + '/' + totLabel(it.expect, rp));
   });
   return out;
 }
@@ -11397,7 +11406,7 @@ function countCard(){
     const adder = countMemoAdder(it, null);
     list.append(el('div', {class: 'cm-item'},
       el('button', {type: 'button', class: 'cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()},
-        el('b', {text: it.name}), el('span', {class: 'hint', text: it.expect !== null ? ' 총 ' + it.expect + '개' : ''}), el('span', {class: 'cm-plus', text: ' 📝'})),
+        el('b', {text: it.name}), el('span', {class: 'hint', text: it.expect !== null ? ' 총 ' + totLabel(it.expect, repCount(it.name)) + (repCount(it.name) ? '' : '개') : ''}), el('span', {class: 'cm-plus', text: ' 📝'})),
       countRepairNode(it.name), countMemoList(it, null), adder));
   });
   card.append(el('details', {class: 'cm-wrap', open: countItems().some(i => i.memos.length || countRepairs(i.name).length)},
@@ -11419,17 +11428,19 @@ function openCountForm(date, duty){
   const grid = el('div', {class: 'ops-cgrid'});
   items.forEach(it => {
     const pv = countVal(prev, it.name);
-    const inp = el('input', {class: 'field', type: 'number', inputmode: 'numeric', min: '0', placeholder: it.expect === null ? '개수' : String(it.expect),
+    const rp = repCount(it.name);
+    const want = () => onHand(it.expect, rp);
+    const inp = el('input', {class: 'field', type: 'number', inputmode: 'numeric', min: '0', placeholder: it.expect === null ? '개수' : String(want()),
       value: prev && pv !== undefined && pv !== '' && duty === prev.duty ? String(pv) : ''});
     const mark = el('span', {class: 'oc-mark'});
     const paint = () => {
       if (it.expect === null || inp.value === ''){ mark.textContent = ''; inp.classList.remove('ops-bad'); return; }
-      const ok = Number(inp.value) === it.expect;
+      const ok = Number(inp.value) === want();
       mark.textContent = ok ? '✅' : '⚠️';
       inp.classList.toggle('ops-bad', !ok);
     };
     inp.addEventListener('input', paint);
-    const quick = el('button', {type: 'button', class: 'btn sm soft', title: '총 개수와 같아요', text: '= ' + it.expect, style: {display: it.expect === null ? 'none' : ''}, onclick: () => { inp.value = String(it.expect); paint(); }});
+    const quick = el('button', {type: 'button', class: 'btn sm soft', title: '병동에 있어야 할 개수와 같아요', text: '= ' + want(), style: {display: it.expect === null ? 'none' : ''}, onclick: () => { inp.value = String(want()); paint(); }});
     inputs[it.name] = inp;
     const memoBox = el('div', {});
     const adder = countMemoAdder(it, () => refreshMemo());
@@ -11442,15 +11453,15 @@ function openCountForm(date, duty){
     const totBox = el('span', {class: 'oc-tot'});
     const showTot = () => {
       totBox.textContent = '';
-      totBox.append(el('button', {type: 'button', class: 'cm-x', title: '총 개수 고치기', text: it.expect !== null ? '총 ' + it.expect + ' ✏️' : '총 — ✏️', onclick: () => {
+      totBox.append(el('button', {type: 'button', class: 'cm-x', title: '총 개수 고치기', text: '총 ' + totLabel(it.expect, rp) + ' ✏️', onclick: () => {
         if (!opsNeedMe()) return;
         totBox.textContent = '';
         const ti = el('input', {class: 'field', type: 'number', min: '0', inputmode: 'numeric', value: it.expect !== null ? String(it.expect) : '', placeholder: '없으면 비우기', style: {maxWidth: '80px'}});
         totBox.append(ti, el('button', {type: 'button', class: 'btn sm primary', text: '저장', onclick: async () => {
           const nv = ti.value === '' ? null : Number(ti.value);
           await saveCountItems(items => items.map(x => x.name !== it.name ? x : Object.assign(x, {expect: nv})), it.name + ' 총 개수를 ' + (nv === null ? '없음' : nv + '개') + '로 바꿨어요');
-          it.expect = nv; inp.placeholder = nv === null ? '개수' : String(nv);
-          quick.style.display = nv === null ? 'none' : ''; quick.textContent = '= ' + nv;
+          it.expect = nv; inp.placeholder = nv === null ? '개수' : String(want());
+          quick.style.display = nv === null ? 'none' : ''; quick.textContent = '= ' + want();
           showTot(); paint();
         }}), el('button', {type: 'button', class: 'btn sm ghost', text: '취소', onclick: showTot}));
         ti.focus();
@@ -11465,7 +11476,7 @@ function openCountForm(date, duty){
     paint();
   });
   const allBtn = el('button', {type: 'button', class: 'btn sm soft', text: '정해진 개수 모두 맞음', onclick: () => {
-    items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(it.expect); inputs[it.name].dispatchEvent(new Event('input')); } });
+    items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(onHand(it.expect, repCount(it.name))); inputs[it.name].dispatchEvent(new Event('input')); } });
   }});
   const memo = el('input', {class: 'field', placeholder: '이번 카운트 메모 (선택)'});
   openModal({
@@ -11482,7 +11493,9 @@ function openCountForm(date, duty){
       items.forEach(it => { vals[it.name] = inputs[it.name].value === '' ? '' : Number(inputs[it.name].value); });
       if (!items.some(it => vals[it.name] !== '')){ toast('개수를 하나 이상 넣어 주세요', 'err'); return; }
       const d = dateIn.value || date, du = dutySel.value || duty;
-      const obj = {date: d, duty: du, by: state.me, at: nowIso(), vals: vals, memo: memo.value.trim()};
+      const repMap = {};
+      countItems().forEach(it => { const r = repCount(it.name); if (r) repMap[it.name] = r; });
+      const obj = {date: d, duty: du, by: state.me, at: nowIso(), vals: vals, rep: repMap, memo: memo.value.trim()};
       obj.ok = !countProblems(obj).length;
       closeModal();
       await write('addNotice', {type: 'head', title: CNT_TAG + ' ' + d + ' ' + du, body: JSON.stringify(obj), pinned: false},
@@ -11499,9 +11512,10 @@ function countDetailNode(c){
   names.forEach(nm => {
     const it = items.find(i => i.name === nm) || {expect: null};
     const v = countVal(c, nm);
-    const bad = it.expect !== null && v !== '' && v !== undefined && Number(v) !== it.expect;
+    const rp = (c.rep && c.rep[nm]) || 0;
+    const bad = it.expect !== null && v !== '' && v !== undefined && Number(v) !== onHand(it.expect, rp);
     box.append(el('div', {class: 'ops-crow' + (bad ? ' bad' : '')}, el('span', {class: 'oc-name', text: nm}),
-      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + it.expect : '')}), el('span', {text: bad ? '⚠️' : ''})));
+      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + totLabel(it.expect, rp) : '')}), el('span', {text: bad ? '⚠️' : ''})));
   });
   if (c.memo) box.append(el('p', {class: 'hint ops-memo', text: '📝 ' + c.memo}));
   return box;
