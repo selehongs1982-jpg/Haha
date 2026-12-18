@@ -249,6 +249,7 @@
   .btn.sm{padding:5px 9px;font-size:12px;border-radius:9px;}
   .btn:disabled{opacity:.5;cursor:default;}
   .count{font-size:12px;color:var(--muted);font-weight:700;}
+  .count.ack-all{color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:2px 9px;}
 
   /* 카드 관리 액션 줄 — 접히지 않고 항상 보임 */
   .card-actions{
@@ -3220,7 +3221,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.5.1";
+const APP_VERSION = "2.5.2";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3557,6 +3558,14 @@ function teamChipName(name){
   const frag = document.createDocumentFragment();
   const b = teamBadge(name);
   if (b) frag.append(b);
+  const r = roleNode(name);
+  if (r){ frag.append(r); frag.append(document.createTextNode('\u00a0')); }
+  frag.append(document.createTextNode(String(name === undefined || name === null ? '' : name)));
+  return frag;
+}
+/* v2.5.2 — 확인·작성자 칸처럼 팀이 필요 없는 곳: 직책 + 이름만 (팀 배지는 메인 근무 배너·명단에서만) */
+function plainChipName(name){
+  const frag = document.createDocumentFragment();
   const r = roleNode(name);
   if (r){ frag.append(r); frag.append(document.createTextNode('\u00a0')); }
   frag.append(document.createTextNode(String(name === undefined || name === null ? '' : name)));
@@ -4080,7 +4089,7 @@ function commentBox(n){
       const row = el('div', {class:'cmt-row' + (state.me && who === state.me ? ' mine' : '')});
       const tx = el('div', {class:'cmt-tx'});
       const line = el('div', {});
-      line.append(el('b', {class:'cmt-who'}, teamChipName(who)));
+      line.append(el('b', {class:'cmt-who'}, plainChipName(who)));
       line.append(el('span', {class:'cmt-at', text: fmtTime(c.createdAt)}));
       tx.append(line);
       tx.append(richNode('div', 'cmt-b', splitAuthor(c.body).body));
@@ -5392,6 +5401,7 @@ async function refresh(silent){
       state.ready = true;
       checkLock();
       paintVersion();
+      try { notifyAllDone(); } catch(e){}
       /* v2.4.6 — 0시가 지났으면(날짜가 바뀌었으면) 예약·확인 글이 바로 빠지게 다시 그립니다 */
       if (state._dayKey !== todayKey()){ state._dayKey = todayKey(); changed = true; }
       /* 관리자 화면이면 0시 지난 예약을 뒤에서 시트에도 반영 */
@@ -5446,12 +5456,34 @@ function applyLoadResult(res){
   if (state.admin && !data.isAdmin){ state.admin = false; lsSet(K.atok, ''); lsSet(K.admin, '0'); }
 }
 
+/* v2.5.2 — 내가 올린 글(관리자·HN은 공지 전체)이 명단 전원 확인되면 한 번 알려 줍니다 */
+function notifyAllDone(){
+  if (!(state.authed || state.admin) || !state.data || !state.data.notices.length) return;
+  const KEY = 'ward103_alldone_v1';
+  const first = !lsGet(KEY);
+  let seen = {};
+  try { seen = JSON.parse(lsGet(KEY) || '{}') || {}; } catch(e){ seen = {}; }
+  const items = sortedNotices('head').concat(sortedNotices('part').filter(n => !isSupply(n)));
+  const fresh = [];
+  items.forEach(n => {
+    if (seen[n.id] || !ackAllDone(n.id)) return;
+    seen[n.id] = 1;
+    const author = n.type === 'part' ? handoverAuthor(n) : '';
+    const mine = state.admin || (author && author === state.me) || (n.type !== 'part' && state.me && roleOf(state.me) === 'HN');
+    if (mine) fresh.push(n);
+  });
+  lsSet(KEY, JSON.stringify(seen) || '{}');
+  if (first || !fresh.length) return;
+  toast('✅ 「' + (baseTitle(fresh[0]) || '글') + '」' + (fresh.length > 1 ? ' 외 ' + (fresh.length - 1) + '건' : '') + ' — 모두 확인 완료!', 'ok');
+}
+
 /* 제목 아래 「v2.5.0 · 저장소 v2.0」 + 버전이 안 맞을 때 안내 띠 */
 function paintVersion(){
   const v = $('#verLine');
   let srvTxt = '확인 중';
   if (state.srv && state.srv.version) srvTxt = 'v' + state.srv.version;
   else if (state.srvKnown) srvTxt = '옛 버전';
+  else if (state.error) srvTxt = '연결 안 됨';
   if (v) v.textContent = 'v' + APP_VERSION + ' · 저장소 ' + srvTxt;
   let msg = '', btn = null;
   if (state.srv && state.srv.minClient && cmpVer(APP_VERSION, state.srv.minClient) < 0){
@@ -5621,6 +5653,12 @@ function sortedNotices(kind){
 function noticesOf(kind){ return sortedNotices(kind); }
 /* 보관([보관] 제목)된 글을 뺀 실제 목록 */
 function activeNotices(kind){ return sortedNotices(kind).filter(n => !isArchived(n)); }
+/* v2.5.2 — 명단 전원이 확인했는지 · 확인 숫자 칸 (100%면 「✅ 확인 완료」) */
+function ackAllDone(id){ const t = nurseNames().length; return t > 0 && ackNames(id).length >= t; }
+function ackCountNode(done, total){
+  if (total > 0 && done >= total) return el('span', {class:'count ack-all', text:'✅ 확인 완료 (' + done + '/' + total + ')'});
+  return el('span', {class:'count', text:'확인 ' + done + (total ? '/' + total : '')});
+}
 function ackNames(noticeId){
   return uniq(state.data.acks.filter(a => a.noticeId === noticeId).map(a => a.name));
 }
@@ -6189,7 +6227,7 @@ function mainNoticeBox(){
     if (who) m.append(el('span', {class:'mn-who', text:'· ' + displayName(who)}));
     const done = !!state.me && iAcked(n.id);
     m.append(el('span', {class:'mn-tag' + (done ? ' ok' : ''),
-      text: done ? '✔ 확인 ' + ackNames(n.id).length + '/' + nurseNames().length : '미확인'}));
+      text: ackAllDone(n.id) ? '✅ 확인 완료' : (done ? '✔ 확인 ' + ackNames(n.id).length + '/' + nurseNames().length : '미확인')}));
     t.append(m);
     t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(x.kind, n); });
     row.append(t);
@@ -6225,7 +6263,7 @@ function urgentCard(kind, item){
     const meta = splitAuthor(item.body);
     if (meta.author) card.append(el('div', {class:'who'},
       el('span', {class:'lbl-mini', text:'작성'}),
-      el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
+      el('span', {class:'chip author'}, '🙋 ', plainChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
     card.append(richNode('h3', 'title', baseTitle(item) || '(제목 없음)'));
     const qa = splitQuestion(itemBody(item));
     const txt = kind === 'notice' ? qa.body : restOfBody(baseTitle(item), qa.body);
@@ -6236,7 +6274,7 @@ function urgentCard(kind, item){
   const foot = el('div', {class:'card-foot'});
   if (kind === 'report'){
     foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[item.status] || 's-received'), text: statusLabel(item.status)}));
-    if (item.reporter) foot.append(el('span', {class:'count'}, '🙋 ', teamChipName(item.reporter)));
+    if (item.reporter) foot.append(el('span', {class:'count'}, '🙋 ', plainChipName(item.reporter)));
   } else if (kind === 'supply'){
     /* v2.2.4 — 물품은 확인하지 않으므로 확인 버튼 대신「정리」표시만 */
     foot.append(el('span', {class:'count', text: isSupplyDone(item) ? ('✓ ' + supplyDoneLabel(item)) : '진행 중'}));
@@ -6244,7 +6282,7 @@ function urgentCard(kind, item){
     /* v2.2.7 — 메인에서 바로 확인 (질문이 있는 공지라도 팝업 한 번이면 끝) */
     const ackBtn = mainAckButton(kind, item, {big:true});
     if (ackBtn) foot.append(ackBtn);
-    foot.append(el('span', {class:'count', text:'확인 ' + ackNames(item.id).length + '/' + nurseNames().length}));
+    foot.append(ackCountNode(ackNames(item.id).length, nurseNames().length));
   }
   foot.append(el('button', {class:'btn ghost', text:'🔎 크게 보기', onclick: () => openCardDetail(kind, item)}));
   card.append(foot);
@@ -6513,12 +6551,12 @@ function rosterMemoCard(month, r){
       ackBox.append(el('span', {class:'rv-albl', text:'확인'}));
       chips(done, (nm) => {
         const rec = ackRecord(r.id, nm);
-        return el('span', {class:'chip ok' + (state.me && normNameKey(nm) === normNameKey(state.me) ? ' me' : ''), title: rec ? fmtTime(rec.at) : ''}, teamChipName(nm));
+        return el('span', {class:'chip ok' + (state.me && normNameKey(nm) === normNameKey(state.me) ? ' me' : ''), title: rec ? fmtTime(rec.at) : ''}, plainChipName(nm));
       });
     }
     if (pend.length){
       ackBox.append(el('span', {class:'rv-albl', text:'미확인'}));
-      chips(pend, (nm) => el('span', {class:'chip no'}, teamChipName(nm)));
+      chips(pend, (nm) => el('span', {class:'chip no'}, plainChipName(nm)));
     }
     card.append(ackBox);
   }
@@ -7355,9 +7393,9 @@ function renderMain(){
       box.append(t);
       box.append(el('div', {class:'row', style:{marginBottom:'6px'}},
         dateBadge(n),
-        el('span', {class:'count', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length})));
+        ackCountNode(ackNames(n.id).length, nurseNames().length)));
       const chips = el('div', {class:'chips'});
-      x.missing.forEach(nm => chips.append(el('span', {class:'chip no'}, teamChipName(nm))));
+      x.missing.forEach(nm => chips.append(el('span', {class:'chip no'}, plainChipName(nm))));
       box.append(chips);
       omCard.append(box);
     });
@@ -7408,7 +7446,7 @@ function pcRow(kind, item, opts){
   const meta = el('div', {class:'pc-row-m'});
   meta.append(el('span', {text: '🗓 ' + (fmtDateBadge(itemDate(item)) || '—')}));
   const a = kind === 'report' ? item.reporter : handoverAuthor(item);
-  if (a) meta.append(el('span', {class:'pc-row-dot', text:'·'}), el('span', {class:'pc-row-who'}, teamChipName(a)));
+  if (a) meta.append(el('span', {class:'pc-row-dot', text:'·'}), el('span', {class:'pc-row-who'}, plainChipName(a)));
   t.append(meta);
   row.append(t);
   const right = el('div', {class:'pc-row-r'});
@@ -7453,7 +7491,7 @@ function pcFeed(s){
   box.append(pcPanel(selDs ? ('📣 ' + fmtDateBadge(selDs) + ' 공지') : '📣 최근 공지', notices.map(n => pcRow('notice', n, {
     ack: true,
     tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'})
-      : el('span', {class:'pc-tag ok', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length})
+      : el('span', {class:'pc-tag ok', text: ackAllDone(n.id) ? '✅ 확인 완료' : ('확인 ' + ackNames(n.id).length + '/' + nurseNames().length)})
   })), 'notice', '공지 전체 →', selDs ? '이 날 올라온 공지가 없어요.' : '아직 올라온 공지가 없어요.'));
 
   /* ③ 오늘(고른 날짜) 인수인계 */
@@ -7498,7 +7536,7 @@ function renderUnconfirmedList(){
   const list = unreadItems();
   const head = el('div', {class:'unread-head'});
   head.append(el('span', {text:'🔔'}));
-  head.append(el('span', {}, teamChipName(state.me), ' 님이 아직 확인하지 않은 글'));
+  head.append(el('span', {}, plainChipName(state.me), ' 님이 아직 확인하지 않은 글'));
   head.append(el('span', {class:'cnt', text: list.length + '건'}));
   head.append(el('span', {class:'line'}));
   root.append(head);
@@ -7528,7 +7566,7 @@ function unconfirmedCard(kind, n){
   const meta = splitAuthor(n.body);
   if (meta.author) card.append(el('div', {class:'who'},
     el('span', {class:'lbl-mini', text:'작성'}),
-    el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
+    el('span', {class:'chip author'}, '🙋 ', plainChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
   card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
   const qa = splitQuestion(itemBody(n));
   const bodyText = kind === 'notice' ? qa.body : restOfBody(baseTitle(n), qa.body);
@@ -7541,7 +7579,7 @@ function unconfirmedCard(kind, n){
   } else {
     foot.append(el('button', {class:'btn primary', text:'✓ 확인', onclick: () => doAck(n.id)}));
   }
-  foot.append(el('span', {class:'count', text:'확인 ' + ackNames(n.id).length + '/' + nurseNames().length}));
+  foot.append(ackCountNode(ackNames(n.id).length, nurseNames().length));
   foot.append(el('button', {class:'btn ghost', text:'🔎 크게 보기', onclick: () => openCardDetail(kind, n)}));
   card.append(foot);
   return card;
@@ -7682,7 +7720,7 @@ function listRow(kind, n){
     const done = ackNames(n.id).length, total = nurseNames().length;
     const ok = state.me ? iAcked(n.id) : false;
     row.append(el('span', {class:'lrow-state' + (ok ? ' ok' : (unread ? ' no' : '')),
-      text: ok ? '✓ 확인' : ('확인 ' + done + (total ? '/' + total : ''))}));
+      text: (total > 0 && done >= total) ? '✅ 확인 완료' : (ok ? '✓ 확인' : ('확인 ' + done + (total ? '/' + total : '')))}));
   }
   return row;
 }
@@ -7741,7 +7779,7 @@ function archivedDetailNode(n){
   card.append(head);
   card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
   const a = handoverAuthor(n);
-  if (a) card.append(el('div', {class:'who'}, el('span', {class:'lbl-mini', text:'작성'}), el('span', {class:'chip author'}, '🙋 ', teamChipName(a))));
+  if (a) card.append(el('div', {class:'who'}, el('span', {class:'lbl-mini', text:'작성'}), el('span', {class:'chip author'}, '🙋 ', plainChipName(a))));
   const bd = stripColor(restOfBody('', itemBody(n))).trim();
   if (bd) card.append(richNode('p', 'body', bd));
   const fp = filesNode(n);
@@ -7880,7 +7918,7 @@ function noticeCard(n, opts){
     foot.append(el('button', {class:'btn primary', text:'✅ 확인했어요',
       onclick: () => doAck(n.id)}));
   }
-  foot.append(el('span', {class:'count', text: '확인 ' + done.length + (totalColleagues ? '/' + totalColleagues : '')}));
+  foot.append(ackCountNode(done.length, totalColleagues));
   foot.append(el('button', {class:'btn ghost', text: (state.openPanels[n.id] ? '접기 ▴' : '누가 봤나 ▾'),
     onclick: () => { state.openPanels[n.id] = !state.openPanels[n.id]; renderAll(); }}));
   foot.append(copyBtn(noticeCopyText(n)));
@@ -7910,13 +7948,13 @@ function noticeCard(n, opts){
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
     el('div', {class:'chips'}, done.length
-      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])
   ));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'미확인'}),
     el('div', {class:'chips'}, pend.length
-      ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
+      ? pend.map(nm => el('span', {class:'chip no'}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
   ));
   panel.append(answerList(n.id));
@@ -7973,7 +8011,7 @@ function answerList(noticeId){
   box.append(el('div', {class:'ans-head', text:'✍️ 확인 답변'}));
   rows.forEach(a => {
     box.append(el('div', {class:'ans-row'},
-      el('span', {class:'ans-who'}, teamChipName(a.name), a.name === state.me ? ' (나)' : ''),
+      el('span', {class:'ans-who'}, plainChipName(a.name), a.name === state.me ? ' (나)' : ''),
       el('span', {class:'ans-text', text: a.answer})
     ));
   });
@@ -8350,7 +8388,7 @@ function handoverCard(n, opts){
   if (meta.author){
     card.append(el('div', {class:'who'},
       el('span', {class:'lbl-mini', text:'작성'}),
-      el('span', {class:'chip author'}, '🙋 ', teamChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
+      el('span', {class:'chip author'}, '🙋 ', plainChipName(meta.author), meta.author === state.me ? ' (나)' : '')));
   }
   card.append(richNode('h3', 'title', baseTitle(n) || '(제목 없음)'));
   const bodyText = restOfBody(baseTitle(n), itemBody(n));
@@ -8382,7 +8420,7 @@ function handoverCard(n, opts){
     foot.append(el('button', {class:'btn primary', text:'✅ 확인했어요',
       onclick: () => doAck(n.id)}));
   }
-  foot.append(el('span', {class:'count', text: '확인 ' + done.length + (totalColleagues ? '/' + totalColleagues : '')}));
+  foot.append(ackCountNode(done.length, totalColleagues));
   foot.append(el('button', {class:'btn ghost', text: (state.openPanels[n.id] ? '접기 ▴' : '누가 봤나 ▾'),
     onclick: () => { state.openPanels[n.id] = !state.openPanels[n.id]; renderAll(); }}));
   foot.append(copyBtn(handoverCopyText(n)));
@@ -8419,13 +8457,13 @@ function handoverCard(n, opts){
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'확인'}),
     el('div', {class:'chips'}, done.length
-      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
+      ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 아무도 확인하지 않았어요'})])
   ));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'미확인'}),
     el('div', {class:'chips'}, pend.length
-      ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
+      ? pend.map(nm => el('span', {class:'chip no'}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
   ));
 
@@ -8485,7 +8523,7 @@ async function openHandoverForm(existing){
     : ('다른 선생님이 쓴 인수인계를 고치는 중이에요. 작성자 「' + displayName(author) + '」 이름은 그대로 남고 내용만 바뀌어요.');
   const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text: hintText()});
   const who = existing
-    ? el('span', {class:'chip author'}, '🙋 ', teamChipName(author))
+    ? el('span', {class:'chip author'}, '🙋 ', plainChipName(author))
     : el('button', {class:'btn sm soft', text:'🙋 ' + displayName(author), onclick: async () => {
         await ensureMe(true);
         author = state.me || author;
@@ -8833,7 +8871,7 @@ async function openSupplyForm(existing, catHint){
 
   const hint = el('p', {class:'hint', style:{marginTop:'8px'}, text:'작성자 「' + displayName(author) + '」 이름으로 기록돼요. 내가 쓴 기록은 나중에 고치거나 지울 수 있어요.'});
   const who = existing
-    ? el('span', {class:'chip author'}, '🙋 ', teamChipName(author))
+    ? el('span', {class:'chip author'}, '🙋 ', plainChipName(author))
     : el('button', {class:'btn sm soft', text:'🙋 ' + displayName(author), onclick: async () => {
         await ensureMe(true);
         author = state.me || author;
@@ -9052,7 +9090,7 @@ function reportCard(r, opts){
   const chkNode = reportCheckNode(r, {big:true});
   if (chkNode) foot.append(chkNode);
   foot.append(el('span', {class:'status-pill ' + (STATUS_CLASS[r.status]||'s-received'), text: statusLabel(r.status)}));
-  foot.append(el('span', {class:'count'}, r.reporter ? el('span', {}, '🙋 ', teamChipName(r.reporter), ' 선생님') : ''));
+  foot.append(el('span', {class:'count'}, r.reporter ? el('span', {}, '🙋 ', plainChipName(r.reporter), ' 선생님') : ''));
   foot.append(copyBtn(reportCopyText(r)));
   if (state.admin){
     /* v2.4.6 — 「확인완료」는 위 체크박스가 맡으니, 여기는 「처리완료로」만 남깁니다 */
@@ -9368,7 +9406,7 @@ function ackProgressCard(n, opts){
   const head = el('div', {class:'card-head'});
   if (opts.badge) head.append(el('span', {class:'badge ' + (opts.badgeCls || 'b-etc'), text: opts.badge}));
   if (isUrgent(n)) head.append(el('span', {class:'badge b-urgent', text:'🚨 긴급'}));
-  if (opts.author) head.append(el('span', {class:'badge b-etc'}, '🙋 ', teamChipName(opts.author)));
+  if (opts.author) head.append(el('span', {class:'badge b-etc'}, '🙋 ', plainChipName(opts.author)));
   appendPending(head, n);
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.createdAt)}));
@@ -9376,7 +9414,8 @@ function ackProgressCard(n, opts){
   card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
   card.append(el('div', {class:'progress'}, el('i', {style:{width: pct + '%'}})));
   card.append(el('div', {class:'row'},
-    el('span', {class:'count', text:'확인 ' + done.length + '명 · 미확인 ' + pend.length + '명'}),
+    (nurses.length && !pend.length && done.length) ? el('span', {class:'count ack-all', text:'✅ 확인 완료 · ' + done.length + '명 모두 확인'})
+      : el('span', {class:'count', text:'확인 ' + done.length + '명 · 미확인 ' + pend.length + '명'}),
     el('span', {class:'grow'}),
     el('span', {class:'count', style:{color: pct === 100 ? 'var(--mint)' : 'var(--muted)'}, text: pct + '%'})
   ));
@@ -9387,11 +9426,11 @@ function ackProgressCard(n, opts){
   const panel = el('div', {class:'ack-panel' + (open ? ' open' : '')});
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'✅ 확인'}),
-    el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok'}, teamChipName(nm)))
+    el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok'}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'아직 없음'})])));
   panel.append(el('div', {class:'ack-row'},
     el('span', {class:'ack-label', text:'⏳ 미확인'}),
-    el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
+    el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no'}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인 완료 🎉'})])));
   panel.append(answerList(n.id));
   card.append(panel);
@@ -9459,7 +9498,7 @@ function renderStatus(){
       } else {
         const box = el('div', {class:'ans-list'});
         rows.forEach(a => box.append(el('div', {class:'ans-row'},
-          el('span', {class:'ans-who'}, teamChipName(a.name)),
+          el('span', {class:'ans-who'}, plainChipName(a.name)),
           el('span', {class:'ans-text', text: a.answer}))));
         card.append(box);
         card.append(el('p', {class:'hint', style:{marginTop:'8px'}, text:'답변 ' + rows.length + '명 · 확인 ' + ackNames(n.id).length + '명'}));
@@ -9484,7 +9523,7 @@ function renderStatus(){
     rows.forEach(r => {
       const pct = notices.length ? Math.round(r.count / notices.length * 100) : 0;
       card.append(el('div', {class:'nurse-row'},
-        el('span', {class:'nm'}, teamChipName(r.name)),
+        el('span', {class:'nm'}, plainChipName(r.name)),
         el('span', {class:'bar' + (pct < 60 ? ' low' : '')}, el('i', {style:{width: pct + '%'}})),
         el('span', {class:'num', text: r.count + '/' + (notices.length || 0)})
       ));
@@ -11052,7 +11091,7 @@ function openCardDetail(kind, item, back){
   const author = kind === 'report' ? item.reporter : handoverAuthor(item);
   if (author){
     wrap.append(el('div', {class:'who'}, el('span', {class:'lbl-mini', text:'작성'}),
-      el('span', {class:'chip author'}, '🙋 ', teamChipName(author), author === state.me ? ' (나)' : '')));
+      el('span', {class:'chip author'}, '🙋 ', plainChipName(author), author === state.me ? ' (나)' : '')));
   }
 
   const qa = splitQuestion(itemBody(item));
@@ -11067,12 +11106,12 @@ function openCardDetail(kind, item, back){
     const sec = el('div', {class:'detail-sec'});
     sec.append(el('div', {class:'row', style:{justifyContent:'space-between', marginBottom:'8px'}},
       el('b', {style:{fontSize:'13px'}, text:'📊 확인 현황'}),
-      el('span', {class:'count', text:'확인 ' + done.length + '/' + nurseNames().length})));
+      ackCountNode(done.length, nurseNames().length)));
     sec.append(el('div', {class:'ack-row'}, el('span', {class:'ack-label', text:'✅ 확인'}),
-      el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, teamChipName(nm)))
+      el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, plainChipName(nm)))
         : [el('span', {class:'empty-note', text:'아직 없음'})])));
     sec.append(el('div', {class:'ack-row'}, el('span', {class:'ack-label', text:'⏳ 미확인'}),
-      el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no'}, teamChipName(nm)))
+      el('div', {class:'chips'}, pend.length ? pend.map(nm => el('span', {class:'chip no'}, plainChipName(nm)))
         : [el('span', {class:'empty-note', text:'모두 확인 완료 🎉'})])));
     const ans = answerList(item.id);
     if (ans.childNodes.length) sec.append(ans);
