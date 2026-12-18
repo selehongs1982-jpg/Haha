@@ -262,7 +262,15 @@
   .cm-row input{max-width:220px;}
   .cm-add{display:flex;gap:4px;align-items:center;margin:4px 0 0 10px;} .cm-add[hidden]{display:none;}
   .cm-add input{flex:1;min-width:0;}
-  .cm-rep{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;font-size:13px;color:#DC2626;font-weight:700;}
+  .cm-rep{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;font-size:13px;color:#4B5563;font-weight:700;}
+  .cm-row.cm-rep{color:#4B5563;}
+  .oc-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:var(--muted);padding:4px 0 6px;border-bottom:2px solid var(--border);margin-bottom:4px;}
+  .oc-head .oh-name{flex:1 1 auto;}
+  .oc-head .oh-cur{width:96px;text-align:center;}
+  .oc-head .oh-tot{width:84px;text-align:center;}
+  .oc-head .oh-mk{width:22px;}
+  .ops-crow .oc-tot{min-width:84px;text-align:center;}
+  .ops-crow .oc-tot .cm-x{font-size:15px;font-weight:800;color:var(--text);}
   .cm-rep:hover .cm-t{text-decoration:underline;}
   .cm-wrap{margin-top:8px;} .cm-wrap summary{cursor:pointer;font-size:13px;font-weight:700;}
   .cm-items{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
@@ -2955,7 +2963,7 @@
   .cmt-tx{flex:1 1 auto;min-width:0;}
   .cmt-who{font-size:11.5px;font-weight:900;color:var(--text);}
   .cmt-at{font-size:10px;font-weight:700;color:var(--muted);margin-left:5px;}
-  .cmt-b{font-size:12px;line-height:1.45;font-weight:600;color:var(--text);white-space:pre-wrap;word-break:break-word;margin-top:2px;}
+  .cmt-b{font-size:12px;line-height:1.45;font-weight:700;color:#DC2626;white-space:pre-wrap;word-break:break-word;margin-top:2px;}
   .cmt-del{flex:0 0 auto;border:0;background:none;color:var(--muted);font-size:12px;font-weight:900;padding:1px 3px;line-height:1;font-family:inherit;}
   .cmt-empty{font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 7px;}
   .cmt-form{display:flex;gap:5px;align-items:center;}
@@ -3300,7 +3308,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.7";
+const APP_VERSION = "2.6.8";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11290,9 +11298,17 @@ function countRepairs(itemName){
 }
 /* v2.6.7 — 총 5개 중 1개 수리 중이면 「4+1(수리)」: 병동에 있어야 할 개수는 4 */
 function repCount(name){ return countRepairs(name).length; }
+/* v2.6.8 — 총 보유 개수는 적어 둔 숫자 그대로 (수리 중이어도 바뀌지 않아요, ✏️로 고칠 때만 바뀜) */
 function totLabel(expect, rp){
   if (expect === null || expect === undefined) return '—';
-  return rp ? (Math.max(0, expect - rp) + '+' + rp + '(수리)') : String(expect);
+  return String(expect);
+}
+/* v2.6.8 — 수리 중 표시는 「BP(No1)」처럼 짧게 (고장 사유는 빼요) */
+function repShortName(itemName, n){
+  const t = stripColor(supplyBaseTitle(n)) || '';
+  const m = t.match(/No\.?\s*(\d+)/i);
+  const base = String(itemName || '').indexOf('혈압계') >= 0 ? 'BP' : (String(itemName || '').indexOf('체온계') >= 0 ? '체온계' : (t.split(/[\s(]/)[0] || '물품'));
+  return base + (m ? '(No' + m[1] + ')' : '');
 }
 function onHand(expect, rp){ return expect === null || expect === undefined ? null : Math.max(0, expect - (rp || 0)); }
 function countRepairNode(itemName){
@@ -11300,8 +11316,7 @@ function countRepairNode(itemName){
   if (!list.length) return null;
   return el('div', {class: 'cm-list cm-repair'}, ...list.map(n => el('button', {type: 'button', class: 'cm-row cm-rep', title: '물품관리 수리 글 열기',
     onclick: () => { closeModal(); openItemDetail('handover', n); }},
-    el('span', {class: 'cm-t', text: '🔧 수리 중: ' + (stripColor(supplyBaseTitle(n)) || '(제목 없음)')}),
-    el('span', {class: 'cm-by', text: '물품관리 · ' + (fmtDateBadge(itemDate(n)) || '')}))));
+    el('span', {class: 'cm-t', text: '🔧 수리중 ' + repShortName(itemName, n)}))));
 }
 /* 📝 물품 메모 — 댓글처럼 항목 아래에 빨간 글씨로 (누구나 쓰고·고치고·지울 수 있어요) */
 function countMemoList(it, onChange){
@@ -11406,7 +11421,7 @@ function countCard(){
     const adder = countMemoAdder(it, null);
     list.append(el('div', {class: 'cm-item'},
       el('button', {type: 'button', class: 'cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()},
-        el('b', {text: it.name}), el('span', {class: 'hint', text: it.expect !== null ? ' 총 ' + totLabel(it.expect, repCount(it.name)) + (repCount(it.name) ? '' : '개') : ''}), el('span', {class: 'cm-plus', text: ' 📝'})),
+        el('b', {text: it.name}), el('span', {class: 'hint', text: it.expect !== null ? ' 총 ' + it.expect + '개' : ''}), el('span', {class: 'cm-plus', text: ' 📝'})),
       countRepairNode(it.name), countMemoList(it, null), adder));
   });
   card.append(el('details', {class: 'cm-wrap', open: countItems().some(i => i.memos.length || countRepairs(i.name).length)},
@@ -11426,6 +11441,9 @@ function openCountForm(date, duty){
   const dateIn = el('input', {class: 'field', type: 'date', value: date});
   const inputs = {};
   const grid = el('div', {class: 'ops-cgrid'});
+  /* v2.6.8 — 「= 4」 버튼 대신 위쪽에 항목 이름 줄 */
+  grid.append(el('div', {class: 'oc-head'}, el('span', {class: 'oh-name', text: '품목'}), el('span', {class: 'oh-cur', text: '현재 보유'}),
+    el('span', {class: 'oh-tot', text: '총 보유'}), el('span', {class: 'oh-mk'})));
   items.forEach(it => {
     const pv = countVal(prev, it.name);
     const rp = repCount(it.name);
@@ -11440,7 +11458,6 @@ function openCountForm(date, duty){
       inp.classList.toggle('ops-bad', !ok);
     };
     inp.addEventListener('input', paint);
-    const quick = el('button', {type: 'button', class: 'btn sm soft', title: '병동에 있어야 할 개수와 같아요', text: '= ' + want(), style: {display: it.expect === null ? 'none' : ''}, onclick: () => { inp.value = String(want()); paint(); }});
     inputs[it.name] = inp;
     const memoBox = el('div', {});
     const adder = countMemoAdder(it, () => refreshMemo());
@@ -11453,7 +11470,7 @@ function openCountForm(date, duty){
     const totBox = el('span', {class: 'oc-tot'});
     const showTot = () => {
       totBox.textContent = '';
-      totBox.append(el('button', {type: 'button', class: 'cm-x', title: '총 개수 고치기', text: '총 ' + totLabel(it.expect, rp) + ' ✏️', onclick: () => {
+      totBox.append(el('button', {type: 'button', class: 'cm-x', title: '총 개수 고치기', text: totLabel(it.expect, rp) + ' ✏️', onclick: () => {
         if (!opsNeedMe()) return;
         totBox.textContent = '';
         const ti = el('input', {class: 'field', type: 'number', min: '0', inputmode: 'numeric', value: it.expect !== null ? String(it.expect) : '', placeholder: '없으면 비우기', style: {maxWidth: '80px'}});
@@ -11461,7 +11478,6 @@ function openCountForm(date, duty){
           const nv = ti.value === '' ? null : Number(ti.value);
           await saveCountItems(items => items.map(x => x.name !== it.name ? x : Object.assign(x, {expect: nv})), it.name + ' 총 개수를 ' + (nv === null ? '없음' : nv + '개') + '로 바꿨어요');
           it.expect = nv; inp.placeholder = nv === null ? '개수' : String(want());
-          quick.style.display = nv === null ? 'none' : ''; quick.textContent = '= ' + want();
           showTot(); paint();
         }}), el('button', {type: 'button', class: 'btn sm ghost', text: '취소', onclick: showTot}));
         ti.focus();
@@ -11471,7 +11487,7 @@ function openCountForm(date, duty){
     grid.append(el('div', {class: 'ops-cunit'},
       el('div', {class: 'ops-crow'},
         el('button', {type: 'button', class: 'oc-name cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()}, el('b', {text: it.name}), el('span', {class: 'cm-plus', text: ' 📝'})),
-        totBox, inp, quick, mark),
+        inp, totBox, mark),
       countRepairNode(it.name), memoBox, adder));
     paint();
   });
@@ -11485,7 +11501,7 @@ function openCountForm(date, duty){
       el('div', {class: 'ops-grid2'}, el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '날짜'}), dateIn),
         el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '근무'}), dutySel)),
       el('div', {style: {margin: '8px 0', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, allBtn,
-        el('span', {class: 'hint', style: {alignSelf: 'center'}, text: '「= 4」는 총 개수와 같다는 버튼 · 물품 이름을 누르면 메모'})), grid,
+        el('span', {class: 'hint', style: {alignSelf: 'center'}, text: '「현재 보유」에 지금 센 개수 · 「총 보유」는 ✏️를 눌러야만 바뀌어요 · 물품 이름을 누르면 메모'})), grid,
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '이번 카운트 메모'}), memo,
       el('p', {class: 'hint', text: '저장하면 「누가 · 몇 시에」 센 기록이 남아요. 다시 세면 새 기록이 더해져요(앞 기록은 지워지지 않아요).'})),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
@@ -11515,7 +11531,7 @@ function countDetailNode(c){
     const rp = (c.rep && c.rep[nm]) || 0;
     const bad = it.expect !== null && v !== '' && v !== undefined && Number(v) !== onHand(it.expect, rp);
     box.append(el('div', {class: 'ops-crow' + (bad ? ' bad' : '')}, el('span', {class: 'oc-name', text: nm}),
-      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + totLabel(it.expect, rp) : '')}), el('span', {text: bad ? '⚠️' : ''})));
+      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + totLabel(it.expect, rp) + (rp ? ' (수리 ' + rp + ')' : '') : '')}), el('span', {text: bad ? '⚠️' : ''})));
   });
   if (c.memo) box.append(el('p', {class: 'hint ops-memo', text: '📝 ' + c.memo}));
   return box;
