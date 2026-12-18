@@ -249,6 +249,49 @@
   .btn.sm{padding:5px 9px;font-size:12px;border-radius:9px;}
   .btn:disabled{opacity:.5;cursor:default;}
   .count{font-size:12px;color:var(--muted);font-weight:700;}
+
+  /* ── v2.6.0 병동 운영 도구 ── */
+  .ops-box{display:flex;flex-direction:column;gap:10px;margin:10px 0;}
+  .ops-card{padding:12px 14px;}
+  .ops-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+  .ops-head b{font-size:15px;}
+  .ops-head .grow,.ops-hrow .grow{flex:1;}
+  .ops-times{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;}
+  .ops-lbl{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px;}
+  .ops-pill{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--line);}
+  .ops-pill.d-d{background:#FFF7D6;} .ops-pill.d-e{background:#E8F6EE;} .ops-pill.d-n{background:#EEE9FB;}
+  .ops-contacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;}
+  .ops-contact{display:flex;flex-direction:column;padding:7px 10px;border-radius:12px;background:#F3F9FF;border:1px solid #D6E8F8;text-decoration:none;color:inherit;}
+  .ops-contact .oc-l{font-size:12px;color:var(--muted);font-weight:700;}
+  .ops-contact .oc-n{font-size:15px;font-weight:800;color:#1d4f86;}
+  .ops-memo{margin-top:8px;}
+  .ops-duties{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
+  .ops-duty{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;}
+  .ops-duty b{font-size:16px;} .ops-duty span{font-size:11.5px;color:var(--muted);text-align:center;}
+  .ops-duty.ok{background:#ECFDF5;border-color:#A7F3D0;} .ops-duty.bad{background:#FFF1F2;border-color:#FDA4AF;}
+  .ops-duty.now{box-shadow:0 0 0 2px #F5C6D3 inset;}
+  .ops-warn{color:#be123c;font-weight:700;}
+  .ops-wide{width:100%;}
+  .ops-irow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);}
+  .ops-irow .oi-t{flex:1;display:flex;flex-direction:column;}
+  .ops-irow .oi-b{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#F3F4F6;}
+  .ops-irow.s-today .oi-b,.ops-irow.s-over .oi-b{background:#FFE4E6;color:#be123c;}
+  .ops-irow.s-soon .oi-b{background:#FFF7D6;color:#92400e;}
+  .ops-alert{padding:10px 12px;border-radius:14px;background:#FFE4E6;color:#9f1239;font-weight:700;border:1px solid #FDA4AF;}
+  .ops-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .ops-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .ops-f{display:flex;flex-direction:column;}
+  .ops-cgrid{display:flex;flex-direction:column;gap:6px;}
+  .ops-crow{display:flex;align-items:center;gap:6px;} .ops-crow .oc-name{flex:1;font-weight:700;}
+  .ops-crow input{max-width:90px;} .ops-crow .oc-mark{width:22px;text-align:center;}
+  .ops-crow.bad{color:#be123c;} .ops-bad{border-color:#fb7185 !important;background:#FFF1F2 !important;}
+  .ops-cblock.old{opacity:.7;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .ops-hrow{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px;} .ops-hrow.bad{color:#be123c;}
+  .ops-erow{display:grid;grid-template-columns:2fr 1.4fr .8fr .8fr auto;gap:6px;margin-bottom:6px;}
+  @media (max-width:520px){ .ops-erow{grid-template-columns:1fr 1fr;} }
+  .ops-lib .ops-ul{margin:4px 0 6px 18px;padding:0;} .ops-lib .ops-ul li{margin:3px 0;line-height:1.45;}
+  #archiveSeg .lib-seg{background:#F3F9FF;border-color:#D6E8F8;font-weight:800;}
+  #archiveSeg .lib-seg.on{background:#DCEBFA;}
+  .attach.drag{outline:2px dashed #F5A3B8;outline-offset:4px;border-radius:12px;}
   .count.ack-all{color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:2px 9px;}
 
   /* 카드 관리 액션 줄 — 접히지 않고 항상 보임 */
@@ -3221,7 +3264,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.5.2";
+const APP_VERSION = "2.6.0";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4867,6 +4910,22 @@ function attachBlock(existingFiles){
     paint();
   });
   paint();
+  /* v2.6.0 — 파일을 끌어다 놓아도 붙여져요 */
+  const addFiles = (picked) => {
+    picked.forEach(f => {
+      if (f.size > FILE_MAX_MB * 1024 * 1024){ toast(f.name + ' — ' + FILE_MAX_MB + 'MB가 넘어 넣을 수 없어요', 'err'); return; }
+      if (st.existing.length + st.picked.length >= FILE_MAX_COUNT){ toast('한 글에 파일은 ' + FILE_MAX_COUNT + '개까지 붙일 수 있어요', 'err'); return; }
+      st.picked.push(f);
+    });
+    paint();
+  };
+  wrap.addEventListener('dragover', (e) => { e.preventDefault(); wrap.classList.add('drag'); });
+  wrap.addEventListener('dragleave', () => wrap.classList.remove('drag'));
+  wrap.addEventListener('drop', (e) => {
+    e.preventDefault(); wrap.classList.remove('drag');
+    const fl = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (fl.length) addFiles(fl);
+  });
   wrap.append(label, pick, list, msg);
   return {
     node: wrap,
@@ -5644,7 +5703,7 @@ function write(action, payload, okMsg){
 function sortedNotices(kind){
   const want = kind === 'part' ? 'part' : 'head';
   return state.data.notices.filter(n => (n.type === 'part' ? 'part' : 'head') === want
-    && !isRoster(n) && !isTeamSetting(n) && !isTicker(n) && !isReportFormRec(n) && !isCommentRec(n)
+    && !isRoster(n) && !isTeamSetting(n) && !isTicker(n) && !isReportFormRec(n) && !isCommentRec(n) && !isExtraRec(n)
     && !isGone(n)).sort((a,b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     return (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0);
@@ -7351,6 +7410,9 @@ function renderMain(){
   const hub = el('div', {class:'hub hub-one', id:'mainHub'});
   hub.append(hubButton('hb-roster', 'hb-roster', '근무표', () => setView('roster'), {id:'hubRoster'}));
   colL.append(hub);
+
+  /* 🏥 v2.6.0 — 카운트 · 점검 일정 · 병동 정보 (업무계획서 대체) */
+  colL.append(wardOpsBox());
 
   /* ⚙️ 관리자 도구 카드 — 관리자 모드에서만, 요약 네모·근무표 아래에 */
   const mtBox = mainToolsBox();
@@ -10894,6 +10956,481 @@ function doPrint(){
 }
 
 /* ═══════════════════════════════════════════════════════════
+   11-C2. 🏥 v2.6.0 — 병동 운영 도구 (업무계획서 대체)
+   · 📞 병동 정보 카드: 인계시간 + 연락처 (관리자 편집)            [병동정보]
+   · 🔢 근무별 카운트: 장비·마약·향정·Key/Pad (근무마다 새 기록)     [카운트설정] / [카운트] 날짜 근무
+   · 🗓 점검 일정: E-cart·의료기기 등 다음 점검일 + 완료 체크         [점검일정]
+   · 📦 보관함 안 🏥 과별 인계(누구나) · 📘 병동 지침(관리자)        [과별인계] 과 / [병동지침] 제목
+   모두 공지 시트의 특수 제목 글로 저장 — 저장소(Apps Script) 재배포 없이 모두에게 공유됩니다.
+   환자 이름·등록번호는 적지 않습니다(호실·할 일만).
+   ═══════════════════════════════════════════════════════════ */
+const INFO_TAG = '[병동정보]';
+const CNT_SET_TAG = '[카운트설정]';
+const CNT_TAG = '[카운트]';
+const INSP_TAG = '[점검일정]';
+const DEPT_TAG = '[과별인계]';
+const GUIDE_TAG = '[병동지침]';
+const DUTIES3 = ['D', 'E', 'N'];
+const DEFAULT_TIMES = {D: '06:50', E: '14:30', N: '21:50'};
+const DEFAULT_COUNT_ITEMS = [
+  {name: '수동', expect: 4}, {name: '자동', expect: 4}, {name: '청진기', expect: 4},
+  {name: '체온계', expect: 5}, {name: '토니켓', expect: 4},
+  {name: '마약', expect: null}, {name: '향정', expect: null}, {name: 'Key/Pad', expect: null}
+];
+const DEFAULT_INSP = [
+  {id: 'ecart', name: 'E-cart 점검', next: '2026-12-28', duty: 'D', cycle: 0},
+  {id: 'meddev', name: '의료기기 점검', next: '2027-01-03', duty: 'D', cycle: 0},
+  {id: 'iv', name: '수액 점검 (약품관리팀)', next: '', duty: '', cycle: 0}
+];
+
+function opsTitle(n){ return stripArchive(String((n && n.title) || '')).trim(); }
+function extraKind(n){
+  const t = opsTitle(n);
+  if (t === INFO_TAG) return 'info';
+  if (t === CNT_SET_TAG) return 'cntset';
+  if (t.indexOf(CNT_TAG) === 0) return 'cnt';
+  if (t === INSP_TAG) return 'insp';
+  if (t.indexOf(DEPT_TAG) === 0) return 'dept';
+  if (t.indexOf(GUIDE_TAG) === 0) return 'guide';
+  return '';
+}
+function isExtraRec(n){ return !!extraKind(n); }
+function opsRecs(kind){ return state.data.notices.filter(n => !isArchived(n) && !isGone(n) && extraKind(n) === kind); }
+function opsRec(kind){ return opsRecs(kind)[0] || null; }
+function opsJson(n, fallback){
+  if (!n) return fallback;
+  try { const o = JSON.parse(splitFiles(String(n.body || '')).body); return (o && typeof o === 'object') ? o : fallback; }
+  catch(e){ return fallback; }
+}
+/* 하나뿐인 설정 글 저장 (있으면 고치고, 없으면 새로) */
+async function opsSaveSingle(kind, title, obj, msg){
+  const rec = opsRec(kind);
+  const body = JSON.stringify(obj);
+  if (rec) return write('updateNotice', {id: rec.id, type: 'head', title: title, body: body, pinned: false}, msg);
+  return write('addNotice', {type: 'head', title: title, body: body, pinned: false}, msg);
+}
+function opsCanEditAdmin(){ return state.admin || !isRemote(); }
+function opsNeedMe(){
+  if (state.me) return true;
+  toast('먼저 내 이름으로 들어와 주세요', 'err');
+  return false;
+}
+function telHref(num){ return 'tel:' + String(num || '').replace(/[^0-9+]/g, ''); }
+
+/* ── 📞 병동 정보 ── */
+function wardInfo(){
+  const o = opsJson(opsRec('info'), {});
+  return {
+    times: Object.assign({}, DEFAULT_TIMES, (o && o.times) || {}),
+    contacts: Array.isArray(o.contacts) ? o.contacts.filter(c => c && (c.label || c.num)) : [],
+    memo: String(o.memo || '')
+  };
+}
+function wardInfoCard(){
+  const info = wardInfo();
+  const card = el('div', {class: 'card ops-card ops-info'});
+  const head = el('div', {class: 'ops-head'},
+    el('b', {text: '📞 병동 정보'}), el('span', {class: 'grow'}),
+    opsCanEditAdmin() ? el('button', {class: 'btn sm ghost', text: '✏️ 편집', onclick: openWardInfoEditor}) : null);
+  card.append(head);
+  card.append(el('div', {class: 'ops-times'},
+    el('span', {class: 'ops-lbl', text: '인계시간'}),
+    ...DUTIES3.map(d => el('span', {class: 'ops-pill d-' + d.toLowerCase()}, el('b', {text: d}), ' ' + (info.times[d] || '—')))));
+  if (info.contacts.length){
+    const list = el('div', {class: 'ops-contacts'});
+    info.contacts.forEach(c => list.append(el('a', {class: 'ops-contact', href: telHref(c.num), title: '전화 걸기'},
+      el('span', {class: 'oc-l', text: c.label || '연락처'}), el('span', {class: 'oc-n', text: c.num || ''}))));
+    card.append(list);
+  } else {
+    card.append(el('p', {class: 'hint', text: opsCanEditAdmin() ? '연락처가 아직 없어요. [✏️ 편집]에서 기능원·미화·누수·간호부 당직 번호를 넣어 주세요.' : '연락처가 아직 없어요.'}));
+  }
+  if (info.memo) card.append(el('p', {class: 'hint ops-memo', text: info.memo}));
+  return card;
+}
+function openWardInfoEditor(){
+  const info = wardInfo();
+  const t = {};
+  const timeRow = el('div', {class: 'ops-grid3'});
+  DUTIES3.forEach(d => {
+    t[d] = el('input', {class: 'field', type: 'time', value: info.times[d] || ''});
+    timeRow.append(el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: d + ' 인계'}), t[d]));
+  });
+  const ct = el('textarea', {class: 'field', rows: '7', placeholder: '한 줄에 하나씩 「이름 | 번호」\n예) 기능원(MAIN) | 010-0000-0000\n미화 | 5961',
+    });
+  ct.value = info.contacts.map(c => (c.label || '') + ' | ' + (c.num || '')).join('\n');
+  const memo = el('input', {class: 'field', placeholder: '짧은 메모 (선택) 예) 환자 분실물은 바로 1층 안내데스크로', value: info.memo});
+  openModal({
+    title: '📞 병동 정보 편집',
+    body: el('div', {},
+      el('span', {class: 'lbl', text: '인계시간'}), timeRow,
+      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '연락처'}), ct,
+      el('p', {class: 'hint', text: '핸드폰에서는 번호를 누르면 바로 전화가 걸려요.'}),
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '메모'}), memo),
+    actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
+      const contacts = String(ct.value || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const i = l.indexOf('|');
+        return i < 0 ? {label: l, num: ''} : {label: l.slice(0, i).trim(), num: l.slice(i + 1).trim()};
+      });
+      const times = {}; DUTIES3.forEach(d => { times[d] = t[d].value || ''; });
+      closeModal();
+      await opsSaveSingle('info', INFO_TAG, {times: times, contacts: contacts, memo: memo.value.trim()}, '병동 정보를 저장했어요');
+    }}]
+  });
+}
+
+/* ── 🔢 근무별 카운트 ── */
+function countItems(){
+  const o = opsJson(opsRec('cntset'), null);
+  const arr = o && Array.isArray(o.items) ? o.items : DEFAULT_COUNT_ITEMS;
+  return arr.map(x => ({name: String(x.name || '').trim(), expect: (x.expect === null || x.expect === '' || x.expect === undefined) ? null : Number(x.expect)}))
+    .filter(x => x.name);
+}
+function currentDutySlot(){
+  const now = new Date(), h = now.getHours();
+  if (h >= 7 && h < 15) return {date: ymd(now), duty: 'D'};
+  if (h >= 15 && h < 22) return {date: ymd(now), duty: 'E'};
+  if (h < 7){ const y = new Date(now.getTime() - 86400000); return {date: ymd(y), duty: 'N'}; }
+  return {date: ymd(now), duty: 'N'};
+}
+function countRecsOf(date, duty){
+  const key = CNT_TAG + ' ' + date + ' ' + duty;
+  return opsRecs('cnt').filter(n => opsTitle(n) === key)
+    .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
+}
+function countLatest(date, duty){ const r = countRecsOf(date, duty)[0]; return r ? Object.assign({rec: r}, opsJson(r, {})) : null; }
+function countProblems(c){
+  if (!c || !c.vals) return [];
+  const out = [];
+  countItems().forEach(it => {
+    if (it.expect === null) return;
+    const v = c.vals[it.name];
+    if (v === '' || v === undefined || v === null || Number(v) !== it.expect) out.push(it.name + ' ' + (v === '' || v === undefined || v === null ? '?' : v) + '/' + it.expect);
+  });
+  return out;
+}
+function countCard(){
+  const slot = currentDutySlot();
+  const card = el('div', {class: 'card ops-card ops-count'});
+  card.append(el('div', {class: 'ops-head'},
+    el('b', {text: '🔢 카운트 · ' + (fmtDateBadge(slot.date) || '')}), el('span', {class: 'grow'}),
+    el('button', {class: 'btn sm ghost', text: '📜 기록', onclick: openCountHistory}),
+    opsCanEditAdmin() ? el('button', {class: 'btn sm ghost', text: '⚙️ 항목', onclick: openCountItemsEditor}) : null));
+  const row = el('div', {class: 'ops-duties'});
+  DUTIES3.forEach(d => {
+    const c = countLatest(slot.date, d);
+    const probs = countProblems(c);
+    const cls = !c ? 'wait' : (probs.length ? 'bad' : 'ok');
+    const txt = !c ? (d === slot.duty ? '지금 차례' : '아직') : ((probs.length ? '⚠️ ' : '✅ ') + fmtHm(c.at || (c.rec && c.rec.createdAt)) + ' ' + displayName(c.by || ''));
+    row.append(el('button', {class: 'ops-duty ' + cls + (d === slot.duty ? ' now' : ''), type: 'button',
+      title: probs.length ? ('개수 다름: ' + probs.join(', ')) : '',
+      onclick: () => c ? openCountView(slot.date, d) : openCountForm(slot.date, d)},
+      el('b', {text: d}), el('span', {text: txt})));
+  });
+  card.append(row);
+  const cur = countLatest(slot.date, slot.duty);
+  const probs = countProblems(cur);
+  if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}));
+  card.append(el('button', {class: 'btn primary ops-wide', text: '🔢 ' + slot.duty + ' 카운트 하기', onclick: () => openCountForm(slot.date, slot.duty)}));
+  return card;
+}
+function fmtHm(iso){
+  const d = parseDate(iso);
+  if (!d) return '';
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function openCountForm(date, duty){
+  if (!opsNeedMe()) return;
+  const items = countItems();
+  const prev = countLatest(date, duty);
+  const dutySel = el('select', {class: 'field'}, ...DUTIES3.map(d => el('option', {value: d, text: d + ' 근무', selected: d === duty})));
+  const dateIn = el('input', {class: 'field', type: 'date', value: date});
+  const inputs = {};
+  const grid = el('div', {class: 'ops-cgrid'});
+  items.forEach(it => {
+    const inp = el('input', {class: 'field', type: 'number', inputmode: 'numeric', min: '0', placeholder: it.expect === null ? '개수' : String(it.expect),
+      value: prev && prev.vals && prev.vals[it.name] !== undefined && duty === prev.duty ? String(prev.vals[it.name]) : ''});
+    const mark = el('span', {class: 'oc-mark'});
+    const paint = () => {
+      if (it.expect === null || inp.value === ''){ mark.textContent = ''; inp.classList.remove('ops-bad'); return; }
+      const ok = Number(inp.value) === it.expect;
+      mark.textContent = ok ? '✅' : '⚠️';
+      inp.classList.toggle('ops-bad', !ok);
+    };
+    inp.addEventListener('input', paint);
+    const quick = it.expect !== null ? el('button', {type: 'button', class: 'btn sm soft', text: '= ' + it.expect, onclick: () => { inp.value = String(it.expect); paint(); }}) : null;
+    inputs[it.name] = inp;
+    grid.append(el('div', {class: 'ops-crow'},
+      el('span', {class: 'oc-name', text: it.name + (it.expect !== null ? ' (' + it.expect + ')' : '')}), inp, quick, mark));
+    paint();
+  });
+  const allBtn = el('button', {type: 'button', class: 'btn sm soft', text: '정해진 개수 모두 맞음', onclick: () => {
+    items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(it.expect); inputs[it.name].dispatchEvent(new Event('input')); } });
+  }});
+  const memo = el('input', {class: 'field', placeholder: '메모 (선택) 예) 체온계 No.2 안 켜짐 → 수리 내림'});
+  openModal({
+    title: '🔢 카운트 — ' + displayName(state.me),
+    body: el('div', {},
+      el('div', {class: 'ops-grid2'}, el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '날짜'}), dateIn),
+        el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '근무'}), dutySel)),
+      el('div', {style: {margin: '8px 0'}}, allBtn), grid,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '메모'}), memo,
+      el('p', {class: 'hint', text: '저장하면 「누가 · 몇 시에」 센 기록이 남아요. 다시 세면 새 기록이 더해져요(앞 기록은 지워지지 않아요).'})),
+    actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
+      const vals = {};
+      items.forEach(it => { vals[it.name] = inputs[it.name].value === '' ? '' : Number(inputs[it.name].value); });
+      if (!items.some(it => vals[it.name] !== '')){ toast('개수를 하나 이상 넣어 주세요', 'err'); return; }
+      const d = dateIn.value || date, du = dutySel.value || duty;
+      const obj = {date: d, duty: du, by: state.me, at: nowIso(), vals: vals, memo: memo.value.trim()};
+      obj.ok = !countProblems(obj).length;
+      closeModal();
+      await write('addNotice', {type: 'head', title: CNT_TAG + ' ' + d + ' ' + du, body: JSON.stringify(obj), pinned: false},
+        du + ' 카운트를 저장했어요' + (obj.ok ? '' : ' — 개수가 다른 항목이 있어요'));
+    }}]
+  });
+}
+function countDetailNode(c){
+  const box = el('div', {class: 'ops-cview'});
+  box.append(el('p', {class: 'hint', text: fmtDateBadge(c.date) + ' ' + c.duty + ' · ' + displayName(c.by || '') + ' · ' + fmtHm(c.at)}));
+  const items = countItems();
+  const names = items.map(i => i.name);
+  Object.keys(c.vals || {}).forEach(k => { if (names.indexOf(k) < 0) names.push(k); });
+  names.forEach(nm => {
+    const it = items.find(i => i.name === nm) || {expect: null};
+    const v = c.vals ? c.vals[nm] : '';
+    const bad = it.expect !== null && v !== '' && v !== undefined && Number(v) !== it.expect;
+    box.append(el('div', {class: 'ops-crow' + (bad ? ' bad' : '')}, el('span', {class: 'oc-name', text: nm}),
+      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + it.expect : '')}), el('span', {text: bad ? '⚠️' : ''})));
+  });
+  if (c.memo) box.append(el('p', {class: 'hint ops-memo', text: '📝 ' + c.memo}));
+  return box;
+}
+function openCountView(date, duty){
+  const recs = countRecsOf(date, duty);
+  const body = el('div', {});
+  recs.forEach((r, i) => { const c = opsJson(r, {}); body.append(el('div', {class: 'ops-cblock' + (i ? ' old' : '')}, i ? el('b', {class: 'hint', text: '이전 기록'}) : null, countDetailNode(c))); });
+  openModal({title: '🔢 ' + fmtDateBadge(date) + ' ' + duty + ' 카운트', body: body,
+    actions: [{label: '닫기'}, {label: '다시 세기', kind: 'primary', onClick: () => { closeModal(); openCountForm(date, duty); }}]});
+}
+function openCountHistory(){
+  const all = opsRecs('cnt').map(r => opsJson(r, null)).filter(Boolean)
+    .sort((a, b) => (String(b.date) + b.duty).localeCompare(String(a.date) + a.duty) || (parseDate(b.at) || 0) - (parseDate(a.at) || 0));
+  const seen = {};
+  const body = el('div', {});
+  let shown = 0;
+  all.forEach(c => {
+    const k = c.date + c.duty;
+    if (seen[k] || shown >= 42) return;
+    seen[k] = 1; shown++;
+    const probs = countProblems(c);
+    body.append(el('div', {class: 'ops-hrow' + (probs.length ? ' bad' : '')},
+      el('span', {text: fmtDateBadge(c.date) + ' ' + c.duty}), el('span', {class: 'grow', text: displayName(c.by || '') + ' ' + fmtHm(c.at)}),
+      el('span', {text: probs.length ? '⚠️ ' + probs.join(', ') : '✅'})));
+  });
+  if (!shown) body.append(el('p', {class: 'hint', text: '아직 카운트 기록이 없어요.'}));
+  else body.prepend(el('p', {class: 'hint', text: '최근 14일(근무 42번)까지 보여 줘요. 날짜·근무를 누르면 메인 카드에서 자세히 볼 수 있어요.'}));
+  openModal({title: '📜 카운트 기록', body: body, actions: [{label: '닫기'}]});
+}
+function openCountItemsEditor(){
+  const ta = el('textarea', {class: 'field', rows: '9'});
+  ta.value = countItems().map(it => it.name + (it.expect !== null ? ' | ' + it.expect : '')).join('\n');
+  openModal({
+    title: '⚙️ 카운트 항목',
+    body: el('div', {}, el('p', {class: 'help', text: '한 줄에 하나씩 「항목 | 정해진 개수」. 개수가 정해지지 않은 항목(마약·향정 등)은 이름만 적어요.'}), ta),
+    actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
+      const items = String(ta.value || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const i = l.indexOf('|');
+        if (i < 0) return {name: l, expect: null};
+        const n = l.slice(i + 1).trim();
+        return {name: l.slice(0, i).trim(), expect: n === '' || isNaN(Number(n)) ? null : Number(n)};
+      }).filter(x => x.name);
+      if (!items.length){ toast('항목을 하나 이상 적어 주세요', 'err'); return; }
+      closeModal();
+      await opsSaveSingle('cntset', CNT_SET_TAG, {items: items}, '카운트 항목을 저장했어요');
+    }}]
+  });
+}
+
+/* ── 🗓 점검 일정 ── */
+function inspItems(){
+  const o = opsJson(opsRec('insp'), null);
+  const arr = o && Array.isArray(o.items) ? o.items : DEFAULT_INSP;
+  return arr.map((x, i) => ({id: String(x.id || ('i' + i)), name: String(x.name || '').trim(), next: String(x.next || ''), duty: String(x.duty || ''),
+    cycle: Number(x.cycle) || 0, last: String(x.last || ''), lastBy: String(x.lastBy || ''), hist: Array.isArray(x.hist) ? x.hist.slice(0, 12) : []}))
+    .filter(x => x.name);
+}
+function daysUntil(ds){
+  const d = parseYmd(ds);
+  if (!d) return null;
+  const t = parseYmd(ymd(new Date()));
+  return Math.round((d - t) / 86400000);
+}
+function inspCard(){
+  const items = inspItems().slice().sort((a, b) => (a.next || '9999').localeCompare(b.next || '9999'));
+  const card = el('div', {class: 'card ops-card ops-insp'});
+  card.append(el('div', {class: 'ops-head'}, el('b', {text: '🗓 점검 일정'}), el('span', {class: 'grow'}),
+    opsCanEditAdmin() ? el('button', {class: 'btn sm ghost', text: '✏️ 편집', onclick: openInspEditor}) : null));
+  if (!items.length) card.append(el('p', {class: 'hint', text: '점검 일정이 없어요.'}));
+  items.forEach(it => {
+    const dd = daysUntil(it.next);
+    const state2 = dd === null ? 'none' : (dd < 0 ? 'over' : (dd === 0 ? 'today' : (dd <= 7 ? 'soon' : 'later')));
+    const badge = dd === null ? '날짜 미정' : (dd < 0 ? (-dd) + '일 지남' : (dd === 0 ? '오늘!' : 'D-' + dd));
+    card.append(el('div', {class: 'ops-irow s-' + state2},
+      el('div', {class: 'oi-t'},
+        el('b', {text: it.name}),
+        el('span', {class: 'hint', text: (it.next ? fmtDateBadge(it.next) : '다음 점검일 미정') + (it.duty ? ' · ' + it.duty + '번' : '')
+          + (it.last ? ' · 지난 점검 ' + fmtDateBadge(it.last) + (it.lastBy ? ' ' + displayName(it.lastBy) : '') : '')})),
+      el('span', {class: 'oi-b', text: badge}),
+      el('button', {class: 'btn sm soft', text: '✔ 완료', onclick: () => openInspDone(it.id)})));
+  });
+  return card;
+}
+function inspTodayAlerts(){
+  return inspItems().filter(it => { const d = daysUntil(it.next); return d !== null && d <= 0; });
+}
+function openInspDone(id){
+  if (!opsNeedMe()) return;
+  const items = inspItems();
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  const today = ymd(new Date());
+  const sug = it.cycle ? ymd(new Date(parseYmd(today).getTime() + it.cycle * 86400000)) : '';
+  const nextIn = el('input', {class: 'field', type: 'date', value: sug});
+  const dutySel = el('select', {class: 'field'}, el('option', {value: '', text: '근무 미정'}), ...DUTIES3.map(d => el('option', {value: d, text: d + '번', selected: d === it.duty})));
+  openModal({
+    title: '✔ ' + it.name + ' 완료',
+    body: el('div', {},
+      el('p', {class: 'help', text: '오늘(' + fmtDateBadge(today) + ') ' + displayName(state.me) + ' 선생님이 점검한 것으로 기록해요.'}),
+      el('div', {class: 'ops-grid2'}, el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '다음 점검일'}), nextIn),
+        el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '다음 근무'}), dutySel)),
+      el('p', {class: 'hint', text: it.cycle ? ('주기 ' + it.cycle + '일로 다음 날짜를 미리 넣었어요. 바꿔도 돼요.') : '다음 점검일을 꼭 넣어 주세요. 메인에 D-day로 보여요.'})),
+    actions: [{label: '취소'}, {label: '완료 저장', kind: 'primary', onClick: async () => {
+      if (!nextIn.value){ toast('다음 점검일을 넣어 주세요', 'err'); return; }
+      const next = items.map(x => x.id !== id ? x : Object.assign({}, x, {
+        last: today, lastBy: state.me, next: nextIn.value, duty: dutySel.value,
+        hist: [{date: today, by: state.me}].concat(x.hist || []).slice(0, 12)}));
+      closeModal();
+      await opsSaveSingle('insp', INSP_TAG, {items: next}, it.name + ' 완료! 다음 점검 ' + fmtDateBadge(nextIn.value));
+    }}]
+  });
+}
+function openInspEditor(){
+  const items = inspItems();
+  const box = el('div', {});
+  const rows = [];
+  const addRow = (it) => {
+    const r = {
+      id: it.id || ('i' + Date.now() + Math.random().toString(36).slice(2, 5)),
+      name: el('input', {class: 'field', placeholder: '점검 이름 (예: E-cart 점검)', value: it.name || ''}),
+      next: el('input', {class: 'field', type: 'date', value: it.next || ''}),
+      duty: el('select', {class: 'field'}, el('option', {value: '', text: '근무'}), ...DUTIES3.map(d => el('option', {value: d, text: d, selected: d === it.duty}))),
+      cycle: el('input', {class: 'field', type: 'number', min: '0', placeholder: '주기(일)', value: it.cycle ? String(it.cycle) : ''}),
+      keep: it
+    };
+    const line = el('div', {class: 'ops-erow'}, r.name, r.next, r.duty, r.cycle,
+      el('button', {type: 'button', class: 'btn sm ghost', text: '✕', onclick: () => { line.remove(); r.removed = true; }}));
+    rows.push(r); box.append(line);
+  };
+  items.forEach(addRow);
+  openModal({
+    title: '✏️ 점검 일정 편집',
+    body: el('div', {}, el('p', {class: 'help', text: '이름 · 다음 점검일 · 근무 · 주기(일, 선택). 주기를 넣으면 [완료] 때 다음 날짜가 자동으로 계산돼요.'}), box,
+      el('button', {type: 'button', class: 'btn sm soft', text: '＋ 점검 추가', onclick: () => addRow({})})),
+    actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
+      const out = rows.filter(r => !r.removed && r.name.value.trim()).map(r => Object.assign({}, r.keep, {
+        id: r.id, name: r.name.value.trim(), next: r.next.value, duty: r.duty.value, cycle: Number(r.cycle.value) || 0}));
+      closeModal();
+      await opsSaveSingle('insp', INSP_TAG, {items: out}, '점검 일정을 저장했어요');
+    }}]
+  });
+}
+
+/* 메인 화면 묶음 */
+function wardOpsBox(){
+  const box = el('div', {class: 'ops-box', id: 'wardOpsBox'});
+  const alerts = inspTodayAlerts();
+  if (alerts.length) box.append(el('div', {class: 'ops-alert'}, '🗓 ', el('b', {text: alerts.map(a => a.name + (a.duty ? '(' + a.duty + '번)' : '')).join(', ')}),
+    ' — ' + (alerts.some(a => daysUntil(a.next) < 0) ? '점검일이 지났어요!' : '오늘 점검이에요!')));
+  box.append(countCard(), inspCard(), wardInfoCard());
+  return box;
+}
+
+/* ── 📦 보관함 안: 🏥 과별 인계 · 📘 병동 지침 ── */
+const LIB_CATS = {'#dept': {icon: '🏥', label: '과별 인계'}, '#guide': {icon: '📘', label: '병동 지침'}};
+function deptName(n){ return opsTitle(n).slice(DEPT_TAG.length).trim() || '(과 이름 없음)'; }
+function guideName(n){ return opsTitle(n).slice(GUIDE_TAG.length).trim() || '(제목 없음)'; }
+function libCanEdit(kind){ return kind === 'dept' ? !!(state.me || state.admin || !isRemote()) : opsCanEditAdmin(); }
+function renderLibrary(box, kind){
+  const q = String(archiveView.q || '').trim().toLowerCase();
+  const recs = opsRecs(kind).filter(n => !q || (opsTitle(n) + '\n' + splitFiles(String(n.body || '')).body).toLowerCase().indexOf(q) >= 0)
+    .sort((a, b) => (kind === 'dept' ? deptName(a).localeCompare(deptName(b)) : guideName(a).localeCompare(guideName(b))));
+  const nEl = $('#archiveHeadN'); if (nEl) nEl.textContent = String(recs.length);
+  const sub = $('#archiveHeadSub');
+  if (sub) sub.textContent = kind === 'dept' ? '진료과별로 꼭 알아야 할 인계를 모아 봐요' : '병동 지침·교육자료를 모아 봐요';
+  const sum = $('#archiveSum');
+  if (sum) sum.textContent = (kind === 'dept' ? '🏥 과별 인계 ' : '📘 병동 지침 ') + recs.length + '건'
+    + (kind === 'dept' ? ' · 누구나 추가·수정' : ' · 관리자가 추가·수정');
+  if (libCanEdit(kind)) box.append(el('button', {class: 'btn primary ops-wide', text: kind === 'dept' ? '＋ 과 추가' : '＋ 지침 추가',
+    onclick: () => openLibEditor(kind, null)}));
+  if (!recs.length){
+    box.append(el('div', {class: 'card center'}, el('div', {style: {fontSize: '30px'}, text: kind === 'dept' ? '🏥' : '📘'}),
+      el('p', {class: 'body muted', text: q ? ('「' + q + '」에 맞는 글이 없어요.') : (kind === 'dept' ? '아직 과별 인계가 없어요. 예) MA · NS · OMS' : '아직 지침이 없어요. 예) LP KIT 준비, 격리 지침')})));
+    return;
+  }
+  recs.forEach(n => {
+    const sf = splitFiles(String(n.body || ''));
+    const card = el('div', {class: 'card ops-lib'});
+    card.append(el('div', {class: 'ops-head'}, el('b', {text: (kind === 'dept' ? '🏥 ' + deptName(n) : '📘 ' + guideName(n))}), el('span', {class: 'grow'}),
+      el('span', {class: 'hint', text: fmtDateBadge(ymd(parseDate(n.updatedAt || n.createdAt) || new Date())) + ' 수정'}),
+      libCanEdit(kind) ? el('button', {class: 'btn sm ghost', text: '✏️', title: '수정', onclick: () => openLibEditor(kind, n)}) : null));
+    const lines = String(sf.body || '').split('\n').filter(l => l.trim());
+    const ul = el('ul', {class: 'ops-ul'});
+    (kind === 'guide' && !state.openPanels['lib-' + n.id] ? lines.slice(0, 4) : lines).forEach(l => ul.append(el('li', {text: l.replace(/^\s*[\*\-•·]\s*/, '')})));
+    card.append(ul);
+    if (kind === 'guide' && lines.length > 4){
+      card.append(el('button', {class: 'btn sm ghost', text: state.openPanels['lib-' + n.id] ? '접기 ▴' : '더 보기 ▾ (' + lines.length + '줄)',
+        onclick: () => { state.openPanels['lib-' + n.id] = !state.openPanels['lib-' + n.id]; renderArchiveList(); }}));
+    }
+    if (sf.files && sf.files.length) card.append(fileChips(sf.files));
+    box.append(card);
+  });
+}
+function openLibEditor(kind, rec){
+  const isDept = kind === 'dept';
+  const sf = rec ? splitFiles(String(rec.body || '')) : {body: '', files: []};
+  const nameIn = el('input', {class: 'field', placeholder: isDept ? '과 이름 (예: NS, MA, OMS)' : '지침 제목 (예: LP KIT 준비)', maxlength: '40',
+    value: rec ? (isDept ? deptName(rec) : guideName(rec)) : ''});
+  const bodyIn = el('textarea', {class: 'field', rows: '8',
+    placeholder: isDept ? '한 줄에 하나씩\n예) 입원환자(입원노티) 모두 레지던트 call (6pm 이후에도)' : '지침 내용을 한 줄에 하나씩 적어 주세요.'});
+  bodyIn.value = sf.body || '';
+  const attach = attachBlock(sf.files || []);
+  const actions = [{label: '취소'}];
+  if (rec && (state.admin || !isRemote())) actions.push({label: '삭제', kind: 'danger', onClick: () => {
+    openModal({title: '삭제할까요?', body: el('p', {class: 'help', text: '「' + nameIn.value + '」을(를) 지울까요? 매일 밤 백업에는 남아 있어요.'}),
+      actions: [{label: '취소'}, {label: '삭제', kind: 'danger', onClick: async () => { closeModal(); await write('deleteNotice', {id: rec.id}, '지웠어요'); }}]});
+  }});
+  actions.push({label: '저장', kind: 'primary', onClick: async () => {
+    const nm = nameIn.value.trim();
+    if (!nm){ toast(isDept ? '과 이름을 적어 주세요' : '제목을 적어 주세요', 'err'); return; }
+    if (isDept && !rec && opsRecs('dept').some(n => deptName(n).toLowerCase() === nm.toLowerCase())){ toast('「' + nm + '」 과는 이미 있어요. 그 카드의 ✏️로 고쳐 주세요', 'err'); return; }
+    let files = [];
+    try { files = await attach.collect(); } catch(e){ attach.fail('파일을 올리지 못했어요: ' + (e && e.message ? e.message : '')); return; }
+    const body = withFiles(bodyIn.value.trim(), files);
+    const title = (isDept ? DEPT_TAG : GUIDE_TAG) + ' ' + nm;
+    closeModal();
+    if (rec) await write('updateNotice', {id: rec.id, type: 'head', title: title, body: body, pinned: false}, '저장했어요');
+    else await write('addNotice', {type: 'head', title: title, body: body, pinned: false}, '추가했어요');
+  }});
+  openModal({
+    title: (isDept ? '🏥 과별 인계 ' : '📘 병동 지침 ') + (rec ? '수정' : '추가'),
+    body: el('div', {}, el('span', {class: 'lbl', text: isDept ? '과' : '제목'}), nameIn,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '내용'}), bodyIn,
+      isDept ? null : attach.node,
+      el('p', {class: 'hint', text: '환자 이름·등록번호는 적지 않아요. 교수·의사 이름은 꼭 필요할 때만 적어 주세요.'})),
+    actions: actions
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
    11-D. 📦 중요사항 보관함 — [보관:말머리] 글만 모아 보기
    ═══════════════════════════════════════════════════════════ */
 let archiveView = {q:'', cat:'all'};
@@ -10902,7 +11439,7 @@ function archivedItems(cat){
   const want = String(cat || 'all');
   const out = [];
   state.data.notices.forEach(n => {
-    if (!isArchived(n) || isRoster(n) || isTeamSetting(n) || isTicker(n) || isReportFormRec(n) || isCommentRec(n)) return;
+    if (!isArchived(n) || isRoster(n) || isTeamSetting(n) || isTicker(n) || isReportFormRec(n) || isCommentRec(n) || isExtraRec(n)) return;
     const c = archiveCatEffective(n);
     if (want !== 'all' && want !== c) return;
     out.push({n: n, cat: c, kind: supplyCatOf(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice')});
@@ -10944,6 +11481,9 @@ function paintArchiveSeg(){
   const seg = $('#archiveSeg');
   if (!seg) return;
   seg.textContent = '';
+  /* v2.6.0 — 보관함 안 서랍: 🏥 과별 인계 · 📘 병동 지침 */
+  Object.keys(LIB_CATS).forEach(c => seg.append(el('button', {type:'button', 'data-c': c, class: 'lib-seg' + (archiveView.cat === c ? ' on' : ''),
+    text: LIB_CATS[c].icon + ' ' + LIB_CATS[c].label})));
   const cats = ['all'].concat(ARCHIVE_CATS);
   archiveCatsPresent().forEach(c => { if (cats.indexOf(c) < 0) cats.push(c); });
   cats.forEach(c => {
@@ -10956,6 +11496,12 @@ function renderArchiveList(){
   const box = $('#archiveList');
   if (!box) return;
   box.textContent = '';
+  if (LIB_CATS[archiveView.cat]){
+    const inp0 = $('#archiveSearch');
+    if (inp0 && document.activeElement !== inp0 && inp0.value !== String(archiveView.q || '')) inp0.value = String(archiveView.q || '');
+    renderLibrary(box, archiveView.cat === '#dept' ? 'dept' : 'guide');
+    return;
+  }
   const q = String(archiveView.q || '').trim();
   let list = archivedItems(archiveView.cat);
   if (q) list = list.filter(x => matchNotice(x.n, q));
