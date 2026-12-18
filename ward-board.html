@@ -251,6 +251,11 @@
   .count{font-size:12px;color:var(--muted);font-weight:700;}
 
   /* ── v2.6.0 병동 운영 도구 ── */
+  .ops-alldone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin:8px 0;padding:8px 10px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;font-size:13px;font-weight:700;color:#0f766e;}
+  .ops-dests{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+  .ops-dest{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;text-align:left;cursor:pointer;}
+  .ops-dest:hover{background:#FFF5F8;} .ops-dest.off{opacity:.5;cursor:not-allowed;}
+  .ops-dest .od-i{font-size:24px;} .ops-dest .od-t{display:flex;flex-direction:column;gap:2px;}
   .ops-box{display:flex;flex-direction:column;gap:10px;margin:10px 0;}
   .ops-card{padding:12px 14px;}
   .ops-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
@@ -3264,7 +3269,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.0";
+const APP_VERSION = "2.6.1";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -8019,6 +8024,7 @@ function noticeCard(n, opts){
       ? pend.map(nm => el('span', {class:'chip no'}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
   ));
+  { const ad = allDoneArchiveNode(n); if (ad) panel.append(ad); }
   panel.append(answerList(n.id));
 
   const adminRow = el('div', {style:{display:'flex', gap:'6px', flexWrap:'wrap', marginTop:'8px'}});
@@ -8129,6 +8135,8 @@ function confirmDeleteNotice(n){ openArchiveModal(n); }
 
 /* 📦 보관 모달 — 말머리(공지·과별·인계사항·물품·기타)를 골라 보관 (공지·인수인계·물품 공통) */
 function openArchiveModal(n, suggested){
+  /* v2.6.1 — 보낼 곳 고르기: 🏥 과별 인계 · 📘 병동 지침 · 📦 보관함(말머리) */
+  if (!n.__destPicked && !isArchived(n) && !supplyCatOf(n)) return openArchiveDest(n, suggested);
   const def = String(suggested || archiveCatOf(n) || defaultArchiveCat(n) || '기타');
   let cat = ARCHIVE_CATS.indexOf(def) >= 0 ? def : '기타';
   const chips = el('div', {class:'opt-sel'});
@@ -8156,6 +8164,88 @@ function openArchiveModal(n, suggested){
       const finalCat = customIn.value.trim() || cat || '기타';
       closeModal();
       await archiveNotice(n, finalCat);
+    }}]
+  });
+}
+
+/* v2.6.1 — 명단 전원이 확인한 글: 「📦 보관함으로 보내기」 (관리자·글쓴이) */
+function allDoneArchiveNode(item){
+  if (!item || isArchived(item) || supplyCatOf(item) || !ackAllDone(item.id) || !canManageArchived(item)) return null;
+  return el('div', {class:'ops-alldone'},
+    el('span', {text:'🎉 ' + ackNames(item.id).length + '명 모두 확인했어요. 중요한 내용이면 보관해 두세요.'}),
+    el('button', {class:'btn sm primary', text:'📦 보관함으로 보내기', onclick: () => { closeModal(); openArchiveModal(item); }}));
+}
+/* v2.6.1 — 보관할 때 어디로 보낼지 */
+function archiveSourceText(n){
+  return stripColor(splitQuestion(splitFiles(itemBody(n)).body).body || '').trim();
+}
+function openArchiveDest(n, suggested){
+  const allDone = ackAllDone(n.id);
+  const opt = (icon, title, sub, onClick, disabled) => el('button', {type:'button', class:'ops-dest' + (disabled ? ' off' : ''), disabled: !!disabled, onclick: onClick},
+    el('span', {class:'od-i', text: icon}), el('span', {class:'od-t'}, el('b', {text: title}), el('span', {class:'hint', text: sub})));
+  const goPlain = () => { closeModal(); n.__destPicked = true; try { openArchiveModal(n, suggested); } finally { delete n.__destPicked; } };
+  openModal({
+    title:'📦 어디로 보낼까요?',
+    body: el('div', {},
+      el('p', {class:'small', style:{marginTop:0, fontWeight:'700'}, text:'「' + (baseTitle(n) || '(제목 없음)') + '」'}),
+      allDone ? el('p', {class:'hint', style:{color:'#0f766e', fontWeight:'700'}, text:'✅ 명단 전원이 확인한 글이에요.'}) : null,
+      el('div', {class:'ops-dests'},
+        opt('🏥', '과별 인계로', '해당 과 카드에 내용을 한 줄로 더해요 (누구나)', () => { closeModal(); openArchiveToDept(n); }),
+        opt('📘', '병동 지침으로', state.admin || !isRemote() ? '지침 카드로 만들어요 (첨부파일 포함)' : '관리자 모드에서만 할 수 있어요', () => { closeModal(); openArchiveToGuide(n); }, !(state.admin || !isRemote())),
+        opt('📦', '보관함(기타 말머리)으로', '공지·인계사항·기타 등 말머리를 골라 보관해요', goPlain))),
+    actions:[{label:'취소'}]
+  });
+}
+function openArchiveToDept(n){
+  const depts = opsRecs('dept').map(deptName);
+  const sel = el('input', {class:'field', list:'deptList', placeholder:'과 이름 (예: NS, MA, OMS)', maxlength:'40'});
+  const dl = el('datalist', {id:'deptList'}, ...depts.map(d => el('option', {value: d})));
+  const line = el('textarea', {class:'field', rows:'4'});
+  line.value = archiveSourceText(n) || baseTitle(n) || '';
+  openModal({
+    title:'🏥 과별 인계로 보내기',
+    body: el('div', {},
+      el('span', {class:'lbl', text:'과'}), sel, dl,
+      depts.length ? el('div', {class:'opt-sel', style:{marginTop:'6px'}}, ...depts.map(d => el('button', {type:'button', text: d, onclick: () => { sel.value = d; }}))) : null,
+      el('span', {class:'lbl', style:{marginTop:'8px'}, text:'더할 내용 (고쳐도 돼요)'}), line,
+      el('p', {class:'hint', text:'저장하면 그 과 카드 맨 아래에 이 내용이 더해지고, 원래 글은 보관함(말머리: 과별)으로 옮겨져요.'})),
+    actions:[{label:'취소'}, {label:'보내기', kind:'primary', onClick: async () => {
+      const dn = sel.value.trim(), txt = line.value.trim();
+      if (!dn){ toast('과 이름을 적어 주세요', 'err'); return; }
+      if (!txt){ toast('내용이 비어 있어요', 'err'); return; }
+      const rec = opsRecs('dept').find(r => deptName(r).toLowerCase() === dn.toLowerCase());
+      const add = txt.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+      closeModal();
+      if (rec){
+        const sf = splitFiles(String(rec.body || ''));
+        await write('updateNotice', {id: rec.id, type:'head', title: opsTitle(rec), body: withFiles((sf.body ? sf.body.replace(/\s+$/, '') + '\n' : '') + add, sf.files), pinned:false}, null);
+      } else {
+        await write('addNotice', {type:'head', title: DEPT_TAG + ' ' + dn, body: add, pinned:false}, null);
+      }
+      await archiveNotice(n, '과별');
+      toast('🏥 ' + dn + ' 과별 인계에 더하고 원래 글은 보관했어요', 'ok');
+    }}]
+  });
+}
+function openArchiveToGuide(n){
+  const titleIn = el('input', {class:'field', maxlength:'40', value: stripColor(baseTitle(n) || '')});
+  const body = el('textarea', {class:'field', rows:'6'});
+  body.value = archiveSourceText(n);
+  const files = splitFiles(itemBody(n)).files || [];
+  openModal({
+    title:'📘 병동 지침으로 보내기',
+    body: el('div', {},
+      el('span', {class:'lbl', text:'지침 제목'}), titleIn,
+      el('span', {class:'lbl', style:{marginTop:'8px'}, text:'내용 (고쳐도 돼요)'}), body,
+      files.length ? el('p', {class:'hint', text:'📎 첨부파일 ' + files.length + '개도 같이 옮겨요.'}) : null,
+      el('p', {class:'hint', text:'저장하면 📘 병동 지침에 새 카드가 생기고, 원래 글은 보관함(말머리: 지침)으로 옮겨져요.'})),
+    actions:[{label:'취소'}, {label:'보내기', kind:'primary', onClick: async () => {
+      const t = titleIn.value.trim();
+      if (!t){ toast('제목을 적어 주세요', 'err'); return; }
+      closeModal();
+      await write('addNotice', {type:'head', title: GUIDE_TAG + ' ' + t, body: withFiles(body.value.trim(), files), pinned:false}, null);
+      await archiveNotice(n, '지침');
+      toast('📘 병동 지침 「' + t + '」을(를) 만들고 원래 글은 보관했어요', 'ok');
     }}]
   });
 }
@@ -8528,6 +8618,7 @@ function handoverCard(n, opts){
       ? pend.map(nm => el('span', {class:'chip no'}, plainChipName(nm)))
       : [el('span', {class:'empty-note', text:'모두 확인했어요 🎉'})])
   ));
+  { const ad = allDoneArchiveNode(n); if (ad) panel.append(ad); }
 
   const adminRow = el('div', {style:{display:'flex', gap:'6px', flexWrap:'wrap', marginTop:'8px'}});
   if (mine){
@@ -11653,6 +11744,8 @@ function openCardDetail(kind, item, back){
     sec.append(el('div', {class:'row', style:{justifyContent:'space-between', marginBottom:'8px'}},
       el('b', {style:{fontSize:'13px'}, text:'📊 확인 현황'}),
       ackCountNode(done.length, nurseNames().length)));
+    /* v2.6.1 — 모두 확인한 글은 보관함(과별 인계 · 병동 지침 · 보관함)으로 보내기 */
+    { const ad = allDoneArchiveNode(item); if (ad) sec.append(ad); }
     sec.append(el('div', {class:'ack-row'}, el('span', {class:'ack-label', text:'✅ 확인'}),
       el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, plainChipName(nm)))
         : [el('span', {class:'empty-note', text:'아직 없음'})])));
