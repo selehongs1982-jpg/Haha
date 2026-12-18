@@ -391,7 +391,7 @@
 
   /* ── 모달 ── */
   .modal-overlay{
-    position:fixed;inset:0;z-index:60;background:rgba(12,28,46,.42);
+    position:fixed;inset:0;z-index:100;background:rgba(12,28,46,.42);  /* v2.5.0 — 입장 화면(95) 위에도 비밀번호 창이 뜨게 */
     display:flex;align-items:flex-end;justify-content:center;padding:0;
     animation:fadeIn .16s ease-out;
   }
@@ -497,7 +497,7 @@
   .pend-row .nm{flex:1 1 auto;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
   /* ── 토스트 ── */
-  #toastRoot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw;}
+  #toastRoot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:110;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw;}
   .toast{
     background:rgba(61,43,56,.94);color:#fff;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:600;
     box-shadow:var(--shadow-lg);animation:toastIn .2s ease-out;max-width:90vw;text-align:center;
@@ -2935,6 +2935,7 @@
       </div>
       <div class="brand-text">
         <h1>103병동 전달사항</h1>
+        <span id="verLine" style="display:block;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">버전 확인 중…</span>
         <span id="modeLine" class="sr-only">불러오는 중…</span>
       </div>
     </div>
@@ -3219,7 +3220,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.4.7";
+const APP_VERSION = "2.5.0";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3232,7 +3233,9 @@ const K = {
   admin: 'ward103_admin_v1',
   unlock:'ward103_unlock_v1',
   banner:'ward103_banner_hidden_v1',
-  font:  'ward103_font_v1'
+  font:  'ward103_font_v1',
+  tok:   'ward103_tok_v1',     /* v2.5.0 — 내 비밀번호로 받은 로그인 표 */
+  atok:  'ward103_atok_v1'     /* v2.5.0 — 관리자 PIN으로 받은 관리자 표 */
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -3570,6 +3573,10 @@ async function teamWrite(name, team){
   const nm = String(name === undefined || name === null ? '' : name).trim();
   if (!nm) return false;
   const t = TEAMS.indexOf(String(team || '').toUpperCase()) >= 0 ? String(team).toUpperCase() : '';
+  if (isRemote() && !state.legacy){
+    /* v2.5.0 — 두 사람이 동시에 팀을 바꿔도 서로 지우지 않게, 저장소가 한 사람 것만 합쳐 저장 */
+    return write('teamSet', {name: nm, team: t}, t ? (nm + ' 님 팀 ' + t + '로 정했어요') : (nm + ' 님 팀을 지웠어요'));
+  }
   const map = Object.assign({}, teamMap());
   const key = normNameKey(nm);
   Object.keys(map).forEach(k => { if (k !== nm && normNameKey(k) === key) delete map[k]; });
@@ -4791,7 +4798,7 @@ async function apiUpload(file){
     res = await fetchJson(remoteUrl(), {
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify(Object.assign({action:'uploadFile'}, payload))
+      body: JSON.stringify(Object.assign({action:'uploadFile'}, payload, authParams()))
     }, 90000);
   } catch(e){
     const msg = String((e && e.message) || '');
@@ -4957,7 +4964,7 @@ function normalize(raw){
     .map(s => s.indexOf('||') >= 0 ? splitAckName(s).name : s)   /* 답변 꼬리표가 붙은 이름 정리 */
     .filter(Boolean));
   const st = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
-  d.settings = {pin: String(st.pin || ''), adminPin: String(st.adminPin || ''), noticeHint: String(st.noticeHint || '')};
+  d.settings = {pin: String(st.pin || ''), adminPin: String(st.adminPin || ''), noticeHint: String(st.noticeHint || ''), pinStamp: String(st.pinStamp || '')};
   return d;
 }
 
@@ -4998,7 +5005,15 @@ const state = {
   openPanels: {},
   unlocked: false,
   ready: false,
-  font: 'nanum'
+  font: 'nanum',
+  /* v2.5.0 */
+  srv: null,          // 저장소 정보 {version, minClient} — 없으면 옛 저장소
+  srvKnown: false,    // 저장소에 한 번이라도 닿았는지
+  legacy: false,      // 옛 저장소(v1.x)에 연결된 경우 예전 방식으로 동작
+  authed: null,       // 내 비밀번호로 확인됨(true) / 아님(false) / 아직 모름(null)
+  pinSet: [],         // 비밀번호를 정한 이름들
+  rev: 0,             // 저장소 변경 번호
+  lastFullLoad: 0
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -5173,8 +5188,27 @@ function mutateLocal(action, p, opts){
       addNurseLocal(String(p.name||'').trim()); break;
     case 'deleteNurse':
       d.nurses = d.nurses.filter(n => n !== String(p.name||'').trim()); break;
-    case 'saveSettings':
-      d.settings = Object.assign({}, d.settings, p.settings || {}); break;
+    case 'saveSettings': {
+      const ns = Object.assign({}, p.settings || {});
+      /* v2.5.0 — 화면에는 PIN 숫자를 두지 않고 '설정됨'만 표시 */
+      if (!state.legacy && isRemote()) Object.keys(ns).forEach(k => { if (k === 'pin' || k === 'adminPin') ns[k] = ns[k] ? 'set' : ''; });
+      d.settings = Object.assign({}, d.settings, ns); break;
+    }
+    case 'teamSet': {   /* v2.5.0 — 팀 한 사람만 바꾸기 (저장소에서 합쳐 저장) */
+      const nm = String(p.name || '').trim();
+      const t = TEAMS.indexOf(String(p.team || '').toUpperCase()) >= 0 ? String(p.team).toUpperCase() : '';
+      let rec = d.notices.find(n => !isArchived(n) && isTeamSetting(n));
+      let map = {};
+      if (rec){ try { const o = JSON.parse(String(rec.body || '{}')); if (o && typeof o === 'object' && !Array.isArray(o)) map = o; } catch(e){} }
+      const key = normNameKey(nm);
+      Object.keys(map).forEach(k => { if (k !== nm && normNameKey(k) === key) delete map[k]; });
+      if (t) map[nm] = t; else delete map[nm];
+      if (rec){ rec.body = JSON.stringify(map); rec.updatedAt = nowIso(); }
+      else d.notices.push({id: idOf(), type:'head', title: TEAM_TAG, body: JSON.stringify(map), pinned:false, createdAt: nowIso(), updatedAt: nowIso()});
+      break;
+    }
+    case 'resetPin':
+      state.pinSet = (state.pinSet || []).filter(n => n !== String(p.name || '').trim()); break;
     default:
       throw new Error('알 수 없는 동작: ' + action);
   }
@@ -5220,36 +5254,96 @@ async function fetchJson(url, opt, timeout){
     let obj;
     try { obj = JSON.parse(text); }
     catch(e){ throw new Error('저장소 응답을 읽을 수 없어요. 배포 설정(액세스: 모든 사용자)을 확인해 주세요.'); }
-    if (!obj || obj.ok !== true) throw new Error((obj && obj.error) || '저장소 오류');
+    if (!obj || obj.ok !== true){
+      const err = new Error((obj && obj.error) || '저장소 오류');
+      err.res = obj || {};   /* v2.5.0 — conflict·needLogin·upgrade 같은 표시를 같이 넘깁니다 */
+      throw err;
+    }
     return obj;
   } finally { clearTimeout(timer); }
 }
 
-async function remoteLoad(){
-  // 1순위: JSONP (구글 앱스 스크립트에서 가장 확실) → 2순위: fetch
+/* ═══ v2.5.0 — 로그인 표(토큰) · 저장소 버전 ═══ */
+function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function lsSet(k, v){ try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch(e){} }
+function myTok(){ return lsGet(K.tok); }
+function adminTok(){ return lsGet(K.atok); }
+function authParams(){
+  return {cv: APP_VERSION, token: myTok(), atok: state.admin ? adminTok() : ''};
+}
+function cmpVer(a, b){
+  const pa = String(a || '0').split('.').map(Number), pb = String(b || '0').split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++){
+    const x = pa[i] || 0, y = pb[i] || 0;
+    if (x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
+}
+/* 로그인·비밀번호처럼 결과(성공/실패 이유)를 그대로 받아야 하는 요청 — 실패해도 throw 하지 않고 돌려줍니다 */
+async function callServer(action, payload){
+  const body = Object.assign({action: action}, payload || {}, authParams());
   try {
-    const res = await jsonpGet({action:'load'}, 20000);
-    if (res && res.ok) return res.data;
-    throw new Error((res && res.error) || 'load 실패');
+    return await fetchJson(remoteUrl(), {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)
+    }, 25000);
+  } catch(e1){
+    if (e1 && e1.res) return Object.assign({ok:false, error: e1.message}, e1.res);
+    try {
+      const pl = Object.assign({}, payload || {});
+      const res = await jsonpGet(Object.assign({action: action, payload: JSON.stringify(pl)}, authParams()), 25000);
+      return res || {ok:false, error:'응답이 없어요'};
+    } catch(e2){
+      return {ok:false, error: (e2 && e2.message) || '저장소에 연결하지 못했어요'};
+    }
+  }
+}
+/* 바뀐 게 있는지만 아주 가볍게 확인 (전체를 받지 않음) */
+async function remoteRev(){
+  try {
+    const base = remoteUrl();
+    const obj = await fetchJson(base + (base.indexOf('?') >= 0 ? '&' : '?') + 'action=rev&_t=' + Date.now(), null, 10000);
+    return Number(obj.rev) || 0;
   } catch(e){
-    const obj = await fetchJson(remoteUrl() + (remoteUrl().indexOf('?') >= 0 ? '&' : '?') + 'action=load');
-    return obj.data;
+    try { const r = await jsonpGet({action:'rev'}, 10000); return r && r.ok ? (Number(r.rev) || 0) : 0; }
+    catch(e2){ return 0; }
+  }
+}
+
+async function remoteLoad(){
+  /* v2.5.0 — 내 로그인 표를 같이 보냅니다. 1순위 POST(표가 주소에 남지 않음) → 2순위 JSONP
+     돌려주는 값: 저장소 응답 전체 {ok, data | needLogin+pub, rev, server} */
+  const body = Object.assign({action:'load'}, authParams());
+  try {
+    return await fetchJson(remoteUrl(), {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)
+    }, 25000);
+  } catch(e){
+    if (e && e.res && e.res.error) throw e;   /* 저장소가 대답은 했는데 거절한 경우 */
+    const res = await jsonpGet(body, 25000);
+    if (res && res.ok) return res;
+    throw new Error((res && res.error) || 'load 실패');
   }
 }
 
 async function remoteWrite(action, payload){
-  const body = Object.assign({action: action}, payload || {});
+  const body = Object.assign({action: action}, payload || {}, authParams(), {lite: 1});
   // 1순위: POST text/plain (CORS 사전요청 없음) → 2순위: GET(JSONP)
   try {
-    await fetchJson(remoteUrl(), {
+    const obj = await fetchJson(remoteUrl(), {
       method:'POST',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify(body)
     }, 20000);
+    if (obj && obj.rev) state.rev = -1;   /* 내가 바꿨으니 다음 확인 때 꼭 다시 받기 */
     return {ok:true};
   } catch(e1){
-    const res = await jsonpGet({action: action, payload: JSON.stringify(payload || {})}, 20000);
-    if (!res || res.ok !== true) throw new Error((res && res.error) || (e1 && e1.message) || '저장 실패');
+    if (e1 && e1.res && e1.res.error) throw e1;   /* 저장소가 거절(충돌·로그인 필요 등) — 다시 보내지 않음 */
+    const res = await jsonpGet(Object.assign({action: action, payload: JSON.stringify(payload || {})}, authParams(), {lite: 1}), 20000);
+    if (!res || res.ok !== true){
+      const err = new Error((res && res.error) || (e1 && e1.message) || '저장 실패');
+      err.res = res || {};
+      throw err;
+    }
     return res;
   }
 }
@@ -5277,10 +5371,11 @@ async function refresh(silent){
   state.syncing = true; updateChrome();
   state._refreshing = (async () => {
     try {
-      const data = await remoteLoad();
-      state.data = normalize(data);
+      const res = await remoteLoad();
+      applyLoadResult(res);
       state.connected = true; state.error = ''; state.lastSync = new Date();
-      writeCache(state.data);
+      state.lastFullLoad = Date.now();
+      if (state.legacy || state.authed) writeCache(state.data);
       /* v2.2.8 — 서버 내용이 지금 화면과 같으면 다시 그리지 않습니다 (깜박임·버벅임 없이 조용히 동기화) */
       const json = JSON.stringify(state.data);
       changed = (state._dataJson !== json);
@@ -5296,6 +5391,7 @@ async function refresh(silent){
       state._refreshing = null;
       state.ready = true;
       checkLock();
+      paintVersion();
       /* v2.4.6 — 0시가 지났으면(날짜가 바뀌었으면) 예약·확인 글이 바로 빠지게 다시 그립니다 */
       if (state._dayKey !== todayKey()){ state._dayKey = todayKey(); changed = true; }
       /* 관리자 화면이면 0시 지난 예약을 뒤에서 시트에도 반영 */
@@ -5310,6 +5406,71 @@ async function refresh(silent){
     }
   })();
   return state._refreshing;
+}
+
+/* v2.5.0 — 저장소 응답을 화면 상태로 옮깁니다 (로그인 여부·버전·변경 번호 포함) */
+function applyLoadResult(res){
+  res = res || {};
+  state.srvKnown = true;
+  if (res.needLogin){
+    /* 로그인 표가 없거나 만료 — 명단·잠금 여부만 받아서 입장 화면을 보여 줍니다 (글 내용은 받지 않음) */
+    const pub = res.pub || {};
+    state.srv = res.server || pub.server || null;
+    state.legacy = false;
+    if (myTok()) lsSet(K.tok, '');
+    if (state.admin && adminTok()){ state.admin = false; lsSet(K.atok, ''); lsSet(K.admin, '0'); }
+    state.authed = false;
+    state.pinSet = Array.isArray(pub.pinSet) ? pub.pinSet : [];
+    state.data = normalize({nurses: pub.nurses || [], settings: pub.settings || {}});
+    try { localStorage.removeItem(K.cache); localStorage.removeItem(K.cacheOld); } catch(e){}
+    state.rev = Number(res.rev) || 0;
+    return;
+  }
+  const data = res.data || {};
+  state.srv = res.server || null;
+  state.legacy = !res.server;          /* 옛 저장소(v1.x) — 예전 방식 그대로 */
+  state.rev = Number(res.rev) || 0;
+  state.data = normalize(data);
+  if (state.legacy){ state.authed = true; return; }
+  state.pinSet = Array.isArray(data.pinSet) ? data.pinSet : [];
+  const me = String(data.me || '').trim();
+  if (me){
+    state.authed = true;
+    if (state.me !== me){ state.me = me; lsSet(K.me, me); }
+  } else {
+    /* 관리자 표만 있는 경우 */
+    if (myTok()) lsSet(K.tok, '');
+    state.authed = false;
+  }
+  if (state.admin && !data.isAdmin){ state.admin = false; lsSet(K.atok, ''); lsSet(K.admin, '0'); }
+}
+
+/* 제목 아래 「v2.5.0 · 저장소 v2.0」 + 버전이 안 맞을 때 안내 띠 */
+function paintVersion(){
+  const v = $('#verLine');
+  let srvTxt = '확인 중';
+  if (state.srv && state.srv.version) srvTxt = 'v' + state.srv.version;
+  else if (state.srvKnown) srvTxt = '옛 버전';
+  if (v) v.textContent = 'v' + APP_VERSION + ' · 저장소 ' + srvTxt;
+  let msg = '', btn = null;
+  if (state.srv && state.srv.minClient && cmpVer(APP_VERSION, state.srv.minClient) < 0){
+    msg = '🔄 새 버전이 나왔어요. 새로고침하면 바로 바뀌어요.';
+    btn = el('button', {class:'btn sm primary', text:'새로고침', onclick: () => location.reload()});
+  } else if (state.srvKnown && !state.srv && isRemote()){
+    msg = '⚠️ 저장소가 옛 버전이에요 — 개인 비밀번호·빠른 새로고침이 꺼져 있어요. 관리자에게 알려 주세요.';
+  }
+  let bar = document.getElementById('verBanner');
+  if (!msg){ if (bar) bar.remove(); return; }
+  if (!bar){
+    bar = el('div', {id:'verBanner', style:{position:'fixed', left:'50%', bottom:'14px', transform:'translateX(-50%)', zIndex:'9999',
+      background:'#FFEBF0', color:'#9f1239', border:'1px solid #F5C6D3', borderRadius:'14px', padding:'8px 12px',
+      boxShadow:'0 6px 18px rgba(0,0,0,.12)', display:'flex', gap:'8px', alignItems:'center', fontSize:'13px', fontWeight:'700',
+      maxWidth:'92vw'}});
+    document.body.appendChild(bar);
+  }
+  bar.textContent = '';
+  bar.append(el('span', {text: msg}));
+  if (btn) bar.append(btn);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -5386,6 +5547,11 @@ function write(action, payload, okMsg){
     return false;
   }
 
+  /* v2.5.0 — 동시 저장 보호: 내가 보고 있던 글의 '마지막 수정 시각'을 같이 보냅니다 */
+  if (!state.legacy && action === 'updateNotice' && !payload.baseUpdatedAt){
+    const rec = state.data.notices.find(n => n.id === payload.id);
+    if (rec && rec.updatedAt) payload.baseUpdatedAt = rec.updatedAt;
+  }
   const snap = applyOptimistic(action, payload);
   if (snap.error){
     renderAll();
@@ -5419,7 +5585,18 @@ function write(action, payload, okMsg){
       } else {
         reconcileNeeded = true;   /* 그 사이 다른 변경이 있어 그대로 두고 서버와 맞춘다 */
       }
-      toast('저장 실패: ' + (err && err.message ? err.message : '알 수 없는 오류') + ' — 연결을 확인하고 다시 눌러 주세요', 'err');
+      const er = (err && err.res) || {};
+      if (er.conflict){
+        toast(err.message, 'err');
+      } else if (er.needLogin){
+        lsSet(K.tok, ''); state.authed = false;
+        toast('다시 로그인해 주세요 — 내 이름을 누르고 비밀번호를 넣어 주세요', 'err');
+        renderGate(true);
+      } else if (er.error){
+        toast('저장 실패: ' + err.message, 'err');
+      } else {
+        toast('저장 실패: ' + (err && err.message ? err.message : '알 수 없는 오류') + ' — 연결을 확인하고 다시 눌러 주세요', 'err');
+      }
       renderAll();
       updateChrome();
       if (state.pendingWrites === 0) reconcile();
@@ -9393,8 +9570,10 @@ function renderSettings(){
   meCard.append(el('p', {class:'desc', text:'확인 버튼과 전달 작성자로 기록될 이름이에요. 기기마다 한 번만 정해 주세요.'}));
   meCard.append(el('div', {class:'set-line'},
     el('div', {class:'txt'}, el('b', {text: state.me ? displayName(state.me) : '아직 정하지 않았어요'})),
-    el('button', {class:'btn sm soft', text: state.me ? '변경' : '정하기', onclick: () => ensureMe(true)})
+    el('button', {class:'btn sm soft', text: state.me ? '변경' : '정하기', onclick: () => ensureMe(true)}),
+    (isRemote() && !state.legacy && state.me && state.authed) ? el('button', {class:'btn sm ghost', text:'로그아웃', onclick: () => logoutMe()}) : null
   ));
+  if (isRemote() && !state.legacy) meCard.append(el('p', {class:'hint', text:'🔐 내 이름은 내 비밀번호 4자리로만 들어갈 수 있어요. 병동 공용 컴퓨터에서는 다 쓰고 [로그아웃]을 눌러 주세요.'}));
   root.append(meCard);
 
   /* 글씨체 (v2.1) */
@@ -9471,7 +9650,7 @@ function renderSettings(){
   nurseCard.append(el('h3', {}, el('span', {text:'👩‍⚕️'}), el('span', {text:'간호사 명단 (' + list.length + '명)'})));
   nurseCard.append(el('p', {class:'desc', text:'이 명단으로 「누가 확인했고 누가 아직 안 봤는지」를 셉니다. 이름은 동일하게 적어주세요. 🏷️ 팀(A~E)은 선생님 누구나 정할 수 있고, 정하면 이름 앞에 색 배지가 붙어 보드 전체에 표시돼요.'}));
   const nameIn = el('input', {class:'field', id:'nurseInput', placeholder:'이름 추가 (예: 박지연)'});
-  nurseCard.append(el('div', {class:'row'}, nameIn,
+  if (state.admin || state.legacy || !isRemote()) nurseCard.append(el('div', {class:'row'}, nameIn,
     el('button', {class:'btn sm primary', text:'추가', onclick: async () => {
       const v = nameIn.value.trim();
       if (!v){ toast('이름을 적어주세요', 'err'); return; }
@@ -9485,6 +9664,14 @@ function renderSettings(){
     const top = el('div', {class:'list-item', style:{borderBottom:'0', paddingBottom:'2px'}},
       el('span', {class:'grow'}, teamChipName(nm)),
       nm === state.me ? el('span', {class:'badge b-head', text:'나'}) : null,
+      (isRemote() && !state.legacy) ? el('span', {class:'hint', style:{margin:'0 6px'}, title: hasPinSet(nm) ? '비밀번호 정함' : '아직 비밀번호 없음', text: hasPinSet(nm) ? '🔐' : '—'}) : null,
+      (state.admin && isRemote() && !state.legacy && hasPinSet(nm)) ? el('button', {class:'btn ghost sm', text:'🔑 비번 초기화', onclick: () => openModal({
+        title:'비밀번호 초기화',
+        body: el('p', {class:'help', text:'「' + displayName(nm) + '」 선생님 비밀번호를 지울까요? 그 선생님은 다음에 이름을 누르면 새 비밀번호를 정하게 돼요. (지금 로그인된 기기도 모두 로그아웃됩니다)'}),
+        actions:[{label:'취소'}, {label:'초기화', kind:'danger', onClick: async () => {
+          closeModal(); await write('resetPin', {name: nm}, displayName(nm) + ' 선생님 비밀번호를 초기화했어요');
+        }}]
+      })}) : null,
       state.admin ? el('button', {class:'btn ghost sm', text:'삭제', onclick: () => openModal({
         title:'명단에서 삭제',
         body: el('p', {class:'help', text:'「' + displayName(nm) + '」 님을 명단에서 뺄까요? 지난 확인 기록은 그대로 남습니다.'}),
@@ -9542,6 +9729,7 @@ function renderSettings(){
     el('button', {class:'btn soft', text:'지금 새로고침', onclick: () => { refresh(false); }}),
     (!isRemote() && state.sample) ? el('button', {class:'btn ghost', text:'샘플 데이터 지우기', onclick: clearLocalData}) : null,
     (state.me) ? el('button', {class:'btn ghost', text:'내 이름 초기화', onclick: () => {
+      if (isRemote() && !state.legacy){ logoutMe(); return; }
       state.me = ''; try { localStorage.removeItem(K.me); } catch(e){}; renderAll(); toast('내 이름을 지웠어요');
     }}) : null
   ));
@@ -9901,9 +10089,12 @@ function toggleAdmin(){
   if (state.admin){
     state.admin = false;
     try { localStorage.setItem(K.admin, '0'); } catch(e){}
+    lsSet(K.atok, '');
     renderAll(); toast('일반 모드로 바꿨어요');
+    renderGate(true);
     return;
   }
+  if ((isRemote() && !state.legacy)){ openAdminPinModal(); return; }
   const pin = state.data.settings.adminPin || '';
   if (!pin){ setAdmin(true); return; }
   const inEl = el('input', {class:'field', placeholder:'관리자 PIN 4자리', inputmode:'numeric', maxlength:'4', type:'password'});
@@ -9916,15 +10107,46 @@ function toggleAdmin(){
     }}]
   });
 }
+/* v2.5.0 — 관리자 PIN은 저장소가 확인하고 '관리자 표'를 줍니다 (PIN 숫자는 화면에 오지 않음) */
+async function verifyAdminPin(pin){
+  const res = await callServer('verifyAdmin', {pin: String(pin || '')});
+  if (res && res.ok && res.atok){ lsSet(K.atok, res.atok); return {ok:true}; }
+  return {ok:false, error: (res && res.error) || '확인하지 못했어요'};
+}
+function openAdminPinModal(){
+  if (!state.data.settings.adminPin){
+    verifyAdminPin('').then(r => { if (r.ok){ setAdmin(true); refresh(true); } else toast(r.error, 'err'); });
+    return;
+  }
+  const inEl = el('input', {class:'field', placeholder:'관리자 PIN 4자리', inputmode:'numeric', maxlength:'4', type:'password', autocomplete:'off'});
+  const msg = el('p', {class:'hint', style:{color:'var(--danger)', minHeight:'1em'}, text:''});
+  const go = async () => {
+    const v = inEl.value.trim();
+    if (!/^\d{4}$/.test(v)){ msg.textContent = '숫자 4자리를 넣어 주세요'; return; }
+    msg.textContent = '확인 중…';
+    const r = await verifyAdminPin(v);
+    if (r.ok){ closeModal(); setAdmin(true); refresh(true); }
+    else { msg.textContent = r.error; inEl.value = ''; inEl.focus(); }
+  };
+  inEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  openModal({
+    title:'관리자 모드',
+    body: el('div', {}, el('p', {class:'help', text:'관리자 PIN을 입력해 주세요.'}), inEl, msg),
+    actions:[{label:'취소'}, {label:'확인', kind:'primary', onClick: go}]
+  });
+  setTimeout(() => { try { inEl.focus(); } catch(e){} }, 60);
+}
 function setAdmin(v){
   state.admin = v;
   try { localStorage.setItem(K.admin, v ? '1' : '0'); } catch(e){}
+  if (!v) lsSet(K.atok, '');
   renderAll();
   toast(v ? '관리자 모드 켜짐 — 공지를 쓰실 수 있어요' : '일반 모드');
   if (v) cleanupSoon(700);   /* v2.4.6 — 0시 지난 예약·확인 글 정리 */
 }
 
 function ensureMe(force){
+  if ((isRemote() && !state.legacy)) return ensureMeSecure(force);
   return new Promise((resolve) => {
     const names = nurseNames();
     const listBox = el('div', {class:'name-list'});
@@ -9964,6 +10186,166 @@ function ensureMe(force){
 }
 
 /* ═══════════════════════════════════════════════════════════
+   11-A2. 🔐 v2.5.0 — 내 비밀번호(4자리)로만 내 이름으로 들어가기
+   · 이름을 누르면 처음엔 비밀번호를 정하고, 다음부터는 그 비밀번호를 넣어야 들어갑니다.
+   · 비밀번호는 저장소(구글)가 확인하고 '로그인 표'를 줍니다. 숫자는 화면·시트 어디에도 그대로 남지 않아요.
+   · 잊으면 관리자가 [명단·설정 → 🔑 비번 초기화]를 누르면 다시 정할 수 있어요.
+   ═══════════════════════════════════════════════════════════ */
+function hasPinSet(name){ return (state.pinSet || []).indexOf(name) >= 0; }
+
+function openPinLogin(name){
+  return new Promise((resolve) => {
+    const nm = String(name || '').trim();
+    if (!nm){ resolve(false); return; }
+    let done = false;
+    const finish = (v) => { if (done) return; done = true; resolve(v); };
+    const body = el('div', {});
+    const msg = el('p', {class:'hint', style:{color:'var(--danger)', minHeight:'1.2em', fontWeight:'700'}, text:''});
+    const pinField = (ph) => el('input', {class:'field', placeholder: ph, inputmode:'numeric', maxlength:'4', type:'password',
+      autocomplete:'off', style:{fontSize:'22px', letterSpacing:'8px', textAlign:'center'}});
+    let mode = '';
+    let busy = false;
+    const paint = (hasPin) => {
+      body.textContent = '';
+      mode = hasPin ? 'login' : 'set';
+      if (hasPin){
+        const p1 = pinField('••••');
+        body.append(el('p', {class:'help', text:'「' + displayName(nm) + '」 선생님의 비밀번호 4자리를 넣어 주세요.'}), p1, msg,
+          el('p', {class:'hint', text:'비밀번호를 잊으셨으면 관리자(파트장)님께 [비번 초기화]를 부탁해 주세요.'}));
+        p1.addEventListener('input', () => { if (p1.value.length === 4) submit(); });
+        p1.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+        body._p1 = p1; body._p2 = null;
+        setTimeout(() => { try { p1.focus(); } catch(e){} }, 60);
+      } else {
+        const p1 = pinField('••••'), p2 = pinField('••••');
+        body.append(el('p', {class:'help', text:'처음 들어오셨네요! 「' + displayName(nm) + '」 선생님만 아는 비밀번호 숫자 4자리를 정해 주세요.'}),
+          el('span', {class:'lbl', text:'새 비밀번호 (숫자 4자리)'}), p1,
+          el('span', {class:'lbl', style:{marginTop:'8px'}, text:'한 번 더 넣어 주세요'}), p2, msg,
+          el('p', {class:'hint', text:'다음부터는 이름을 누르고 이 비밀번호를 넣으면 들어와요. 생일·전화번호 끝자리처럼 남이 알기 쉬운 숫자는 피해 주세요.'}));
+        p2.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+        body._p1 = p1; body._p2 = p2;
+        setTimeout(() => { try { p1.focus(); } catch(e){} }, 60);
+      }
+    };
+    const submit = async () => {
+      if (busy) return;
+      const a = body._p1 ? body._p1.value.trim() : '';
+      if (!/^\d{4}$/.test(a)){ msg.textContent = '숫자 4자리를 넣어 주세요'; return; }
+      if (mode === 'set'){
+        const b = body._p2 ? body._p2.value.trim() : '';
+        if (a !== b){ msg.textContent = '두 번 넣은 숫자가 달라요. 다시 넣어 주세요'; body._p2.value = ''; body._p2.focus(); return; }
+      }
+      busy = true; msg.textContent = '확인 중…';
+      const res = await callServer(mode === 'set' ? 'setPin' : 'login', {name: nm, pin: a});
+      busy = false;
+      if (res && res.ok && res.token){
+        onLoggedIn(nm, res.token);
+        closeModal();
+        finish(true);
+        return;
+      }
+      if (res && res.noPin){ paint(false); msg.textContent = '아직 비밀번호가 없어요. 새로 정해 주세요'; return; }
+      msg.textContent = (res && res.error) || '확인하지 못했어요';
+      if (body._p1){ body._p1.value = ''; body._p1.focus(); }
+      if (body._p2) body._p2.value = '';
+    };
+    body.append(el('p', {class:'hint', text:'확인 중…'}));
+    openModal({
+      title: '🔐 ' + displayName(nm) + ' 선생님',
+      body: body,
+      onClose: () => finish(false),
+      actions:[{label:'취소', onClick: () => { closeModal(); finish(false); }}, {label:'들어가기', kind:'primary', onClick: submit}]
+    });
+    callServer('authStatus', {name: nm}).then(res => {
+      if (done) return;
+      if (res && res.ok && res.approved === false){
+        body.textContent = '';
+        body.append(el('p', {class:'help', text:'「' + nm + '」은(는) 아직 명단에 승인되지 않은 이름이에요. 관리자(파트장)님 승인을 기다려 주세요.'}));
+        return;
+      }
+      if (!res || !res.ok){
+        body.textContent = '';
+        body.append(el('p', {class:'help', style:{color:'var(--danger)'}, text:'저장소에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + ((res && res.error) || '') + ')'}));
+        return;
+      }
+      paint(!!res.hasPin);
+    });
+  });
+}
+
+function onLoggedIn(nm, token){
+  lsSet(K.tok, token);
+  lsSet(K.me, nm);
+  state.me = nm;
+  state.authed = true;
+  state.gateInput = '';
+  if ((state.pinSet || []).indexOf(nm) < 0) state.pinSet = (state.pinSet || []).concat([nm]);
+  toast(displayName(nm) + ' 선생님, 들어오세요!', 'ok');
+  renderGate(true);
+  renderAll();
+  refresh(false);
+}
+
+async function logoutMe(){
+  const tok = myTok();
+  lsSet(K.tok, '');
+  lsSet(K.me, '');
+  state.me = ''; state.authed = false;
+  try { localStorage.removeItem(K.cache); localStorage.removeItem(K.cacheOld); } catch(e){}
+  if (tok) callServer('logout', {token: tok});
+  if (state.admin){ state.admin = false; lsSet(K.atok, ''); lsSet(K.admin, '0'); }
+  state.data = normalize({nurses: state.data.nurses, settings: state.data.settings});
+  renderAll();
+  renderGate(true);
+  toast('로그아웃했어요');
+}
+
+/* 내 이름 고르기(바꾸기) — 이름을 누르면 비밀번호 확인 */
+function ensureMeSecure(force){
+  return new Promise((resolve) => {
+    if (!force && state.me && state.authed){ resolve(); return; }
+    const names = approvedNurses();
+    const listBox = el('div', {class:'name-list'});
+    names.forEach(nm => {
+      listBox.append(el('div', {class:'name-item', onclick: async () => {
+        if (nm === state.me && state.authed){ closeModal(); resolve(); return; }
+        closeModal();
+        await openPinLogin(nm);
+        resolve();
+      }},
+        el('span', {}, teamChipName(nm)),
+        el('span', {class:'hint', style:{margin:'0 0 0 auto'}, text: hasPinSet(nm) ? '🔐' : '처음'}),
+        nm === state.me && state.authed ? el('span', {class:'ck', text:'✓'}) : null));
+    });
+    if (!names.length) listBox.append(el('p', {class:'hint', style:{padding:'8px'}, text:'아직 명단이 없어요.'}));
+    const extra = [];
+    if (state.admin){
+      const inEl = el('input', {class:'field', placeholder:'명단에 이름 추가 (예: 김세정)'});
+      extra.push(inEl, el('button', {class:'btn primary', text:'명단에 추가', onclick: async () => {
+        const v = inEl.value.trim();
+        if (!v){ toast('이름을 적어주세요', 'err'); return; }
+        if (names.indexOf(v) < 0) await write('addNurse', {name: v}, v + ' 님을 명단에 추가했어요');
+        inEl.value = '';
+      }}));
+    } else {
+      extra.push(el('p', {class:'hint', text:'명단에 내 이름이 없으면, 로그아웃 후 처음 화면에서 [🙋 승인 요청]을 보내 주세요.'}));
+    }
+    openModal({
+      title: force ? '내 이름 바꾸기' : '내 이름 고르기',
+      onClose: () => resolve(),
+      body: el('div', {},
+        el('p', {class:'help', text:'내 이름을 누르고 내 비밀번호 4자리를 넣으면 들어가요. 다른 선생님 이름으로는 들어갈 수 없어요.'}),
+        el('div', {style:{height:'10px'}}),
+        listBox, ...extra),
+      actions:[
+        state.me && state.authed ? {label:'로그아웃', onClick: () => { closeModal(); logoutMe(); resolve(); }} : null,
+        {label:'닫기', onClick: () => { closeModal(); resolve(); }}
+      ].filter(Boolean)
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
    11-B. 입장 승인 게이트 (명단에 없으면 수간호사 승인 필요)
    ═══════════════════════════════════════════════════════════ */
 let gateTimer = null;
@@ -9975,6 +10357,14 @@ function gateState(){
   const approved = approvedNurses();
   const pending = pendingNurses();
   if (state.admin) return 'in';
+  if (isRemote() && !state.legacy){
+    /* v2.5.0 — 저장소 답을 받기 전: 로그인 표가 있으면 그대로, 없으면 잠깐 기다림 */
+    if (!state.srvKnown) return myTok() ? 'in' : 'wait';
+    if (state.authed && state.me && approved.indexOf(state.me) >= 0) return 'in';
+    if (state.me && pending.indexOf(state.me) >= 0) return 'pending';
+    if (!approved.length && !pending.length && !pin) return 'in';
+    return 'ask';
+  }
   if (state.me && approved.indexOf(state.me) >= 0) return 'in';
   if (state.me && pending.indexOf(state.me) >= 0) return 'pending';
   if (!approved.length && !pending.length && !pin) return 'in';  // 완전 초기: 바로 설정 가능
@@ -9995,19 +10385,34 @@ function renderGate(force){
   if (!force && key === gateKey){ box.classList.add('show'); return; }
   gateKey = key;
   root.textContent = '';
+  if (st === 'wait'){
+    root.append(el('div', {class:'gb', text:'⏳'}));
+    root.append(el('h2', {text:'103병동 전달사항'}));
+    root.append(el('p', {class:'lead', text:'저장소에 연결하는 중이에요… 잠시만 기다려 주세요.'}));
+    box.classList.add('show');
+    return;
+  }
   if (gateAdmin) buildGateAdmin(root);
   else if (st === 'pending') buildGatePending(root);
   else buildGateAsk(root);
   box.classList.add('show');
   if (st === 'pending') startGatePolling();
   window.scrollTo({top:0});
+  /* v2.5.0 — 승인 대기하던 이름이 수락되면, 바로 비밀번호 정하기 창을 띄웁니다 */
+  if (st === 'ask' && !gateAdmin && isRemote() && !state.legacy && state.me && isApproved(state.me) && !state.authed
+      && state._pinAutoFor !== state.me && !modalOpenNow()){
+    state._pinAutoFor = state.me;
+    setTimeout(() => openPinLogin(state.me), 150);
+  }
 }
 
 function buildGateAsk(root){
   const names = approvedNurses();
   root.append(el('div', {class:'gb', text:'🔒'}));
   root.append(el('h2', {text:'103병동 입장'}));
-  root.append(el('p', {class:'lead', text:'병동 선생님만 볼 수 있는 보드예요. 내 이름을 눌러 들어가 주세요.'}));
+  root.append(el('p', {class:'lead', text: (isRemote() && !state.legacy)
+    ? '병동 선생님만 볼 수 있는 보드예요. 내 이름을 누르고 내 비밀번호 4자리를 넣어 주세요.'
+    : '병동 선생님만 볼 수 있는 보드예요. 내 이름을 눌러 들어가 주세요.'}));
 
   const card = el('div', {class:'gate-card'});
   card.append(el('h3', {text:'명단에 내 이름이 있어요'}));
@@ -10058,7 +10463,7 @@ function buildGatePending(root){
 
   root.append(el('div', {class:'gate-foot'},
     el('button', {class:'btn ghost', text:'다른 이름으로 다시 요청',
-      onclick: () => { state.me = ''; try { localStorage.removeItem(K.me); } catch(e){} renderGate(true); }})));
+      onclick: () => { state.me = ''; try { localStorage.removeItem(K.me); } catch(e){} lsSet(K.tok, ''); state.authed = false; renderGate(true); }})));
 }
 
 function buildGateAdmin(root){
@@ -10068,9 +10473,19 @@ function buildGateAdmin(root){
 
   const card = el('div', {class:'gate-card'});
   const inEl = el('input', {class:'field', placeholder:'관리자 PIN 4자리', inputmode:'numeric', maxlength:'4', type:'password'});
-  const go = () => {
+  const go = async () => {
     const pin = state.data.settings.adminPin || '';
     const v = String(inEl.value || '').trim();
+    if (isRemote() && !state.legacy){
+      const r = await verifyAdminPin(v);
+      if (!r.ok){ toast(r.error, 'err'); inEl.value = ''; inEl.focus(); return; }
+      gateAdmin = false;
+      setAdmin(true);
+      renderGate(true);
+      refresh(false);
+      toast('관리자 모드로 들어왔어요', 'ok');
+      return;
+    }
     if (pin && v !== pin){ toast('PIN이 맞지 않아요', 'err'); inEl.value = ''; inEl.focus(); return; }
     gateAdmin = false;
     setAdmin(true);
@@ -10094,6 +10509,7 @@ function pinHint(){
 function enterAs(name){
   const nm = String(name || '').trim();
   if (!nm) return;
+  if (isRemote() && !state.legacy){ openPinLogin(nm); return; }
   state.me = nm;
   try { localStorage.setItem(K.me, nm); } catch(e){}
   state.gateInput = '';
@@ -10856,7 +11272,9 @@ function checkLock(){
   const pin = state.data.settings.pin || '';
   let unlocked = '';
   try { unlocked = localStorage.getItem(K.unlock) || ''; } catch(e){}
-  if (pin && unlocked !== pin){ showLock(); }
+  /* v2.5.0 — 새 저장소: 숫자 대신 '확인 도장(pinStamp)'을 비교 · 관리자는 잠그지 않음 */
+  const want = (isRemote() && !state.legacy) ? (state.data.settings.pinStamp || '') : pin;
+  if (pin && !state.admin && unlocked !== want){ showLock(); }
   else { hideLock(); state.unlocked = true; }
 }
 function showLock(){
@@ -10882,6 +11300,23 @@ function pinInput(d){
   if (pinBuf.length >= 4) return;
   pinBuf += d; paintPin();
   if (pinBuf.length === 4){
+    if (isRemote() && !state.legacy){
+      const typed = pinBuf;
+      callServer('verifyEntry', {pin: typed}).then(res => {
+        if (res && res.ok){
+          try { localStorage.setItem(K.unlock, res.stamp || ''); } catch(e){}
+          state.unlocked = true; hideLock(); pinBuf = ''; paintPin();
+          toast('들어왔어요', 'ok');
+        } else {
+          const box = $('#lockBox');
+          box.classList.add('shake');
+          setTimeout(() => box.classList.remove('shake'), 340);
+          pinBuf = ''; paintPin();
+          toast((res && res.error) || '비밀번호가 맞지 않아요', 'err');
+        }
+      });
+      return;
+    }
     setTimeout(() => {
       if (pinBuf === (state.data.settings.pin || '')){
         try { localStorage.setItem(K.unlock, pinBuf); } catch(e){}
@@ -11291,11 +11726,21 @@ function bind(){
 }
 
 function startAutoRefresh(){
-  setInterval(() => {
+  let busy = false;
+  setInterval(async () => {
     if (!isRemote()) return;
     if (document.visibilityState !== 'visible') return;
     if ($('#modalRoot').children.length) return;
     if (!state.unlocked && (state.data.settings.pin || '')) return;
+    if (busy) return;
+    /* v2.5.0 — 새 저장소: 변경 번호만 먼저 확인하고, 바뀐 게 있을 때만 전체를 받습니다 (5분마다는 무조건 한 번) */
+    if (state.srv && !state.legacy && state.rev > 0 && (Date.now() - (state.lastFullLoad || 0)) < 300000){
+      busy = true;
+      try {
+        const r = await remoteRev();
+        if (r && r === state.rev) return;
+      } finally { busy = false; }
+    }
     refresh(true);
   }, AUTO_REFRESH_MS);
 }
@@ -11323,7 +11768,10 @@ async function init(){
   }
 
   if (state.mode === 'remote'){
-    const cached = readCache();
+    state.authed = myTok() ? null : false;
+    /* v2.5.0 — 로그인 표가 없는 기기(공용 PC·로그아웃 후)에는 예전에 받아 둔 글을 먼저 보여 주지 않습니다 */
+    const cached = (myTok() || (state.admin && adminTok())) ? readCache() : null;
+    paintVersion();
     if (cached){
       /* v2.2.8 — 최근에 받아 둔 내용이 있으면 서버 응답을 기다리지 않고 바로 진짜 화면을 그립니다.
          (뼈대 화면·로딩 표시로 가리지 않음 · 최신 내용은 뒤에서 조용히 받아 옵니다) */
