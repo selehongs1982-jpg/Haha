@@ -262,6 +262,8 @@
   .cm-row input{max-width:220px;}
   .cm-add{display:flex;gap:4px;align-items:center;margin:4px 0 0 10px;} .cm-add[hidden]{display:none;}
   .cm-add input{flex:1;min-width:0;}
+  .cm-rep{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;font-size:13px;color:#DC2626;font-weight:700;}
+  .cm-rep:hover .cm-t{text-decoration:underline;}
   .cm-wrap{margin-top:8px;} .cm-wrap summary{cursor:pointer;font-size:13px;font-weight:700;}
   .cm-items{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
   .cm-item{padding:4px 0;border-top:1px dashed #F3D3DE;}
@@ -3298,7 +3300,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.5";
+const APP_VERSION = "2.6.6";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11266,6 +11268,34 @@ async function saveCountItems(mutate, msg){
   if (!next) return;
   await opsSaveSingle('cntset', CNT_SET_TAG, {items: next}, msg);
 }
+/* 🔧 v2.6.6 — 물품관리 「수리필요」에 적힌 체온계·혈압계가 카운트 물품 밑에 저절로 붙어요 (연동)
+   · 체온계 → 「체온계」가 들어간 수리 글
+   · 혈압계 수동/자동 → 「혈압계 · BP」가 들어간 수리 글 (수동·자동이 적혀 있으면 그쪽에만) */
+const CNT_LINK_WORDS = {'체온계': ['체온계', '체온'], '혈압계': ['혈압계', 'bp기', 'bp ', 'bp(', 'nibp']};
+function countRepairs(itemName){
+  const nm = String(itemName || '');
+  const key = Object.keys(CNT_LINK_WORDS).find(k => nm.indexOf(k) >= 0);
+  if (!key) return [];
+  const words = CNT_LINK_WORDS[key];
+  return sortedNotices('part').filter(n => isSupply(n) && supplyCatOf(n) === '수리필요' && !isArchived(n) && !isSupplyDone(n)).filter(n => {
+    const txt = (' ' + stripColor(supplyBaseTitle(n)) + ' ' + stripColor(splitFiles(itemBody(n)).body || '') + ' ').toLowerCase();
+    if (!words.some(w => txt.indexOf(w) >= 0)) return false;
+    if (key === '혈압계'){
+      const hasM = txt.indexOf('수동') >= 0, hasA = txt.indexOf('자동') >= 0;
+      if (nm.indexOf('수동') >= 0 && hasA && !hasM) return false;
+      if (nm.indexOf('자동') >= 0 && hasM && !hasA) return false;
+    }
+    return true;
+  });
+}
+function countRepairNode(itemName){
+  const list = countRepairs(itemName);
+  if (!list.length) return null;
+  return el('div', {class: 'cm-list cm-repair'}, ...list.map(n => el('button', {type: 'button', class: 'cm-row cm-rep', title: '물품관리 수리 글 열기',
+    onclick: () => { closeModal(); openItemDetail('handover', n); }},
+    el('span', {class: 'cm-t', text: '🔧 수리 중: ' + (stripColor(supplyBaseTitle(n)) || '(제목 없음)')}),
+    el('span', {class: 'cm-by', text: '물품관리 · ' + (fmtDateBadge(itemDate(n)) || '')}))));
+}
 /* 📝 물품 메모 — 댓글처럼 항목 아래에 빨간 글씨로 (누구나 쓰고·고치고·지울 수 있어요) */
 function countMemoList(it, onChange){
   const box = el('div', {class: 'cm-list'});
@@ -11368,9 +11398,9 @@ function countCard(){
     list.append(el('div', {class: 'cm-item'},
       el('button', {type: 'button', class: 'cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()},
         el('b', {text: it.name}), el('span', {class: 'hint', text: it.expect !== null ? ' 총 ' + it.expect + '개' : ''}), el('span', {class: 'cm-plus', text: ' 📝'})),
-      countMemoList(it, null), adder));
+      countRepairNode(it.name), countMemoList(it, null), adder));
   });
-  card.append(el('details', {class: 'cm-wrap', open: countItems().some(i => i.memos.length)},
+  card.append(el('details', {class: 'cm-wrap', open: countItems().some(i => i.memos.length || countRepairs(i.name).length)},
     el('summary', {text: '📝 물품 메모 (물품 이름을 누르면 메모를 달아요)'}), list));
   return card;
 }
@@ -11431,7 +11461,7 @@ function openCountForm(date, duty){
       el('div', {class: 'ops-crow'},
         el('button', {type: 'button', class: 'oc-name cm-name', title: '눌러서 메모 달기', onclick: () => adder.openAdd()}, el('b', {text: it.name}), el('span', {class: 'cm-plus', text: ' 📝'})),
         totBox, inp, quick, mark),
-      memoBox, adder));
+      countRepairNode(it.name), memoBox, adder));
     paint();
   });
   const allBtn = el('button', {type: 'button', class: 'btn sm soft', text: '정해진 개수 모두 맞음', onclick: () => {
