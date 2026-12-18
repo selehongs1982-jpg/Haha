@@ -3276,7 +3276,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.2";
+const APP_VERSION = "2.6.3";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5531,7 +5531,7 @@ function applyLoadResult(res){
 
 /* v2.5.2 — 내가 올린 글(관리자·HN은 공지 전체)이 명단 전원 확인되면 한 번 알려 줍니다 */
 /* v2.6.2 — 모두 확인하고 3일 지난 글: 「보관할까요?」 (관리자·글쓴이·HN에게만) */
-const ARCH_SUGGEST_DAYS = 3;
+const ARCH_SUGGEST_DAYS = 0;  /* v2.6.3 — 모두 확인하면 바로 묻기 */
 const ARCH_SKIP_KEY = 'ward103_archskip_v1';
 function lastAckTime(id){
   let t = 0; state.data.acks.forEach(a => { if (a.noticeId === id){ const d = parseDate(a.at); if (d && +d > t) t = +d; } });
@@ -5543,6 +5543,7 @@ function archiveSuggestList(){
   const limit = Date.now() - ARCH_SUGGEST_DAYS * 86400000;
   return sortedNotices('head').concat(sortedNotices('part').filter(n => !isSupply(n))).filter(n => {
     if (skip[n.id] || isArchived(n) || n.pinned || !ackAllDone(n.id) || !canManageArchived(n)) return false;
+    if (!ARCH_SUGGEST_DAYS) return true;
     const t = lastAckTime(n.id);
     return t && t <= limit;
   });
@@ -5557,7 +5558,7 @@ function archiveSuggestBox(){
   if (!list.length) return null;
   const box = el('div', {class:'card arch-suggest'},
     el('div', {class:'as-head'}, el('b', {text:'📦 보관할까요?'}),
-      el('span', {class:'hint', text:'모두 확인하고 ' + ARCH_SUGGEST_DAYS + '일 지난 글 ' + list.length + '건'})));
+      el('span', {class:'hint', text:(ARCH_SUGGEST_DAYS ? '모두 확인하고 ' + ARCH_SUGGEST_DAYS + '일 지난 글 ' : '모두 확인한 글 ') + list.length + '건'})));
   list.slice(0, 5).forEach(n => box.append(el('div', {class:'as-row'},
     el('span', {class:'as-t', text:(n.type === 'part' ? '🔄 ' : '📣 ') + (stripColor(baseTitle(n)) || '(제목 없음)')}),
     el('span', {class:'as-b'},
