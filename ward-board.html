@@ -251,6 +251,13 @@
   .count{font-size:12px;color:var(--muted);font-weight:700;}
 
   /* ── v2.6.0 병동 운영 도구 ── */
+  .arch-suggest{border:1px solid #F9C6D6;background:#FFF7FA;}
+  .arch-suggest .as-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+  .arch-suggest .as-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #F3D3DE;}
+  .arch-suggest .as-t{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .arch-suggest .as-b{display:flex;gap:4px;flex-shrink:0;}
+  .lib-arch{margin-top:12px;padding:8px 10px;border-radius:12px;background:#F5FAFF;border:1px solid #CFE4F7;}
+  .lib-arch summary{cursor:pointer;font-size:13px;font-weight:700;color:#3b6e9c;}
   .ops-alldone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin:8px 0;padding:8px 10px;border-radius:12px;background:#ECFDF5;border:1px solid #A7F3D0;font-size:13px;font-weight:700;color:#0f766e;}
   .ops-dests{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
   .ops-dest{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;text-align:left;cursor:pointer;}
@@ -3269,7 +3276,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.1";
+const APP_VERSION = "2.6.2";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4619,8 +4626,10 @@ function dateFieldRow(input, onChange){
    예전 방식 「[보관] 」도 그대로 읽는다(원래 종류로 인식). */
 const ARCHIVE_TAG = '[보관]';
 const ARCHIVE_RE = /^\s*\[보관(?::([^\]\n]{0,12}))?\]\s*/;
-const ARCHIVE_CATS = ['공지', '과별', '인계사항', '물품', '기타'];
-const ARCHIVE_ICON = {'공지':'📣', '과별':'🏥', '인계사항':'🔄', '물품':'🧰', '기타':'📌'};
+const ARCHIVE_CATS = ['공지', '인계사항', '물품', '기타'];
+const ARCHIVE_ICON = {'공지':'📣', '과별':'🏥', '지침':'📘', '인계사항':'🔄', '물품':'🧰', '기타':'📌'};
+/* v2.6.2 — 과별·지침 말머리 원본글은 🏥 과별 인계 · 📘 병동 지침 서랍 안에서 봐요 (중복 버튼 정리) */
+const LIB_ARCH_CAT = {'dept':'과별', 'guide':'지침'};
 function isArchived(n){ return ARCHIVE_RE.test(String((n && n.title) || '')) || isSchedArchived(n); }
 function stripArchive(title){
   return String(title === undefined || title === null ? '' : title).replace(ARCHIVE_RE, '').trim();
@@ -5521,6 +5530,42 @@ function applyLoadResult(res){
 }
 
 /* v2.5.2 — 내가 올린 글(관리자·HN은 공지 전체)이 명단 전원 확인되면 한 번 알려 줍니다 */
+/* v2.6.2 — 모두 확인하고 3일 지난 글: 「보관할까요?」 (관리자·글쓴이·HN에게만) */
+const ARCH_SUGGEST_DAYS = 3;
+const ARCH_SKIP_KEY = 'ward103_archskip_v1';
+function lastAckTime(id){
+  let t = 0; state.data.acks.forEach(a => { if (a.noticeId === id){ const d = parseDate(a.at); if (d && +d > t) t = +d; } });
+  return t;
+}
+function archiveSuggestList(){
+  if (!(state.authed || state.admin) || !state.data) return [];
+  let skip = {}; try { skip = JSON.parse(lsGet(ARCH_SKIP_KEY) || '{}') || {}; } catch(e){ skip = {}; }
+  const limit = Date.now() - ARCH_SUGGEST_DAYS * 86400000;
+  return sortedNotices('head').concat(sortedNotices('part').filter(n => !isSupply(n))).filter(n => {
+    if (skip[n.id] || isArchived(n) || n.pinned || !ackAllDone(n.id) || !canManageArchived(n)) return false;
+    const t = lastAckTime(n.id);
+    return t && t <= limit;
+  });
+}
+function skipArchiveSuggest(id){
+  let skip = {}; try { skip = JSON.parse(lsGet(ARCH_SKIP_KEY) || '{}') || {}; } catch(e){ skip = {}; }
+  skip[id] = 1; lsSet(ARCH_SKIP_KEY, JSON.stringify(skip));
+  renderAll();
+}
+function archiveSuggestBox(){
+  const list = archiveSuggestList();
+  if (!list.length) return null;
+  const box = el('div', {class:'card arch-suggest'},
+    el('div', {class:'as-head'}, el('b', {text:'📦 보관할까요?'}),
+      el('span', {class:'hint', text:'모두 확인하고 ' + ARCH_SUGGEST_DAYS + '일 지난 글 ' + list.length + '건'})));
+  list.slice(0, 5).forEach(n => box.append(el('div', {class:'as-row'},
+    el('span', {class:'as-t', text:(n.type === 'part' ? '🔄 ' : '📣 ') + (stripColor(baseTitle(n)) || '(제목 없음)')}),
+    el('span', {class:'as-b'},
+      el('button', {class:'btn sm primary', text:'보관', onclick: () => openArchiveModal(n)}),
+      el('button', {class:'btn sm ghost', text:'그냥 둘래요', onclick: () => skipArchiveSuggest(n.id)})))));
+  if (list.length > 5) box.append(el('p', {class:'hint', text:'외 ' + (list.length - 5) + '건 더 있어요'}));
+  return box;
+}
 function notifyAllDone(){
   if (!(state.authed || state.admin) || !state.data || !state.data.notices.length) return;
   const KEY = 'ward103_alldone_v1';
@@ -7417,6 +7462,7 @@ function renderMain(){
   colL.append(hub);
 
   /* 🏥 v2.6.0 — 카운트 · 점검 일정 · 병동 정보 (업무계획서 대체) */
+  { const asb = archiveSuggestBox(); if (asb) colL.append(asb); }
   colL.append(wardOpsBox());
 
   /* ⚙️ 관리자 도구 카드 — 관리자 모드에서만, 요약 네모·근무표 아래에 */
@@ -11450,7 +11496,18 @@ const LIB_CATS = {'#dept': {icon: '🏥', label: '과별 인계'}, '#guide': {ic
 function deptName(n){ return opsTitle(n).slice(DEPT_TAG.length).trim() || '(과 이름 없음)'; }
 function guideName(n){ return opsTitle(n).slice(GUIDE_TAG.length).trim() || '(제목 없음)'; }
 function libCanEdit(kind){ return kind === 'dept' ? !!(state.me || state.admin || !isRemote()) : opsCanEditAdmin(); }
+function libArchivedBox(kind){
+  const q = String(archiveView.q || '').trim();
+  let list = archivedItems(LIB_ARCH_CAT[kind]);
+  if (q) list = list.filter(x => matchNotice(x.n, q));
+  if (!list.length) return null;
+  const wrap = el('details', {class:'lib-arch'},
+    el('summary', {text:'📦 여기로 보낸 원래 글 ' + list.length + '건 (눌러서 보기)'}));
+  list.forEach(x => wrap.append(listRow('arch', x.n)));
+  return wrap;
+}
 function renderLibrary(box, kind){
+  setTimeout(() => { const lb = libArchivedBox(kind); if (lb && box.isConnected) box.append(lb); }, 0);
   const q = String(archiveView.q || '').trim().toLowerCase();
   const recs = opsRecs(kind).filter(n => !q || (opsTitle(n) + '\n' + splitFiles(String(n.body || '')).body).toLowerCase().indexOf(q) >= 0)
     .sort((a, b) => (kind === 'dept' ? deptName(a).localeCompare(deptName(b)) : guideName(a).localeCompare(guideName(b))));
@@ -11576,7 +11633,7 @@ function paintArchiveSeg(){
   Object.keys(LIB_CATS).forEach(c => seg.append(el('button', {type:'button', 'data-c': c, class: 'lib-seg' + (archiveView.cat === c ? ' on' : ''),
     text: LIB_CATS[c].icon + ' ' + LIB_CATS[c].label})));
   const cats = ['all'].concat(ARCHIVE_CATS);
-  archiveCatsPresent().forEach(c => { if (cats.indexOf(c) < 0) cats.push(c); });
+  archiveCatsPresent().forEach(c => { if (cats.indexOf(c) < 0 && c !== '과별' && c !== '지침') cats.push(c); });
   cats.forEach(c => {
     const label = c === 'all' ? '전체' : (archiveIcon(c) + ' ' + c);
     seg.append(el('button', {type:'button', 'data-c': c, class: archiveView.cat === c ? 'on' : '', text: label}));
