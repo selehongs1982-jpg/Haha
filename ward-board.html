@@ -251,6 +251,13 @@
   .count{font-size:12px;color:var(--muted);font-weight:700;}
 
   /* ── v2.6.0 병동 운영 도구 ── */
+  .ops-red{border-radius:16px;background:#FEE2E2;border:2px solid #EF4444;color:#991B1B;padding:10px 12px;margin-bottom:10px;animation:opsBlink 1.6s ease-in-out 3;}
+  .ops-red .orb-h{font-weight:800;font-size:15px;margin-bottom:4px;}
+  .ops-red .orb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #FCA5A5;font-size:13px;font-weight:700;}
+  .ops-red .orb-row .btn{background:#EF4444;color:#fff;border-color:#EF4444;flex-shrink:0;}
+  .ops-pop p{font-weight:700;color:#991B1B;margin:6px 0;}
+  .ops-pop p.hint{color:inherit;font-weight:400;}
+  @keyframes opsBlink{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 6px rgba(239,68,68,.25)}}
   .arch-suggest{border:1px solid #F9C6D6;background:#FFF7FA;}
   .arch-suggest .as-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
   .arch-suggest .as-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #F3D3DE;}
@@ -3276,7 +3283,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.3";
+const APP_VERSION = "2.6.4";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -7450,6 +7457,7 @@ function renderMain(){
   root.append(wrap);
 
   /* ✍️ 빠른 쓰기 — 탭을 옳기지 않고 바로 쓱니다 (v2.2.11 · PC에서만. 폰은 아래 요약 네모가 그 자리에) */
+  colL.append(opsRedBox());
   colL.append(mainComposeRow());
 
   /* v2.4.3 — 폰 메인 6칸 숫자 요약 네모를 빠른 쓰기 줄 자리에 (PC는 오른쪽 패널 .pc-sum) */
@@ -11482,12 +11490,86 @@ function openInspEditor(){
   });
 }
 
+/* ── 🚨 v2.6.4 — 안 한 카운트 · 점검 빨간 경고 ──
+   · 데일리 카운트: 그 근무 인계시간(병동 정보의 시간, 기본 D 06:50 · E 14:30 · N 21:50)이 지났는데 기록이 없으면
+   · 점검(E-cart · 의료기기 등): 점검일 당일 그 근무(기본 데이번) 시간이 되면, 점검일이 지나면 언제든 */
+const DUTY_START = {D: '07:00', E: '15:00', N: '22:00'};
+function atTime(dateStr, hm){
+  const d = parseYmd(dateStr); if (!d) return null;
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return d;
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0); return d;
+}
+function opsMissing(){
+  const out = [];
+  if (!state.data) return out;
+  const now = new Date(), today = ymd(now), yest = ymd(new Date(now.getTime() - 86400000));
+  const times = wardInfo().times;
+  /* 지난 16시간 안의 인계 중 카운트 기록이 없는 것 */
+  [[yest, 'N'], [today, 'D'], [today, 'E'], [today, 'N']].forEach(([dt, d]) => {
+    const t = atTime(dt, times[d] || DEFAULT_TIMES[d]);
+    if (!t || now < t || now - t > 16 * 3600000) return;
+    if (countRecsOf(dt, d).length) return;
+    out.push({key: 'cnt:' + dt + ':' + d, kind: 'cnt', date: dt, duty: d,
+      text: '🔢 ' + fmtDateBadge(dt) + ' ' + d + ' 카운트를 안 했어요 (인계 ' + (times[d] || DEFAULT_TIMES[d]) + ' 지남)'});
+  });
+  inspItems().forEach(it => {
+    const dd = daysUntil(it.next);
+    if (dd === null || dd > 0) return;
+    const duty = it.duty || 'D';
+    if (dd === 0){ const t = atTime(today, DUTY_START[duty]); if (t && now < t) return; }
+    out.push({key: 'insp:' + it.id + ':' + it.next, kind: 'insp', id: it.id,
+      text: '🗓 ' + it.name + ' — ' + (dd < 0 ? (-dd) + '일 지났어요! 아직 안 했어요' : '오늘 ' + duty + '번 점검이에요. 아직 안 했어요')});
+  });
+  return out;
+}
+function opsRedFill(box, list){
+  box.textContent = '';
+  if (!list.length){ box.hidden = true; return; }
+  box.hidden = false;
+  box.append(el('div', {class: 'orb-h', text: '🚨 안 한 카운트 · 점검 ' + list.length + '건'}));
+  list.forEach(m => box.append(el('div', {class: 'orb-row'},
+    el('span', {text: m.text}),
+    el('button', {class: 'btn sm', text: m.kind === 'cnt' ? '지금 하기' : '✔ 완료',
+      onclick: () => m.kind === 'cnt' ? openCountForm(m.date, m.duty) : openInspDone(m.id)}))));
+}
+function opsRedBox(){
+  const box = el('div', {class: 'ops-red', id: 'opsRedAlert'});
+  opsRedFill(box, opsMissing());
+  return box;
+}
+/* 새로 생긴 경고는 한 번 빨간 창으로 띄워요 (컴퓨터마다, 같은 경고는 한 번만) */
+const OPS_POP_KEY = 'ward103_opspop_v1';
+let opsPopOpen = false;
+function opsAlertTick(){
+  if (!state.data || !(state.me || state.admin)) return;
+  const list = opsMissing();
+  const box = $('#opsRedAlert'); if (box) opsRedFill(box, list);
+  let seen = {}; try { seen = JSON.parse(lsGet(OPS_POP_KEY) || '{}') || {}; } catch(e){ seen = {}; }
+  const fresh = list.filter(m => !seen[m.key]);
+  if (!fresh.length || opsPopOpen || document.querySelector('.modal-overlay')) return;
+  fresh.forEach(m => { seen[m.key] = Date.now(); });
+  const keep = {}; Object.keys(seen).forEach(k => { if (Date.now() - seen[k] < 7 * 86400000) keep[k] = seen[k]; });
+  lsSet(OPS_POP_KEY, JSON.stringify(keep));
+  opsPopOpen = true;
+  const first = fresh[0];
+  openModal({
+    title: '🚨 확인해 주세요!',
+    body: el('div', {class: 'ops-pop'}, ...fresh.map(m => el('p', {text: m.text})),
+      el('p', {class: 'hint', text: '메인 화면 빨간 칸에서도 볼 수 있어요. 하고 나면 저절로 사라져요.'})),
+    actions: [{label: '나중에', onClick: () => { opsPopOpen = false; closeModal(); }},
+      {label: first.kind === 'cnt' ? '🔢 지금 카운트' : '✔ 점검 완료', kind: 'danger', onClick: () => {
+        opsPopOpen = false; closeModal();
+        first.kind === 'cnt' ? openCountForm(first.date, first.duty) : openInspDone(first.id);
+      }}]
+  });
+  setTimeout(() => { opsPopOpen = false; }, 1500);
+}
+setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
+
 /* 메인 화면 묶음 */
 function wardOpsBox(){
   const box = el('div', {class: 'ops-box', id: 'wardOpsBox'});
-  const alerts = inspTodayAlerts();
-  if (alerts.length) box.append(el('div', {class: 'ops-alert'}, '🗓 ', el('b', {text: alerts.map(a => a.name + (a.duty ? '(' + a.duty + '번)' : '')).join(', ')}),
-    ' — ' + (alerts.some(a => daysUntil(a.next) < 0) ? '점검일이 지났어요!' : '오늘 점검이에요!')));
+  setTimeout(() => { try { opsAlertTick(); } catch(e){} }, 800);
   box.append(countCard(), inspCard(), wardInfoCard());
   return box;
 }
