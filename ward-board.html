@@ -2986,6 +2986,7 @@
   .cmt-form .cmt-in{flex:1 1 auto;min-width:0;font-size:12.5px;padding:7px 9px;}
   .cmt-form .btn{flex:0 0 auto;}
   .lrow .lrow-cmt{font-size:10.5px;font-weight:800;color:var(--muted);}
+  .lrow-cmt.new{font-size:10.5px;font-weight:900;color:#DC2626;white-space:nowrap;}
 
   /* ══ v2.4.6 — ⏰ 0시 기준 삭제·보관 예약 · ✅ 전달·보고 관리자 확인 ══ */
   .badge.b-sched{background:var(--v221-imp-bg,#FFF2F4);color:var(--v221-imp-fg,#C94057);border:1px solid var(--v221-imp-bd,#F27D8B);}
@@ -3324,7 +3325,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.11";
+const APP_VERSION = "2.6.12";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4162,6 +4163,23 @@ function addComment(targetId, text){
   if (isTempId(targetId)){ toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return false; }
   return write('addNotice', {type:'head', title: COMMENT_TAG + ' ' + String(targetId),
     body: composeBody({author: state.me, text: t.slice(0, COMMENT_MAX)}), pinned:false}, '댓글을 남겼어요');
+}
+/* v2.6.12 — 🆕 남이 단 새 댓글은 「내 미확인」에도 떠요 (최근 3일)
+   · 글을 열어 보면(자세히·크게 보기) 저절로 「봤어요」로 바뀌어요 — 확인 기록은 저장소(acks)에 댓글 id로 남아서 어느 컴퓨터에서나 같아요 */
+const CMT_NEW_MS = 3 * 24 * 3600 * 1000;
+function unreadCommentsOf(id){
+  if (!state.me || !id) return [];
+  const lim = Date.now() - CMT_NEW_MS;
+  return commentsOf(id).filter(c => commentAuthor(c) !== state.me && !isTempId(c.id) && (parseDate(c.createdAt) || 0) >= lim && !iAcked(c.id));
+}
+function markCommentsSeen(id){
+  if (!state.me) return;
+  unreadCommentsOf(id).forEach(c => { write('ack', {noticeId: c.id, name: state.me}); });
+}
+function cmtSeenButton(item){
+  const b = el('button', {class:'m-ack', type:'button', title:'새 댓글을 봤어요로 표시', text:'💬 댓글 확인'});
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); markCommentsSeen(item.id); });
+  return b;
 }
 function deleteComment(c){ return write('deleteNotice', {id:c.id}, '댓글을 지웠어요'); }
 function repaintCommentAreas(){
@@ -5884,6 +5902,16 @@ function unreadItems(){
     if (isSupply(n)) return;   /* v2.2.4 — 물품관리 글은 확인 대상이 아니에요 */
     if (!iAcked(n.id)) out.push({kind:'handover', item:n});
   });
+  /* v2.6.12 — 새 댓글이 달린 글 (공지·인수인계·물품·전달보고) */
+  const addC = (kind, n) => {
+    const k = unreadCommentsOf(n.id).length;
+    if (!k) return;
+    const hit = out.find(x => x.item.id === n.id);
+    if (hit) hit.cmts = k; else out.push({kind: kind, item: n, cmts: k});
+  };
+  activeNotices('head').forEach(n => addC('notice', n));
+  activeNotices('part').forEach(n => addC(isSupply(n) ? 'supply' : 'handover', n));
+  liveReports().forEach(r => addC('report', r));
   out.sort((a, b) => {
     const ua = isUrgent(a.item) ? 0 : 1, ub = isUrgent(b.item) ? 0 : 1;
     if (ua !== ub) return ua - ub;
@@ -6337,7 +6365,8 @@ function mainAckBox(){
     t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(x.kind, n); });
     row.append(t);
     if (isUrgent(n)) row.append(el('span', {class:'lrow-ic', text:'🚨'}));
-    const ab = mainAckButton(x.kind, n);
+    if (x.cmts) row.append(el('span', {class:'lrow-cmt new', text:'💬 새 댓글 ' + x.cmts}));
+    const ab = (x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(n.id))) ? cmtSeenButton(n) : mainAckButton(x.kind, n);
     if (ab) row.append(ab);
     box.append(row);
   });
@@ -7626,7 +7655,7 @@ function pcRow(kind, item, opts){
   const right = el('div', {class:'pc-row-r'});
   if (opts.tag) right.append(opts.tag);
   /* v2.2.7 — 목록에서 상세 창에 들어가지 않고 바로 확인 */
-  const ab = opts.ack ? mainAckButton(kind, item) : null;
+  const ab = opts.ack ? (opts.ackNode || mainAckButton(kind, item)) : null;
   if (ab) right.append(ab);
   row.append(right);
   if (opts.onClick) row.addEventListener('click', opts.onClick);
@@ -7637,7 +7666,8 @@ function pcUnreadPanel(){
   const list = state.me ? unreadItems() : [];
   const rows = list.slice(0, 8).map(x => pcRow(x.kind, x.item, {
     ack: true,
-    tag: el('span', {class:'pc-tag imp', text: x.kind === 'notice' ? '공지' : (x.kind === 'supply' ? '물품' : '인수인계')})
+    ackNode: (x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(x.item.id))) ? cmtSeenButton(x.item) : null,
+    tag: el('span', {class:'pc-tag imp', text: (x.kind === 'notice' ? '공지' : (x.kind === 'supply' ? '물품' : (x.kind === 'report' ? '보고' : '인수인계'))) + (x.cmts ? ' · 💬 새 댓글 ' + x.cmts : '')})
   }));
   return pcPanel('🙋 내 미확인' + (list.length ? ' ' + list.length + '건' : ''), rows, 'unconfirmed', '모아 보기 →',
     state.me ? '확인하지 않은 글이 없어요 🎉' : '내 이름을 고르면 내가 확인 안 한 글을 모아 보여드려요.');
@@ -7722,7 +7752,17 @@ function renderUnconfirmedList(){
     ));
     return;
   }
-  list.forEach(x => root.append(listRow(x.kind, x.item)));
+  list.forEach(x => {
+    const r = listRow(x.kind, x.item);
+    if (x.cmts){
+      r.classList.add('unread');
+      const old = r.querySelector('.lrow-cmt'); if (old) old.remove();
+      const t = r.querySelector('.lrow-t');
+      const tag = el('span', {class:'lrow-cmt new', text:'💬 새 댓글 ' + x.cmts});
+      if (t && t.nextSibling) r.insertBefore(tag, t.nextSibling); else r.append(tag);
+    }
+    root.append(r);
+  });
 }
 
 function unconfirmedCard(kind, n){
@@ -7912,6 +7952,7 @@ function currentDetailItem(){
 }
 function openItemDetail(kind, item){
   if (!item) return;
+  markCommentsSeen(item.id);
   detailCtx = {kind: kind, id: item.id};
   if (kind !== 'report' && !isArchived(item)) state.openPanels[item.id] = true;
   const body = el('div', {class:'detail-wrap', id:'detailHolder'});
@@ -8161,6 +8202,7 @@ async function doAck(noticeId){
   const prev = ackRecord(noticeId, state.me);
   if (prev && prev.answer) await write('unack', {noticeId: noticeId, name: prev.raw});
   await write('ack', {noticeId: noticeId, name: state.me}, displayName(state.me) + ' 님 확인 완료!');
+  markCommentsSeen(noticeId);
 }
 
 /* 🚨 긴급 표시 켜기/끄기 — 본문 꼬리표만 바꿔 updateNotice로 저장 (시트 스키마 그대로) */
@@ -12108,6 +12150,7 @@ function bindCardDetail(card, kind, item){
 }
 function openCardDetail(kind, item, back){
   if (!item) return;
+  markCommentsSeen(item.id);
   const now = Date.now();
   if (now - lastDetailAt < 350) return;
   lastDetailAt = now;
