@@ -344,6 +344,19 @@
   .sc-guide .sc-sec{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-top:8px;background:#FFF8FA;}
   .sc-guide .sc-sec summary{cursor:pointer;font-weight:800;font-size:14.5px;}
   .sc-guide .sc-ol{margin:8px 0 2px 20px;padding:0;font-size:14px;line-height:1.7;}
+  .pref-card{margin-bottom:10px;}
+  .pref-mine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .pref-chip{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;}
+  .pref-chip.d{background:#FFF0F5;color:#B4235A;border:1px solid #F5C6D3;}
+  .pref-chip.p{background:#EAF4FF;color:#3B6EA5;border:1px solid #C5DEF7;}
+  .pref-pick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;}
+  .pref-opt{border:1px solid var(--border);background:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+  .pref-opt.on{background:#FFE4EC;border-color:#F27D8B;color:#B4235A;}
+  .pref-adm{margin-top:10px;overflow:auto;}
+  .pref-tbl{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px;}
+  .pref-tbl th,.pref-tbl td{border-bottom:1px dashed #F3D3DE;padding:5px 6px;text-align:left;}
+  .pref-tbl th{color:var(--muted);font-size:12px;}
+  .pref-tbl tr.none td{color:#B0A0A8;}
   .unpop{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}
   .unpop-row{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:#FFF8FA;}
   .unpop-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;word-break:break-word;}
@@ -3387,7 +3400,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.26";
+const APP_VERSION = "2.6.27";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -7557,6 +7570,7 @@ function renderRosterView(){
     root.append(chips);
   }
 
+  root.append(prefCard());
   if (!r){ root.append(rosterEmptyCard(mo)); return; }
   root.append(rosterMemoCard(mo, r));
 
@@ -11323,6 +11337,7 @@ function doPrint(){
    ═══════════════════════════════════════════════════════════ */
 const INFO_TAG = '[병동정보]';
 const INF_TAG = '[감염인계]';
+const PREF_TAG = '[근무선호]';   /* v2.6.27 — 선생님별 근무 선호 (한 사람 = 글 한 개라 서로 덮어쓰지 않아요) */
 const BDAY_TAG = '[생일]';   /* v2.6.25 — 🎂 선생님 생일(월·일만). 관리자가 앱 안에서 입력, 코드에는 없음 */   /* v2.6.14 — 🦠 감염·격리 인계 (호실 + 감염 종류 + 격리 방법만, 환자 이름·등록번호는 받지 않아요) */
 const CNT_SET_TAG = '[카운트설정]';
 const CNT_TAG = '[카운트]';
@@ -11353,6 +11368,7 @@ function extraKind(n){
   if (t.indexOf(GUIDE_TAG) === 0) return 'guide';
   if (t.indexOf(INF_TAG) === 0) return 'inf';
   if (t === BDAY_TAG) return 'bday';
+  if (t.indexOf(PREF_TAG) === 0) return 'pref';
   return '';
 }
 function isExtraRec(n){ return !!extraKind(n); }
@@ -12179,6 +12195,74 @@ function openShortcutGuide(){
     sec(kind, true), ...['pc', 'android', 'ios'].filter(k => k !== kind).map(k => sec(k, false)),
     el('div', {style: {marginTop: '10px'}}, copyBtn2));
   openModal({title: '📲 바로가기 만들기', body: body, actions: [{label: '닫기'}]});
+}
+
+/* ── 🙋 v2.6.27 — 근무 선호 (근무표 탭) ──
+   · 각자 자기 것만 적어요: ① D·E·N 중 좋아하는 근무 ② 긴 근무+연속 오프 / 짧은 근무+단기 오프 ③ 한 줄 메모
+   · 관리자는 모든 선생님 것을 표로 한눈에 봐요 */
+const PREF_DUTY = {D: '☀️ D (데이)', E: '🌆 E (이브닝)', N: '🌙 N (나이트)', any: '상관없음'};
+const PREF_PAT = {long: '긴 근무 + 연속 오프', short: '짧은 근무 + 단기 오프', any: '상관없음'};
+function prefRecOf(name){ return opsRecs('pref').find(n => opsTitle(n) === PREF_TAG + ' ' + name) || null; }
+function prefOf(name){ const r = prefRecOf(name); return r ? opsJson(r, {}) : null; }
+function prefCard(){
+  const card = el('div', {class: 'card ops-card pref-card'});
+  card.append(el('div', {class: 'ops-head'}, el('b', {text: '🙋 근무 선호'}), el('span', {class: 'grow'}),
+    state.me ? el('button', {class: 'btn sm soft', text: prefOf(state.me) ? '✏️ 고치기' : '✍️ 적기', onclick: openPrefForm}) : null));
+  if (!state.me){ card.append(el('p', {class: 'hint', text: '내 이름을 고르면 근무 선호를 적을 수 있어요.'})); }
+  else {
+    const p = prefOf(state.me);
+    card.append(p ? el('div', {class: 'pref-mine'},
+        el('span', {class: 'pref-chip d', text: PREF_DUTY[p.duty] || '—'}),
+        el('span', {class: 'pref-chip p', text: PREF_PAT[p.pattern] || '—'}),
+        p.memo ? el('span', {class: 'hint', text: '📝 ' + p.memo}) : null,
+        el('span', {class: 'hint', text: '(' + (fmtDateBadge(String(p.at || '').slice(0, 10)) || '') + ' 적음)'}))
+      : el('p', {class: 'hint', text: '아직 안 적었어요. 「✍️ 적기」를 눌러 주세요.'}));
+  }
+  if (state.admin){
+    const names = uniq(approvedNurses().concat(opsRecs('pref').map(r => opsTitle(r).slice(PREF_TAG.length).trim()).filter(Boolean)));
+    const tbl = el('table', {class: 'pref-tbl'});
+    tbl.append(el('thead', {}, el('tr', {}, el('th', {text: '이름'}), el('th', {text: '선호 근무'}), el('th', {text: '근무 방식'}), el('th', {text: '메모'}))));
+    const tb = el('tbody');
+    let done = 0;
+    names.forEach(nm => {
+      const p = prefOf(nm); if (p) done++;
+      tb.append(el('tr', {class: p ? '' : 'none'}, el('td', {text: displayName(nm)}),
+        el('td', {text: p ? (PREF_DUTY[p.duty] || '—') : '안 적음'}), el('td', {text: p ? (PREF_PAT[p.pattern] || '—') : ''}), el('td', {text: p ? (p.memo || '') : ''})));
+    });
+    tbl.append(tb);
+    card.append(el('div', {class: 'pref-adm'}, el('b', {text: '📋 전체 보기 (관리자) · ' + done + '/' + names.length + '명 적음'}), tbl));
+  }
+  return card;
+}
+function openPrefForm(){
+  if (!opsNeedMe()) return;
+  const cur = prefOf(state.me) || {duty: '', pattern: '', memo: ''};
+  let duty = cur.duty || '', pat = cur.pattern || '';
+  const pick = (map, get, set) => {
+    const wrap = el('div', {class: 'pref-pick'});
+    const paint = () => wrap.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === get()));
+    Object.keys(map).forEach(k => wrap.append(el('button', {type: 'button', class: 'pref-opt', 'data-v': k, text: map[k], onclick: () => { set(k); paint(); }})));
+    paint();
+    return wrap;
+  };
+  const memo = el('input', {class: 'field', maxlength: '60', placeholder: '한 줄 메모 (선택) 예) 주말 오프 희망', value: cur.memo || ''});
+  openModal({
+    title: '🙋 ' + displayName(state.me) + ' 근무 선호',
+    body: el('div', {},
+      el('span', {class: 'lbl', text: '① 좋아하는 근무'}), pick(PREF_DUTY, () => duty, v => { duty = v; }),
+      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '② 근무 방식'}), pick(PREF_PAT, () => pat, v => { pat = v; }),
+      el('p', {class: 'hint', text: '긴 근무 + 연속 오프: 여러 날 이어서 일하고 오프를 길게 · 짧은 근무 + 단기 오프: 조금씩 일하고 오프를 자주'}),
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '③ 메모'}), memo,
+      el('p', {class: 'hint', text: '내가 적은 건 나와 관리자만 봐요. 근무표 짤 때 참고해요.'})),
+    actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
+      if (!duty || !pat){ toast('① 근무와 ② 근무 방식을 골라 주세요', 'err'); return; }
+      const obj = {name: state.me, duty: duty, pattern: pat, memo: memo.value.trim(), at: nowIso()};
+      const rec = prefRecOf(state.me);
+      closeModal();
+      if (rec) await write('updateNotice', {id: rec.id, type: 'head', title: PREF_TAG + ' ' + state.me, body: JSON.stringify(obj), pinned: false}, '근무 선호를 고쳤어요');
+      else await write('addNotice', {type: 'head', title: PREF_TAG + ' ' + state.me, body: JSON.stringify(obj), pinned: false}, '🙋 근무 선호를 저장했어요');
+    }}]
+  });
 }
 
 /* ── 🦠 감염·격리 인계 (v2.6.14) ──
