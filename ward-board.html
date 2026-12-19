@@ -345,6 +345,7 @@
   .sc-guide .sc-sec summary{cursor:pointer;font-weight:800;font-size:14.5px;}
   .sc-guide .sc-ol{margin:8px 0 2px 20px;padding:0;font-size:14px;line-height:1.7;}
   .pref-card{margin-bottom:10px;}
+  .pref-lock{color:#3B6EA5 !important;font-weight:700;margin:6px 0 0;}
   .pref-mine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
   .pref-chip{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;}
   .pref-chip.d{background:#FFF0F5;color:#B4235A;border:1px solid #F5C6D3;}
@@ -3400,7 +3401,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.27";
+const APP_VERSION = "2.6.28";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12218,6 +12219,7 @@ function prefCard(){
         el('span', {class: 'hint', text: '(' + (fmtDateBadge(String(p.at || '').slice(0, 10)) || '') + ' 적음)'}))
       : el('p', {class: 'hint', text: '아직 안 적었어요. 「✍️ 적기」를 눌러 주세요.'}));
   }
+  card.append(el('p', {class: 'hint pref-lock', text: '🔒 적은 내용은 나와 파트장만 볼 수 있어요. 근무표 짤 때 참고해요.'}));
   if (state.admin){
     const names = uniq(approvedNurses().concat(opsRecs('pref').map(r => opsTitle(r).slice(PREF_TAG.length).trim()).filter(Boolean)));
     const tbl = el('table', {class: 'pref-tbl'});
@@ -12253,7 +12255,7 @@ function openPrefForm(){
       el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '② 근무 방식'}), pick(PREF_PAT, () => pat, v => { pat = v; }),
       el('p', {class: 'hint', text: '긴 근무 + 연속 오프: 여러 날 이어서 일하고 오프를 길게 · 짧은 근무 + 단기 오프: 조금씩 일하고 오프를 자주'}),
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '③ 메모'}), memo,
-      el('p', {class: 'hint', text: '내가 적은 건 나와 관리자만 봐요. 근무표 짤 때 참고해요.'})),
+      el('p', {class: 'hint pref-lock', text: '🔒 내가 적은 선호는 나와 파트장만 볼 수 있어요. 다른 선생님에게는 보이지 않아요.'})),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
       if (!duty || !pat){ toast('① 근무와 ② 근무 방식을 골라 주세요', 'err'); return; }
       const obj = {name: state.me, duty: duty, pattern: pat, memo: memo.value.trim(), at: nowIso()};
