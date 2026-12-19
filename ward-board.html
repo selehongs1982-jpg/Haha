@@ -329,6 +329,12 @@
   .inf-tip{margin-top:6px;font-size:11px;}
   /* v2.6.23 — 오늘의 근무는 메인 화면에서만 (다른 탭에서는 이 자리에 두고 감춰요) */
   #dutyHomeSlot{display:none !important;}
+  /* v2.6.24 — 🕐 시계 · 날씨 */
+  .livebar{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;white-space:nowrap;}
+  .lb-clock{font-size:13px;color:var(--text);background:#EAF4FF;border:1px solid #C5DEF7;border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums;}
+  .lb-clock .sec{font-size:10.5px;color:var(--muted);margin-left:1px;}
+  .lb-wx{font-size:13px;color:#B4235A;background:#FFF0F5;border:1px solid #F5C6D3;border-radius:999px;padding:2px 10px;}
+  .lb-wx .ic{font-size:16px;margin-right:3px;vertical-align:-2px;}
   .unpop{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}
   .unpop-row{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:#FFF8FA;}
   .unpop-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;word-break:break-word;}
@@ -3122,6 +3128,8 @@
       <button class="dnav-lbl" id="dateNavLbl" type="button" title="달력에서 글 있는 날 보기">전체 날짜</button>
       <button class="dnav-b" id="btnNextDay" type="button" title="하루 뒤 보기" aria-label="하루 뒤 보기">▶</button>
       <span class="dsum" id="dateSum"></span>
+      <!-- v2.6.24 — 🕐 지금 시각 · 날씨 (실시간) -->
+      <span class="livebar" id="liveBar"><span class="lb-wx" id="lbWx" hidden></span><span class="lb-clock" id="lbClock"></span></span>
     </div>
     <div class="drow dfil-row">
       <button class="dbtn on" data-d="all">전체 날짜</button>
@@ -3369,7 +3377,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.23";
+const APP_VERSION = "2.6.24";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11377,6 +11385,7 @@ function wardInfo(){
   return {
     times: Object.assign({}, DEFAULT_TIMES, (o && o.times) || {}),
     contacts: Array.isArray(o.contacts) ? o.contacts.filter(c => c && (c.label || c.num)).map(fixContact) : [],
+    region: String(o.region || ''),
     memo: String(o.memo || '')
   };
 }
@@ -11424,19 +11433,22 @@ function openWardInfoEditor(){
   (info.contacts.length ? info.contacts : [null]).forEach(addRow);
   const addBtn = el('button', {type: 'button', class: 'btn sm soft', text: '＋ 연락처 추가', onclick: () => addRow(null)});
   const memo = el('input', {class: 'field', placeholder: '짧은 메모 (선택) 예) 환자 분실물은 바로 1층 안내데스크로', value: info.memo});
+  const region = el('select', {class: 'field'}, ...Object.keys(WX_CITIES).map(c => el('option', {value: c, text: c, selected: c === (info.region || '서울')})));
   openModal({
     title: '📞 병동 정보 편집',
     body: el('div', {},
       el('span', {class: 'lbl', text: '인계시간'}), timeRow,
       el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '연락처 (왼쪽 칸 이름, 오른쪽 칸 번호)'}), ct, addBtn,
       el('p', {class: 'hint', text: '메인 화면 「📞 병동 정보」에 보여요. 핸드폰에서 번호를 누르면 바로 전화가 걸려요.'}),
-      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '메모'}), memo),
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '메모'}), memo,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '🌤️ 날씨 지역 (맨 위 날씨에 쓰여요)'}), region),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
       const contacts = Array.from(ct.querySelectorAll('.oc-erow')).map(r => fixContact({
         label: r.querySelector('.oc-in-l').value, num: r.querySelector('.oc-in-n').value})).filter(c => c.label || c.num);
       const times = {}; DUTIES3.forEach(d => { times[d] = t[d].value || ''; });
       closeModal();
-      await opsSaveSingle('info', INFO_TAG, {times: times, contacts: contacts, memo: memo.value.trim()}, '병동 정보를 저장했어요');
+      await opsSaveSingle('info', INFO_TAG, {times: times, contacts: contacts, memo: memo.value.trim(), region: region.value}, '병동 정보를 저장했어요');
+      setTimeout(() => wxRefresh(true), 300);
     }}]
   });
 }
@@ -12020,6 +12032,57 @@ function unreadPopTick(force){
   openModal({title: '🔔 확인해 주세요', body: body, actions: [{label: '나중에 볼게요', onClick: () => { unreadPopAt = Date.now(); closeModal(); }}]});
 }
 setInterval(() => { try { unreadPopTick(false); } catch(e){} }, 30000);
+
+/* ── 🕐 v2.6.24 — 날짜 줄 오른쪽: 지금 시각(1초마다) · 날씨(30분마다, Open-Meteo 무료 · 키 필요 없음) ──
+   · 지역은 「📞 병동 정보 → ✏️ 편집 → 날씨 지역」에서 고를 수 있어요 (기본 서울)
+   · 날씨를 못 받아 오면 날씨만 조용히 숨겨요 */
+const WX_CITIES = {'서울':[37.57,126.98],'인천':[37.46,126.71],'수원':[37.26,127.03],'성남':[37.42,127.13],'고양':[37.66,126.83],'의정부':[37.74,127.03],
+  '춘천':[37.88,127.73],'원주':[37.34,127.92],'강릉':[37.75,128.88],'청주':[36.64,127.49],'천안':[36.81,127.11],'대전':[36.35,127.38],'세종':[36.48,127.29],
+  '전주':[35.82,127.15],'광주':[35.16,126.85],'목포':[34.81,126.39],'대구':[35.87,128.60],'안동':[36.57,128.73],'포항':[36.02,129.34],
+  '울산':[35.54,129.31],'부산':[35.18,129.08],'창원':[35.23,128.68],'진주':[35.18,128.11],'제주':[33.50,126.53]};
+function wxCity(){ const c = String(wardInfo().region || '서울'); return WX_CITIES[c] ? c : '서울'; }
+function wxLook(code, day){
+  const c = Number(code);
+  if (c === 0) return day ? ['☀️', '맑음'] : ['🌙', '맑음'];
+  if (c === 1 || c === 2) return day ? ['🌤️', '구름 조금'] : ['☁️', '구름 조금'];
+  if (c === 3) return ['☁️', '흐림'];
+  if (c === 45 || c === 48) return ['🌫️', '안개'];
+  if (c >= 51 && c <= 57) return ['🌦️', '이슬비'];
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ['☔', '비'];
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ['☃️', '눈'];
+  if (c >= 95) return ['⛈️', '천둥번개'];
+  return ['🌈', ''];
+}
+let _wxAt = 0, _wxCity = '';
+async function wxRefresh(force){
+  const box = $('#lbWx'); if (!box) return;
+  const city = wxCity();
+  if (!force && city === _wxCity && Date.now() - _wxAt < 30 * 60000) return;
+  _wxAt = Date.now(); _wxCity = city;
+  try {
+    const ll = WX_CITIES[city];
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + ll[0] + '&longitude=' + ll[1] + '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
+    const r = await fetch(url, {cache: 'no-store'});
+    if (!r.ok) throw new Error('wx');
+    const j = await r.json();
+    const cur = j && j.current;
+    if (!cur || cur.temperature_2m === undefined) throw new Error('wx');
+    const lk = wxLook(cur.weather_code, cur.is_day);
+    box.textContent = '';
+    box.append(el('span', {class: 'ic', text: lk[0]}), document.createTextNode(Math.round(cur.temperature_2m) + '°'));
+    box.title = city + ' · ' + lk[1] + ' · ' + Math.round(cur.temperature_2m) + '°C (30분마다 새로 받아와요)';
+    box.hidden = false;
+  } catch(e){ box.hidden = true; }
+}
+function clockTick(){
+  const c = $('#lbClock'); if (!c) return;
+  const d = new Date(), h = d.getHours();
+  c.textContent = '🕐 ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + pad(d.getMinutes());
+  c.append(el('span', {class: 'sec', text: ':' + pad(d.getSeconds())}));
+}
+setInterval(() => { try { clockTick(); } catch(e){} }, 1000);
+setInterval(() => { try { wxRefresh(false); } catch(e){} }, 60000);
+setTimeout(() => { try { clockTick(); wxRefresh(true); } catch(e){} }, 300);
 
 /* ── 🦠 감염·격리 인계 (v2.6.14) ──
    · 한 줄 = 저장소 글 한 개 (제목 「[감염인계] 호실」, 본문 JSON) → 여러 명이 동시에 적어도 서로 덮어쓰지 않아요
