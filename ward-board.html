@@ -3414,7 +3414,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.30";
+const APP_VERSION = "2.6.31";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12318,24 +12318,24 @@ function talkCard(){
   if (!state.admin && !open.length) return null;
   const card = el('div', {class: 'card ops-card talk-card'});
   card.append(el('div', {class: 'ops-head'}, el('b', {text: '🌸 103병동 톡톡'}),
-    el('span', {class: 'hint', text: open.length ? ' ' + open.length + '개 진행 중' : ''}), el('span', {class: 'grow'}),
-    state.admin ? el('button', {class: 'btn sm soft', text: '＋ 새 톡톡', onclick: () => openTalkMaker()}) : null));
-  if (!open.length) card.append(el('p', {class: 'hint', text: '진행 중인 톡톡이 없어요. 궁금한 게 생기면 「＋ 새 톡톡」으로 물어보세요.'}));
+    el('span', {class: 'hint', text: open.length ? ' 설문 ' + open.length + '개 진행 중' : ''}), el('span', {class: 'grow'}),
+    state.admin ? el('button', {class: 'btn sm soft', text: '＋ 새 설문', onclick: () => openTalkMaker()}) : null));
+  if (!open.length) card.append(el('p', {class: 'hint', text: '진행 중인 설문이 없어요. 「＋ 새 설문」을 눌러 설문조사를 만들어요.'}));
   const row = (s) => {
     const mine = state.me ? talkAnsOf(s.sid, state.me) : null;
     const done = talkAnsAll(s.sid).length, tot = talkPeople(s).length;
     const r = el('div', {class: 'talk-row' + (talkIsOpen(s) && state.me && !mine ? ' todo' : '')});
     r.append(el('div', {class: 'talk-t'}, el('b', {text: s.title || '(제목 없음)'}),
-      el('span', {class: 'hint', text: ' · ' + talkDueTxt(s) + (state.admin || s.vis === 'all' ? ' · ' + done + '/' + tot + '명 답함' : '') + (s.vis === 'all' ? ' · 결과 모두 보기' : ' · 결과는 파트장만')})));
+      el('span', {class: 'hint', text: ' · ' + talkDueTxt(s) + (state.admin || s.vis === 'all' ? ' · ' + done + '/' + tot + '명 참여' : '') + (s.vis === 'all' ? ' · 결과 모두 보기' : ' · 결과는 파트장만')})));
     const acts = el('div', {class: 'talk-acts'});
-    if (talkIsOpen(s) && state.me) acts.append(el('button', {class: 'btn sm ' + (mine ? 'ghost' : 'primary'), text: mine ? '✅ 답했어요 (고치기)' : '✍️ 답하기', onclick: () => openTalkAnswer(s)}));
+    if (talkIsOpen(s) && state.me) acts.append(el('button', {class: 'btn sm ' + (mine ? 'ghost' : 'primary'), text: mine ? '✅ 참여했어요 (고치기)' : '✍️ 설문 참여', onclick: () => openTalkAnswer(s)}));
     if (talkCanSeeResult(s)) acts.append(el('button', {class: 'btn sm soft', text: '📋 결과', onclick: () => openTalkResult(s)}));
     r.append(acts);
     return r;
   };
   open.forEach(s => card.append(row(s)));
   if (state.admin && past.length){
-    const d = el('details', {class: 'talk-past'}, el('summary', {text: '지난 톡톡 ' + past.length + '개 (눌러서 보기)'}));
+    const d = el('details', {class: 'talk-past'}, el('summary', {text: '지난 설문 ' + past.length + '개 (눌러서 보기)'}));
     past.forEach(s => d.append(row(s)));
     card.append(d);
   }
@@ -12343,57 +12343,57 @@ function talkCard(){
 }
 function openTalkMaker(){
   if (!state.admin && isRemote()){ toast('관리자 모드에서 만들 수 있어요', 'err'); return; }
-  const title = el('input', {class: 'field', maxlength: '60', placeholder: '예) 1월 송년회 날짜 정하기'});
+  const title = el('input', {class: 'field', maxlength: '60', placeholder: '예) 1월 송년회 날짜 설문'});
   const desc = el('input', {class: 'field', maxlength: '120', placeholder: '설명 한 줄 (안 적어도 돼요)'});
   const due = el('input', {class: 'field', type: 'date'});
   const d7 = new Date(); d7.setDate(d7.getDate() + 7); due.value = ymd(d7);
   let vis = 'admin';
   const visWrap = el('div', {class: 'pref-pick'});
   const paintVis = () => visWrap.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === vis));
-  [['admin', '🔒 결과는 파트장만 보기'], ['all', '👀 답한 사람은 결과 보기']].forEach(p =>
+  [['admin', '🔒 결과는 파트장만 보기'], ['all', '👀 참여한 사람도 결과 보기']].forEach(p =>
     visWrap.append(el('button', {type: 'button', class: 'pref-opt', 'data-v': p[0], text: p[1], onclick: () => { vis = p[0]; paintVis(); }})));
   paintVis();
   const qBox = el('div', {class: 'talk-qs'});
   const addQ = () => {
     const n = qBox.children.length + 1;
     let type = 'one';
-    const q = el('input', {class: 'field', maxlength: '80', placeholder: '질문 ' + n + ') 예) 어느 날이 좋아요?'});
+    const q = el('input', {class: 'field', maxlength: '80', placeholder: '설문 항목 ' + n + ') 예) 어느 날이 좋아요?'});
     const opts = el('textarea', {class: 'field', rows: '3', placeholder: '보기를 한 줄에 하나씩 적어요\n예) 1월 9일 (금)\n1월 16일 (금)'});
     const tw = el('div', {class: 'pref-pick'});
     const paint = () => { tw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === type)); opts.style.display = type === 'text' ? 'none' : ''; };
     Object.keys(TALK_TYPES).forEach(k => tw.append(el('button', {type: 'button', class: 'pref-opt', 'data-v': k, text: TALK_TYPES[k], onclick: () => { type = k; paint(); }})));
-    const box = el('div', {class: 'talk-qedit'}, el('div', {class: 'talk-qhead'}, el('b', {text: '질문 ' + n}), el('span', {class: 'grow'}),
+    const box = el('div', {class: 'talk-qedit'}, el('div', {class: 'talk-qhead'}, el('b', {text: '설문 항목 ' + n}), el('span', {class: 'grow'}),
       el('button', {type: 'button', class: 'btn sm ghost', text: '✕ 빼기', onclick: () => { box.remove(); }})), q, tw, opts);
     box._get = () => ({q: q.value.trim(), type: type, opts: type === 'text' ? [] : opts.value.split('\n').map(x => x.trim()).filter(Boolean)});
     qBox.append(box); paint();
   };
   addQ();
   openModal({
-    title: '🌸 새 톡톡 만들기',
+    title: '🌸 새 설문 만들기',
     body: el('div', {},
       el('span', {class: 'lbl', text: '제목'}), title,
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '설명'}), desc,
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '마감일'}), due,
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '결과 보기'}), visWrap,
-      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '질문'}), qBox,
-      el('button', {type: 'button', class: 'btn sm soft', style: {marginTop: '6px'}, text: '＋ 질문 더하기', onclick: addQ}),
+      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '설문 항목'}), qBox,
+      el('button', {type: 'button', class: 'btn sm soft', style: {marginTop: '6px'}, text: '＋ 항목 더하기', onclick: addQ}),
       el('p', {class: 'hint talk-warn', text: '⚠️ 환자 이름·등록번호·나이·진단은 적지 마세요.'})),
     actions: [{label: '취소'}, {label: '올리기', kind: 'primary', onClick: async () => {
       const qs = Array.from(qBox.children).map(b => b._get()).filter(x => x.q);
       if (!title.value.trim()){ toast('제목을 적어 주세요', 'err'); return; }
-      if (!qs.length){ toast('질문을 하나 이상 적어 주세요', 'err'); return; }
+      if (!qs.length){ toast('설문 항목을 하나 이상 적어 주세요', 'err'); return; }
       const bad = qs.find(x => x.type !== 'text' && x.opts.length < 2);
       if (bad){ toast('「' + bad.q + '」에 보기를 2개 이상 적어 주세요', 'err'); return; }
       const sid = newId();
       const obj = {sid: sid, title: title.value.trim(), desc: desc.value.trim(), qs: qs, due: due.value || '', vis: vis, by: state.me || '관리자', at: nowIso(), closed: false};
       closeModal();
-      await write('addNotice', {type: 'head', title: TALK_TAG + ' ' + sid, body: JSON.stringify(obj), pinned: false}, '🌸 새 톡톡을 올렸어요');
+      await write('addNotice', {type: 'head', title: TALK_TAG + ' ' + sid, body: JSON.stringify(obj), pinned: false}, '🌸 새 설문을 올렸어요');
     }}]
   });
 }
 function openTalkAnswer(s){
   if (!opsNeedMe()) return;
-  if (!talkIsOpen(s)){ toast('마감된 톡톡이에요', 'err'); return; }
+  if (!talkIsOpen(s)){ toast('마감된 설문이에요', 'err'); return; }
   const cur = talkAnsOf(s.sid, state.me);
   const getters = [];
   const body = el('div', {});
@@ -12415,20 +12415,20 @@ function openTalkAnswer(s){
       paint(); body.append(w); getters.push(() => pick);
     }
   });
-  body.append(el('p', {class: 'hint pref-lock', text: s.vis === 'all' ? '👀 답한 선생님들은 결과를 볼 수 있어요.' : '🔒 내 답은 나와 파트장만 볼 수 있어요.'}));
+  body.append(el('p', {class: 'hint pref-lock', text: s.vis === 'all' ? '👀 참여한 선생님들은 결과를 볼 수 있어요.' : '🔒 내 응답은 나와 파트장만 볼 수 있어요.'}));
   openModal({
-    title: '🌸 ' + (s.title || '톡톡'),
+    title: '🌸 ' + (s.title || '설문'),
     body: body,
     actions: [{label: '취소'}, {label: cur ? '고쳐서 보내기' : '보내기', kind: 'primary', onClick: async () => {
       const ans = getters.map(g => g());
       const empty = ans.findIndex(a => Array.isArray(a) ? !a.length : !a);
-      if (empty >= 0){ toast((empty + 1) + '번 질문에 답해 주세요', 'err'); return; }
+      if (empty >= 0){ toast((empty + 1) + '번 항목을 골라 주세요', 'err'); return; }
       const obj = {sid: s.sid, name: state.me, ans: ans, at: nowIso()};
       const rec = talkAnsRec(s.sid, state.me);
       const t = TALKA_TAG + ' ' + s.sid + ' ' + state.me;
       closeModal();
-      if (rec) await write('updateNotice', {id: rec.id, type: 'head', title: t, body: JSON.stringify(obj), pinned: false}, '답을 고쳤어요');
-      else await write('addNotice', {type: 'head', title: t, body: JSON.stringify(obj), pinned: false}, '🌸 답을 보냈어요. 고마워요!');
+      if (rec) await write('updateNotice', {id: rec.id, type: 'head', title: t, body: JSON.stringify(obj), pinned: false}, '설문 응답을 고쳤어요');
+      else await write('addNotice', {type: 'head', title: t, body: JSON.stringify(obj), pinned: false}, '🌸 설문에 참여했어요. 고마워요!');
     }}]
   });
 }
@@ -12438,13 +12438,13 @@ function talkResultNode(s, forPrint){
   const ans = talkAnsAll(s.sid), people = talkPeople(s);
   const showNames = state.admin;
   const wrap = el('div', {class: 'talk-res'});
-  wrap.append(el('p', {class: 'hint', style: {marginTop: 0}, text: talkDueTxt(s) + ' · ' + ans.length + '/' + people.length + '명 답함' + (s.desc ? ' · ' + s.desc : '')}));
+  wrap.append(el('p', {class: 'hint', style: {marginTop: 0}, text: talkDueTxt(s) + ' · ' + ans.length + '/' + people.length + '명 참여' + (s.desc ? ' · ' + s.desc : '')}));
   (s.qs || []).forEach((q, i) => {
     wrap.append(el('h3', {class: 'talk-rq', text: (i + 1) + '. ' + q.q}));
     if (q.type === 'text'){
       const ul = el('ul', {class: 'talk-rtxt'});
       ans.forEach(a => { const v = talkAnsTxt(a.ans[i]); if (v) ul.append(el('li', {text: (showNames ? displayName(a.name) + ': ' : '') + v})); });
-      if (!ul.children.length) ul.append(el('li', {class: 'hint', text: '아직 답이 없어요'}));
+      if (!ul.children.length) ul.append(el('li', {class: 'hint', text: '아직 응답이 없어요'}));
       wrap.append(ul);
       return;
     }
@@ -12461,7 +12461,7 @@ function talkResultNode(s, forPrint){
   });
   if (showNames){
     const not = people.filter(n => !ans.find(a => a.name === n));
-    wrap.append(el('p', {class: 'hint talk-not', text: '아직 안 한 선생님 (' + not.length + '명): ' + (not.length ? not.map(displayName).join(', ') : '없어요 🎉')}));
+    wrap.append(el('p', {class: 'hint talk-not', text: '아직 참여 안 한 선생님 (' + not.length + '명): ' + (not.length ? not.map(displayName).join(', ') : '없어요 🎉')}));
   }
   return wrap;
 }
@@ -12472,7 +12472,7 @@ function openTalkResult(s){
     acts.unshift({label: fresh.closed ? '🔓 다시 열기' : '⏹ 마감하기', onClick: async () => {
       const obj = Object.assign({}, fresh); delete obj.rec; obj.closed = !fresh.closed;
       closeModal();
-      await write('updateNotice', {id: fresh.rec.id, type: 'head', title: TALK_TAG + ' ' + fresh.sid, body: JSON.stringify(obj), pinned: false}, obj.closed ? '톡톡을 마감했어요' : '톡톡을 다시 열었어요');
+      await write('updateNotice', {id: fresh.rec.id, type: 'head', title: TALK_TAG + ' ' + fresh.sid, body: JSON.stringify(obj), pinned: false}, obj.closed ? '설문을 마감했어요' : '설문을 다시 열었어요');
     }});
     acts.push({label: '📊 엑셀로 받기', onClick: () => talkExcel(fresh)});
     acts.push({label: '🖨️ 인쇄', kind: 'primary', onClick: () => {
@@ -12481,7 +12481,7 @@ function openTalkResult(s){
       closeModal(); doPrint();
     }});
   }
-  openModal({title: '📋 ' + (fresh.title || '톡톡') + ' 결과', body: talkResultNode(fresh, false), actions: acts});
+  openModal({title: '📋 ' + (fresh.title || '설문') + ' 결과', body: talkResultNode(fresh, false), actions: acts});
 }
 /* 아직 답 안 한 톡톡이 있으면 들어오자마자 알려요 (「나중에」를 누르면 10분 뒤 다시) */
 let talkPopAt = 0, talkPopMe = '';
@@ -12492,22 +12492,22 @@ function talkPopTick(force){
   if (!todo.length) return;
   if (!force && talkPopMe === state.me && Date.now() - talkPopAt < UNREAD_POP_EVERY) return;
   talkPopAt = Date.now(); talkPopMe = state.me;
-  const body = el('div', {class: 'unpop'}, el('p', {class: 'hint', style: {margin: '0 0 8px'}, text: '파트장님이 물어보는 게 있어요. 잠깐만 답해 주세요 🌸'}));
-  todo.forEach(s => body.append(el('div', {class: 'unpop-row'}, el('span', {class: 'unpop-t'}, el('b', {text: s.title || '톡톡'}), el('span', {class: 'hint', text: ' · ' + talkDueTxt(s)})),
-    el('button', {type: 'button', class: 'btn sm primary', text: '✍️ 답하기', onclick: () => { closeModal(); openTalkAnswer(s); }}))));
-  openModal({title: '🌸 103병동 톡톡이 왔어요', body: body, actions: [{label: '나중에 할게요', onClick: () => { talkPopAt = Date.now(); closeModal(); }}]});
+  const body = el('div', {class: 'unpop'}, el('p', {class: 'hint', style: {margin: '0 0 8px'}, text: '파트장님의 설문조사가 있어요. 잠깐만 참여해 주세요 🌸'}));
+  todo.forEach(s => body.append(el('div', {class: 'unpop-row'}, el('span', {class: 'unpop-t'}, el('b', {text: s.title || '설문'}), el('span', {class: 'hint', text: ' · ' + talkDueTxt(s)})),
+    el('button', {type: 'button', class: 'btn sm primary', text: '✍️ 설문 참여', onclick: () => { closeModal(); openTalkAnswer(s); }}))));
+  openModal({title: '🌸 새 설문이 있어요', body: body, actions: [{label: '나중에 할게요', onClick: () => { talkPopAt = Date.now(); closeModal(); }}]});
 }
 setInterval(() => { try { talkPopTick(false); } catch(e){} }, 30000);
 /* 결과를 엑셀(.xlsx)로 내려받기 — 엑셀 도구를 못 불러오면 .csv 로 대신 내려받아요 (엑셀에서 열려요) */
 function talkSheetRows(s){
   const ans = talkAnsAll(s.sid), people = talkPeople(s);
-  const head = ['이름'].concat((s.qs || []).map((q, i) => (i + 1) + '. ' + q.q), ['답한 때']);
+  const head = ['이름'].concat((s.qs || []).map((q, i) => (i + 1) + '. ' + q.q), ['참여한 때']);
   const rows = [head];
   people.forEach(n => {
     const a = ans.find(x => x.name === n);
-    rows.push([displayName(n)].concat((s.qs || []).map((q, i) => a ? talkAnsTxt(a.ans[i]) : ''), [a ? fmtDateBadge(String(a.at || '').slice(0, 10)) : '안 함']));
+    rows.push([displayName(n)].concat((s.qs || []).map((q, i) => a ? talkAnsTxt(a.ans[i]) : ''), [a ? fmtDateBadge(String(a.at || '').slice(0, 10)) : '참여 안 함']));
   });
-  const sum = [['질문', '보기', '고른 수', '고른 사람']];
+  const sum = [['설문 항목', '보기', '고른 수', '고른 사람']];
   (s.qs || []).forEach((q, i) => {
     if (q.type === 'text'){ ans.forEach(a => sum.push([(i + 1) + '. ' + q.q, talkAnsTxt(a.ans[i]), '', displayName(a.name)])); return; }
     q.opts.forEach(o => { const who = ans.filter(a => [].concat(a.ans[i] || []).indexOf(o) >= 0).map(a => displayName(a.name)); sum.push([(i + 1) + '. ' + q.q, o, who.length, who.join(', ')]); });
@@ -12522,7 +12522,7 @@ async function talkExcel(s){
     const wb = X.utils.book_new();
     const ws1 = X.utils.aoa_to_sheet(d.rows); ws1['!cols'] = d.rows[0].map((h, i) => ({wch: i ? 22 : 10}));
     const ws2 = X.utils.aoa_to_sheet(d.sum); ws2['!cols'] = [{wch: 26}, {wch: 22}, {wch: 8}, {wch: 40}];
-    X.utils.book_append_sheet(wb, ws1, '사람별 답');
+    X.utils.book_append_sheet(wb, ws1, '사람별 응답');
     X.utils.book_append_sheet(wb, ws2, '보기별 합계');
     X.writeFile(wb, talkFileName(s, 'xlsx'));
     toast('📊 엑셀 파일을 내려받았어요', 'ok');
