@@ -329,6 +329,8 @@
   .ops-pill.d-d{background:#FFF7D6;} .ops-pill.d-e{background:#E8F6EE;} .ops-pill.d-n{background:#EEE9FB;}
   .ops-contacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;}
   .ops-contact{display:flex;flex-direction:column;padding:7px 10px;border-radius:12px;background:#F3F9FF;border:1px solid #D6E8F8;text-decoration:none;color:inherit;}
+  .ops-ctedit{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px;}
+  .oc-erow{display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;}
   .ops-contact .oc-l{font-size:12px;color:var(--muted);font-weight:700;}
   .ops-contact .oc-n{font-size:15px;font-weight:800;color:#1d4f86;}
   .ops-memo{margin-top:8px;}
@@ -2946,7 +2948,7 @@
   .rv-g thead .rv-gdn{display:block;font-size:11px;font-weight:900;color:var(--text);line-height:1.25;}
   .rv-g thead .rv-gdw{display:block;font-size:8.6px;font-weight:800;color:var(--muted);line-height:1.2;}
   .rv-g thead th.sun .rv-gdn{color:#e0607e;} .rv-g thead th.sat .rv-gdn{color:var(--v221-sky-fg,#4A89C8);}
-  .rv-g thead th.today{background:var(--v221-pink-bg);}
+  .rv-g thead th.today{background:#D3E9FA !important;}
   .rv-g .rv-gn{position:sticky;left:0;z-index:2;background:var(--surface);text-align:left;white-space:nowrap;
     padding:5px 8px;min-width:82px;max-width:120px;font-size:11.5px;font-weight:800;color:var(--text);
     border-right:1px solid var(--border-strong);cursor:pointer;}
@@ -2958,7 +2960,7 @@
   .rv-g tbody tr.me > .rv-gc{background:rgba(255,236,244,.45);}
   .rv-g .rv-gc{text-align:center;padding:3px 1px;height:26px;}
   .rv-g .rv-gc.sun{background:rgba(255,240,245,.5);} .rv-g .rv-gc.sat{background:rgba(240,247,255,.6);}
-  .rv-g .rv-gc.today{box-shadow:inset 0 0 0 1.4px var(--accent);}
+  .rv-g .rv-gc.today{box-shadow:none;background:#E3F1FC !important;}  /* v2.6.16 — 오늘은 칸 테두리 대신 연한 하늘색 세로줄 */
   .rv-g .rv-code{min-width:18px;padding:0 3px;font-size:9.8px;border-radius:5px;line-height:1.5;}
   .rv-g tbody tr.rv-gsum > .rv-gn{background:var(--surface-2);font-weight:900;color:var(--muted);cursor:default;}
   /* 날짜별 인원수 3줄은 표 아래에 붙여 두어 스크롤해도 계속 보이게 */
@@ -3347,7 +3349,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.15";
+const APP_VERSION = "2.6.16";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11355,11 +11357,24 @@ function opsNeedMe(){
 function telHref(num){ return 'tel:' + String(num || '').replace(/[^0-9+]/g, ''); }
 
 /* ── 📞 병동 정보 ── */
+/* v2.6.16 — 「|」 없이 번호만 적어도 전화가 걸리게: 줄 안의 전화번호를 찾아 번호로 써요 */
+const TEL_RE = /(\+?\d[\d\-\s.)(]{1,}\d)/g;
+function fixContact(c){
+  let label = String((c && c.label) || '').trim(), num = String((c && c.num) || '').trim();
+  if (!num.replace(/[^0-9]/g, '')){
+    const m = label.match(TEL_RE);
+    if (m && m.length){
+      num = m[m.length - 1].trim();
+      label = label.replace(m[m.length - 1], '').replace(/[|:：\-–\s]+$/, '').replace(/^[|:：\s]+/, '').trim();
+    }
+  }
+  return {label: label, num: num};
+}
 function wardInfo(){
   const o = opsJson(opsRec('info'), {});
   return {
     times: Object.assign({}, DEFAULT_TIMES, (o && o.times) || {}),
-    contacts: Array.isArray(o.contacts) ? o.contacts.filter(c => c && (c.label || c.num)) : [],
+    contacts: Array.isArray(o.contacts) ? o.contacts.filter(c => c && (c.label || c.num)).map(fixContact) : [],
     memo: String(o.memo || '')
   };
 }
@@ -11375,8 +11390,12 @@ function wardInfoCard(){
     ...DUTIES3.map(d => el('span', {class: 'ops-pill d-' + d.toLowerCase()}, el('b', {text: d}), ' ' + (info.times[d] || '—')))));
   if (info.contacts.length){
     const list = el('div', {class: 'ops-contacts'});
-    info.contacts.forEach(c => list.append(el('a', {class: 'ops-contact', href: telHref(c.num), title: '전화 걸기'},
-      el('span', {class: 'oc-l', text: c.label || '연락처'}), el('span', {class: 'oc-n', text: c.num || ''}))));
+    info.contacts.forEach(c => {
+      const has = !!String(c.num || '').replace(/[^0-9]/g, '');
+      list.append(has ? el('a', {class: 'ops-contact', href: telHref(c.num), title: '눌러서 전화 걸기'},
+          el('span', {class: 'oc-l', text: c.label || '연락처'}), el('span', {class: 'oc-n', text: '📞 ' + c.num}))
+        : el('div', {class: 'ops-contact'}, el('span', {class: 'oc-l', text: c.label || '연락처'}), el('span', {class: 'oc-n', text: '번호 없음'})));
+    });
     card.append(list);
   } else {
     card.append(el('p', {class: 'hint', text: opsCanEditAdmin() ? '연락처가 아직 없어요. [✏️ 편집]에서 기능원·미화·누수·간호부 당직 번호를 넣어 주세요.' : '연락처가 아직 없어요.'}));
@@ -11392,22 +11411,27 @@ function openWardInfoEditor(){
     t[d] = el('input', {class: 'field', type: 'time', value: info.times[d] || ''});
     timeRow.append(el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: d + ' 인계'}), t[d]));
   });
-  const ct = el('textarea', {class: 'field', rows: '7', placeholder: '한 줄에 하나씩 「이름 | 번호」\n예) 기능원(MAIN) | 010-0000-0000\n미화 | 5961',
-    });
-  ct.value = info.contacts.map(c => (c.label || '') + ' | ' + (c.num || '')).join('\n');
+  /* v2.6.16 — 연락처는 한 줄에 「이름」 칸과 「번호」 칸을 따로 */
+  const ct = el('div', {class: 'ops-ctedit'});
+  const addRow = (c) => {
+    const nm = el('input', {class: 'field oc-in-l', maxlength: '30', placeholder: '이름 예) 기능원', value: (c && c.label) || ''});
+    const no = el('input', {class: 'field oc-in-n', type: 'tel', inputmode: 'tel', maxlength: '20', placeholder: '번호 예) 010-0000-0000', value: (c && c.num) || ''});
+    const row = el('div', {class: 'oc-erow'}, nm, no, el('button', {type: 'button', class: 'cm-x', title: '이 줄 지우기', text: '✕', onclick: () => row.remove()}));
+    ct.append(row);
+  };
+  (info.contacts.length ? info.contacts : [null]).forEach(addRow);
+  const addBtn = el('button', {type: 'button', class: 'btn sm soft', text: '＋ 연락처 추가', onclick: () => addRow(null)});
   const memo = el('input', {class: 'field', placeholder: '짧은 메모 (선택) 예) 환자 분실물은 바로 1층 안내데스크로', value: info.memo});
   openModal({
     title: '📞 병동 정보 편집',
     body: el('div', {},
       el('span', {class: 'lbl', text: '인계시간'}), timeRow,
-      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '연락처'}), ct,
-      el('p', {class: 'hint', text: '핸드폰에서는 번호를 누르면 바로 전화가 걸려요.'}),
+      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '연락처 (왼쪽 칸 이름, 오른쪽 칸 번호)'}), ct, addBtn,
+      el('p', {class: 'hint', text: '메인 화면 「📞 병동 정보」에 보여요. 핸드폰에서 번호를 누르면 바로 전화가 걸려요.'}),
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '메모'}), memo),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
-      const contacts = String(ct.value || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-        const i = l.indexOf('|');
-        return i < 0 ? {label: l, num: ''} : {label: l.slice(0, i).trim(), num: l.slice(i + 1).trim()};
-      });
+      const contacts = Array.from(ct.querySelectorAll('.oc-erow')).map(r => fixContact({
+        label: r.querySelector('.oc-in-l').value, num: r.querySelector('.oc-in-n').value})).filter(c => c.label || c.num);
       const times = {}; DUTIES3.forEach(d => { times[d] = t[d].value || ''; });
       closeModal();
       await opsSaveSingle('info', INFO_TAG, {times: times, contacts: contacts, memo: memo.value.trim()}, '병동 정보를 저장했어요');
