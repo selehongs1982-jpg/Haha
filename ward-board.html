@@ -3361,7 +3361,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.20";
+const APP_VERSION = "2.6.21";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -7592,7 +7592,7 @@ function renderMain(){
 
   /* ✍️ 빠른 쓰기 — 탭을 옳기지 않고 바로 쓱니다 (v2.2.11 · PC에서만. 폰은 아래 요약 네모가 그 자리에) */
   colL.append(opsRedBox());
-  colL.append(mainComposeRow());
+  /* v2.6.21 — 메인 「인수인계·전달보고·공지 쓰기」 바로가기는 각 탭의 ＋와 겹쳐서 뺐어요 */
 
   /* v2.4.3 — 폰 메인 6칸 숫자 요약 네모를 빠른 쓰기 줄 자리에 (PC는 오른쪽 패널 .pc-sum) */
   if (!pc) colL.append(mainSumBox());
