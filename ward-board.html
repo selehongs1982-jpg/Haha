@@ -335,6 +335,12 @@
   .lb-clock .sec{font-size:10.5px;color:var(--muted);margin-left:1px;}
   .lb-wx{font-size:13px;color:#B4235A;background:#FFF0F5;border:1px solid #F5C6D3;border-radius:999px;padding:2px 10px;}
   .lb-wx .ic{font-size:16px;margin-right:3px;vertical-align:-2px;}
+  .bday-edit{display:flex;flex-direction:column;gap:5px;max-height:55vh;overflow:auto;}
+  .bday-row{display:grid;grid-template-columns:1fr 90px 90px;gap:6px;align-items:center;}
+  .bday-pop{text-align:center;padding:8px 4px;background:linear-gradient(180deg,#FFF0F5,#EAF4FF);border-radius:14px;}
+  .bday-pop .bp-ic{font-size:46px;letter-spacing:4px;}
+  .bday-pop .bp-t{font-size:19px;font-weight:900;color:#B4235A;margin:6px 0;}
+  .bday-pop .bp-s{font-size:14px;color:#3B6EA5;margin:3px 0;}
   .unpop{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}
   .unpop-row{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:#FFF8FA;}
   .unpop-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;word-break:break-word;}
@@ -3377,7 +3383,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.24";
+const APP_VERSION = "2.6.25";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11312,7 +11318,8 @@ function doPrint(){
    환자 이름·등록번호는 적지 않습니다(호실·할 일만).
    ═══════════════════════════════════════════════════════════ */
 const INFO_TAG = '[병동정보]';
-const INF_TAG = '[감염인계]';   /* v2.6.14 — 🦠 감염·격리 인계 (호실 + 감염 종류 + 격리 방법만, 환자 이름·등록번호는 받지 않아요) */
+const INF_TAG = '[감염인계]';
+const BDAY_TAG = '[생일]';   /* v2.6.25 — 🎂 선생님 생일(월·일만). 관리자가 앱 안에서 입력, 코드에는 없음 */   /* v2.6.14 — 🦠 감염·격리 인계 (호실 + 감염 종류 + 격리 방법만, 환자 이름·등록번호는 받지 않아요) */
 const CNT_SET_TAG = '[카운트설정]';
 const CNT_TAG = '[카운트]';
 const INSP_TAG = '[점검일정]';
@@ -11341,6 +11348,7 @@ function extraKind(n){
   if (t.indexOf(DEPT_TAG) === 0) return 'dept';
   if (t.indexOf(GUIDE_TAG) === 0) return 'guide';
   if (t.indexOf(INF_TAG) === 0) return 'inf';
+  if (t === BDAY_TAG) return 'bday';
   return '';
 }
 function isExtraRec(n){ return !!extraKind(n); }
@@ -11412,6 +11420,7 @@ function wardInfoCard(){
     card.append(el('p', {class: 'hint', text: opsCanEditAdmin() ? '연락처가 아직 없어요. [✏️ 편집]에서 기능원·미화·누수·간호부 당직 번호를 넣어 주세요.' : '연락처가 아직 없어요.'}));
   }
   if (info.memo) card.append(el('p', {class: 'hint ops-memo', text: info.memo}));
+  if (opsCanEditAdmin()) card.append(el('div', {style: {marginTop: '8px'}}, el('button', {class: 'btn sm ghost', text: '🎂 생일 등록', onclick: openBdayEditor})));
   return card;
 }
 function openWardInfoEditor(){
@@ -12084,6 +12093,55 @@ setInterval(() => { try { clockTick(); } catch(e){} }, 1000);
 setInterval(() => { try { wxRefresh(false); } catch(e){} }, 60000);
 setTimeout(() => { try { clockTick(); wxRefresh(true); } catch(e){} }, 300);
 
+/* ── 🎂 v2.6.25 — 생일 축하 팝업 ──
+   · 관리자가 「📞 병동 정보 → 🎂 생일 등록」에서 선생님별 월·일을 넣어요 (연도·나이는 받지 않아요)
+   · 생일 당일 그 선생님이 들어오면 하루 한 번 「생일 축하합니다」 창이 떠요 (컴퓨터마다 한 번) */
+function bdayMap(){ const o = opsJson(opsRec('bday'), {}); return (o && o.list && typeof o.list === 'object') ? o.list : {}; }
+function openBdayEditor(){
+  if (!opsCanEditAdmin()){ toast('관리자 모드에서 할 수 있어요', 'err'); return; }
+  const map = bdayMap();
+  const names = uniq(approvedNurses().concat(Object.keys(map)));
+  const rows = {};
+  const box = el('div', {class: 'bday-edit'});
+  names.forEach(nm => {
+    const v = String(map[nm] || ''), mm = v.slice(0, 2), dd = v.slice(3, 5);
+    const ms = el('select', {class: 'field'}, el('option', {value: '', text: '월'}), ...Array.from({length: 12}, (_, i) => el('option', {value: pad(i + 1), text: (i + 1) + '월', selected: pad(i + 1) === mm})));
+    const ds = el('select', {class: 'field'}, el('option', {value: '', text: '일'}), ...Array.from({length: 31}, (_, i) => el('option', {value: pad(i + 1), text: (i + 1) + '일', selected: pad(i + 1) === dd})));
+    rows[nm] = [ms, ds];
+    box.append(el('div', {class: 'bday-row'}, el('b', {text: displayName(nm)}), ms, ds));
+  });
+  if (!names.length) box.append(el('p', {class: 'hint', text: '등록된 선생님이 아직 없어요.'}));
+  openModal({
+    title: '🎂 선생님 생일 등록',
+    body: el('div', {}, el('p', {class: 'hint', style: {marginTop: 0}, text: '월·일만 골라 주세요. 모르면 비워 두면 돼요. 생일 당일 그 선생님이 들어오면 축하 창이 떠요.'}), box),
+    actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
+      const list = {};
+      Object.keys(rows).forEach(nm => { const m = rows[nm][0].value, d = rows[nm][1].value; if (m && d) list[nm] = m + '-' + d; });
+      closeModal();
+      await opsSaveSingle('bday', BDAY_TAG, {list: list}, '🎂 생일을 저장했어요');
+    }}]
+  });
+}
+function bdayPopTick(){
+  if (!state.ready || !state.me || !state.data) return;
+  if (document.querySelector('.modal-overlay')) return;
+  const today = todayKey();
+  if (bdayMap()[state.me] !== today.slice(5)) return;
+  const key = 'ward103_bday_' + state.me + '_' + today;
+  if (lsGet(key)) return;
+  lsSet(key, '1');
+  openModal({
+    title: '🎂 생일 축하합니다!',
+    body: el('div', {class: 'bday-pop'},
+      el('div', {class: 'bp-ic', text: '🎂🎉🎈'}),
+      el('p', {class: 'bp-t', text: displayName(state.me) + ' 선생님, 생일 축하드려요!'}),
+      el('p', {class: 'bp-s', text: '오늘 하루 행복하고 무사한 근무 되세요 💗'}),
+      el('p', {class: 'bp-s', text: '— 103병동 식구들 드림 🌷'})),
+    actions: [{label: '고마워요 💕', kind: 'primary', onClick: () => closeModal()}]
+  });
+}
+setInterval(() => { try { bdayPopTick(); } catch(e){} }, 30000);
+
 /* ── 🦠 감염·격리 인계 (v2.6.14) ──
    · 한 줄 = 저장소 글 한 개 (제목 「[감염인계] 호실」, 본문 JSON) → 여러 명이 동시에 적어도 서로 덮어쓰지 않아요
    · 「해제」는 지우지 않고 off 표시만 남겨요 (기록 보존) */
@@ -12162,6 +12220,7 @@ async function infOff(x){
 function wardOpsBox(){
   const box = el('div', {class: 'ops-box', id: 'wardOpsBox'});
   setTimeout(() => { try { opsAlertTick(); } catch(e){} }, 800);
+  setTimeout(() => { try { bdayPopTick(); } catch(e){} }, 1200);
   setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 1500);
   box.append(infCard(), countCard(), inspCard(), wardInfoCard());
   return box;
