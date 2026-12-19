@@ -318,6 +318,7 @@
   .inf-memo{font-size:12px;color:#475569;}
   .inf-by{font-size:11px;color:var(--muted);}
   .inf-tip{margin-top:6px;font-size:11px;}
+  .badge.b-carry{background:#FFF7E6;color:#B45309;border:1px solid #F5D08A;}
   .inf-pick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 6px;}
   .inf-opt{display:inline-flex;align-items:center;font-size:14px;cursor:pointer;}
   .ops-head b{font-size:15px;}
@@ -3346,7 +3347,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.14";
+const APP_VERSION = "2.6.15";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5861,6 +5862,13 @@ function sortedNotices(kind){
 function noticesOf(kind){ return sortedNotices(kind); }
 /* 보관([보관] 제목)된 글을 뺀 실제 목록 */
 function activeNotices(kind){ return sortedNotices(kind).filter(n => !isArchived(n)); }
+/* v2.6.15 — ↪ 이월: 아직 모두 확인하지 않은 공지·인수인계는 날짜가 지나도 오늘(과 그 뒤 날짜) 목록에 계속 넘어와요
+   · 모두 확인한 글은 그날에만 남아요 (지우기·보관은 관리자가 직접) */
+function isCarried(n, ds){
+  const d = itemDate(n), day = ds || todayKey();
+  return !!n && !!d && d < day && day >= todayKey() && !isArchived(n) && !isSupply(n) && n.category === undefined && !ackAllDone(n.id);
+}
+function onDay(n, ds){ return itemDate(n) === ds || isCarried(n, ds); }
 /* v2.5.2 — 명단 전원이 확인했는지 · 확인 숫자 칸 (100%면 「✅ 확인 완료」) */
 function ackAllDone(id){ const t = nurseNames().length; return t > 0 && ackNames(id).length >= t; }
 function ackCountNode(done, total){
@@ -6218,7 +6226,7 @@ function renderDuty(){
     rows.append(el('div', {class:'duty-empty', text:'이 날은 등록된 데이·이브·나잇 근무자가 없어요.'}));
   }
   /* 그날 인수인계(물품·보관 제외)를 누가 확인했는지 */
-  const dayNotes = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
+  const dayNotes = activeNotices('part').filter(n => !isSupply(n) && onDay(n, ds));
   const ackKeys = {};      // 이름(정리) → {알림 id: 1}
   dayNotes.forEach(n => {
     ackNames(n.id).forEach(nm => {
@@ -6406,10 +6414,10 @@ function mainAckBox(){
 function mainNoticeBox(){
   const selDs = filterDate();
   const heads = selDs
-    ? sortedNotices('head').filter(n => !isArchived(n) && itemDate(n) === selDs)
+    ? sortedNotices('head').filter(n => !isArchived(n) && onDay(n, selDs))
     : activeNotices('head');
   const hands = selDs
-    ? sortedNotices('part').filter(n => !isArchived(n) && !isSupply(n) && itemDate(n) === selDs)
+    ? sortedNotices('part').filter(n => !isArchived(n) && !isSupply(n) && onDay(n, selDs))
     : activeNotices('part').filter(n => !isSupply(n));
   const list = heads.map(n => ({kind:'notice', n:n}))
     .concat(hands.map(n => ({kind:'handover', n:n})))
@@ -7711,7 +7719,7 @@ function pcFeed(s){
   /* ② 최근 공지 (날짜를 고르면 그날 공지) */
   const selDs = filterDate();
   const notices = (selDs
-    ? sortedNotices('head').filter(n => !isArchived(n) && itemDate(n) === selDs)
+    ? sortedNotices('head').filter(n => !isArchived(n) && onDay(n, selDs))
     : activeNotices('head').filter(n => !isArchived(n))).slice(0, 6);
   box.append(pcPanel(selDs ? ('📣 ' + fmtDateBadge(selDs) + ' 공지') : '📣 최근 공지', notices.map(n => pcRow('notice', n, {
     ack: true,
@@ -7722,7 +7730,7 @@ function pcFeed(s){
   /* ③ 오늘(고른 날짜) 인수인계 */
   const today = selDs || ymd(new Date());
   let hands = activeNotices('part').filter(n => !isSupply(n) && !isArchived(n));
-  const todayHands = hands.filter(n => itemDate(n) === today);
+  const todayHands = hands.filter(n => onDay(n, today));
   const useHands = (todayHands.length ? todayHands : (selDs ? [] : hands)).slice(0, 6);
   box.append(pcPanel(selDs ? ('🔄 ' + fmtDateBadge(selDs) + ' 인수인계') : (todayHands.length ? '🔄 오늘 인수인계' : '🔄 최근 인수인계'),
     useHands.map(n => pcRow('handover', n, {
@@ -8066,7 +8074,7 @@ function renderNoticeList(){
   let list = sortedNotices('head');
   if (q) list = list.filter(n => matchNotice(n, q));
   else list = list.filter(n => !isArchived(n));
-  if (fd) list = list.filter(n => itemDate(n) === fd);
+  if (fd) list = list.filter(n => onDay(n, fd));
   const f = state.noticeFilter;
   if (f === 'important') list = list.filter(n => n.pinned);
   else if (f === 'normal') list = list.filter(n => !n.pinned && !isArchived(n));
@@ -8087,6 +8095,7 @@ function renderNoticeList(){
 
 function dateBadge(n){
   const ds = itemDate(n);
+  if (isCarried(n)) return el('span', {class:'badge b-date b-carry', title:'아직 모두 확인하지 않아 오늘로 넘어온 글이에요', text:'↪ ' + (fmtDateBadge(ds) || '—') + '부터 이월'});
   return el('span', {class:'badge b-date', text:'🗓 ' + (fmtDateBadge(ds) || '—')});
 }
 /* 아직 서버에 저장이 안 끝난 카드에 붙이는 작은 표시 */
@@ -8667,7 +8676,7 @@ function renderHandoverList(){
   const fd = filterDate();
   if (q) list = list.filter(n => matchNotice(n, q));
   else list = list.filter(n => !isArchived(n));
-  if (fd) list = list.filter(n => itemDate(n) === fd);
+  if (fd) list = list.filter(n => onDay(n, fd));
   const f = state.handoverFilter;
   if (f === 'pinned') list = list.filter(n => n.pinned);
   else if (f === 'mine') list = list.filter(n => !!state.me && handoverAuthor(n) === state.me && !isArchived(n));
@@ -11047,7 +11056,7 @@ function psBody(raw){
 }
 /* 그날 인수인계를 누가 확인했는지 (renderDuty 와 같은 규칙) */
 function dayHandoverStat(ds){
-  const notes = activeNotices('part').filter(n => !isSupply(n) && itemDate(n) === ds);
+  const notes = activeNotices('part').filter(n => !isSupply(n) && onDay(n, ds));
   const keys = {};
   notes.forEach(n => ackNames(n.id).forEach(nm => {
     const k = normNameKey(nm);
