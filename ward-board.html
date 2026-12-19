@@ -3401,7 +3401,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.28";
+const APP_VERSION = "2.6.29";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -7571,8 +7571,7 @@ function renderRosterView(){
     root.append(chips);
   }
 
-  root.append(prefCard());
-  if (!r){ root.append(rosterEmptyCard(mo)); return; }
+  if (!r){ root.append(rosterEmptyCard(mo)); root.append(prefCard()); return; }
   root.append(rosterMemoCard(mo, r));
 
   const seg = el('div', {class:'seg', id:'rosterSeg'});
@@ -7587,6 +7586,7 @@ function renderRosterView(){
   root.append(body);
   if (state.rosterMode === 'table') rosterTableView(body, mo, r);
   else rosterCalView(body, mo, r);
+  root.append(prefCard());   /* v2.6.29: 근무 선호는 근무표 아래 */
 }
 
 /* v2.4.3 — 폰 메인 6칸 숫자 요약 네모 (PC 오른쪽 칸 .pc-sum 과 같은 6칸 · 폰에서만 보임)
