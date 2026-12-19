@@ -327,6 +327,9 @@
   .inf-memo{font-size:12px;color:#475569;}
   .inf-by{font-size:11px;color:var(--muted);}
   .inf-tip{margin-top:6px;font-size:11px;}
+  .unpop{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}
+  .unpop-row{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:#FFF8FA;}
+  .unpop-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;word-break:break-word;}
   .oldmiss-tag{background:#FFF1F2 !important;color:#BE123C !important;border:1px solid #FDA4AF !important;white-space:nowrap;}
   .badge.b-carry{background:#FFF7E6;color:#B45309;border:1px solid #F5D08A;}
   .inf-pick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 6px;}
@@ -348,6 +351,8 @@
   .ops-duty{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;}
   .ops-duty b{font-size:16px;} .ops-duty span{font-size:11.5px;color:var(--muted);text-align:center;}
   .ops-duty.ok{background:#ECFDF5;border-color:#A7F3D0;} .ops-duty.bad{background:#FFF1F2;border-color:#FDA4AF;}
+  .ops-duty.miss{background:#FEE2E2;border-color:#EF4444;border-width:2px;} .ops-duty.miss b,.ops-duty.miss span{color:#B91C1C !important;font-weight:800;}
+  .ops-miss-line{width:100%;margin-top:6px;flex-direction:row;justify-content:center;}
   .ops-duty.now{box-shadow:0 0 0 2px #F5C6D3 inset;}
   .ops-warn{color:#be123c;font-weight:700;}
   .ops-wide{width:100%;}
@@ -3121,6 +3126,7 @@
       <button class="dbtn" data-d="today">오늘</button>
       <label class="dpick dpick-btn" id="dpickLbl" title="달력에서 날짜 직접 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span class="dpick-t">날짜</span><input type="date" id="datePick" aria-label="날짜 고르기" /></label>
       <button class="dbtn" id="btnCal" type="button" title="달력에서 글 있는 날 보기">📅 달력</button>
+      <button class="dbtn" id="btnPrintTop" type="button" title="A4로 인쇄하기">🖨️ 인쇄</button>
     </div>
   </div>
 
@@ -3361,7 +3367,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.21";
+const APP_VERSION = "2.6.22";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6223,7 +6229,6 @@ function renderDuty(){
     if (state.admin) mini.append(el('button', {class:'btn ghost sm', type:'button', text:'근무표 등록', onclick: () => openSettingsTo('roster')}));
     if (filterDate()) mini.append(el('button', {class:'btn ghost sm', type:'button', text:'오늘로', onclick: () => setDateFilter('today')}));
     mini.append(el('button', {class:'btn ghost sm', type:'button', text:'🗓 근무표', title:'근무표 칸 열기', onclick: () => setView('roster')}));
-    mini.append(printTopButton());
     root.append(mini);
     return;
   }
@@ -6240,7 +6245,7 @@ function renderDuty(){
     el('span', {text: Number(String(d.month).slice(5, 7)) + '월 근무표'}),
     el('span', {class:'pr-arrow', text:'›'})));
   /* v2.2.8 — 🖨️ 인쇄 버튼을 메인 첫 화면(근무 배너 오른쪽)으로 꺼냈습니다 */
-  head.append(printTopButton());
+  /* v2.6.22 — 🖨️ 인쇄는 날짜 줄 「📅 달력」 옆으로 옮겼어요 */
   card.append(head);
   const rows = el('div', {class:'duty-rows'});
   if (!d.D.length && !d.E.length && !d.N.length){
@@ -7628,14 +7633,12 @@ function renderMain(){
   if (!pc) colL.append(mainNoticeBox());
 
   /* 🔔 내가 확인 안 한 글 — 메인에서 바로 [✓ 확인했어요] (v2.2.7, 폰 전용) */
-  const mack = mainAckBox();
-  if (mack) colL.append(mack);
+  /* v2.6.22 — 🔔 내 미확인은 맨 아래 칸 대신 들어오자마자 팝업으로 (unreadPopTick) */
 
   /* ⏰ v2.6.19 — 「이틀 지난 공지 미확인자」 칸은 따로 두지 않고 「최근 공지」 줄에 ⏰ 표시로 합쳤어요 */
 
   /* PC 오른쪽 칸 — 한 화면을 채우는 최근 글 요약 */
   if (pc){
-    colL.append(pcUnreadPanel());
     colR.append(pcFeed(s));
   }
 
@@ -11587,17 +11590,22 @@ function countCard(){
     el('button', {class: 'btn sm ghost', text: '📜 기록', onclick: openCountHistory}),
     el('button', {class: 'btn sm ghost', text: '⚙️ 항목', onclick: openCountItemsEditor})));
   const row = el('div', {class: 'ops-duties'});
+  const missed = opsMissing().filter(m => m.kind === 'cnt');
   DUTIES3.forEach(d => {
     const c = countLatest(slot.date, d);
     const probs = countProblems(c);
-    const cls = !c ? 'wait' : (probs.length ? 'bad' : 'ok');
-    const txt = !c ? (d === slot.duty ? '지금 차례' : '아직') : ((probs.length ? '⚠️ ' : '✅ ') + fmtHm(c.at || (c.rec && c.rec.createdAt)) + ' ' + displayName(c.by || ''));
+    const miss = !c && missed.some(m => m.date === slot.date && m.duty === d);
+    const cls = miss ? 'miss' : (!c ? 'wait' : (probs.length ? 'bad' : 'ok'));
+    const txt = miss ? '🚨 카운트 안 함' : (!c ? (d === slot.duty ? '지금 차례' : '아직') : ((probs.length ? '⚠️ ' : '✅ ') + fmtHm(c.at || (c.rec && c.rec.createdAt)) + ' ' + displayName(c.by || '')));
     row.append(el('button', {class: 'ops-duty ' + cls + (d === slot.duty ? ' now' : ''), type: 'button',
       title: probs.length ? ('개수 다름: ' + probs.join(', ')) : '',
       onclick: () => c ? openCountView(slot.date, d) : openCountForm(slot.date, d)},
       el('b', {text: d}), el('span', {text: txt})));
   });
   card.append(row);
+  /* 날짜가 바뀌어 카드에 안 보이는 어제 N 카운트를 안 했을 때만 작은 빨간 줄 */
+  missed.filter(m => m.date !== slot.date).forEach(m => card.append(el('button', {type: 'button', class: 'ops-duty miss ops-miss-line',
+    onclick: () => openCountForm(m.date, m.duty)}, el('span', {text: '🚨 ' + fmtDateBadge(m.date) + ' ' + m.duty + ' 카운트 안 함 — 눌러서 하기'}))));
   const cur = countLatest(slot.date, slot.duty);
   const probs = countProblems(cur);
   if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}));
@@ -11924,10 +11932,12 @@ function opsMissing(){
   return out;
 }
 function opsRedFill(box, list){
+  /* v2.6.22 — 카운트 안 함은 카운트 칸의 D·E·N이 빨갛게 바뀌는 것 한 곳에서만 알려요 (여기엔 점검만) */
+  list = list.filter(m => m.kind !== 'cnt');
   box.textContent = '';
   if (!list.length){ box.hidden = true; return; }
   box.hidden = false;
-  box.append(el('div', {class: 'orb-h', text: '🚨 안 한 카운트 · 점검 ' + list.length + '건'}));
+  box.append(el('div', {class: 'orb-h', text: '🚨 안 한 점검 ' + list.length + '건'}));
   list.forEach(m => box.append(el('div', {class: 'orb-row'},
     el('span', {text: m.text}),
     el('button', {class: 'btn sm', text: m.kind === 'cnt' ? '지금 하기' : '✔ 완료',
@@ -11943,7 +11953,7 @@ const OPS_POP_KEY = 'ward103_opspop_v1';
 let opsPopOpen = false;
 function opsAlertTick(){
   if (!state.data || !(state.me || state.admin)) return;
-  const list = opsMissing();
+  const list = opsMissing().filter(m => m.kind !== 'cnt');   /* v2.6.22 — 카운트는 팝업 없이 D·E·N 칸만 */
   const box = $('#opsRedAlert'); if (box) opsRedFill(box, list);
   let seen = {}; try { seen = JSON.parse(lsGet(OPS_POP_KEY) || '{}') || {}; } catch(e){ seen = {}; }
   const fresh = list.filter(m => !seen[m.key]);
@@ -11956,7 +11966,7 @@ function opsAlertTick(){
   openModal({
     title: '🚨 확인해 주세요!',
     body: el('div', {class: 'ops-pop'}, ...fresh.map(m => el('p', {text: m.text})),
-      el('p', {class: 'hint', text: '메인 화면 빨간 칸에서도 볼 수 있어요. 하고 나면 저절로 사라져요.'})),
+      el('p', {class: 'hint', text: '하고 나면 저절로 사라져요.'})),
     actions: [{label: '나중에', onClick: () => { opsPopOpen = false; closeModal(); }},
       {label: first.kind === 'cnt' ? '🔢 지금 카운트' : '✔ 점검 완료', kind: 'danger', onClick: () => {
         opsPopOpen = false; closeModal();
@@ -11966,6 +11976,48 @@ function opsAlertTick(){
   setTimeout(() => { opsPopOpen = false; }, 1500);
 }
 setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
+
+/* ── 🔔 v2.6.22 — 내 미확인 팝업 ──
+   · 내 이름으로 들어오면 바로, 그 뒤에도 확인 안 한 글이 남아 있으면 10분마다 다시 떠요
+   · 줄마다 [열기] [✓ 확인] — 다 확인하면 저절로 닫혀요 */
+const UNREAD_POP_EVERY = 10 * 60000;
+let unreadPopAt = 0, unreadPopMe = '';
+function unreadPopTick(force){
+  if (!state.ready || !state.me || !state.data) return;
+  if (document.querySelector('.modal-overlay')) return;
+  const list = unreadItems();
+  if (!list.length) return;
+  if (!force && unreadPopMe === state.me && Date.now() - unreadPopAt < UNREAD_POP_EVERY) return;
+  unreadPopAt = Date.now(); unreadPopMe = state.me;
+  const body = el('div', {class: 'unpop'});
+  const fill = () => {
+    const cur = unreadItems();
+    if (!cur.length){ closeModal(); toast('모두 확인했어요! 🎉', 'ok'); return; }
+    body.textContent = '';
+    body.append(el('p', {class: 'hint', style: {margin: '0 0 8px'}, text: displayName(state.me) + ' 선생님이 아직 확인하지 않은 글 ' + cur.length + '건이에요.'}));
+    cur.forEach(x => {
+      const n = x.item;
+      const row = el('div', {class: 'unpop-row'});
+      row.append(itemKindBadge(x.kind, n));
+      const t = el('span', {class: 'unpop-t'});
+      t.append(richNode('span', null, x.kind === 'report' ? (reportTitleOf(n) || rowTitle(n)) : rowTitle(n)));
+      if (x.cmts) t.append(el('span', {class: 'lrow-cmt new', text: ' 💬 새 댓글 ' + x.cmts}));
+      row.append(t);
+      row.append(el('button', {type: 'button', class: 'btn sm ghost', text: '열기', onclick: () => { closeModal(); openItemDetail(x.kind, n); }}));
+      const onlyCmt = x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(n.id));
+      const hasQ = !onlyCmt && !!splitQuestion(itemBody(n)).question;
+      row.append(el('button', {type: 'button', class: 'btn sm primary', text: onlyCmt ? '💬 봤어요' : (hasQ ? '✍️ 답변' : '✓ 확인'), onclick: async () => {
+        if (onlyCmt){ markCommentsSeen(n.id); setTimeout(fill, 150); return; }
+        if (hasQ){ closeModal(); openAnswerModal(n); return; }
+        await doAck(n.id); setTimeout(fill, 150);
+      }}));
+      body.append(row);
+    });
+  };
+  fill();
+  openModal({title: '🔔 확인해 주세요', body: body, actions: [{label: '나중에 볼게요', onClick: () => { unreadPopAt = Date.now(); closeModal(); }}]});
+}
+setInterval(() => { try { unreadPopTick(false); } catch(e){} }, 30000);
 
 /* ── 🦠 감염·격리 인계 (v2.6.14) ──
    · 한 줄 = 저장소 글 한 개 (제목 「[감염인계] 호실」, 본문 JSON) → 여러 명이 동시에 적어도 서로 덮어쓰지 않아요
@@ -12045,6 +12097,7 @@ async function infOff(x){
 function wardOpsBox(){
   const box = el('div', {class: 'ops-box', id: 'wardOpsBox'});
   setTimeout(() => { try { opsAlertTick(); } catch(e){} }, 800);
+  setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 1500);
   box.append(infCard(), countCard(), inspCard(), wardInfoCard());
   return box;
 }
@@ -12469,7 +12522,15 @@ function draftNoteNode(draftKey, onReset){
       onclick: () => { draftClear(draftKey); if (onReset) onReset(); }}));
 }
 
-function closeModal(){
+/* v2.6.22 — 창(모달)이 열려 있을 때 「뒤로 가기」를 누르면 창만 닫혀요 */
+let _histPendingBack = null, _histIgnorePop = false;
+function closeModal(fromPop){
+  if (fromPop !== true && modalOpenNow() && history.state && history.state.modal && !_histPendingBack){
+    _histPendingBack = setTimeout(() => {
+      _histPendingBack = null;
+      if (!modalOpenNow() && history.state && history.state.modal){ _histIgnorePop = true; try { history.back(); } catch(e){ _histIgnorePop = false; } }
+    }, 0);
+  }
   const root = $('#modalRoot');
   if (root) root.textContent = '';
   modalCloser = null;
@@ -12487,6 +12548,10 @@ function closeModal(){
 function openModal(opts){
   opts = opts || {};
   closeModal();
+  try {
+    if (_histPendingBack){ clearTimeout(_histPendingBack); _histPendingBack = null; }   /* 창 → 창으로 바로 바뀔 때는 기록을 그대로 씀 */
+    else if (!(history.state && history.state.modal) && history.pushState) history.pushState({v: state.view, modal: 1}, '', location.hash || ('#' + state.view));
+  } catch(e){}
   const overlay = el('div', {class:'modal-overlay'});
   const modal = el('div', {class:'modal'});
   const head = el('div', {class:'modal-head'});
@@ -12838,10 +12903,15 @@ function renderAll(){
   renderGate();
 }
 
-function setView(v){
+function setView(v, fromPop){
   if (v === 'settings'){ state.sub = 'settings'; v = 'status'; }
+  /* v2.6.22 — 탭을 옮길 때마다 기록을 남겨 브라우저 「뒤로 가기」로 돌아올 수 있게 */
+  const prevV = state.view;
   state.view = v;
-  try { if (history.replaceState) history.replaceState(null, '', '#' + v); } catch(e){}
+  try {
+    if (!fromPop && prevV !== v && history.pushState) history.pushState({v: v}, '', '#' + v);
+    else if (history.replaceState) history.replaceState(Object.assign({}, history.state || {}, {v: v}), '', '#' + v);
+  } catch(e){}
   renderAll();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -12900,6 +12970,8 @@ function bind(){
   if (navLbl) navLbl.addEventListener('click', () => openCalendar());
   const btnCal = $('#btnCal');
   if (btnCal) btnCal.addEventListener('click', () => openCalendar());
+  const btnPT = $('#btnPrintTop');
+  if (btnPT) btnPT.addEventListener('click', () => openPrintPreview());
   /* 🔍 메인 전체 검색 */
   const mSearch = $('#mainSearch');
   const mClear = $('#mainSearchClear');
@@ -13027,6 +13099,12 @@ function bind(){
       else if (mq.addListener) mq.addListener(onChange);
     } catch(e){}
   }
+  window.addEventListener('popstate', (e) => {
+    if (_histIgnorePop){ _histIgnorePop = false; return; }
+    if (modalOpenNow()){ closeModal(true); }
+    const v = (e.state && e.state.v) || (location.hash || '').replace('#','') || 'main';
+    if (TAB_LABEL[v] && v !== state.view) setView(v, true);
+  });
   window.addEventListener('hashchange', () => {
     const v = (location.hash || '').replace('#','');
     if (TAB_LABEL[v] && v !== state.view) setView(v);
