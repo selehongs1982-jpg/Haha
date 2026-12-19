@@ -866,8 +866,17 @@
   /* v2.6.11 — 출력에 💬 댓글 · ✍️ 답변 · 🔢 카운트 */
   .ps-cmt{font-size:8pt;color:#b91c1c;line-height:1.3;margin:.3mm 0 0 2mm;white-space:pre-wrap;word-break:break-word;}
   .ps-cmt.ans{color:#1e3a8a;}
-  .ps-cnt-row{font-size:8.4pt;line-height:1.35;margin:.6mm 0;}
-  .ps-cnt-row .ps-bad{color:#b91c1c;font-weight:800;}
+  .ps-cnt-sec{display:block;margin:0 0 2.4mm;break-inside:avoid;page-break-inside:avoid;}
+  .ps-ctbl{border-collapse:collapse;font-size:8pt;line-height:1.25;margin-top:.8mm;}
+  .ps-ctbl th,.ps-ctbl td{border:.5pt solid #94a3b8;padding:.4mm 1.6mm;text-align:center;vertical-align:middle;}
+  .ps-ctbl th{background:#f1f5f9;font-weight:900;}
+  .ps-ctbl .pc-who{font-size:7pt;font-weight:700;color:#334155;white-space:nowrap;}
+  .ps-ctbl .pc-n{text-align:left;font-weight:800;white-space:nowrap;}
+  .ps-ctbl td{min-width:12mm;}
+  .ps-ctbl .pc-bad{color:#b91c1c;font-weight:900;}
+  .ps-ctbl .pc-rp{font-size:6.8pt;color:#475569;}
+  .ps-ctbl .pc-e{color:#cbd5e1;}
+  .ps-ctbl .pc-memo td{font-size:7.4pt;text-align:left;}
   .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
   .ps-st{font-size:7.6pt;font-weight:800;border:.4pt solid #94a3b8;border-radius:1mm;padding:0 1mm;color:#334155;margin-left:1.2mm;}
   .ps-item.struck .ps-tx,.ps-item.struck .ps-b{text-decoration:line-through;text-decoration-thickness:.5pt;text-decoration-color:#64748b;}
@@ -3325,7 +3334,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.12";
+const APP_VERSION = "2.6.13";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -10975,37 +10984,42 @@ function psExtras(it, id){
   commentsOf(id).forEach(c => it.append(el('div', {class:'ps-cmt', text:'💬 ' + displayName(commentAuthor(c) || '') + ' ' + (parseDate(c.createdAt) ? psStamp(parseDate(c.createdAt)).slice(5) : '') + ': ' + stripColor(splitAuthor(c.body).body)})));
   return it;
 }
-/* v2.6.11 — 출력: 그날 D·E·N 카운트 기록과 물품 메모·수리 중 */
+/* v2.6.13 — 출력: 그날 카운트를 작은 표로 (물품 | 총 | D | E | N, 맨 위에 센 사람·시각) */
 function psCountSection(ds){
-  const sec = el('section', {class:'ps-sec wide ps-duty'});
+  const sec = el('section', {class:'ps-sec wide ps-cnt-sec'});
   sec.append(psHeadRow('🔢 카운트 · ' + fmtDateLong(ds), null, false));
   const items = countItems();
+  const cs = {};
+  DUTIES3.forEach(du => { const r = countRecsOf(ds, du)[0]; cs[du] = r ? Object.assign({rec: r}, opsJson(r, {})) : null; });
+  const names = items.map(x => x.name);
+  DUTIES3.forEach(du => { const c = cs[du]; if (c) Object.keys(c.vals || {}).forEach(k => { const nk = CNT_RENAME[k] || k; if (names.indexOf(nk) < 0) names.push(nk); }); });
+  const tbl = el('table', {class:'ps-ctbl'});
+  const hr = el('tr', {}, el('th', {class:'pc-n', text:'물품'}), el('th', {text:'총'}));
   DUTIES3.forEach(du => {
-    const recs = countRecsOf(ds, du);
-    const row = el('div', {class:'ps-duty-row'});
-    row.append(el('span', {class:'ps-tag', text: du}));
-    const box = el('div', {class:'ps-cnt-row'});
-    if (!recs.length) box.append(document.createTextNode('아직 안 셌어요'));
-    recs.forEach((r, i) => {
-      const c = opsJson(r, {});
-      const line = el('div', {});
-      line.append(el('b', {text: (i ? '(이전) ' : '') + displayName(c.by || '') + ' ' + fmtHm(c.at || r.createdAt) + ' — '}));
-      const names = items.map(x => x.name);
-      Object.keys(c.vals || {}).forEach(k => { const nk = CNT_RENAME[k] || k; if (names.indexOf(nk) < 0) names.push(nk); });
-      names.forEach((nm, j) => {
-        const v = countVal(c, nm);
-        if (v === '' || v === undefined) return;
-        const it = items.find(x => x.name === nm) || {expect: null};
-        const rp = (c.rep && c.rep[nm]) || 0;
-        const bad = it.expect !== null && Number(v) !== onHand(it.expect, rp);
-        line.append(el('span', {class: bad ? 'ps-bad' : '', text: nm + ' ' + v + (it.expect !== null ? '/' + it.expect : '') + (rp ? '(수리' + rp + ')' : '') + (bad ? '⚠️' : '') + '  '}));
-      });
-      if (c.memo) line.append(el('span', {text: ' 📝 ' + c.memo}));
-      box.append(line);
-    });
-    row.append(box);
-    sec.append(row);
+    const c = cs[du];
+    hr.append(el('th', {}, el('b', {text: du}), el('div', {class:'pc-who', text: c ? (displayName(c.by || '') + ' ' + fmtHm(c.at || c.rec.createdAt)) : '안 셈'})));
   });
+  tbl.append(el('thead', {}, hr));
+  const tb = el('tbody');
+  names.forEach(nm => {
+    const it = items.find(x => x.name === nm) || {expect: null};
+    const tr = el('tr', {}, el('td', {class:'pc-n', text: nm}), el('td', {text: it.expect === null ? '—' : String(it.expect)}));
+    DUTIES3.forEach(du => {
+      const c = cs[du];
+      const v = c ? countVal(c, nm) : '';
+      if (v === '' || v === undefined || v === null){ tr.append(el('td', {class:'pc-e', text:'·'})); return; }
+      const rp = (c.rep && c.rep[nm]) || 0;
+      const bad = it.expect !== null && Number(v) !== onHand(it.expect, rp);
+      tr.append(el('td', {class: bad ? 'pc-bad' : ''}, String(v) + (bad ? ' ⚠️' : ''), rp ? el('span', {class:'pc-rp', text:' 수리' + rp}) : ''));
+    });
+    tb.append(tr);
+  });
+  const memoTr = el('tr', {class:'pc-memo'}, el('td', {class:'pc-n', text:'📝 메모'}), el('td', {}));
+  let anyMemo = false;
+  DUTIES3.forEach(du => { const m = cs[du] && cs[du].memo; if (m) anyMemo = true; memoTr.append(el('td', {text: m || ''})); });
+  if (anyMemo) tb.append(memoTr);
+  tbl.append(tb);
+  sec.append(tbl);
   const notes = [];
   items.forEach(it => {
     countRepairs(it.name).forEach(n => notes.push('🔧 ' + it.name + ': 수리중 ' + repShortName(it.name, n)));
