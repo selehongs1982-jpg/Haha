@@ -273,6 +273,17 @@
   .ops-crow .oc-tot .cm-x{font-size:15px;font-weight:800;color:var(--text);}
   .cm-rep:hover .cm-t{text-decoration:underline;}
   .cm-wrap{margin-top:8px;} .cm-wrap summary{cursor:pointer;font-size:13px;font-weight:700;}
+  /* v2.6.11 — 카운트 글씨 한 단계 작게 */
+  .ops-count .ops-head b{font-size:14px;}
+  .ops-count .ops-duty b{font-size:14.5px;} .ops-count .ops-duty span{font-size:11px;}
+  .ops-count .cm-name b,.cnt-modal .oc-name b{font-size:13.5px;}
+  .ops-count .hint,.cnt-modal .hint{font-size:11.5px;}
+  .ops-count .cm-row,.ops-count .cm-rep,.cnt-modal .cm-row,.cnt-modal .cm-rep{font-size:12px;}
+  .ops-count .cm-wrap summary,.cnt-modal .cm-wrap summary{font-size:12px;}
+  .cnt-modal .ops-crow input{font-size:14px;padding-top:6px;padding-bottom:6px;}
+  .cnt-modal .ops-crow .oc-tot .cm-x{font-size:13.5px;}
+  .cnt-modal .oc-head{font-size:11.5px;}
+  .cnt-modal .ops-crow.bad,.cnt-modal .ops-crow b{font-size:13.5px;}
   .cm-items{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
   .cm-item{padding:4px 0;border-top:1px dashed #F3D3DE;}
   .cm-edit .ops-erow{grid-template-columns:1fr 90px auto auto;}
@@ -772,8 +783,8 @@
   /* ── 🔎 카드 크게 보기 ── */
   .modal.detail{max-width:640px;}
   .detail-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 9px;}
-  .detail-title{margin:0 0 8px;font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.38;}
-  .detail-body{margin:0;font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word;}
+  .detail-title{margin:0 0 8px;font-size:15.5px;font-weight:800;letter-spacing:-.3px;line-height:1.38;}
+  .detail-body{margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
   .detail-sec{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px;}
   .detail-sec .ack-row{margin-bottom:7px;}
   .card[data-dbl]{-webkit-user-select:text;user-select:text;}
@@ -852,6 +863,11 @@
   .ps-sup-item.done .ps-tx{text-decoration:line-through;text-decoration-thickness:.5pt;text-decoration-color:#64748b;color:#64748b;}
   .ps-sup-item.done .ps-note{color:#94a3b8;}
   .ps-empty{font-size:8.6pt;color:#64748b;margin:.4mm 0 0;}
+  /* v2.6.11 — 출력에 💬 댓글 · ✍️ 답변 · 🔢 카운트 */
+  .ps-cmt{font-size:8pt;color:#b91c1c;line-height:1.3;margin:.3mm 0 0 2mm;white-space:pre-wrap;word-break:break-word;}
+  .ps-cmt.ans{color:#1e3a8a;}
+  .ps-cnt-row{font-size:8.4pt;line-height:1.35;margin:.6mm 0;}
+  .ps-cnt-row .ps-bad{color:#b91c1c;font-weight:800;}
   .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
   .ps-st{font-size:7.6pt;font-weight:800;border:.4pt solid #94a3b8;border-radius:1mm;padding:0 1mm;color:#334155;margin-left:1.2mm;}
   .ps-item.struck .ps-tx,.ps-item.struck .ps-b{text-decoration:line-through;text-decoration-thickness:.5pt;text-decoration-color:#64748b;}
@@ -3308,7 +3324,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.10";
+const APP_VERSION = "2.6.11";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4149,6 +4165,17 @@ function addComment(targetId, text){
 }
 function deleteComment(c){ return write('deleteNotice', {id:c.id}, '댓글을 지웠어요'); }
 function repaintCommentAreas(){
+  if (modalOpenNow() && bigDetailCtx && !$('#detailHolder') && document.querySelector('#modalRoot .detail-wrap .cmt-box')){
+    /* v2.6.11 — 크게 보기 창에서 단 댓글도 바로 보이게 다시 그려요 */
+    const k = bigDetailCtx.kind, id = bigDetailCtx.id;
+    const fresh = k === 'report' ? (state.data.reports || []).find(x => x.id === id) : state.data.notices.find(x => x.id === id);
+    if (fresh){
+      lastDetailAt = 0; openCardDetail(k, fresh);
+      const box = document.querySelector('#modalRoot .detail-wrap .cmt-box');
+      if (box && box.scrollIntoView){ try { box.scrollIntoView({block:'nearest'}); } catch(e){} }
+    }
+    return;
+  }
   if (modalOpenNow()){
     if (detailCtx && $('#detailHolder')){
       repaintDetail();
@@ -4166,7 +4193,7 @@ function commentBox(n){
   const box = el('div', {class:'cmt-box'});
   const list = commentsOf(id);
   const head = el('div', {class:'cmt-head'});
-  head.append(el('span', {text:'💬 댓글·추가 메모'}));
+  head.append(el('span', {text:'💬 댓글 · 질문'}));
   if (list.length) head.append(el('span', {class:'cmt-n', text:String(list.length)}));
   box.append(head);
   if (list.length){
@@ -9343,6 +9370,9 @@ function reportCard(r, opts){
       })}));
   }
   card.append(foot);
+  /* v2.6.11 — 전달·보고에도 💬 댓글 (질문·답) */
+  const cmtR = commentBox(r);
+  if (cmtR) card.append(cmtR);
   return card;
 }
 
@@ -10897,6 +10927,51 @@ function psHeadRow(title, count, fallback){
   if (count !== undefined && count !== null) h.append(el('span', {class:'ps-cnt', text: count + '건'}));
   return h;
 }
+/* v2.6.11 — 출력: 글 아래 선생님들이 단 답변·댓글도 함께 */
+function psExtras(it, id){
+  ackAnswers(id).forEach(a => it.append(el('div', {class:'ps-cmt ans', text:'✍️ ' + displayName(a.name) + ': ' + a.answer})));
+  commentsOf(id).forEach(c => it.append(el('div', {class:'ps-cmt', text:'💬 ' + displayName(commentAuthor(c) || '') + ' ' + (parseDate(c.createdAt) ? psStamp(parseDate(c.createdAt)).slice(5) : '') + ': ' + stripColor(splitAuthor(c.body).body)})));
+  return it;
+}
+/* v2.6.11 — 출력: 그날 D·E·N 카운트 기록과 물품 메모·수리 중 */
+function psCountSection(ds){
+  const sec = el('section', {class:'ps-sec wide ps-duty'});
+  sec.append(psHeadRow('🔢 카운트 · ' + fmtDateLong(ds), null, false));
+  const items = countItems();
+  DUTIES3.forEach(du => {
+    const recs = countRecsOf(ds, du);
+    const row = el('div', {class:'ps-duty-row'});
+    row.append(el('span', {class:'ps-tag', text: du}));
+    const box = el('div', {class:'ps-cnt-row'});
+    if (!recs.length) box.append(document.createTextNode('아직 안 셌어요'));
+    recs.forEach((r, i) => {
+      const c = opsJson(r, {});
+      const line = el('div', {});
+      line.append(el('b', {text: (i ? '(이전) ' : '') + displayName(c.by || '') + ' ' + fmtHm(c.at || r.createdAt) + ' — '}));
+      const names = items.map(x => x.name);
+      Object.keys(c.vals || {}).forEach(k => { const nk = CNT_RENAME[k] || k; if (names.indexOf(nk) < 0) names.push(nk); });
+      names.forEach((nm, j) => {
+        const v = countVal(c, nm);
+        if (v === '' || v === undefined) return;
+        const it = items.find(x => x.name === nm) || {expect: null};
+        const rp = (c.rep && c.rep[nm]) || 0;
+        const bad = it.expect !== null && Number(v) !== onHand(it.expect, rp);
+        line.append(el('span', {class: bad ? 'ps-bad' : '', text: nm + ' ' + v + (it.expect !== null ? '/' + it.expect : '') + (rp ? '(수리' + rp + ')' : '') + (bad ? '⚠️' : '') + '  '}));
+      });
+      if (c.memo) line.append(el('span', {text: ' 📝 ' + c.memo}));
+      box.append(line);
+    });
+    row.append(box);
+    sec.append(row);
+  });
+  const notes = [];
+  items.forEach(it => {
+    countRepairs(it.name).forEach(n => notes.push('🔧 ' + it.name + ': 수리중 ' + repShortName(it.name, n)));
+    it.memos.forEach(m => notes.push('📝 ' + it.name + ': ' + m.text + ' (' + displayName(m.by || '') + ')'));
+  });
+  if (notes.length) sec.append(el('p', {class:'ps-foot', text: notes.join('  ·  ')}));
+  return sec;
+}
 function psBody(raw){
   const d = el('div', {class:'ps-b'});
   d.innerHTML = richHtml(String(raw === undefined || raw === null ? '' : raw));
@@ -10971,6 +11046,8 @@ function buildPrintSheet(dateStr){
   duty.append(el('p', {class:'ps-foot', text:'📋 ' + (isTodayDs(ds) ? '오늘 근무자' : '근무자') + ' 인계 확인 ' + doneN + '/' + shift.length + '명 · 그날 인수인계 ' + hs.notes.length + '건'}));
   sheet.append(duty);
 
+  try { sheet.append(psCountSection(ds)); } catch(e){}
+
   const grid = el('div', {class:'ps-grid'});
   sheet.append(grid);
 
@@ -10992,7 +11069,7 @@ function buildPrintSheet(dateStr){
       if (b.trim()) it.append(psBody(b));
       if (qa.question) it.append(el('div', {class:'ps-b', text:'❓ ' + stripColor(qa.question)}));
       const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
-      return it;
+      return psExtras(it, n.id);
     }
   }));
 
@@ -11015,7 +11092,7 @@ function buildPrintSheet(dateStr){
       const b = restOfBody(baseTitle(n), splitQuestion(itemBody(n)).body);
       if (b.trim()) it.append(psBody(b));
       const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
-      return it;
+      return psExtras(it, n.id);
     }
   }));
 
@@ -11035,7 +11112,7 @@ function buildPrintSheet(dateStr){
       const b = splitFiles(itemBody(r)).body;
       if (b.trim()) it.append(psBody(b));
       const pfs = filesOf(r); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
-      return it;
+      return psExtras(it, r.id);
     }
   }));
 
@@ -11055,7 +11132,7 @@ function buildPrintSheet(dateStr){
     if (b) t.append(el('span', {class:'ps-note', text:' · ' + b}));
     it.append(t);
     const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
-    return it;
+    return psExtras(it, n.id);
   };
   grid.append(psSection('🧰 물품관리', allSup, {
     count: allSup.length, cls:'ps-sup',
@@ -11499,6 +11576,7 @@ function openCountForm(date, duty){
     items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(onHand(it.expect, repCount(it.name))); inputs[it.name].dispatchEvent(new Event('input')); } });
   }});
   const memo = el('input', {class: 'field', placeholder: '이번 카운트 메모 (선택)'});
+  setTimeout(() => { const mm = $('#modalRoot .modal'); if (mm) mm.classList.add('cnt-modal'); }, 0);
   openModal({
     title: '🔢 카운트 — ' + displayName(state.me),
     body: el('div', {},
@@ -11545,6 +11623,7 @@ function openCountView(date, duty){
   const body = el('div', {});
   recs.forEach((r, i) => { const c = opsJson(r, {}); body.append(el('div', {class: 'ops-cblock' + (i ? ' old' : '')}, i ? el('b', {class: 'hint', text: '이전 기록'}) : null, countDetailNode(c))); });
   body.append(countMemoSection(true));
+  setTimeout(() => { const mm = $('#modalRoot .modal'); if (mm) mm.classList.add('cnt-modal'); }, 0);
   openModal({title: '🔢 ' + fmtDateBadge(date) + ' ' + duty + ' 카운트', body: body,
     actions: [{label: '닫기'}, {label: '다시 세기', kind: 'primary', onClick: () => { closeModal(); openCountForm(date, duty); }}]});
 }
@@ -12123,6 +12202,8 @@ function openCardDetail(kind, item, back){
     }
   }
   wrap.append(btnRow);
+  /* v2.6.11 — 크게 보기에서도 💬 댓글 (공지·인수인계·물품·전달보고) */
+  if (!archived){ const cb = commentBox(item); if (cb) wrap.append(cb); }
 
   openModal({
     title:'🔎 ' + label + ' 크게 보기',
