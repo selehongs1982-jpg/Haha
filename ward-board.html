@@ -3308,7 +3308,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.9";
+const APP_VERSION = "2.6.10";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12111,7 +12111,18 @@ function openCardDetail(kind, item, back){
 
   const copy = kind === 'report' ? reportCopyText(item)
     : (supplyCatOf(item) ? supplyCopyText(item) : (kind === 'handover' ? handoverCopyText(item) : noticeCopyText(item)));
-  wrap.append(el('div', {class:'row', style:{marginTop:'12px'}}, copyBtn(copy)));
+  const btnRow = el('div', {class:'row', style:{marginTop:'12px', gap:'6px', flexWrap:'wrap'}}, copyBtn(copy));
+  /* v2.6.10 — 크게 보기에서도 🗑 삭제 (카드와 같은 규칙: 공지는 관리자, 인수인계·물품은 쓴 사람·관리자) */
+  if (kind !== 'report' && !archived && (kind === 'notice' ? state.admin : canManageHandover(item))){
+    if (struck){
+      btnRow.append(el('button', {class:'btn soft sm', type:'button', text:'↩️ 예약 취소', title:'오늘 안에는 되돌릴 수 있어요',
+        onclick: () => { closeModal(); unschedNotice(item); }}));
+    } else {
+      btnRow.append(el('button', {class:'btn ghost sm', type:'button', text:'🗑 삭제', title:'오늘 자정(0시)이 지나면 삭제하거나 보관함으로 옮겨요 — 오늘은 줄만 그어져 있어요',
+        onclick: () => { closeModal(); openDeleteChoice(item); }}));
+    }
+  }
+  wrap.append(btnRow);
 
   openModal({
     title:'🔎 ' + label + ' 크게 보기',
