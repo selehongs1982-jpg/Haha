@@ -320,6 +320,7 @@
   .inf-memo{font-size:12px;color:#475569;}
   .inf-by{font-size:11px;color:var(--muted);}
   .inf-tip{margin-top:6px;font-size:11px;}
+  .oldmiss-tag{background:#FFF1F2 !important;color:#BE123C !important;border:1px solid #FDA4AF !important;white-space:nowrap;}
   .badge.b-carry{background:#FFF7E6;color:#B45309;border:1px solid #F5D08A;}
   .inf-pick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 6px;}
   .inf-opt{display:inline-flex;align-items:center;font-size:14px;cursor:pointer;}
@@ -3353,7 +3354,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.18";
+const APP_VERSION = "2.6.19";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5991,6 +5992,13 @@ function oldMissedNotices(){
   list.sort((a, b) => (itemAgeRefMs(a.item) || 0) - (itemAgeRefMs(b.item) || 0));
   return list;
 }
+/* v2.6.19 — 최근 공지에 붙는 ⏰ 이틀 지남 미확인 표시 (김세정 본인 화면에서만) */
+function oldMissOf(n){ const x = oldMissedNotices().find(y => y.item.id === n.id); return x ? x.missing : null; }
+function oldMissTag(n, cls){
+  const miss = oldMissOf(n);
+  if (!miss) return null;
+  return el('span', {class: (cls || 'pc-tag imp') + ' oldmiss-tag', title: '아직 안 본 선생님: ' + miss.map(displayName).join(', '), text: '⏰ 이틀 지남 · 미확인 ' + miss.length + '명'});
+}
 function itemKindBadge(kind, item){
   if (kind === 'report') return el('span', {class:'badge ' + (CAT_CLASS[item.category] || 'b-etc'), text:(CAT_ICON[item.category] || '📌') + ' ' + item.category});
   if (kind === 'supply'){
@@ -6433,6 +6441,8 @@ function mainNoticeBox(){
       return (parseDate(b.n.createdAt) || 0) - (parseDate(a.n.createdAt) || 0);
     })
     .slice(0, 5);
+  /* v2.6.19 — 이틀 지난 미확인 공지는 맨 위에 늘 보이게 */
+  if (!selDs) oldMissedNotices().slice().reverse().forEach(x => { if (!list.some(y => y.n.id === x.item.id)) list.unshift({kind:'notice', n:x.item}); });
   const box = el('div', {class:'card main-notebox', id:'mainNoticeBox'});
   const head = el('div', {class:'mack-h'});
   head.append(el('span', {text:'📣'}));
@@ -6461,6 +6471,7 @@ function mainNoticeBox(){
     const done = !!state.me && iAcked(n.id);
     m.append(el('span', {class:'mn-tag' + (done ? ' ok' : ''),
       text: ackAllDone(n.id) ? '✅ 확인 완료' : (done ? '✔ 확인 ' + ackNames(n.id).length + '/' + nurseNames().length : '미확인')}));
+    if (!isHand){ const om = oldMissTag(n, 'mn-tag'); if (om) m.append(om); }
     t.append(m);
     t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(x.kind, n); });
     row.append(t);
@@ -7597,16 +7608,14 @@ function renderMain(){
   /* PC: 왼쪽 첫 칸은 오늘 D·E·N 근무 배너 자리 (renderDuty가 그린 #dutyRoot 를 여기로 옮겨 옴) */
   /* v2.6.18 — 근무 배너는 PC·폰 모두 검색창 바로 아래(#mainDutySlot)에 그려요 */
 
-  /* 🚨 긴급 섹션 */
+  /* 🚨 긴급 섹션 — v2.6.19: 긴급 글이 있을 때만, 오늘의 근무 바로 아래(메인 맨 위)에. 없으면 칸 자체를 안 그려요 */
   const urg = urgentItems();
-  const urgBox = el('div', {id:'mainUrgent'});
-  urgBox.append(el('div', {class:'sec-title'}, svgIconSpan('sec-ic', ICONS.siren), el('span', {text:'긴급'}), el('span', {class:'line'})));
-  if (!urg.length){
-    urgBox.append(el('div', {class:'urgent-empty'}, svgIconSpan('ue-ic', ICONS.sparkCheck), el('span', {text:'긴급 표시된 글이 없어요.'})));
-  } else {
+  if (urg.length){
+    const urgBox = el('div', {id:'mainUrgent'});
+    urgBox.append(el('div', {class:'sec-title'}, svgIconSpan('sec-ic', ICONS.siren), el('span', {text:'긴급'}), el('span', {class:'line'})));
     urg.forEach(x => urgBox.append(urgentCard(x.kind, x.item)));
+    root.insertBefore(urgBox, wrap);
   }
-  colL.append(urgBox);
 
   /* 📣 최근 공지 · 인수인계 — 폰 메인에서도 (v2.4.2). PC는 오른쪽 패널이 맡습니다. */
   if (!pc) colL.append(mainNoticeBox());
@@ -7615,30 +7624,7 @@ function renderMain(){
   const mack = mainAckBox();
   if (mack) colL.append(mack);
 
-  /* ⏰ 이틀 지난 공지 미확인자 — 김세정 본인 화면에만 */
-  const old = oldMissedNotices();
-  if (old.length){
-    const omCard = el('div', {class:'card oldmiss-card', id:'oldMissCard'});
-    omCard.append(el('div', {class:'oldmiss-head'}, svgIconSpan('om-ic', ICONS.clock), el('span', {text:'이틀 지난 공지 미확인자'})));
-    old.forEach(x => {
-      const n = x.item;
-      const box = el('div', {class:'oldmiss-item'});
-      const t = el('div', {class:'oldmiss-t'});
-      const tt = el('span', {class:'t'});
-      tt.append(richNode('span', null, baseTitle(n) || '(제목 없음)'));
-      t.append(tt);
-      t.append(el('span', {class:'cnt', text:'미확인 ' + x.missing.length + '명'}));
-      box.append(t);
-      box.append(el('div', {class:'row', style:{marginBottom:'6px'}},
-        dateBadge(n),
-        ackCountNode(ackNames(n.id).length, nurseNames().length)));
-      const chips = el('div', {class:'chips'});
-      x.missing.forEach(nm => chips.append(el('span', {class:'chip no'}, plainChipName(nm))));
-      box.append(chips);
-      omCard.append(box);
-    });
-    colL.append(omCard);
-  }
+  /* ⏰ v2.6.19 — 「이틀 지난 공지 미확인자」 칸은 따로 두지 않고 「최근 공지」 줄에 ⏰ 표시로 합쳤어요 */
 
   /* PC 오른쪽 칸 — 한 화면을 채우는 최근 글 요약 */
   if (pc){
@@ -7724,13 +7710,13 @@ function pcFeed(s){
 
   /* ② 최근 공지 (날짜를 고르면 그날 공지) */
   const selDs = filterDate();
-  const notices = (selDs
+  const oldN = selDs ? [] : oldMissedNotices().map(x => x.item);
+  const notices = oldN.concat((selDs
     ? sortedNotices('head').filter(n => !isArchived(n) && onDay(n, selDs))
-    : activeNotices('head').filter(n => !isArchived(n))).slice(0, 6);
+    : activeNotices('head').filter(n => !isArchived(n))).filter(n => oldN.indexOf(n) < 0)).slice(0, Math.max(6, oldN.length));
   box.append(pcPanel(selDs ? ('📣 ' + fmtDateBadge(selDs) + ' 공지') : '📣 최근 공지', notices.map(n => pcRow('notice', n, {
     ack: true,
-    tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'})
-      : el('span', {class:'pc-tag ok', text: ackAllDone(n.id) ? '✅ 확인 완료' : ('확인 ' + ackNames(n.id).length + '/' + nurseNames().length)})
+    tag: oldMissTag(n) || ((state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'}) : null) || el('span', {class:'pc-tag ok', text: ackAllDone(n.id) ? '✅ 확인 완료' : ('확인 ' + ackNames(n.id).length + '/' + nurseNames().length)})
   })), 'notice', '공지 전체 →', selDs ? '이 날 올라온 공지가 없어요.' : '아직 올라온 공지가 없어요.'));
 
   /* ③ 오늘(고른 날짜) 인수인계 */
