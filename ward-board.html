@@ -362,6 +362,10 @@
   .talk-qedit{border:1px dashed #F3D3DE;border-radius:12px;padding:8px;margin:6px 0;background:#FFFBFD;}
   .talk-qedit .field{margin:4px 0;} .talk-qhead{display:flex;align-items:center;gap:6px;}
   .talk-warn{color:#B4235A;}
+  .cmt-prev{display:block;margin-top:4px;padding:5px 8px;border-left:3px solid #F5A3BC;background:#FFF5F8;border-radius:8px;font-size:13.5px;line-height:1.45;}
+  .cmt-prev.in-list{margin:-4px 0 8px 18px;}
+  .unpop-row .btn{white-space:nowrap;flex:0 0 auto;}
+  .cmt-prev-row b{color:#B4235A;} .cmt-prev-row span{color:#DC2626;} .cmt-prev-row .cmt-prev-t{color:var(--muted);font-size:12px;}
   #appBackBtn{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom, 0px));z-index:60;border:1px solid #F5C6D3;background:#FFF0F5;color:#B4235A;
     border-radius:999px;padding:9px 15px;font:inherit;font-size:15px;font-weight:800;box-shadow:0 3px 10px rgba(180,35,90,.18);cursor:pointer;}
   #appBackBtn[hidden]{display:none;}
@@ -3419,7 +3423,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.37";
+const APP_VERSION = "2.6.38";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4260,11 +4264,25 @@ function addComment(targetId, text){
 }
 /* v2.6.12 — 🆕 남이 단 새 댓글은 「내 미확인」에도 떠요 (최근 3일)
    · 글을 열어 보면(자세히·크게 보기) 저절로 「봤어요」로 바뀌어요 — 확인 기록은 저장소(acks)에 댓글 id로 남아서 어느 컴퓨터에서나 같아요 */
-const CMT_NEW_MS = 3 * 24 * 3600 * 1000;
+const CMT_NEW_MS = 3650 * 24 * 3600 * 1000;   /* v2.6.38 — 날짜 상관없이 안 본 댓글은 모두 알려요 */
 function unreadCommentsOf(id){
   if (!state.me || !id) return [];
   const lim = Date.now() - CMT_NEW_MS;
   return commentsOf(id).filter(c => commentAuthor(c) !== state.me && !isTempId(c.id) && (parseDate(c.createdAt) || 0) >= lim && !iAcked(c.id));
+}
+/* v2.6.38 — 미확인 목록·팝업에 안 본 댓글 내용을 그대로 보여 줘요 */
+function cmtPreviewBox(id){
+  const list = unreadCommentsOf(id);
+  if (!list.length) return null;
+  const box = el('div', {class: 'cmt-prev'});
+  list.forEach(c => {
+    const d = parseDate(c.createdAt);
+    box.append(el('div', {class: 'cmt-prev-row'},
+      el('b', {text: '💬 ' + displayName(commentAuthor(c) || '익명') + ': '}),
+      el('span', {text: itemBody(c)}),
+      d ? el('span', {class: 'cmt-prev-t', text: ' · ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())}) : null));
+  });
+  return box;
 }
 function markCommentsSeen(id){
   if (!state.me) return;
@@ -7847,6 +7865,7 @@ function renderUnconfirmedList(){
       if (t && t.nextSibling) r.insertBefore(tag, t.nextSibling); else r.append(tag);
     }
     root.append(r);
+    if (x.cmts){ const pv = cmtPreviewBox(x.item.id); if (pv){ pv.classList.add('in-list'); root.append(pv); } }
   });
 }
 
@@ -12083,6 +12102,7 @@ function unreadPopTick(force){
       const t = el('span', {class: 'unpop-t'});
       t.append(richNode('span', null, x.kind === 'report' ? (reportTitleOf(n) || rowTitle(n)) : rowTitle(n)));
       if (x.cmts) t.append(el('span', {class: 'lrow-cmt new', text: ' 💬 새 댓글 ' + x.cmts}));
+      if (x.cmts){ const pv = cmtPreviewBox(n.id); if (pv) t.append(pv); }
       row.append(t);
       row.append(el('button', {type: 'button', class: 'btn sm ghost', text: '열기', onclick: () => { closeModal(); openItemDetail(x.kind, n); }}));
       const onlyCmt = x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(n.id));
