@@ -3419,7 +3419,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.36";
+const APP_VERSION = "2.6.37";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -13743,9 +13743,15 @@ function bind(){
       const hv = (location.hash || '').replace('#', '');
       const v0 = TAB_LABEL[hv] ? hv : 'main';
       history.replaceState({v: 'main', root: 1}, '', '#main');
-      history.pushState({v: v0}, '', '#' + v0);
+      if (v0 !== 'main') history.pushState({v: v0}, '', '#' + v0);
     }
   } catch(e){}
+  /* v2.6.37 — 안드로이드 크롬은 「손가락으로 누르기 전에」 만든 기록을 뒤로 가기에서 건너뛰어요.
+     그래서 화면을 처음 만질 때(그리고 바닥 기록 위에 있을 때마다) 기록을 하나 더 깔아 둬요 */
+  const armBack = () => {
+    try { if (history.state && history.state.root && history.pushState) history.pushState({v: state.view || 'main'}, '', '#' + (state.view || 'main')); } catch(e){}
+  };
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, armBack, {capture: true, passive: true}));
   let _exitArmAt = 0;
   window.addEventListener('popstate', (e) => {
     if (_histIgnorePop){ _histIgnorePop = false; return; }
