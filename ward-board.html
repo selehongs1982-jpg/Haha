@@ -3425,7 +3425,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.45";
+const APP_VERSION = "2.6.46";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11688,7 +11688,10 @@ function countCard(){
   const slot = currentDutySlot();
   const card = el('div', {class: 'card ops-card ops-count'});
   card.append(el('div', {class: 'ops-head'},
-    el('b', {text: '🔢 카운트 · ' + (fmtDateBadge(slot.date) || '')}), el('span', {class: 'grow'}),
+    el('b', {text: '🔢 카운트 · ' + (fmtDateBadge(slot.date) || '')}),
+    /* v2.6.46 — 0~7시는 전날 N 근무라 날짜가 전날로 보여요 → 헷갈리지 않게 안내 */
+    (slot.duty === 'N' && slot.date !== todayKey()) ? el('span', {class: 'hint', text: ' 🌙 밤 근무 (아침 7시에 오늘 날짜로 바뀌어요)'}) : null,
+    el('span', {class: 'grow'}),
     el('button', {class: 'btn sm ghost', text: '📜 기록', onclick: openCountHistory}),
     el('button', {class: 'btn sm ghost', text: '⚙️ 항목', onclick: openCountItemsEditor})));
   const row = el('div', {class: 'ops-duties'});
