@@ -3414,7 +3414,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.31";
+const APP_VERSION = "2.6.32";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12249,9 +12249,30 @@ function prefCard(){
         el('td', {text: p ? (PREF_DUTY[p.duty] || '—') : '안 적음'}), el('td', {text: p ? (PREF_PAT[p.pattern] || '—') : ''}), el('td', {text: p ? (p.memo || '') : ''})));
     });
     tbl.append(tb);
-    card.append(el('div', {class: 'pref-adm'}, el('b', {text: '📋 전체 보기 (관리자) · ' + done + '/' + names.length + '명 적음'}), tbl));
+    card.append(el('div', {class: 'pref-adm'}, el('div', {class: 'talk-qhead'}, el('b', {text: '📋 전체 보기 (관리자) · ' + done + '/' + names.length + '명 적음'}), el('span', {class: 'grow'}),
+      el('button', {class: 'btn sm soft', type: 'button', text: '📊 엑셀로 받기', onclick: () => prefExcel(names)})), tbl));
   }
   return card;
+}
+/* v2.6.32 — 근무 선호 전체 표를 엑셀(.xlsx)로 받기 (도구를 못 불러오면 .csv) */
+async function prefExcel(names){
+  const rows = [['이름', '선호 근무', '근무 방식', '메모', '적은 날']];
+  names.forEach(nm => { const p = prefOf(nm);
+    rows.push([displayName(nm), p ? (PREF_DUTY[p.duty] || '') : '안 적음', p ? (PREF_PAT[p.pattern] || '') : '', p ? (p.memo || '') : '', p ? String(p.at || '').slice(0, 10) : '']); });
+  const fname = '103병동_근무선호_' + todayKey();
+  try {
+    const X = await loadSheetJs();
+    const wb = X.utils.book_new(); const ws = X.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch: 12}, {wch: 16}, {wch: 22}, {wch: 36}, {wch: 12}];
+    X.utils.book_append_sheet(wb, ws, '근무 선호');
+    X.writeFile(wb, fname + '.xlsx');
+    toast('📊 엑셀 파일을 내려받았어요', 'ok');
+  } catch(e){
+    const csv = '\uFEFF' + rows.map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = el('a', {href: URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'})), download: fname + '.csv'});
+    document.body.append(a); a.click(); setTimeout(() => a.remove(), 500);
+    toast('📊 엑셀에서 열리는 파일(.csv)로 내려받았어요', 'ok');
+  }
 }
 function openPrefForm(){
   if (!opsNeedMe()) return;
