@@ -362,6 +362,10 @@
   .talk-qedit{border:1px dashed #F3D3DE;border-radius:12px;padding:8px;margin:6px 0;background:#FFFBFD;}
   .talk-qedit .field{margin:4px 0;} .talk-qhead{display:flex;align-items:center;gap:6px;}
   .talk-warn{color:#B4235A;}
+  #appBackBtn{position:fixed;left:12px;bottom:calc(78px + env(safe-area-inset-bottom, 0px));z-index:60;border:1px solid #F5C6D3;background:#FFF0F5;color:#B4235A;
+    border-radius:999px;padding:9px 15px;font:inherit;font-size:15px;font-weight:800;box-shadow:0 3px 10px rgba(180,35,90,.18);cursor:pointer;}
+  #appBackBtn[hidden]{display:none;}
+  @media (min-width: 900px){ #appBackBtn{display:none !important;} }
   .fresh-ol{margin:4px 0 10px;padding-left:20px;line-height:1.6;} .fresh-ok{display:flex;gap:6px;align-items:center;margin-top:10px;font-weight:700;}
   .talk-rq{font-size:14.5px;margin:12px 0 4px;color:#B4235A;}
   .talk-bar{display:inline-block;height:9px;border-radius:6px;background:#9CC9F0;vertical-align:middle;}
@@ -3415,7 +3419,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.35";
+const APP_VERSION = "2.6.36";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -13494,8 +13498,22 @@ function openSupplyDoneRecords(){
   setTimeout(go, 130);
 }
 
+/* ◀ v2.6.36 — 폰: 화면 왼쪽 아래 「◀ 뒤로」 버튼 (아이폰 홈 화면 바로가기처럼 뒤로 가기 버튼이 없는 곳에서도 돼요) */
+function paintBackBtn(){
+  let b = document.getElementById('appBackBtn');
+  if (!b){
+    b = el('button', {id: 'appBackBtn', type: 'button', 'aria-label': '뒤로 가기', text: '◀ 뒤로', onclick: () => {
+      if (modalOpenNow()){ closeModal(); return; }
+      if (history.state && history.state.v && !history.state.root) history.back();
+      else setView('main');
+    }});
+    document.body.append(b);
+  }
+  b.hidden = state.view === 'main';
+}
 function renderAll(){
   updateChrome();
+  try { paintBackBtn(); } catch(e){}
   /* 작성 중인 모달이 떠 있으면 뒤 화면을 다시 그리지 않습니다.
      (자동 새로고침이 돌아도 입력 중인 칸과 내용이 그대로 남도록)
      모달을 닫을 때 한 번에 다시 그립니다. */
@@ -13718,8 +13736,27 @@ function bind(){
       else if (mq.addListener) mq.addListener(onChange);
     } catch(e){}
   }
+  /* v2.6.36 — 맨 처음 화면에 「바닥」 기록을 하나 깔아, 폰에서 뒤로 가기를 눌러도 바로 나가지 않게 해요
+     (메인에서 2초 안에 한 번 더 누르면 나가요) */
+  try {
+    if (history.replaceState && history.pushState && !(history.state && history.state.v)){
+      const hv = (location.hash || '').replace('#', '');
+      const v0 = TAB_LABEL[hv] ? hv : 'main';
+      history.replaceState({v: 'main', root: 1}, '', '#main');
+      history.pushState({v: v0}, '', '#' + v0);
+    }
+  } catch(e){}
+  let _exitArmAt = 0;
   window.addEventListener('popstate', (e) => {
     if (_histIgnorePop){ _histIgnorePop = false; return; }
+    if (e.state && e.state.root && !modalOpenNow()){
+      if (state.view !== 'main'){ try { history.pushState({v: 'main'}, '', '#main'); } catch(x){} setView('main', true); return; }
+      if (Date.now() - _exitArmAt < 2000){ history.back(); return; }
+      _exitArmAt = Date.now();
+      try { history.pushState({v: 'main'}, '', '#main'); } catch(x){}
+      toast('한 번 더 누르면 나가요');
+      return;
+    }
     if (modalOpenNow()){ closeModal(true); }
     const v = (e.state && e.state.v) || (location.hash || '').replace('#','') || 'main';
     if (TAB_LABEL[v] && v !== state.view) setView(v, true);
