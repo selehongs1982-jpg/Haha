@@ -362,6 +362,7 @@
   .talk-qedit{border:1px dashed #F3D3DE;border-radius:12px;padding:8px;margin:6px 0;background:#FFFBFD;}
   .talk-qedit .field{margin:4px 0;} .talk-qhead{display:flex;align-items:center;gap:6px;}
   .talk-warn{color:#B4235A;}
+  .ops-miss-wrap{display:flex;align-items:center;gap:6px;margin-top:6px;} .ops-miss-wrap .ops-miss-line{flex:1 1 auto;margin-top:0;} .ops-mute{white-space:nowrap;flex:0 0 auto;}
   .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
   .cf-bit{position:absolute;font-size:24px;line-height:1;will-change:transform,opacity;}
   .cmt-prev{display:block;margin-top:4px;padding:5px 8px;border-left:3px solid #F5A3BC;background:#FFF5F8;border-radius:8px;font-size:13.5px;line-height:1.45;}
@@ -3425,7 +3426,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.47";
+const APP_VERSION = "2.6.48";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11391,6 +11392,7 @@ const INFO_TAG = '[병동정보]';
 const INF_TAG = '[감염인계]';
 const TALK_TAG = '[톡톡]';     /* v2.6.30 — 🌸 103병동 톡톡 조사 */
 const TALKA_TAG = '[톡톡답]';  /* v2.6.30 — 톡톡 답 (사람마다 한 개) */
+const MUTE_TAG = '[알림끄기]';   /* v2.6.48 — 관리자가 끈 카운트 안 함 알림 */
 const PREF_TAG = '[근무선호]';   /* v2.6.27 — 선생님별 근무 선호 (한 사람 = 글 한 개라 서로 덮어쓰지 않아요) */
 const BDAY_TAG = '[생일]';   /* v2.6.25 — 🎂 선생님 생일(월·일만). 관리자가 앱 안에서 입력, 코드에는 없음 */   /* v2.6.14 — 🦠 감염·격리 인계 (호실 + 감염 종류 + 격리 방법만, 환자 이름·등록번호는 받지 않아요) */
 const CNT_SET_TAG = '[카운트설정]';
@@ -11423,6 +11425,7 @@ function extraKind(n){
   if (t.indexOf(INF_TAG) === 0) return 'inf';
   if (t === BDAY_TAG) return 'bday';
   if (t.indexOf(PREF_TAG) === 0) return 'pref';
+  if (t === MUTE_TAG) return 'mute';
   if (t.indexOf(TALKA_TAG + ' ') === 0) return 'talka';
   if (t.indexOf(TALK_TAG + ' ') === 0) return 'talk';
   return '';
@@ -11707,8 +11710,11 @@ function countCard(){
   });
   card.append(row);
   /* 날짜가 바뀌어 카드에 안 보이는 어제 N 카운트를 안 했을 때만 작은 빨간 줄 */
-  missed.filter(m => m.date !== slot.date).forEach(m => card.append(el('button', {type: 'button', class: 'ops-duty miss ops-miss-line',
-    onclick: () => openCountForm(m.date, m.duty)}, el('span', {text: '🚨 ' + fmtDateBadge(m.date) + ' ' + m.duty + ' 카운트 안 함 — 눌러서 하기'}))));
+  missed.filter(m => m.date !== slot.date).forEach(m => card.append(el('div', {class: 'ops-miss-wrap'}, el('button', {type: 'button', class: 'ops-duty miss ops-miss-line',
+    onclick: () => openCountForm(m.date, m.duty)}, el('span', {text: '🚨 ' + fmtDateBadge(m.date) + ' ' + m.duty + ' 카운트 안 함 — 눌러서 하기'})), muteBtn(m))));
+  /* 관리자: 오늘 칸의 「카운트 안 함」도 끌 수 있어요 */
+  if (opsCanEditAdmin()) missed.filter(m => m.date === slot.date).forEach(m => card.append(el('div', {class: 'ops-miss-wrap'},
+    el('span', {class: 'hint', text: '🚨 ' + m.duty + ' 카운트 안 함'}), muteBtn(m))));
   const cur = countLatest(slot.date, slot.duty);
   const probs = countProblems(cur);
   if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}));
@@ -12011,6 +12017,18 @@ function atTime(dateStr, hm){
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); if (!m) return d;
   d.setHours(Number(m[1]), Number(m[2]), 0, 0); return d;
 }
+const COUNT_START_DAY = '2026-12-21';   /* v2.6.48 — 병동에서 쓰기 시작한 날 (그 전 카운트는 알리지 않아요) */
+function muteKeys(){ const o = opsJson(opsRec('mute'), {}); return (o && o.keys && typeof o.keys === 'object') ? o.keys : {}; }
+async function muteCountAlarm(m){
+  if (!opsCanEditAdmin()){ toast('관리자 모드에서만 알림을 끌 수 있어요', 'err'); return; }
+  const keys = Object.assign({}, muteKeys()); keys[m.key] = nowIso();
+  await opsSaveSingle('mute', MUTE_TAG, {keys: keys}, '🔕 ' + fmtDateBadge(m.date) + ' ' + m.duty + ' 카운트 알림을 껐어요');
+}
+function muteBtn(m){
+  if (!opsCanEditAdmin()) return null;
+  return el('button', {type: 'button', class: 'btn sm ghost ops-mute', title: '이 알림 끄기 (관리자)', text: '🔕 알림 끄기',
+    onclick: (e) => { e.stopPropagation(); muteCountAlarm(m); }});
+}
 function opsMissing(){
   const out = [];
   if (!state.data) return out;
@@ -12021,6 +12039,7 @@ function opsMissing(){
     const t = atTime(dt, times[d] || DEFAULT_TIMES[d]);
     if (!t || now < t || now - t > 16 * 3600000) return;
     if (countRecsOf(dt, d).length) return;
+    if (dt < COUNT_START_DAY || muteKeys()['cnt:' + dt + ':' + d]) return;   /* v2.6.48 — 시작 전 날짜·관리자가 끈 알림은 빼요 */
     out.push({key: 'cnt:' + dt + ':' + d, kind: 'cnt', date: dt, duty: d,
       text: '🔢 ' + fmtDateBadge(dt) + ' ' + d + ' 카운트를 안 했어요 (인계 ' + (times[d] || DEFAULT_TIMES[d]) + ' 지남)'});
   });
