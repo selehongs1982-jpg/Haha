@@ -3425,7 +3425,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.44";
+const APP_VERSION = "2.6.45";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5964,7 +5964,7 @@ function onDay(n, ds){ return itemDate(n) === ds || isCarried(n, ds); }
 /* v2.5.2 — 명단 전원이 확인했는지 · 확인 숫자 칸 (100%면 「✅ 확인 완료」) */
 function ackAllDone(id){ const t = nurseNames().length; return t > 0 && ackNames(id).length >= t; }
 function ackCountNode(done, total){
-  if (total > 0 && done >= total) return el('span', {class:'count ack-all', text:'✅ 확인 완료 (' + done + '/' + total + ')'});
+  if (total > 0 && done >= total) return el('span', {class:'count ack-all', text:'✅ 모두 확인함 (' + done + '/' + total + ')'});
   return el('span', {class:'count', text:'확인 ' + done + (total ? '/' + total : '')});
 }
 function ackNames(noticeId){
@@ -6555,7 +6555,7 @@ function mainNoticeBox(){
     if (who) m.append(el('span', {class:'mn-who', text:'· ' + displayName(who)}));
     const done = !!state.me && iAcked(n.id);
     m.append(el('span', {class:'mn-tag' + (done ? ' ok' : ''),
-      text: ackAllDone(n.id) ? '✅ 확인 완료' : (done ? '✔ 확인 ' + ackNames(n.id).length + '/' + nurseNames().length : '미확인')}));
+      text: ackAllDone(n.id) ? '✅ 모두 확인함' : ((done ? '✔ ' : '미확인 · ') + '확인 ' + ackNames(n.id).length + '/' + nurseNames().length)}));
     if (!isHand){ const om = oldMissTag(n, 'mn-tag'); if (om) m.append(om); }
     t.append(m);
     t.addEventListener('click', (e) => { e.stopPropagation(); openItemDetail(x.kind, n); });
@@ -7800,7 +7800,7 @@ function pcFeed(s){
     : activeNotices('head').filter(n => !isArchived(n))).filter(n => oldN.indexOf(n) < 0)).slice(0, Math.max(6, oldN.length));
   box.append(pcPanel(selDs ? ('📣 ' + fmtDateBadge(selDs) + ' 공지') : '📣 최근 공지', notices.map(n => pcRow('notice', n, {
     ack: true,
-    tag: oldMissTag(n) || ((state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'}) : null) || el('span', {class:'pc-tag ok', text: ackAllDone(n.id) ? '✅ 확인 완료' : ('확인 ' + ackNames(n.id).length + '/' + nurseNames().length)})
+    tag: oldMissTag(n) || ((state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인 · 확인 ' + ackNames(n.id).length + '/' + nurseNames().length}) : null) || el('span', {class:'pc-tag ok', text: ackAllDone(n.id) ? '✅ 모두 확인함' : ('확인 ' + ackNames(n.id).length + '/' + nurseNames().length)})
   })), 'notice', '공지 전체 →', selDs ? '이 날 올라온 공지가 없어요.' : '아직 올라온 공지가 없어요.'));
 
   /* ③ 오늘(고른 날짜) 인수인계 */
@@ -7811,7 +7811,8 @@ function pcFeed(s){
   box.append(pcPanel(selDs ? ('🔄 ' + fmtDateBadge(selDs) + ' 인수인계') : (todayHands.length ? '🔄 오늘 인수인계' : '🔄 최근 인수인계'),
     useHands.map(n => pcRow('handover', n, {
       ack: true,
-      tag: (state.me && !iAcked(n.id)) ? el('span', {class:'pc-tag imp', text:'미확인'}) : null
+      tag: ackAllDone(n.id) ? el('span', {class:'pc-tag ok', text:'✅ 모두 확인함'})
+        : el('span', {class:'pc-tag ' + ((state.me && !iAcked(n.id)) ? 'imp' : 'ok'), text: ((state.me && !iAcked(n.id)) ? '미확인 · ' : '') + '확인 ' + ackNames(n.id).length + '/' + nurseNames().length})
     })), 'handover', '인수인계 전체 →', selDs ? '이 날 인수인계가 없어요.' : '아직 인수인계가 없어요.'));
 
   /* ④ 최근 전달·보고 (날짜를 고르면 그날 보고) */
@@ -8040,7 +8041,7 @@ function listRow(kind, n){
     const done = ackNames(n.id).length, total = nurseNames().length;
     const ok = state.me ? iAcked(n.id) : false;
     row.append(el('span', {class:'lrow-state' + (ok ? ' ok' : (unread ? ' no' : '')),
-      text: (total > 0 && done >= total) ? '✅ 확인 완료' : (ok ? '✓ 확인' : ('확인 ' + done + (total ? '/' + total : '')))}));
+      text: (total > 0 && done >= total) ? '✅ 모두 확인함' : ((ok ? '✓ ' : '') + '확인 ' + done + (total ? '/' + total : ''))}));
   }
   return row;
 }
@@ -9836,7 +9837,7 @@ function ackProgressCard(n, opts){
   card.append(el('h3', {class:'title', text: baseTitle(n) || '(제목 없음)'}));
   card.append(el('div', {class:'progress'}, el('i', {style:{width: pct + '%'}})));
   card.append(el('div', {class:'row'},
-    (nurses.length && !pend.length && done.length) ? el('span', {class:'count ack-all', text:'✅ 확인 완료 · ' + done.length + '명 모두 확인'})
+    (nurses.length && !pend.length && done.length) ? el('span', {class:'count ack-all', text:'✅ 모두 확인함 · ' + done.length + '명'})
       : el('span', {class:'count', text:'확인 ' + done.length + '명 · 미확인 ' + pend.length + '명'}),
     el('span', {class:'grow'}),
     el('span', {class:'count', style:{color: pct === 100 ? 'var(--mint)' : 'var(--muted)'}, text: pct + '%'})
