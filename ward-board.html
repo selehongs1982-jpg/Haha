@@ -3423,7 +3423,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.38";
+const APP_VERSION = "2.6.39";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12175,10 +12175,17 @@ setTimeout(() => { try { clockTick(); wxRefresh(true); } catch(e){} }, 300);
    · 관리자가 「📞 병동 정보 → 🎂 생일 등록」에서 선생님별 월·일을 넣어요 (연도·나이는 받지 않아요)
    · 생일 당일 그 선생님이 들어오면 하루 한 번 「생일 축하합니다」 창이 떠요 (컴퓨터마다 한 번) */
 function bdayMap(){ const o = opsJson(opsRec('bday'), {}); return (o && o.list && typeof o.list === 'object') ? o.list : {}; }
+/* v2.6.39 — 생일: 선생님이 「🙋 근무 선호」에 직접 적은 생년월일이 먼저, 없으면 관리자가 넣은 생일 (MM-DD) */
+function bdayOf(name){
+  const p = prefOf(name);
+  if (p && /^\d{4}-\d{2}-\d{2}$/.test(String(p.birth || ''))) return String(p.birth).slice(5);
+  return String(bdayMap()[name] || '');
+}
 function openBdayEditor(){
   if (!opsCanEditAdmin()){ toast('관리자 모드에서 할 수 있어요', 'err'); return; }
-  const map = bdayMap();
-  const names = uniq(approvedNurses().concat(Object.keys(map)));
+  const map0 = bdayMap(), map = {};
+  const names = uniq(approvedNurses().concat(Object.keys(map0)));
+  names.forEach(nm => { const v = bdayOf(nm); if (v) map[nm] = v; });
   const rows = {};
   const box = el('div', {class: 'bday-edit'});
   names.forEach(nm => {
@@ -12204,7 +12211,7 @@ function bdayPopTick(){
   if (!state.ready || !state.me || !state.data) return;
   if (document.querySelector('.modal-overlay')) return;
   const today = todayKey();
-  if (bdayMap()[state.me] !== today.slice(5)) return;
+  if (bdayOf(state.me) !== today.slice(5)) return;
   const key = 'ward103_bday_' + state.me + '_' + today;
   if (lsGet(key)) return;
   lsSet(key, '1');
@@ -12273,6 +12280,7 @@ function prefCard(){
         el('span', {class: 'pref-chip d', text: PREF_DUTY[p.duty] || '—'}),
         el('span', {class: 'pref-chip p', text: PREF_PAT[p.pattern] || '—'}),
         p.memo ? el('span', {class: 'hint', text: '📝 ' + p.memo}) : null,
+        p.birth ? el('span', {class: 'hint', text: '🎂 ' + Number(p.birth.slice(5, 7)) + '/' + Number(p.birth.slice(8, 10))}) : null,
         el('span', {class: 'hint', text: '(' + (fmtDateBadge(String(p.at || '').slice(0, 10)) || '') + ' 적음)'}))
       : el('p', {class: 'hint', text: '아직 안 적었어요. 「✍️ 적기」를 눌러 주세요.'}));
   }
@@ -12280,13 +12288,13 @@ function prefCard(){
   if (state.admin){
     const names = uniq(approvedNurses().concat(opsRecs('pref').map(r => opsTitle(r).slice(PREF_TAG.length).trim()).filter(Boolean)));
     const tbl = el('table', {class: 'pref-tbl'});
-    tbl.append(el('thead', {}, el('tr', {}, el('th', {text: '이름'}), el('th', {text: '선호 근무'}), el('th', {text: '근무 방식'}), el('th', {text: '메모'}))));
+    tbl.append(el('thead', {}, el('tr', {}, el('th', {text: '이름'}), el('th', {text: '선호 근무'}), el('th', {text: '근무 방식'}), el('th', {text: '메모'}), el('th', {text: '생년월일'}))));
     const tb = el('tbody');
     let done = 0;
     names.forEach(nm => {
       const p = prefOf(nm); if (p) done++;
       tb.append(el('tr', {class: p ? '' : 'none'}, el('td', {text: displayName(nm)}),
-        el('td', {text: p ? (PREF_DUTY[p.duty] || '—') : '안 적음'}), el('td', {text: p ? (PREF_PAT[p.pattern] || '—') : ''}), el('td', {text: p ? (p.memo || '') : ''})));
+        el('td', {text: p ? (PREF_DUTY[p.duty] || '—') : '안 적음'}), el('td', {text: p ? (PREF_PAT[p.pattern] || '—') : ''}), el('td', {text: p ? (p.memo || '') : ''}), el('td', {text: p && p.birth ? p.birth.replace(/-/g, '.') : ''})));
     });
     tbl.append(tb);
     card.append(el('div', {class: 'pref-adm'}, el('div', {class: 'talk-qhead'}, el('b', {text: '📋 전체 보기 (관리자) · ' + done + '/' + names.length + '명 적음'}), el('span', {class: 'grow'}),
@@ -12296,14 +12304,14 @@ function prefCard(){
 }
 /* v2.6.32 — 근무 선호 전체 표를 엑셀(.xlsx)로 받기 (도구를 못 불러오면 .csv) */
 async function prefExcel(names){
-  const rows = [['이름', '선호 근무', '근무 방식', '메모', '적은 날']];
+  const rows = [['이름', '선호 근무', '근무 방식', '메모', '생년월일', '적은 날']];
   names.forEach(nm => { const p = prefOf(nm);
-    rows.push([displayName(nm), p ? (PREF_DUTY[p.duty] || '') : '안 적음', p ? (PREF_PAT[p.pattern] || '') : '', p ? (p.memo || '') : '', p ? String(p.at || '').slice(0, 10) : '']); });
+    rows.push([displayName(nm), p ? (PREF_DUTY[p.duty] || '') : '안 적음', p ? (PREF_PAT[p.pattern] || '') : '', p ? (p.memo || '') : '', p ? (p.birth || '') : '', p ? String(p.at || '').slice(0, 10) : '']); });
   const fname = '103병동_근무선호_' + todayKey();
   try {
     const X = await loadSheetJs();
     const wb = X.utils.book_new(); const ws = X.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{wch: 12}, {wch: 16}, {wch: 22}, {wch: 36}, {wch: 12}];
+    ws['!cols'] = [{wch: 12}, {wch: 16}, {wch: 22}, {wch: 36}, {wch: 12}, {wch: 12}];
     X.utils.book_append_sheet(wb, ws, '근무 선호');
     X.writeFile(wb, fname + '.xlsx');
     toast('📊 엑셀 파일을 내려받았어요', 'ok');
@@ -12326,6 +12334,7 @@ function openPrefForm(){
     return wrap;
   };
   const memo = el('input', {class: 'field', maxlength: '60', placeholder: '한 줄 메모 (선택) 예) 주말 오프 희망', value: cur.memo || ''});
+  const birth = el('input', {class: 'field', type: 'date', max: todayKey()}); birth.value = cur.birth || '';
   openModal({
     title: '🙋 ' + displayName(state.me) + ' 근무 선호',
     body: el('div', {},
@@ -12333,10 +12342,12 @@ function openPrefForm(){
       el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '② 근무 방식'}), pick(PREF_PAT, () => pat, v => { pat = v; }),
       el('p', {class: 'hint', text: '긴 근무 + 연속 오프: 여러 날 이어서 일하고 오프를 길게 · 짧은 근무 + 단기 오프: 조금씩 일하고 오프를 자주'}),
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '③ 메모'}), memo,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '④ 🎂 생년월일 (선택)'}), birth,
+      el('p', {class: 'hint', text: '적어 두면 생일 날 들어왔을 때 축하 창이 떠요 🎉'}),
       el('p', {class: 'hint pref-lock', text: '🔒 내가 적은 선호는 나와 파트장만 볼 수 있어요. 다른 선생님에게는 보이지 않아요.'})),
     actions: [{label: '취소'}, {label: '저장', kind: 'primary', onClick: async () => {
       if (!duty || !pat){ toast('① 근무와 ② 근무 방식을 골라 주세요', 'err'); return; }
-      const obj = {name: state.me, duty: duty, pattern: pat, memo: memo.value.trim(), at: nowIso()};
+      const obj = {name: state.me, duty: duty, pattern: pat, memo: memo.value.trim(), birth: /^\d{4}-\d{2}-\d{2}$/.test(birth.value) ? birth.value : '', at: nowIso()};
       const rec = prefRecOf(state.me);
       closeModal();
       if (rec) await write('updateNotice', {id: rec.id, type: 'head', title: PREF_TAG + ' ' + state.me, body: JSON.stringify(obj), pinned: false}, '근무 선호를 고쳤어요');
