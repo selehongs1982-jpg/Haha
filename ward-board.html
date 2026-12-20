@@ -362,6 +362,8 @@
   .talk-qedit{border:1px dashed #F3D3DE;border-radius:12px;padding:8px;margin:6px 0;background:#FFFBFD;}
   .talk-qedit .field{margin:4px 0;} .talk-qhead{display:flex;align-items:center;gap:6px;}
   .talk-warn{color:#B4235A;}
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
+  .cf-bit{position:absolute;font-size:24px;line-height:1;will-change:transform,opacity;}
   .cmt-prev{display:block;margin-top:4px;padding:5px 8px;border-left:3px solid #F5A3BC;background:#FFF5F8;border-radius:8px;font-size:13.5px;line-height:1.45;}
   .cmt-prev.in-list{margin:-4px 0 8px 18px;}
   .unpop-row .btn{white-space:nowrap;flex:0 0 auto;}
@@ -3423,7 +3425,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.40";
+const APP_VERSION = "2.6.41";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12206,23 +12208,65 @@ function openBdayEditor(){
     }}]
   });
 }
+function todayBdayNames(){
+  if (!state.data) return [];
+  const md = todayKey().slice(5);
+  const names = uniq(approvedNurses().concat(Object.keys(bdayMap()), opsRecs('pref').map(r => opsTitle(r).slice(PREF_TAG.length).trim()).filter(Boolean)));
+  return names.filter(n => bdayOf(n) === md);
+}
+/* 🎆 폭죽 — 화면 위로 반짝이·이모지가 터져요 (누를 수 있는 것은 가리지 않아요) */
+function fireConfetti(){
+  try {
+    const layer = el('div', {class: 'confetti-layer'});
+    document.body.append(layer);
+    const bits = ['🎉', '🎊', '✨', '💖', '🌸', '🎈', '⭐'], cols = ['#F7B8CB', '#9CC9F0', '#FFD86B', '#B9E4C9', '#E4789A', '#C7B6F2'];
+    const burst = (cx, cy, n) => {
+      for (let i = 0; i < n; i++){
+        const emo = Math.random() < 0.45;
+        const sp = el('span', {class: 'cf-bit', text: emo ? bits[i % bits.length] : ''});
+        if (!emo){ sp.style.background = cols[i % cols.length]; sp.style.width = sp.style.height = (6 + Math.random() * 6) + 'px'; sp.style.borderRadius = Math.random() < .5 ? '50%' : '2px'; }
+        sp.style.left = cx + 'px'; sp.style.top = cy + 'px';
+        layer.append(sp);
+        const ang = Math.random() * Math.PI * 2, dist = 120 + Math.random() * 220;
+        const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 80;
+        if (sp.animate) sp.animate([
+          {transform: 'translate(0,0) scale(.4) rotate(0deg)', opacity: 1},
+          {transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1) rotate(' + (Math.random() * 360) + 'deg)', opacity: 1, offset: .55},
+          {transform: 'translate(' + dx * 1.1 + 'px,' + (dy + 260) + 'px) scale(.9) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0}
+        ], {duration: 2200 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards'});
+      }
+    };
+    const W = window.innerWidth, H = window.innerHeight;
+    burst(W * .5, H * .35, 46);
+    setTimeout(() => burst(W * .25, H * .3, 30), 450);
+    setTimeout(() => burst(W * .75, H * .3, 30), 850);
+    setTimeout(() => layer.remove(), 4500);
+  } catch(e){}
+}
 function bdayPopTick(){
   if (!state.ready || !state.me || !state.data) return;
   if (document.querySelector('.modal-overlay')) return;
   const today = todayKey();
-  if (bdayOf(state.me) !== today.slice(5)) return;
-  const key = 'ward103_bday_' + state.me + '_' + today;
+  const names = todayBdayNames();
+  if (!names.length) return;
+  /* v2.6.41 — 생일인 날은 들어오는 선생님마다 하루 한 번 폭죽 창 (생일인 본인에게는 축하 인사) */
+  const key = 'ward103_bdayall_' + state.me + '_' + today;
   if (lsGet(key)) return;
   lsSet(key, '1');
+  const mine = names.indexOf(state.me) >= 0;
+  const others = names.filter(n => n !== state.me).map(n => displayName(n));
   openModal({
     title: '🎂 생일 축하합니다!',
     body: el('div', {class: 'bday-pop'},
       el('div', {class: 'bp-ic', text: '🎂🎉🎈'}),
-      el('p', {class: 'bp-t', text: displayName(state.me) + ' 선생님, 생일 축하드려요!'}),
-      el('p', {class: 'bp-s', text: '오늘 하루 행복하고 무사한 근무 되세요 💗'}),
+      mine ? el('p', {class: 'bp-t', text: displayName(state.me) + ' 선생님, 생일 축하드려요!'}) : null,
+      mine ? el('p', {class: 'bp-s', text: '오늘 하루 행복하고 무사한 근무 되세요 💗'}) : null,
+      others.length ? el('p', {class: mine ? 'bp-s' : 'bp-t', text: (mine ? '오늘은 ' : '오늘은 ') + others.join(' · ') + ' 선생님 생일이에요! 🎉'}) : null,
+      others.length ? el('p', {class: 'bp-s', text: '만나면 축하 한마디 건네 주세요 💬'}) : null,
       el('p', {class: 'bp-s', text: '— 103병동 식구들 드림 🌷'})),
-    actions: [{label: '고마워요 💕', kind: 'primary', onClick: () => closeModal()}]
+    actions: [{label: mine ? '고마워요 💕' : '축하해요 🎉', kind: 'primary', onClick: () => closeModal()}]
   });
+  setTimeout(fireConfetti, 150);
 }
 setInterval(() => { try { bdayPopTick(); } catch(e){} }, 30000);
 
@@ -13365,7 +13409,12 @@ function renderTicker(){
   const bar = $('#tickerBar'), track = $('#tickerTrack');
   const addBtn = $('#tickerAdd'), editBtn = $('#tickerEdit');
   if (!bar || !track) return;
-  const text = tickerText();
+  const base = tickerText();
+  /* v2.6.41 — 생일인 선생님이 있으면 흘림 공지 맨 앞에 축하 문구 */
+  let bdNames = [];
+  try { bdNames = todayBdayNames(); } catch(e){}
+  const bdText = bdNames.length ? '🎂 오늘은 ' + bdNames.map(n => displayName(n)).join(' · ') + ' 선생님 생일이에요! 생일 축하합니다 🎉' : '';
+  const text = bdText && base ? bdText + '     ·     ' + base : (bdText || base);
   if (!text){
     bar.hidden = true;
     stopTicker();
@@ -13374,8 +13423,8 @@ function renderTicker(){
     if (addBtn) addBtn.hidden = !state.admin;
     return;
   }
-  if (addBtn) addBtn.hidden = true;
-  if (editBtn) editBtn.hidden = !state.admin;
+  if (addBtn) addBtn.hidden = !(state.admin && !base);
+  if (editBtn) editBtn.hidden = !(state.admin && base);
   bar.hidden = false;
   if (track.dataset.text === text){
     /* 같은 문구면 처음부터 다시 시작하지 않고, 멈춰 있으면 다시 돌립니다 */
