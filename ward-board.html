@@ -3423,7 +3423,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.39";
+const APP_VERSION = "2.6.40";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11493,8 +11493,7 @@ function wardInfoCard(){
     card.append(el('p', {class: 'hint', text: opsCanEditAdmin() ? '연락처가 아직 없어요. [✏️ 편집]에서 기능원·미화·누수·간호부 당직 번호를 넣어 주세요.' : '연락처가 아직 없어요.'}));
   }
   if (info.memo) card.append(el('p', {class: 'hint ops-memo', text: info.memo}));
-  if (opsCanEditAdmin()) card.append(el('div', {style: {marginTop: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, el('button', {class: 'btn sm ghost', text: '🎂 생일 등록', onclick: openBdayEditor}),
-    el('button', {class: 'btn sm ghost', text: '🌱 새 출발 준비', onclick: openFreshStart})));
+  if (opsCanEditAdmin()) card.append(el('div', {style: {marginTop: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, el('button', {class: 'btn sm ghost', text: '🎂 생일 등록', onclick: openBdayEditor})));   /* v2.6.40 — 🌱 새 출발 준비 버튼은 한 번 쓰고 뺐어요 (기능 코드는 남겨 둠) */
   return card;
 }
 function openWardInfoEditor(){
