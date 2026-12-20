@@ -362,6 +362,7 @@
   .talk-qedit{border:1px dashed #F3D3DE;border-radius:12px;padding:8px;margin:6px 0;background:#FFFBFD;}
   .talk-qedit .field{margin:4px 0;} .talk-qhead{display:flex;align-items:center;gap:6px;}
   .talk-warn{color:#B4235A;}
+  .fresh-ol{margin:4px 0 10px;padding-left:20px;line-height:1.6;} .fresh-ok{display:flex;gap:6px;align-items:center;margin-top:10px;font-weight:700;}
   .talk-rq{font-size:14.5px;margin:12px 0 4px;color:#B4235A;}
   .talk-bar{display:inline-block;height:9px;border-radius:6px;background:#9CC9F0;vertical-align:middle;}
   .talk-rtxt{margin:4px 0;padding-left:20px;font-size:14px;}
@@ -3414,7 +3415,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.33";
+const APP_VERSION = "2.6.34";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11458,7 +11459,8 @@ function wardInfoCard(){
     card.append(el('p', {class: 'hint', text: opsCanEditAdmin() ? '연락처가 아직 없어요. [✏️ 편집]에서 기능원·미화·누수·간호부 당직 번호를 넣어 주세요.' : '연락처가 아직 없어요.'}));
   }
   if (info.memo) card.append(el('p', {class: 'hint ops-memo', text: info.memo}));
-  if (opsCanEditAdmin()) card.append(el('div', {style: {marginTop: '8px'}}, el('button', {class: 'btn sm ghost', text: '🎂 생일 등록', onclick: openBdayEditor})));
+  if (opsCanEditAdmin()) card.append(el('div', {style: {marginTop: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, el('button', {class: 'btn sm ghost', text: '🎂 생일 등록', onclick: openBdayEditor}),
+    el('button', {class: 'btn sm ghost', text: '🌱 새 출발 준비', onclick: openFreshStart})));
   return card;
 }
 function openWardInfoEditor(){
@@ -12304,6 +12306,68 @@ function openPrefForm(){
       closeModal();
       if (rec) await write('updateNotice', {id: rec.id, type: 'head', title: PREF_TAG + ' ' + state.me, body: JSON.stringify(obj), pinned: false}, '근무 선호를 고쳤어요');
       else await write('addNotice', {type: 'head', title: PREF_TAG + ' ' + state.me, body: JSON.stringify(obj), pinned: false}, '🙋 근무 선호를 저장했어요');
+    }}]
+  });
+}
+
+/* ── 🌱 v2.6.34 — 새 출발 준비 (관리자 · 병동에서 처음 쓰기 전에 한 번) ──
+   · 먼저 지금 기록 전체를 백업 파일(.json)로 내려받아요 (매일 밤 저장소 백업도 그대로 있어요)
+   · 보관하지 않은 공지·인수인계의 「확인·답변」 기록만 비우고, 글 날짜를 고른 날로 바꿔요
+   · 글·댓글·전달보고·카운트·감염·근무표·설정은 건드리지 않아요 */
+function freshTargets(){
+  return sortedNotices('head').concat(sortedNotices('part')).filter(n => !isArchived(n) && !isTempId(n.id));
+}
+function redateBody(body, ds){
+  const t = String(body || '');
+  const sa = splitAuthor(t);
+  const head = sa.author ? t.split('\n')[0] : '';
+  let inner = sa.author ? t.split('\n').slice(1).join('\n') : t;
+  const tag = '[[D:' + ds + ']]';
+  if (DATE_META_RE.test(inner)) inner = inner.replace(DATE_META_RE, tag + '\n').replace(/\n{2,}/, '\n');
+  else if (inner.indexOf(URGENT_TAG) === 0) inner = URGENT_TAG + tag + '\n' + inner.slice(URGENT_TAG.length).replace(/^\s+/, '');
+  else inner = tag + (inner ? '\n' + inner : '');
+  return head ? head + '\n' + inner : inner;
+}
+function freshBackupDownload(){
+  const blob = new Blob([JSON.stringify({savedAt: nowIso(), version: APP_VERSION, data: state.data}, null, 1)], {type: 'application/json'});
+  const a = el('a', {href: URL.createObjectURL(blob), download: '103병동_새출발전_백업_' + todayKey() + '.json'});
+  document.body.append(a); a.click(); setTimeout(() => a.remove(), 800);
+}
+function openFreshStart(){
+  if (!opsCanEditAdmin()){ toast('관리자 모드에서만 할 수 있어요', 'err'); return; }
+  const list = freshTargets();
+  const ids = {}; list.forEach(n => { ids[n.id] = 1; });
+  const acks = state.data.acks.filter(a => ids[a.noticeId]);
+  const nNotice = list.filter(n => n.type !== 'part').length, nHand = list.length - nNotice;
+  const date = el('input', {class: 'field', type: 'date'}); date.value = todayKey();
+  const ok = el('input', {type: 'checkbox', id: 'freshOk'});
+  openModal({
+    title: '🌱 새 출발 준비',
+    body: el('div', {},
+      el('p', {class: 'help', style: {marginTop: 0}, text: '병동에서 처음 쓰기 전에 한 번만 하는 정리예요.'}),
+      el('ol', {class: 'fresh-ol'},
+        el('li', {text: '지금 기록 전체를 백업 파일로 컴퓨터 「다운로드」 폴더에 먼저 저장해요.'}),
+        el('li', {text: '공지 ' + nNotice + '건 · 인수인계 ' + nHand + '건의 확인·답변 기록 ' + acks.length + '개를 비워요. (모두 「아직 안 봤어요」로 돌아가요)'}),
+        el('li', {text: '그 글들의 날짜를 아래 날짜로 바꿔요.'})),
+      el('span', {class: 'lbl', text: '바꿀 날짜'}), date,
+      el('p', {class: 'hint', text: '글 내용·댓글·전달보고·카운트·감염·근무표·병동 정보는 그대로예요. 보관함에 넣은 글도 그대로예요.'}),
+      el('label', {class: 'fresh-ok'}, ok, ' 위 내용을 읽었어요')),
+    actions: [{label: '취소'}, {label: '다음', kind: 'primary', onClick: () => {
+      if (!ok.checked){ toast('「위 내용을 읽었어요」에 체크해 주세요', 'err'); return; }
+      const ds = date.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)){ toast('날짜를 골라 주세요', 'err'); return; }
+      openModal({title: '정말 시작할까요?', body: el('p', {class: 'help', text: '확인 기록 ' + acks.length + '개를 비우고 글 ' + list.length + '건의 날짜를 ' + fmtDateBadge(ds) + '(으)로 바꿔요. 백업 파일이 먼저 내려받아져요.'}),
+        actions: [{label: '취소'}, {label: '🌱 시작', kind: 'primary', onClick: async () => {
+          closeModal();
+          try { freshBackupDownload(); } catch(e){ toast('백업 파일을 못 만들었어요. 멈출게요', 'err'); return; }
+          toast('정리하는 중이에요… 창을 닫지 마세요');
+          for (const a of acks) await write('unack', {noticeId: a.noticeId, name: a.raw || a.name});
+          for (const n of list){
+            const cur = state.data.notices.find(x => x.id === n.id); if (!cur) continue;
+            await write('updateNotice', {id: cur.id, type: cur.type === 'part' ? 'part' : 'head', title: cur.title, body: redateBody(cur.body, ds), pinned: !!cur.pinned});
+          }
+          toast('🌱 새 출발 준비 끝! 저장이 다 끝날 때까지 잠깐 기다려 주세요', 'ok');
+        }}]});
     }}]
   });
 }
