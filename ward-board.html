@@ -3438,7 +3438,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.53";
+const APP_VERSION = "2.6.54";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11739,11 +11739,9 @@ function countCard(){
   const cur = countLatest(slot.date, slot.duty);
   const probs = countProblems(cur);
   if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}));
-  /* v2.6.53 — 이번 근무를 이미 셌으면 「카운트 하기」 대신 「끝」으로 보여요 (다시 셀 수는 있어요) */
-  if (cur){
-    const nextD = {D: 'E', E: 'N', N: null}[slot.duty];
-    card.append(el('button', {class: 'btn ghost ops-wide', text: '✅ ' + slot.duty + ' 카운트 끝' + (nextD ? ' · 다음은 ' + nextD : '') + ' (다시 세려면 누르기)', onclick: () => openCountForm(slot.date, slot.duty)}));
-  } else card.append(el('button', {class: 'btn primary ops-wide', text: '🔢 ' + slot.duty + ' 카운트 하기', onclick: () => openCountForm(slot.date, slot.duty)}));
+  /* v2.6.53 — 이번 근무를 이미 셌으면 「카운트 하기」 버튼이 안 보여요 */
+  /* v2.6.54 — 이번 근무를 셌으면 큰 버튼은 숨겨요 (다시 셀 땐 D·E·N 칸을 눌러 「다시 세기」) */
+  if (!cur) card.append(el('button', {class: 'btn primary ops-wide', text: '🔢 ' + slot.duty + ' 카운트 하기', onclick: () => openCountForm(slot.date, slot.duty)}));
   /* v2.6.9 — 물품 메모는 평소엔 접혀 있고, 이번 근무 카운트를 다 하면 카드에서 숨겨요 (D·E·N 칸을 누르면 그 안에서 보여요) */
   if (!cur) card.append(countMemoSection(false));
   return card;
