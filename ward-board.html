@@ -953,16 +953,19 @@
   .ps-cmt.ans{color:#1e3a8a;}
   .ps-inf{font-size:8.4pt;line-height:1.4;margin:.6mm 0 0;}
   .ps-cnt-sec{display:block;margin:0 0 2.4mm;break-inside:avoid;page-break-inside:avoid;}
-  .ps-ctbl{border-collapse:collapse;font-size:8pt;line-height:1.25;margin-top:.8mm;}
-  .ps-ctbl th,.ps-ctbl td{border:.5pt solid #94a3b8;padding:.4mm 1.6mm;text-align:center;vertical-align:middle;}
-  .ps-ctbl th{background:#f1f5f9;font-weight:900;}
-  .ps-ctbl .pc-who{font-size:7pt;font-weight:700;color:#334155;white-space:nowrap;}
-  .ps-ctbl .pc-n{text-align:left;font-weight:800;white-space:nowrap;}
-  .ps-ctbl td{min-width:12mm;}
-  .ps-ctbl .pc-bad{color:#b91c1c;font-weight:900;}
-  .ps-ctbl .pc-rp{font-size:6.8pt;color:#475569;}
-  .ps-ctbl .pc-e{color:#cbd5e1;}
-  .ps-ctbl .pc-memo td{font-size:7.4pt;text-align:left;}
+  /* v2.6.50 — 인쇄 카운트 표 가독성: 글씨 크게·진하게, 진한 칸 선, 줄무늬, 흑백에서도 구분되는 ⚠ 칸 */
+  .ps-ctbl{border-collapse:collapse;font-size:9.6pt;line-height:1.3;margin-top:1mm;width:100%;}
+  .ps-ctbl th,.ps-ctbl td{border:.8pt solid #1f2937;padding:1mm 2mm;text-align:center;vertical-align:middle;}
+  .ps-ctbl thead th{background:#e5e7eb;font-weight:900;font-size:10pt;border-bottom:1.4pt solid #111827;}
+  .ps-ctbl tbody tr:nth-child(even) td{background:#f8fafc;}
+  .ps-ctbl .pc-who{font-size:8pt;font-weight:700;color:#111827;white-space:nowrap;}
+  .ps-ctbl .pc-n{text-align:left;font-weight:900;white-space:nowrap;font-size:10pt;width:34%;}
+  .ps-ctbl td{min-width:14mm;font-size:11pt;font-weight:800;color:#111827;}
+  .ps-ctbl .pc-bad{color:#b91c1c;font-weight:900;outline:1.6pt solid #b91c1c;outline-offset:-2.2pt;}
+  .ps-ctbl .pc-rp{font-size:8pt;font-weight:700;color:#374151;}
+  .ps-ctbl .pc-x{font-size:8.2pt;font-weight:700;color:#374151;white-space:normal;margin-top:.5mm;}
+  .ps-ctbl .pc-e{color:#9ca3af;font-weight:600;font-size:9pt;}
+  .ps-ctbl .pc-memo td{font-size:8.6pt;font-weight:600;text-align:left;}
   .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
   .ps-st{font-size:7.6pt;font-weight:800;border:.4pt solid #94a3b8;border-radius:1mm;padding:0 1mm;color:#334155;margin-left:1.2mm;}
   .ps-item.struck .ps-tx,.ps-item.struck .ps-b{text-decoration:line-through;text-decoration-thickness:.5pt;text-decoration-color:#64748b;}
@@ -3426,7 +3429,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.49";
+const APP_VERSION = "2.6.50";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11113,14 +11116,17 @@ function psCountSection(ds){
   const tb = el('tbody');
   names.forEach(nm => {
     const it = items.find(x => x.name === nm) || {expect: null};
-    const tr = el('tr', {}, el('td', {class:'pc-n', text: nm}), el('td', {text: it.expect === null ? '—' : String(it.expect)}));
+    /* v2.6.50 — 수리중·물품 메모를 표 안 물품 칸에 같이 적어요 (예: 체온계 / 수리 No2 / 여분 +1) */
+    const extra = countRepairs(nm).map(n => { const m = (stripColor(supplyBaseTitle(n)) || '').match(/No\.?\s*(\d+)/i); return '수리' + (m ? ' No' + m[1] : '중'); })
+      .concat((it.memos || []).map(m => m.text));
+    const tr = el('tr', {}, el('td', {class:'pc-n'}, nm, extra.length ? el('div', {class:'pc-x', text: extra.join(' / ')}) : null), el('td', {text: it.expect === null ? '—' : String(it.expect)}));
     DUTIES3.forEach(du => {
       const c = cs[du];
       const v = c ? countVal(c, nm) : '';
-      if (v === '' || v === undefined || v === null){ tr.append(el('td', {class:'pc-e', text:'·'})); return; }
+      if (v === '' || v === undefined || v === null){ tr.append(el('td', {class:'pc-e', text: c ? '—' : ''})); return; }
       const rp = (c.rep && c.rep[nm]) || 0;
       const bad = it.expect !== null && Number(v) !== onHand(it.expect, rp);
-      tr.append(el('td', {class: bad ? 'pc-bad' : ''}, String(v) + (bad ? ' ⚠️' : ''), rp ? el('span', {class:'pc-rp', text:' 수리' + rp}) : ''));
+      tr.append(el('td', {class: bad ? 'pc-bad' : ''}, String(v) + (bad ? ' ⚠' : ''), rp ? el('span', {class:'pc-rp', text:' 수리' + rp}) : ''));
     });
     tb.append(tr);
   });
@@ -11130,12 +11136,6 @@ function psCountSection(ds){
   if (anyMemo) tb.append(memoTr);
   tbl.append(tb);
   sec.append(tbl);
-  const notes = [];
-  items.forEach(it => {
-    countRepairs(it.name).forEach(n => notes.push('🔧 ' + it.name + ': 수리중 ' + repShortName(it.name, n)));
-    it.memos.forEach(m => notes.push('📝 ' + it.name + ': ' + m.text + ' (' + displayName(m.by || '') + ')'));
-  });
-  if (notes.length) sec.append(el('p', {class:'ps-foot', text: notes.join('  ·  ')}));
   return sec;
 }
 function psBody(raw){
