@@ -3384,7 +3384,7 @@
         <button data-f="기타">📌 기타</button>
         <button data-f="open">⏳ 미처리</button>
       </div>
-      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">✅ 파트장이 확인(☑)하면 「파트장 확인함」이 뜨고, 그날 0시가 지나면 사라져요(다음 날로 안 넘어가요). 💎 VIP는 파트장이 🗑 지움을 눌러야 줄이 그어지고 24시간 뒤 사라져요.</p>
+      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">✅ 파트장이 확인(☑)하면 「파트장 확인함」이 뜨고, 그날 0시가 지나면 사라져요(다음 날로 안 넘어가요). 💎 VIP는 파트장이 🗑 지움(퇴원)을 눌러야 줄이 그어지고, 그날 0시가 지나면 사라져요. 지난 기록은 그 날짜로 인쇄하면 나와요.</p>
       <div id="reportList"></div>
     </section>
 
@@ -3438,7 +3438,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.56";
+const APP_VERSION = "2.6.57";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3685,7 +3685,7 @@ function reportAckRec(r){
   if (!r || !r.id || r.category === undefined) return null;   /* 보고에만 쓰는 확인 기록 */
   return (state.data.acks || []).find(a => a && a.noticeId === r.id) || null;
 }
-/* v2.6.55 — 💎 VIP 보고는 「확인」으로 사라지지 않고, 파트장이 🗑 지움을 눌러야 줄이 그어지고 24시간 뒤 화면에서 빠져요.
+/* v2.6.55 — 💎 VIP 보고는 「확인」으로 사라지지 않고, 파트장이 🗑 지움을 눌러야 줄이 그어지고 그날 0시에 화면에서 빠져요 (v2.6.57).
    지움 표시는 '[보고지움]' 설정 글 한 건에 {보고id: 지운 시각} 으로 남깁니다 (보고 자체는 지우지 않음). */
 const REPORT_HIDE_MS = 24 * 3600 * 1000;
 function isVipReport(r){ return !!r && r.category === 'VIP'; }
@@ -3712,7 +3712,7 @@ function isReportChecked(r){ return !!reportAckRec(r); }
 /* v2.6.56 — VIP가 아닌 보고: 확인한 날이 지나면(0시) 사라져요 → 다음 날로 넘어가지 않아요.
    💎 VIP: 🗑 지움을 누른 뒤 24시간 동안 줄 그은 채 남아요. */
 function isReportGone(r){
-  if (isVipReport(r)){ const t = reportHideBase(r); return !!t && Date.now() - t >= REPORT_HIDE_MS; }
+  if (isVipReport(r)){ const t = reportHideBase(r); return !!t && ymd(new Date(t)) < todayKey(); }   /* v2.6.57 — VIP도 지운 날 0시 기준 */
   const d = reportAckDate(r); return !!d && d < todayKey();
 }
 /* 🖨️ 고른 날짜에 화면에 있던 보고인지 (지난 날짜로 인쇄할 때 그날 기록이 그대로 나오게) */
@@ -3722,13 +3722,13 @@ function reportOnDay(r, ds){
   if (made && made > ds) return false;
   if (isVipReport(r)){
     const t = reportHideBase(r);
-    return !t || ymd(new Date(t + REPORT_HIDE_MS)) >= ds;
+    return !t || ymd(new Date(t)) >= ds;
   }
   const d = reportAckDate(r);
   return !d || d >= ds;
 }
 function isReportStruck(r){ return isVipReport(r) && !!reportDelRec(r) && !isReportGone(r); }
-function reportSchedText(r){ return isVipReport(r) ? '🗑 지움 · 24시간 뒤 사라져요' : '0시 후 사라져요'; }
+function reportSchedText(r){ return isVipReport(r) ? '🗑 지움 · 0시 후 사라져요' : '0시 후 사라져요'; }
 /* 화면·검색·인쇄에 쓰는 살아 있는 전달·보고 */
 function liveReports(){ return (state.data.reports || []).filter(r => !isReportGone(r)); }
 
@@ -9589,12 +9589,12 @@ function reportDelBtn(r, before){
   const save = (on) => {
     const ids = Object.assign({}, reportDelMap());
     if (on) ids[r.id] = nowIso(); else delete ids[r.id];
-    const pr = opsSaveSingle('rdel', RDEL_TAG, {ids: ids}, on ? '🗑 지웠어요 — 24시간 뒤 사라져요' : '지움을 취소했어요');
+    const pr = opsSaveSingle('rdel', RDEL_TAG, {ids: ids}, on ? '🗑 지웠어요 — 오늘 0시가 지나면 사라져요' : '지움을 취소했어요');
     renderAll(); return Promise.resolve(pr).then(() => renderAll());
   };
-  if (reportDelRec(r)) return el('button', {class:'btn soft sm', type:'button', text:'↩️ 지움 취소', title:'24시간 안에는 되돌릴 수 있어요',
+  if (reportDelRec(r)) return el('button', {class:'btn soft sm', type:'button', text:'↩️ 지움 취소', title:'오늘 안에는 되돌릴 수 있어요',
     onclick: (e) => { e.stopPropagation(); if (before) before(); save(false); }});
-  return el('button', {class:'btn ghost sm', type:'button', text:'🗑 지움 (퇴원)', title:'줄이 그어지고 24시간 뒤 사라져요',
+  return el('button', {class:'btn ghost sm', type:'button', text:'🗑 지움 (퇴원)', title:'줄이 그어지고 오늘 0시가 지나면 사라져요',
     onclick: (e) => { e.stopPropagation(); if (before) before(); save(true); }});
 }
 
