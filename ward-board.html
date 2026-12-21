@@ -964,6 +964,15 @@
   .ps-ctbl .pc-bad{color:#b91c1c;font-weight:900;outline:1.6pt solid #b91c1c;outline-offset:-2.2pt;}
   .ps-ctbl .pc-rp{font-size:8pt;font-weight:700;color:#374151;}
   .ps-ctbl .pc-x{font-size:8.2pt;font-weight:700;color:#374151;white-space:normal;margin-top:.5mm;}
+  .ps-sup3-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin-top:1mm;}
+  .ps-sup3-col{border:.8pt solid #1f2937;border-radius:2mm;padding:1.6mm 2mm;break-inside:avoid;}
+  .ps-sup3-h{display:flex;align-items:center;justify-content:space-between;border-bottom:1.2pt solid #1f2937;padding-bottom:1mm;margin-bottom:1mm;font-size:10pt;}
+  .ps-sup3-n{border:.8pt solid #1f2937;border-radius:999px;padding:0 2mm;font-size:8.5pt;font-weight:800;}
+  .ps-sup3-row{display:flex;gap:1.5mm;align-items:flex-start;font-size:9.4pt;font-weight:600;line-height:1.35;padding:.9mm 0;border-bottom:.5pt dashed #9ca3af;}
+  .ps-sup3-row:last-child{border-bottom:none;}
+  .ps-sup3-row.done{color:#6b7280;text-decoration:line-through;}
+  .ps-sup3-box{font-size:10.5pt;line-height:1.1;}
+  .ps-sup3-e{color:#9ca3af;font-size:9pt;padding:1mm 0;}
   .ps-ctbl .pc-e{color:#9ca3af;font-weight:600;font-size:9pt;}
   .ps-ctbl .pc-memo td{font-size:8.6pt;font-weight:600;text-align:left;}
   .print-sheet .team-badge{font-size:7.6pt;padding:0 .9mm;margin-right:.8mm;border-radius:.9mm;line-height:1.5;}
@@ -3429,7 +3438,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.51";
+const APP_VERSION = "2.6.52";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11110,7 +11119,7 @@ function psCountSection(ds){
   const hr = el('tr', {}, el('th', {class:'pc-n', text:'물품'}), el('th', {text:'총'}));
   DUTIES3.forEach(du => {
     const c = cs[du];
-    hr.append(el('th', {}, el('b', {text: du}), el('div', {class:'pc-who', text: c ? (fmtHm(c.at || c.rec.createdAt) + ' 셈') : '안 셈'})   /* v2.6.51 — 인쇄물에는 센 사람 이름을 빼고 시각만 */));
+    hr.append(el('th', {}, el('b', {text: du}), el('div', {class:'pc-who', text: c ? (displayName(c.by || '') + ' ' + fmtHm(c.at || c.rec.createdAt)) : '안 셈'})));
   });
   tbl.append(el('thead', {}, hr));
   const tb = el('tbody');
@@ -11258,9 +11267,7 @@ function buildPrintSheet(dateStr){
       const t = el('div', {class:'ps-t'});
       const um = psUrgMark(n); if (um) t.append(um);
       t.append(richNode('span', 'ps-tx', baseTitle(n) || '(제목 없음)'));
-      const a = handoverAuthor(n);
-      const who = el('span', {class:'ps-who'});
-      if (a){ const bb = teamBadge(a); if (bb) who.append(bb); who.append(document.createTextNode(displayName(a) + ' · ')); }
+      const who = el('span', {class:'ps-who'});   /* v2.6.52 — 인쇄물에는 쓴 사람 이름을 넣지 않아요 */
       who.append(document.createTextNode('확인 ' + ackNames(n.id).length + '/' + total));
       t.append(who);
       const hdt = psDate(n); if (hdt) t.append(hdt);
@@ -11283,7 +11290,6 @@ function buildPrintSheet(dateStr){
       t.append(el('span', {class:'ps-tx', text:(CAT_ICON[r.category] || '📌') + ' ' + reportHeadText(r)}));
       t.append(el('span', {class:'ps-st', text: statusLabel(r.status)}));
       const rdt = psDate(r); if (rdt) t.append(rdt);
-      if (r.reporter) t.append(el('span', {class:'ps-who', text:'🙋 ' + displayName(r.reporter)}));
       it.append(t);
       const b = splitFiles(itemBody(r)).body;
       if (b.trim()) it.append(psBody(b));
@@ -11310,16 +11316,26 @@ function buildPrintSheet(dateStr){
     const pfs = filesOf(n); if (pfs.length) it.append(el('div', {class:'ps-b ps-files', text:'📎 첨부: ' + pfs.map(f => f.name).join(', ')}));
     return psExtras(it, n.id);
   };
-  grid.append(psSection('🧰 물품관리', allSup, {
-    count: allSup.length, cls:'ps-sup',
-    empty: '보고 있는 물품이 없어요.',
-    groups: allSup.length ? SUPPLY_CATS.map(cat => {
-      const mm = SUPPLY_META[cat] || {icon:'🧰', label:cat};
-      const list = allSup.filter(n => supplyCatOf(n) === cat);
-      return {title: mm.icon + ' ' + mm.label, list: list, empty: mm.label + '이 없어요.'};
-    }) : null,
-    build: supItem
-  }));
+  /* v2.6.52 — 화면처럼 세 칸(빌린 · 빌려준 · 수리 내려간)을 나란히, 한 줄씩 체크칸과 함께 */
+  void supItem;
+  const sup = el('section', {class:'ps-sec wide ps-sup3'});
+  sup.append(psHeadRow('🧰 물품관리', allSup.length, false));
+  const cols = el('div', {class:'ps-sup3-cols'});
+  SUPPLY_CATS.forEach(cat => {
+    const mm = SUPPLY_META[cat] || {icon:'🧰', label:cat};
+    const list = allSup.filter(n => supplyCatOf(n) === cat);
+    const col = el('div', {class:'ps-sup3-col'}, el('div', {class:'ps-sup3-h'}, el('b', {text: mm.icon + ' ' + mm.label}), el('span', {class:'ps-sup3-n', text: String(list.length)})));
+    if (!list.length) col.append(el('div', {class:'ps-sup3-e', text:'없음'}));
+    list.forEach(n => {
+      const done = isSupplyDone(n);
+      col.append(el('div', {class:'ps-sup3-row' + (done ? ' done' : '')},
+        el('span', {class:'ps-sup3-box', text: done ? '☑' : '☐'}),
+        el('span', {text: (baseTitle(n) || '(제목 없음)') + (done ? ' (' + supplyDoneLabel(n) + ')' : '')})));
+    });
+    cols.append(col);
+  });
+  sup.append(cols);
+  sheet.append(sup);
 
   return sheet;
 }
