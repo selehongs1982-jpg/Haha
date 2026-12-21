@@ -3429,7 +3429,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.50";
+const APP_VERSION = "2.6.51";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11110,7 +11110,7 @@ function psCountSection(ds){
   const hr = el('tr', {}, el('th', {class:'pc-n', text:'물품'}), el('th', {text:'총'}));
   DUTIES3.forEach(du => {
     const c = cs[du];
-    hr.append(el('th', {}, el('b', {text: du}), el('div', {class:'pc-who', text: c ? (displayName(c.by || '') + ' ' + fmtHm(c.at || c.rec.createdAt)) : '안 셈'})));
+    hr.append(el('th', {}, el('b', {text: du}), el('div', {class:'pc-who', text: c ? (fmtHm(c.at || c.rec.createdAt) + ' 셈') : '안 셈'})   /* v2.6.51 — 인쇄물에는 센 사람 이름을 빼고 시각만 */));
   });
   tbl.append(el('thead', {}, hr));
   const tb = el('tbody');
