@@ -3426,7 +3426,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.48";
+const APP_VERSION = "2.6.49";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11431,7 +11431,12 @@ function extraKind(n){
   return '';
 }
 function isExtraRec(n){ return !!extraKind(n); }
-function opsRecs(kind){ return state.data.notices.filter(n => !isArchived(n) && !isGone(n) && extraKind(n) === kind); }
+function opsRecs(kind){
+  const list = state.data.notices.filter(n => !isArchived(n) && !isGone(n) && extraKind(n) === kind);
+  /* v2.6.49 — 카운트 기록은 병동 시작일(12/21) D부터만 보여요. 그 전 기록은 지우지 않고 화면·인쇄에서만 빼요 (저장소·백업에는 남아 있어요) */
+  if (kind === 'cnt') return list.filter(n => String(opsTitle(n).slice(CNT_TAG.length).trim()).slice(0, 10) >= COUNT_START_DAY);
+  return list;
+}
 function opsRec(kind){ return opsRecs(kind)[0] || null; }
 function opsJson(n, fallback){
   if (!n) return fallback;
