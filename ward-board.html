@@ -3531,7 +3531,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.72";
+const APP_VERSION = "2.6.73";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5789,7 +5789,7 @@ async function refresh(silent){
       applyLoadResult(res);
       state.loadStartedAt = startedAt;
       const again = ackBoxApply(startedAt);
-      if (again.length) setTimeout(() => again.forEach(x => write('ack', {noticeId: x.id, name: x.raw})), 0);
+      if (again.length) setTimeout(() => again.forEach(ackBoxResend), 0);
       state.connected = true; state.error = ''; state.lastSync = new Date();
       state.lastFullLoad = Date.now();
       if (state.legacy || state.authed) writeCache(state.data);
@@ -6038,12 +6038,17 @@ function ackBoxApply(loadStart){
     const has = !!a && (!mine.answer || a.raw === x.raw || (iso.test(mine.answer) && iso.test(a.answer) && a.answer >= mine.answer));
     if (loadStart && (has || (x.sent && loadStart > x.sent))){ delete o[k]; return; }   /* 저장소가 맞아요 */
     if (has) return;
+    const old = a ? a.raw : '';
     if (!state.data.notices.concat(state.data.reports).some(n => n.id === x.id)){ if (loadStart) delete o[k]; return; }
     mutateLocal('ack', {noticeId: x.id, name: x.raw});
-    if (loadStart && !x.sent && !ackInFlight[k]) again.push(x);
+    if (loadStart && !x.sent && !ackInFlight[k]) again.push({id: x.id, raw: x.raw, old: old});
   });
   ackBoxSet(o);
   return again;
+}
+function ackBoxResend(x){
+  if (x.old) write('unack', {noticeId: x.id, name: x.old});
+  write('ack', {noticeId: x.id, name: x.raw});
 }
 function write(action, payload, okMsg, onDone){
   payload = payload || {};
@@ -13086,7 +13091,7 @@ function phPaintRow(tr, index, seen, vip){
   /* 시각은 저절로 — 따로 칸을 두지 않고 글 아래 작게 (적은 사람 이름은 저장만 하고 보여 주지 않아요) */
   by.textContent = '';
   if (x && !x.err) by.append(el('span', {class:'ph-saving', text:'저장 중…'}));
-  else if (filled) by.append(phIsNew(cur, seen === undefined ? phSeen() : seen, day) ? el('span', {class:'ph-new', text:'새 글'}) : '', el('span', {text: fmtHm(cur.at)}));
+  else if (filled) by.append(phIsNew(cur, seen === undefined ? phSeen() : seen, day, bed) ? el('span', {class:'ph-new', text:'새 글'}) : '', el('span', {text: fmtHm(cur.at)}));
   if (!ro && filled && !x) by.append(el('button', {class:'ph-clr', type:'button', text:'삭제', title: phBedLabel(bed) + ' 내용 삭제', onclick: () => phClear(day, bed)}));
 }
 /* ── 아직 안 본 환자 인계 ──
@@ -13095,14 +13100,29 @@ function phPaintRow(tr, index, seen, vip){
 function phSeen(){
   const ids = {};
   opsRecs('ph').forEach(n => { ids[n.id] = 1; });
-  return state.data.acks.filter(a => a.name === state.me && ids[a.noticeId]).reduce((m, a) => a.answer > m ? a.answer : m, '');
+  return state.data.acks.filter(a => a.name === state.me && ids[a.noticeId]).reduce((m, a) => a.answer > m ? a.answer : m, phSeenHere().at || '');
 }
-function phIsNew(cur, seen, day){ return !!state.me && day === todayKey() && !!(cur.t || cur.c.length) && cur.nb !== state.me && cur.na > seen; }
+/* v2.6.73 — 확인한 내용을 이 기기에도 적어 둬요: 저장소의 확인 기록이 옛것이거나, 내용은 그대로인데 시각만 바뀐 칸은 다시 알리지 않아요 */
+const PH_SEEN_KEY = 'ward103_phseen_v1';
+function phSeenAll(){ try { const o = JSON.parse(lsGet(PH_SEEN_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } }
+function phSeenHere(){ const x = phSeenAll()[state.me]; return x && x.day === todayKey() ? x : {}; }
+function phSig(cur){ const t = cur.t + '|' + cur.c.join(); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + t.length; }
+function phSeenKeep(at){
+  const all = phSeenAll(), day = todayKey(), index = phIndex(), s = {};
+  Object.keys(index).forEach(b => { const cur = phLook(index[b], day); if (cur.t || cur.c.length) s[b] = phSig(cur); });
+  Object.keys(all).forEach(k => { if (!all[k] || all[k].day !== day) delete all[k]; });
+  all[state.me] = {day: day, at: at, s: s};
+  lsSet(PH_SEEN_KEY, JSON.stringify(all));
+}
+function phIsNew(cur, seen, day, bed){
+  if (((phSeenHere().s || {})[bed] || '') === phSig(cur)) return false;   /* 이 기기에서 이미 확인한 내용 그대로 */
+  return !!state.me && day === todayKey() && !!(cur.t || cur.c.length) && cur.nb !== state.me && cur.na > seen;
+}
 /* 그날 적힌 병상 목록 (안 본 것 먼저, 그다음 병상 순서) */
 function phFilled(day){
   const index = phIndex(), seen = phSeen(), vip = phVipBeds(day), out = [];
   PH_ROOMS.forEach((n, r) => { for (let b = 1; b <= n; b++){
-    const bed = (r + 1) + '-' + b, cur = phLook(index[bed], day), isNew = phIsNew(cur, seen, day);
+    const bed = (r + 1) + '-' + b, cur = phLook(index[bed], day), isNew = phIsNew(cur, seen, day, bed);
     cur.c = phWithVip(cur.c, vip[bed]);
     if (cur.t || cur.c.length) out.push({bed: bed, cur: cur, isNew: isNew});
   } });
@@ -13114,7 +13134,12 @@ function phMarkSeen(){
   const recs = opsRecs('ph').filter(n => !isTempId(n.id));
   const rec = recs.find(n => ackRecord(n.id, state.me)) || recs[0];
   const last = phLastAt(), seen = phSeen();   /* 「여기까지 봤어요」 시각은 뒤로 가지 않아요 */
-  if (rec) write('ack', {noticeId: rec.id, name: state.me + ANSWER_SEP + (last > seen ? last : seen)}, '✓ 환자 인계를 확인했어요');
+  if (!rec) return;
+  const at = last > seen ? last : seen, raw = state.me + ANSWER_SEP + at, prev = ackRecord(rec.id, state.me);
+  phSeenKeep(at);
+  /* 답변 고치기와 같은 순서: 예전 확인 줄을 지우고 새로 남겨요 (이미 있는 확인을 고쳐 주지 않는 저장소에서도 새 시각이 남게) */
+  if (prev && prev.raw !== raw) write('unack', {noticeId: rec.id, name: prev.raw});
+  write('ack', {noticeId: rec.id, name: raw}, '✓ 환자 인계를 확인했어요');
 }
 function phLine(x, onclick){
   return el(onclick ? 'button' : 'div', {class:'phm-r', type: onclick ? 'button' : null, onclick: onclick || null},
