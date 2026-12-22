@@ -3531,7 +3531,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.69";
+const APP_VERSION = "2.6.70";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -9710,12 +9710,13 @@ function reportDelBtn(r, before){
   const save = (on) => {
     const ids = Object.assign({}, reportDelMap());
     if (on) ids[r.id] = nowIso(); else delete ids[r.id];
-    const pr = opsSaveSingle('rdel', RDEL_TAG, {ids: ids}, on ? '🗑 지웠어요 — 오늘 0시가 지나면 사라져요' : '지움을 취소했어요');
+    const pr = opsSaveSingle('rdel', RDEL_TAG, {ids: ids}, on ? '🗑 지웠어요 — 환자 인계의 V는 바로, 이 보고는 오늘 0시가 지나면 사라져요' : '지움을 취소했어요');
+    if (on) phVipGone(r);
     renderAll(); return Promise.resolve(pr).then(() => renderAll());
   };
   if (reportDelRec(r)) return el('button', {class:'btn soft sm', type:'button', text:'↩️ 지움 취소', title:'오늘 안에는 되돌릴 수 있어요',
     onclick: (e) => { e.stopPropagation(); if (before) before(); save(false); }});
-  return el('button', {class:'btn ghost sm', type:'button', text:'🗑 지움 (퇴원)', title:'줄이 그어지고 오늘 0시가 지나면 사라져요',
+  return el('button', {class:'btn ghost sm', type:'button', text:'🗑 지움 (퇴원)', title:'환자 인계의 V는 바로 사라지고, 이 보고는 줄이 그어진 뒤 오늘 0시가 지나면 사라져요',
     onclick: (e) => { e.stopPropagation(); if (before) before(); save(true); }});
 }
 
@@ -12892,12 +12893,40 @@ function phUnlinkReport(r, was){
   toast('🛏 환자 인계 ' + phBedLabel(bed) + '의 ' + r.category + ' V도 지웠어요', 'ok');
 }
 /* 💎 VIP 보고는 파트장이 「지움」을 누를 때까지 남으므로, 그동안은 0시가 지나도 V가 계속 보여요
-   (표에 저장하지 않고 보고에서 바로 읽어요 → 보고를 지우면 V도 저절로 사라져요) */
-function phVipBeds(day){
-  const out = {}, map = rbedMap();
+   (표에 저장하지 않고 보고에서 바로 읽어요 → 보고를 지우면 V도 저절로 사라져요)
+   v2.6.70 — 전동·퇴원으로 나간 VIP는 0시를 기다리지 않고 그 자리에서 V가 사라져요:
+   보고의 🗑 지움을 누르거나, 환자 인계 표에서 V(또는 「삭제」)를 누른 날부터 안 보여요. 그 전날까지의 기록에는 남아요 */
+function rbedOff(){ const o = opsJson(opsRec('rbed'), {}); return (o && o.off && typeof o.off === 'object') ? o.off : {}; }
+function phVipReports(day, off){
+  const map = rbedMap(), out = {};
   if (day > todayKey()) return out;
-  (state.data.reports || []).forEach(r => { if (isVipReport(r) && reportOnDay(r, day)){ const b = phBedOfReport(r, map); if (b) out[b] = 1; } });
+  (state.data.reports || []).forEach(r => {
+    if (!isVipReport(r) || !reportOnDay(r, day)) return;
+    const t = reportHideBase(r), b = phBedOfReport(r, map);
+    if (!b || (t && ymd(new Date(t)) <= day) || (off[r.id] && off[r.id] <= day)) return;
+    (out[b] = out[b] || []).push(r);
+  });
   return out;
+}
+function phVipBeds(day){ return phVipReports(day, rbedOff()); }
+/* 보고 id → 병상, 보고 id → 표에서 V를 뺀 날. 없어진 보고의 것은 정리해요 */
+function rbedSave(ids, off, msg){
+  const live = (m) => { const o = {}; (state.data.reports || []).forEach(r => { if (m[r.id]) o[r.id] = m[r.id]; }); return o; };
+  return opsSaveSingle('rbed', RBED_TAG, {ids: live(ids), off: live(off)}, msg);
+}
+/* 표에서 VIP V 빼기(on=false) / 다시 띄우기(on=true). 이어진 보고가 없으면 아무 일도 하지 않고 false */
+function phVipShow(day, bed, on){
+  const list = phVipReports(day, on ? {} : rbedOff())[bed];
+  if (!list) return false;
+  const off = Object.assign({}, rbedOff());
+  list.forEach(r => { if (on) delete off[r.id]; else off[r.id] = day; });
+  rbedSave(rbedMap(), off, on ? '' : '환자 인계 ' + phBedLabel(bed) + '의 VIP V를 지웠어요. 한 번 더 누르면 다시 떠요');
+  return true;
+}
+/* 보고에서 🗑 지움을 누르면, 표에 직접 눌러 둔 오늘 V도 같이 지워요 */
+function phVipGone(r){
+  const bed = phBedOfReport(r), day = todayKey();
+  if (bed && !phVipBeds(day)[bed] && phLook(phIndex()[bed], day).c.indexOf('VIP') >= 0) phSetCheck(day, bed, 'VIP', false);
 }
 function phWithVip(c, isVip){ return isVip && c.indexOf('VIP') < 0 ? ['VIP'].concat(c) : c; }
 /* 병상을 아직 안 고른, 화면에 남아 있는 보고 */
@@ -12911,10 +12940,9 @@ function phRoomGuess(r){
 }
 async function phAssignBed(r, bed){
   if (!opsNeedMe()) return;
-  const was = phBedOfReport(r), ids = {}, map = rbedMap();
-  (state.data.reports || []).forEach(o => { if (map[o.id]) ids[o.id] = map[o.id]; });
-  ids[r.id] = bed || '0';
-  const ok = await opsSaveSingle('rbed', RBED_TAG, {ids: ids}, bed ? '🛏 환자 인계 ' + phBedLabel(bed) + '에 ' + r.category + ' V를 표시했어요' : '병상 없음으로 해 두었어요');
+  const was = phBedOfReport(r), ids = Object.assign({}, rbedMap()), off = Object.assign({}, rbedOff());
+  ids[r.id] = bed || '0'; delete off[r.id];
+  const ok = await rbedSave(ids, off, bed ? '🛏 환자 인계 ' + phBedLabel(bed) + '에 ' + r.category + ' V를 표시했어요' : '병상 없음으로 해 두었어요');
   if (!ok || was === bed) return;
   if (was) phUnlinkReport(r, was);
   if (bed && !isVipReport(r)) phSetCheck(itemDate(r), bed, r.category, true);
@@ -12944,9 +12972,12 @@ function phLinkBox(box){
 /* V 표시 누르기 */
 function phToggle(day, bed, name){
   if (!opsNeedMe()) return;
-  if (name === 'VIP' && phVipBeds(day)[bed]){ toast('VIP 보고가 남아 있어요. 전달·보고에서 그 보고의 🗑 지움을 누르면 V도 0시에 사라져요'); return; }
-  const x = phDraftOf(day, bed), cur = phLook(phIndex()[bed], day);
-  x.c[name] = phApply(cur.c, x.c).indexOf(name) < 0;
+  const cur = phLook(phIndex()[bed], day), had = phStore()[day + '|' + bed];
+  const stored = phApply(cur.c, had ? had.c : {}).indexOf(name) >= 0;
+  /* VIP 보고와 이어진 V: 보고는 그대로 두고 표에서만 빼거나 다시 띄워요 */
+  if (name === 'VIP' && phVipShow(day, bed, !stored && !phVipBeds(day)[bed]) && !stored){ renderPatientView(); return; }
+  const x = phDraftOf(day, bed);
+  x.c[name] = !stored;
   if (x.t === null) x.err = '';
   x.ready = true;
   phKeep(); phPump(); renderPatientView();
@@ -12967,11 +12998,15 @@ function phGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.max(29, ta
 function phClear(day, bed){
   if (!opsNeedMe()) return;
   if (phStore()[day + '|' + bed] || phBlocked(bed)){ phFlush(); toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
-  phSend(bed, day, cur => ({t: '', c: [], out: cur.out.concat([{t: cur.t, c: cur.c, by: cur.by, at: nowIso()}])}));
+  const vip = !!phVipBeds(day)[bed];
+  phSend(bed, day, cur => ({t: '', c: [], out: cur.out.concat([{t: cur.t, c: phWithVip(cur.c, vip), by: cur.by, at: nowIso()}])}));
+  if (vip) phVipShow(day, bed, false);
 }
 function phRestore(day, bed, i){
   if (!opsNeedMe()) return;
   if (phStore()[day + '|' + bed] || phBlocked(bed)){ phFlush(); toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+  const o = phLook(phIndex()[bed], day).out[i];
+  if (o && (o.c || []).indexOf('VIP') >= 0) phVipShow(day, bed, true);
   phSend(bed, day, cur => cur.t || cur.c.length || !cur.out[i] ? cur : {t: cur.out[i].t, c: cur.out[i].c || [], out: cur.out.filter((_, j) => j !== i)});
 }
 function phOutText(o){ return '삭제함 ' + fmtHm(o.at) + ' · ' + (o.c || []).concat(o.t ? [o.t] : []).join(' · '); }
