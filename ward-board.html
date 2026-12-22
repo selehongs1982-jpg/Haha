@@ -3529,7 +3529,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.67";
+const APP_VERSION = "2.6.68";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5362,7 +5362,7 @@ function normalize(raw){
       if (bc) return bc;
       return CATS.indexOf(rc) >= 0 ? rc : '기타';
     })(),
-    room: String(r.room || ''),
+    room: String(r.room || '').replace(/^103-0?(\d{1,2})호 (\d)번$/, '$1-$2'),   /* v2.6.64~67 에 올린 「103-05호 2번」도 「5-2」로 */
     patient: String(r.patient || ''),
     body: String(r.body || ''),
     reporter: String(r.reporter || '').trim(),
@@ -10020,9 +10020,9 @@ async function openReportForm(){
       {label:'취소', onClick: () => { draftClear(DKEY); closeModal(); }},
       {label:'전달하기', kind:'primary', onClick: async () => {
         const free = (cat === '기타');
-        const bed = pickedBed(), c = cat, day = dateIn.value || todayKey();
+        const bed = pickedBed() || (linked() ? phBedOfText(roomIn.value) : ''), c = cat, day = dateIn.value || todayKey();
         if (linked() && !bed && bedRoomSel.value !== DIRECT){ toast('호실과 병상을 골라 주세요', 'err'); (bedRoomSel.value ? bedSel : bedRoomSel).focus(); return; }
-        const room = free ? '' : (bed ? phRoomText(bed) : roomIn.value.trim());
+        const room = free ? '' : (bed ? phBedLabel(bed) : roomIn.value.trim());
         const patient = free ? '' : patIn.value.trim();
         const ttl = free ? titleIn.value.trim() : '';
         const text = bodyIn.value.trim();
@@ -12754,7 +12754,7 @@ let phDrafts = null;      /* 아직 저장이 안 끝난 글 { '날짜|1-2': {da
 let phMe = '';
 let phDrawn = '';
 function patientDay(){ return dutyDate(); }
-function phBedLabel(bed){ const a = bed.split('-'); return a[0] + '호 ' + a[1]; }
+function phBedLabel(bed){ return bed; }   /* 병상은 「5-3」(5호 3번)으로 보여요 */
 /* 병상별 날짜 기록을 한 번에 모읍니다 (같은 달 글이 둘 생겼으면 나중에 적은 쪽) */
 function phIndex(){
   const map = {};
@@ -12864,16 +12864,15 @@ function phDraftOf(day, bed){
   return st[k] || (st[k] = {day: day, bed: bed, t: null, c: {}});
 }
 /* ── v2.6.64 — 📝 전달·보고(VIP·욕창·낙상) ↔ 환자 인계 V 표시 ──
-   보고할 때 고른 병상은 호실 칸에 「103-05호 2번」 모양으로 남고, 그 보고 날짜의 표에 V가 떠요.
+   보고할 때 고른 병상은 호실 칸에 「5-2」 모양으로 남고, 그 보고 날짜의 표에 V가 떠요.
    병상을 정확히 고른 보고만 이어져요 (호실만 적힌 보고는 어느 병상인지 알 수 없어 잇지 않아요) */
 function phValidBed(room, bed){ return Number(bed) >= 1 && Number(bed) <= (PH_ROOMS[Number(room) - 1] || 0); }
-function phRoomText(bed){ const a = bed.split('-'); return '103-' + pad(Number(a[0])) + '호 ' + a[1] + '번'; }
+function phBedOfText(t){ const m = /^(\d{1,2})-(\d)$/.exec(String(t || '').trim()); return m && phValidBed(m[1], m[2]) ? Number(m[1]) + '-' + m[2] : ''; }
 function rbedMap(){ const o = opsJson(opsRec('rbed'), {}); return (o && o.ids && typeof o.ids === 'object') ? o.ids : {}; }
 function phBedOfReport(r, map){
   const set = PH_CHECKS.indexOf(r.category) >= 0 && (map || rbedMap())[r.id];
   if (set) return set === '0' ? '' : set;
-  const m = PH_CHECKS.indexOf(r.category) >= 0 && /^103-(\d{2})호 (\d)번$/.exec(String(r.room || '').trim());
-  return m && phValidBed(m[1], m[2]) ? Number(m[1]) + '-' + m[2] : '';
+  return PH_CHECKS.indexOf(r.category) >= 0 ? phBedOfText(r.room) : '';
 }
 function phSetCheck(day, bed, name, on){
   const x = phDraftOf(day, bed);
@@ -12932,7 +12931,7 @@ function phLinkBox(box){
     const room = phRoomGuess(r);
     box.append(el('div', {class:'ph-ask'},
       el('span', {class:'ph-ask-t', text: (CAT_ICON[r.category] || '') + ' ' + r.category + ' 보고 · ' + (r.room || '호실 미기재') + ' — 몇 번 병상인가요?'}),
-      Array.from({length: room ? PH_ROOMS[room - 1] : 0}, (_, b) => el('button', {class:'btn sm primary', type:'button', text: room + '호 ' + (b + 1), onclick: () => phAssignBed(r, room + '-' + (b + 1))})),
+      Array.from({length: room ? PH_ROOMS[room - 1] : 0}, (_, b) => el('button', {class:'btn sm primary', type:'button', text: phBedLabel(room + '-' + (b + 1)), onclick: () => phAssignBed(r, room + '-' + (b + 1))})),
       el('button', {class:'btn sm ghost', type:'button', text:'다른 병상', onclick: () => openBedPicker(r)}),
       el('button', {class:'btn sm ghost', type:'button', text:'병상 없음', onclick: () => phAssignBed(r, '')}),
       el('button', {class:'btn sm ghost', type:'button', text:'보고 보기', onclick: () => openItemDetail('report', r)})));
