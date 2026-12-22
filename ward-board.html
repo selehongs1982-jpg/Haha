@@ -3531,7 +3531,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.71";
+const APP_VERSION = "2.6.72";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5788,6 +5788,8 @@ async function refresh(silent){
       const res = await remoteLoad();
       applyLoadResult(res);
       state.loadStartedAt = startedAt;
+      const again = ackBoxApply(startedAt);
+      if (again.length) setTimeout(() => again.forEach(x => write('ack', {noticeId: x.id, name: x.raw})), 0);
       state.connected = true; state.error = ''; state.lastSync = new Date();
       state.lastFullLoad = Date.now();
       if (state.legacy || state.authed) writeCache(state.data);
@@ -6003,6 +6005,46 @@ function reconcileSoon(delay){
 }
 
 /* onDone(ok, 서버응답) — 저장이 정말 끝났는지 알아야 할 때만 넘깁니다 (v2.6.58) */
+/* ── v2.6.72 — ✓ 확인 보관함 ──
+   확인을 누르고 저장이 끝나기 전에 새로고침하거나 창을 닫으면 확인이 사라지던 문제를 막아요.
+   누른 확인을 이 기기에 먼저 적어 두고, 저장소에서 받은 내용에 들어 있는 것을 본 뒤에 지워요. 빠져 있으면 다시 보내요 */
+const ACK_BOX_KEY = 'ward103_ackbox_v1';
+const ackInFlight = {};
+function ackBoxGet(){ try { const o = JSON.parse(lsGet(ACK_BOX_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; } }
+function ackBoxSet(o){ lsSet(ACK_BOX_KEY, Object.keys(o).length ? JSON.stringify(o) : ''); }
+function ackBoxKey(noticeId, raw){ return noticeId + '|' + splitAckName(raw).name; }
+function ackBoxAdd(p){
+  const k = ackBoxKey(p.noticeId, p.name), o = ackBoxGet();
+  o[k] = {id: String(p.noticeId), raw: String(p.name), at: Date.now(), sent: 0}; ackBoxSet(o);
+  ackInFlight[k] = (ackInFlight[k] || 0) + 1;
+}
+function ackBoxDone(p, ok){
+  const k = ackBoxKey(p.noticeId, p.name), o = ackBoxGet();
+  ackInFlight[k] = Math.max(0, (ackInFlight[k] || 0) - 1);
+  if (!o[k] || o[k].raw !== String(p.name)) return;
+  if (ok) o[k].sent = Date.now(); else delete o[k];
+  ackBoxSet(o);
+}
+function ackBoxDrop(p){ const o = ackBoxGet(), k = ackBoxKey(p.noticeId, p.name); if (o[k]){ delete o[k]; ackBoxSet(o); } }
+/* 받은 내용(state.data)에 보관함의 확인을 맞춰요. loadStart: 저장소에 요청한 때 (0이면 기기에 남은 예전 내용).
+   돌려주는 값: 다시 보내야 하는 확인 */
+function ackBoxApply(loadStart){
+  const o = ackBoxGet(), again = [], iso = /^\d{4}-\d\d-\d\dT/;
+  Object.keys(o).forEach(k => {
+    const x = o[k], mine = splitAckName(x.raw);
+    if (Date.now() - x.at > 24 * 3600 * 1000){ delete o[k]; return; }
+    if (mine.name !== state.me) return;
+    const a = ackRecord(x.id, mine.name);
+    const has = !!a && (!mine.answer || a.raw === x.raw || (iso.test(mine.answer) && iso.test(a.answer) && a.answer >= mine.answer));
+    if (loadStart && (has || (x.sent && loadStart > x.sent))){ delete o[k]; return; }   /* 저장소가 맞아요 */
+    if (has) return;
+    if (!state.data.notices.concat(state.data.reports).some(n => n.id === x.id)){ if (loadStart) delete o[k]; return; }
+    mutateLocal('ack', {noticeId: x.id, name: x.raw});
+    if (loadStart && !x.sent && !ackInFlight[k]) again.push(x);
+  });
+  ackBoxSet(o);
+  return again;
+}
 function write(action, payload, okMsg, onDone){
   payload = payload || {};
   /* 미리보기(로컬) 모드: 화면이 곰 저장소라 바로 반영하면 끝 */
@@ -6039,6 +6081,8 @@ function write(action, payload, okMsg, onDone){
     return false;
   }
 
+  if (action === 'ack') ackBoxAdd(payload); else if (action === 'unack') ackBoxDrop(payload);
+
   /* ① 화면은 이미 바뀌었다 — 여기서 바로 그리고 바로 돌아간다 (네트워크를 기다리지 않음) */
   state.pendingWrites++;
   if (okMsg) toast(okMsg, 'ok');
@@ -6052,6 +6096,7 @@ function write(action, payload, okMsg, onDone){
   task.then(
     () => {
       state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+      if (action === 'ack') ackBoxDone(payload, true);
       if (onDone) onDone(true, {});
       updateChrome();
       /* ③ 성공: 조용히 서버와 맞춘다 (사용자는 이미 바뀐 화면을 보고 있음) */
@@ -6059,6 +6104,7 @@ function write(action, payload, okMsg, onDone){
     },
     (err) => {
       state.pendingWrites = Math.max(0, state.pendingWrites - 1);
+      if (action === 'ack') ackBoxDone(payload, false);
       /* ④ 실패: 내가 바꾼 화면을 되돌린다 */
       if (myRev === optimisticRev){
         state.data = snap.backup;
@@ -14650,6 +14696,7 @@ async function init(){
       /* v2.2.8 — 최근에 받아 둔 내용이 있으면 서버 응답을 기다리지 않고 바로 진짜 화면을 그립니다.
          (뼈대 화면·로딩 표시로 가리지 않음 · 최신 내용은 뒤에서 조용히 받아 옵니다) */
       state.data = cached.data;
+      try { ackBoxApply(0); } catch(e){}
       state.lastSync = parseDate(cached.at);
       state.ready = true;
       state.fromCache = true;
