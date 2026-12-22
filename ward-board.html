@@ -3513,7 +3513,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.60";
+const APP_VERSION = "2.6.61";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -8883,6 +8883,12 @@ function canManageHandover(n){
   return !!a && !!state.me && a === state.me;
 }
 function canManageSupply(n){ return canManageHandover(n); }
+function canManageReport(r){
+  if (!r) return false;
+  if (state.admin) return true;
+  const a = String(r.reporter || '').trim();
+  return !!a && !!state.me && a === state.me;
+}
 /* v2.4.2 — 인수인계는 선생님 누구나 다른 사람 글도 고칠 수 있어요 (물품은 물품 칸에서 따로)
    · 보관·삭제는 실수로 남의 글을 지우지 않도록 기존처럼 쓴 사람·관리자만 */
 function canEditHandover(n){ return !!n && !isSupply(n); }
@@ -9655,7 +9661,10 @@ function reportCard(r, opts){
       foot.append(el('button', {class:'btn soft sm', text:'처리완료로',
         onclick: () => write('setReportStatus', {id:r.id, status:'처리완료'}, r.status + ' → 처리완료')}));
     }
-    foot.append(el('button', {class:'btn ghost sm', text:'🗑',
+  }
+  /* v2.6.61 — 🗑 삭제는 쓴 선생님 본인과 파트장(관리자)만 */
+  if (canManageReport(r)){
+    foot.append(el('button', {class:'btn ghost sm', text:'🗑', title:'삭제 (쓴 사람·파트장만)',
       onclick: () => openModal({
         title:'보고 삭제',
         body: el('div', {},
