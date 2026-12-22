@@ -3531,7 +3531,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.73";
+const APP_VERSION = "2.6.74";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5330,6 +5330,22 @@ function isPendingName(name){ return !!name && pendingNurses().indexOf(name) >= 
 
 function emptyData(){ return {notices:[], acks:[], reports:[], nurses:[], settings:{}}; }
 
+/* v2.6.74 — 구글 시트는 「7-2」를 7월 2일 날짜로 바꿔 저장해요.
+   · 보낼 때: 날짜로 읽히지 않는 「103-07호 2번」 모양으로 보내요 (roomToStore)
+   · 받을 때: 그 모양도, 이미 날짜로 바뀐 것(한국 시간 0시)도 「7-2」로 되돌려 보여요 (roomFromStore) */
+function roomFromStore(v){
+  const t = String(v === undefined || v === null ? '' : v).trim();
+  if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(t)){
+    const d = new Date(new Date(t).getTime() + 9 * 3600 * 1000);
+    if (!isNaN(d.getTime())) return (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+  }
+  return t.replace(/^103-0?(\d{1,2})호 (\d)번$/, '$1-$2');
+}
+function roomToStore(v){
+  const t = String(v === undefined || v === null ? '' : v).trim(), m = /^(\d{1,2})\s*[-\/.]\s*(\d{1,2})$/.exec(t);
+  if (!m) return t;
+  return m[2].length === 1 ? '103-' + pad(Number(m[1])) + '호 ' + m[2] + '번' : t + '호';
+}
 function normalize(raw){
   const d = emptyData();
   if (!raw || typeof raw !== 'object') return d;
@@ -5364,7 +5380,7 @@ function normalize(raw){
       if (bc) return bc;
       return CATS.indexOf(rc) >= 0 ? rc : '기타';
     })(),
-    room: String(r.room || '').replace(/^103-0?(\d{1,2})호 (\d)번$/, '$1-$2'),   /* v2.6.64~67 에 올린 「103-05호 2번」도 「5-2」로 */
+    room: roomFromStore(r.room),
     patient: String(r.patient || ''),
     body: String(r.body || ''),
     reporter: String(r.reporter || '').trim(),
@@ -5739,6 +5755,7 @@ async function remoteLoad(){
 }
 
 async function remoteWrite(action, payload){
+  if (action === 'addReport') payload = Object.assign({}, payload, {room: roomToStore(payload.room)});
   const body = Object.assign({action: action}, payload || {}, authParams(), {lite: 1});
   // 1순위: POST text/plain (CORS 사전요청 없음) → 2순위: GET(JSONP)
   try {
