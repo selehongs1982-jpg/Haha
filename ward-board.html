@@ -3524,7 +3524,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.64";
+const APP_VERSION = "2.6.65";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3676,9 +3676,9 @@ const CATS = ['VIP','욕창','낙상','일혈','민원','청구물품','기타']
 const CAT_CLASS = {VIP:'b-vip','욕창':'b-pressure','낙상':'b-fall','일혈':'b-bleed','민원':'b-complain','청구물품':'b-claim','기타':'b-etc'};
 const CAT_ICON = {VIP:'💎','욕창':'🩹','낙상':'🩼','일혈':'🩸','민원':'💬','청구물품':'🧾','기타':'📌'};
 const STATUS_FLOW = ['접수','확인완료','처리완료'];
-const STATUS_CLASS = {'접수':'s-received','확인완료':'s-checked','처리완료':'s-done'};
+const STATUS_CLASS = {'접수':'s-received','확인완료':'s-checked','처리완료':'s-checked'};
 /* v2.4.7 — 화면에 보이는 상태 이름: 저장값 '확인완료'는 「확인함」으로 보여 줍니다(시트 값은 그대로) */
-const STATUS_LABEL = {'접수':'접수','확인완료':'✅ 파트장 확인함','처리완료':'처리완료'};
+const STATUS_LABEL = {'접수':'접수','확인완료':'✅ 파트장 확인함','처리완료':'✅ 파트장 확인함'};   /* v2.6.65 — 처리완료는 없애고 예전 처리완료도 「파트장 확인함」으로 보여요 */
 function statusLabel(st){ return STATUS_LABEL[st] || st || ''; }
 /* 공지 = type 'head' (관리자만 작성) / 인수인계 = type 'part' (누구나 작성) — 구글 시트 스키마 그대로 사용 */
 const KIND = {notice:'head', handover:'part'};
@@ -7974,7 +7974,7 @@ function pcFeed(s){
     .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
   box.append(pcPanel(selDs ? ('📝 ' + fmtDateBadge(selDs) + ' 전달·보고') : '📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
     title: reportTitleOf(r) || ((r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '') + ' · ' + r.category),
-    tag: el('span', {class:'pc-tag ' + (r.status === '처리완료' ? 'ok' : 'wait'), text: statusLabel(r.status)})
+    tag: el('span', {class:'pc-tag ' + (r.status !== '접수' ? 'ok' : 'wait'), text: statusLabel(r.status)})
   })), 'report', '전달·보고 전체 →', selDs ? '이 날 전달된 보고가 없어요.' : '아직 전달된 보고가 없어요.'));
 
   return box;
@@ -9673,12 +9673,8 @@ function reportCard(r, opts){
   foot.append(el('span', {class:'count'}, r.reporter ? el('span', {}, '🙋 ', plainChipName(r.reporter), ' 선생님') : ''));
   foot.append(copyBtn(reportCopyText(r)));
   if (state.admin){
-    /* v2.4.6 — 「확인완료」는 위 체크박스가 맡으니, 여기는 「처리완료로」만 남깁니다 */
+    /* v2.6.65 — 「처리완료로」 버튼은 없앴어요 (☑ 파트장 확인만) */
     if (isVipReport(r)) foot.append(reportDelBtn(r));
-    if (r.status === '확인완료'){
-      foot.append(el('button', {class:'btn soft sm', text:'처리완료로',
-        onclick: () => write('setReportStatus', {id:r.id, status:'처리완료'}, r.status + ' → 처리완료')}));
-    }
   }
   /* v2.6.61 — 🗑 삭제는 쓴 선생님 본인과 파트장(관리자)만 */
   if (canManageReport(r)){
@@ -9687,7 +9683,7 @@ function reportCard(r, opts){
         title:'보고 삭제',
         body: el('div', {},
           el('p', {class:'help', text:'이 보고를 저장소에서 지울까요? 되돌릴 수 없어요.'}),
-          el('p', {class:'hint', style:{marginTop:'6px'}, text:'기록을 남기려면 지우지 말고 상태를 [처리완료]로 바꿔 두세요.'})),
+          el('p', {class:'hint', style:{marginTop:'6px'}, text:'잘못 올린 글(같은 글 여러 번 등)만 지워 주세요. 확인한 글은 ☑ 확인만 누르면 0시에 화면에서 빠지고 기록은 남아요.'})),
         actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
           closeModal(); await write('deleteReport', {id:r.id}, '보고를 삭제했어요', (ok) => { if (ok) phUnlinkReport(r); });
         }}]
@@ -10392,7 +10388,7 @@ function renderSettings(){
     el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 글은 선생님 누구나 [✏️ 수정]으로 고칠 수 있어요(작성자 이름은 그대로 남아요). 보관·삭제는 쓴 사람과 관리자만 할 수 있습니다.'}),
-    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 상태는 접수 → 확인함 → 처리완료로 바뀝니다.'}),
+    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 파트장이 ☑ 확인하면 「파트장 확인함」으로 바뀌고 그날 0시에 화면에서 빠집니다.'}),
     el('p', {text:'• 「기타」는 병실·환자 정보 없이 제목·날짜·내용만 적는 자유형식입니다. 분실물품·일반 전달사항처럼 무엇이든 자유롭게 적어 두세요.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
