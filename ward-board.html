@@ -3204,6 +3204,17 @@
   .ps-ph tbody,.ps-ph tr{break-inside:avoid;page-break-inside:avoid;}
   .ps-ph .o{color:#6b7280;font-size:8.6pt;}
 
+  /* v2.6.63 — 과별 인계 접기 목록 */
+  .dept-list{padding:6px 10px;}
+  .dept-item{border-bottom:1px dashed var(--border, #f3d3df);}
+  .dept-item:last-child{border-bottom:none;}
+  .dept-item > summary{cursor:pointer;padding:8px 4px;font-size:13.5px;list-style:none;display:flex;align-items:center;gap:6px;}
+  .dept-item > summary::-webkit-details-marker{display:none;}
+  .dept-item > summary::before{content:'▸';color:#e58fae;font-size:12px;}
+  .dept-item[open] > summary::before{content:'▾';}
+  .dept-item > summary b{font-size:13.5px;}
+  .dept-body{padding:0 6px 10px 20px;font-size:12.5px;}
+  .dept-body .ops-ul li{font-size:12.5px;}
 </style>
 </head>
 <body>
@@ -3513,7 +3524,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.62";
+const APP_VERSION = "2.6.63";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -13354,6 +13365,31 @@ function renderLibrary(box, kind){
   if (!recs.length){
     box.append(el('div', {class: 'card center'}, el('div', {style: {fontSize: '30px'}, text: kind === 'dept' ? '🏥' : '📘'}),
       el('p', {class: 'body muted', text: q ? ('「' + q + '」에 맞는 글이 없어요.') : (kind === 'dept' ? '아직 과별 인계가 없어요. 예) MA · NS · OMS' : '아직 지침이 없어요. 예) LP KIT 준비, 격리 지침')})));
+    return;
+  }
+  /* v2.6.63 — 🏥 과별 인계는 과 이름만 작게 보이고, 누르면 펼쳐져요 */
+  if (kind === 'dept'){
+    const wrap = el('div', {class: 'card dept-list'});
+    recs.forEach(n => {
+      const sf = splitFiles(String(n.body || ''));
+      const key = 'lib-' + n.id;
+      const lines = String(sf.body || '').split('\n').filter(l => l.trim());
+      const det = el('details', {class: 'dept-item', open: !!(q || state.openPanels[key])});
+      det.addEventListener('toggle', () => { state.openPanels[key] = det.open; });
+      det.append(el('summary', {}, el('b', {text: deptName(n)}), el('span', {class: 'hint', text: ' ' + lines.length + '줄'})));
+      const inner = el('div', {class: 'dept-body'});
+      const ul = el('ul', {class: 'ops-ul'});
+      lines.forEach(l => ul.append(el('li', {text: l.replace(/^\s*[\*\-•·]\s*/, '')})));
+      inner.append(ul);
+      if (sf.files && sf.files.length) inner.append(fileChips(sf.files));
+      inner.append(el('div', {class: 'row', style: {gap: '6px', alignItems: 'center'}},
+        el('span', {class: 'hint', text: fmtDateBadge(ymd(parseDate(n.updatedAt || n.createdAt) || new Date())) + ' 수정'}),
+        el('span', {class: 'grow'}),
+        libCanEdit(kind) ? el('button', {class: 'btn sm ghost', text: '✏️ 고치기', onclick: () => openLibEditor(kind, n)}) : null));
+      det.append(inner);
+      wrap.append(det);
+    });
+    box.append(wrap);
     return;
   }
   recs.forEach(n => {
