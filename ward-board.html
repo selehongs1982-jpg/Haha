@@ -3531,7 +3531,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.70";
+const APP_VERSION = "2.6.71";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5808,6 +5808,8 @@ async function refresh(silent){
       checkLock();
       paintVersion();
       try { notifyAllDone(); } catch(e){}
+      if (changed && unreadPopFill) try { unreadPopFill(); } catch(e){}
+      setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 300);
       /* v2.4.6 — 0시가 지났으면(날짜가 바뀌었으면) 예약·확인 글이 바로 빠지게 다시 그립니다 */
       if (state._dayKey !== todayKey()){ state._dayKey = todayKey(); changed = true; }
       /* 관리자 화면이면 0시 지난 예약을 뒤에서 시트에도 반영 */
@@ -12354,9 +12356,11 @@ setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
    · 내 이름으로 들어오면 바로, 그 뒤에도 확인 안 한 글이 남아 있으면 10분마다 다시 떠요
    · 줄마다 [열기] [✓ 확인] — 다 확인하면 저절로 닫혀요 */
 const UNREAD_POP_EVERY = 10 * 60000;
-let unreadPopAt = 0, unreadPopMe = '';
+let unreadPopAt = 0, unreadPopMe = '', unreadPopFill = null;   /* unreadPopFill: 떠 있는 창의 목록을 최신으로 다시 채우기 */
 function unreadPopTick(force){
   if (!state.ready || !state.me || !state.data) return;
+  /* v2.6.71 — 기기에 남아 있던 예전 내용으로는 띄우지 않아요 (이미 확인한 글이 다시 뜨던 문제). 최신 내용을 받은 뒤에만 */
+  if (isRemote() && (state.fromCache || !state.connected)) return;
   if (document.querySelector('.modal-overlay')) return;
   /* 글을 적는 중에는 창을 띄우지 않아요 (다 적은 뒤에 떠요) */
   const act = document.activeElement;
@@ -12394,6 +12398,7 @@ function unreadPopTick(force){
     });
   };
   fill();
+  unreadPopFill = () => { if (body.isConnected) fill(); else unreadPopFill = null; };
   openModal({title: '🔔 확인해 주세요', body: body, actions: [{label: '나중에 볼게요', onClick: () => { unreadPopAt = Date.now(); closeModal(); }}]});
 }
 setInterval(() => { try { unreadPopTick(false); } catch(e){} }, 30000);
@@ -12774,7 +12779,8 @@ function phIndex(){
 /* 그 날짜에 적은 메모 (안 적었으면 빈 칸) */
 function phLook(days, ds){
   const r = (days || {})[ds] || {};
-  return {t: String(r.t || ''), c: PH_CHECKS.filter(k => (r.c || []).indexOf(k) >= 0), by: r.by || '', at: r.at || '', out: r.out || []};
+  return {t: String(r.t || ''), c: PH_CHECKS.filter(k => (r.c || []).indexOf(k) >= 0), by: r.by || '', at: r.at || '', out: r.out || [],
+    na: r.na || r.at || '', nb: r.nb || r.by || ''};   /* na·nb: 글이나 V가 「더해진」 마지막 때와 사람 (새 글 알림 기준) */
 }
 function phStore(){
   if (!phDrafts || phMe !== state.me){
@@ -12805,10 +12811,12 @@ function phWrite(day, bed, change, onDone){
   const all = phIndex()[bed] || {};
   const days = {};
   Object.keys(all).forEach(d => { if (d.slice(0, 7) === day.slice(0, 7)) days[d] = all[d]; });
-  const next = change(phLook(all, day));
+  const prev = phLook(all, day), next = change(prev);
   /* 기기 시계가 조금 달라도 「새로 적은 글」이 늘 가장 나중이 되게 */
   const lastAt = parseDate(phLastAt());
   days[day] = {t: next.t, by: state.me, at: new Date(Math.max(Date.now(), lastAt ? +lastAt + 1 : 0)).toISOString()};
+  /* V를 빼거나 글을 지우기만 한 것은 「새 글」로 다시 알리지 않아요 */
+  if (!(next.t && next.t !== prev.t) && !(next.c || []).some(k => prev.c.indexOf(k) < 0) && prev.na){ days[day].na = prev.na; days[day].nb = prev.nb; }
   if (next.c && next.c.length) days[day].c = next.c;
   if (next.out && next.out.length) days[day].out = next.out;
   const p = {type: 'head', title: title, body: JSON.stringify({days: days}), pinned: false};
@@ -13043,7 +13051,7 @@ function phSeen(){
   opsRecs('ph').forEach(n => { ids[n.id] = 1; });
   return state.data.acks.filter(a => a.name === state.me && ids[a.noticeId]).reduce((m, a) => a.answer > m ? a.answer : m, '');
 }
-function phIsNew(cur, seen, day){ return !!state.me && day === todayKey() && !!(cur.t || cur.c.length) && cur.by !== state.me && cur.at > seen; }
+function phIsNew(cur, seen, day){ return !!state.me && day === todayKey() && !!(cur.t || cur.c.length) && cur.nb !== state.me && cur.na > seen; }
 /* 그날 적힌 병상 목록 (안 본 것 먼저, 그다음 병상 순서) */
 function phFilled(day){
   const index = phIndex(), seen = phSeen(), vip = phVipBeds(day), out = [];
@@ -13059,7 +13067,8 @@ function phMarkSeen(){
   if (!opsNeedMe()) return;
   const recs = opsRecs('ph').filter(n => !isTempId(n.id));
   const rec = recs.find(n => ackRecord(n.id, state.me)) || recs[0];
-  if (rec) write('ack', {noticeId: rec.id, name: state.me + ANSWER_SEP + phLastAt()}, '✓ 환자 인계를 확인했어요');
+  const last = phLastAt(), seen = phSeen();   /* 「여기까지 봤어요」 시각은 뒤로 가지 않아요 */
+  if (rec) write('ack', {noticeId: rec.id, name: state.me + ANSWER_SEP + (last > seen ? last : seen)}, '✓ 환자 인계를 확인했어요');
 }
 function phLine(x, onclick){
   return el(onclick ? 'button' : 'div', {class:'phm-r', type: onclick ? 'button' : null, onclick: onclick || null},
