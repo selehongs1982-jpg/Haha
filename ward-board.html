@@ -3524,7 +3524,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.63";
+const APP_VERSION = "2.6.64";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -9689,7 +9689,7 @@ function reportCard(r, opts){
           el('p', {class:'help', text:'이 보고를 저장소에서 지울까요? 되돌릴 수 없어요.'}),
           el('p', {class:'hint', style:{marginTop:'6px'}, text:'기록을 남기려면 지우지 말고 상태를 [처리완료]로 바꿔 두세요.'})),
         actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
-          closeModal(); await write('deleteReport', {id:r.id}, '보고를 삭제했어요');
+          closeModal(); await write('deleteReport', {id:r.id}, '보고를 삭제했어요', (ok) => { if (ok) phUnlinkReport(r); });
         }}]
       })}));
   }
@@ -9830,6 +9830,28 @@ async function openReportForm(){
   const titleIn = el('input', {class:'field', id:'rTitle', placeholder:'예: [분실] 5층 체온계 분실 확인 요청', maxlength:'80'});
   const roomLbl = el('span', {class:'lbl', text:'호실'});
   const roomIn = el('input', {class:'field', id:'rRoom', placeholder:'예) 103-05호', maxlength:'30'});
+  /* v2.6.64 — VIP·욕창·낙상은 병상까지 골라요 → 환자 인계 표의 그 병상에 V가 저절로 떠요 */
+  const DIRECT = 'direct';
+  const bedRoomSel = el('select', {class:'field', id:'rBedRoom', 'aria-label':'호실 고르기'}, el('option', {value:'', text:'호실 고르기'}),
+    PH_ROOMS.map((_, i) => el('option', {value: String(i + 1), text: (i + 1) + '호'})), el('option', {value: DIRECT, text:'병상 없음 · 직접 적기'}));
+  const bedSel = el('select', {class:'field', id:'rBed', 'aria-label':'병상 고르기'});
+  const bedHint = el('p', {class:'hint', id:'rBedHint', style:{margin:'0 0 8px'}});
+  const bedBox = el('div', {}, el('div', {style:{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'6px'}}, bedRoomSel, bedSel), bedHint);
+  const linked = () => PH_CHECKS.indexOf(cat) >= 0;
+  const pickedBed = () => linked() && phValidBed(bedRoomSel.value, bedSel.value) ? bedRoomSel.value + '-' + bedSel.value : '';
+  const fillBeds = (want) => {
+    bedSel.textContent = '';
+    bedSel.append(el('option', {value:'', text:'병상 고르기'}));
+    for (let b = 1; b <= (PH_ROOMS[Number(bedRoomSel.value) - 1] || 0); b++) bedSel.append(el('option', {value: String(b), text: b + '번'}));
+    bedSel.value = phValidBed(bedRoomSel.value, want) ? String(want) : '';
+    bedSel.disabled = !phValidBed(bedRoomSel.value, 1);
+  };
+  const paintBed = () => {
+    const bed = pickedBed();
+    bedHint.textContent = bed ? '🛏 전달하면 환자 인계 ' + phBedLabel(bed) + '에 ' + cat + ' V가 저절로 떠요.'
+      : (bedRoomSel.value === DIRECT ? '병상을 고르지 않으면 환자 인계에 V가 뜨지 않아요.' : '호실과 병상을 고르면 환자 인계에 V가 저절로 떠요.');
+  };
+  fillBeds('');
   const patLbl = el('span', {class:'lbl', text:'대상 표기 (선택)'});
   const patIn = el('input', {class:'field', id:'rPat', placeholder:'예) 김OO', maxlength:'30'});
   const bodyIn = el('textarea', {class:'field', id:'rBody', placeholder:PH_BODY_DEFAULT, maxlength:'3000'});
@@ -9842,12 +9864,13 @@ async function openReportForm(){
   if (dr){
     titleIn.value = String(dr.title || '');
     roomIn.value = String(dr.room || '');
+    bedRoomSel.value = String(dr.bedRoom || ''); fillBeds(dr.bed);
     patIn.value = String(dr.patient || '');
     bodyIn.value = String(dr.body || '');
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(dr.date || ''))) dateIn.value = dr.date;
     urgentChk.checked = !!dr.urgent;
   }
-  const saveDraft = () => draftSave(DKEY, {cat:cat, title:titleIn.value, room:roomIn.value, patient:patIn.value, body:bodyIn.value, date:dateIn.value, urgent:urgentChk.checked});
+  const saveDraft = () => draftSave(DKEY, {cat:cat, title:titleIn.value, room:roomIn.value, bedRoom:bedRoomSel.value, bed:bedSel.value, patient:patIn.value, body:bodyIn.value, date:dateIn.value, urgent:urgentChk.checked});
   const saveDraftSoon = draftDebounce(saveDraft, 450);
   [titleIn, roomIn, patIn, bodyIn, dateIn].forEach(f => f.addEventListener('input', saveDraftSoon));
   urgentChk.addEventListener('change', saveDraft);
@@ -9879,6 +9902,21 @@ async function openReportForm(){
     autoBody = true;
     saveDraftSoon();
   };
+  /* 양식의 「호실-병상」 칸과 병상 고르기를 서로 맞춰요 (두 번 적지 않게, 서로 다르지 않게) */
+  const TPL_BED = '호실-병상';
+  const bedToTpl = () => {
+    const f = fieldInputs.find(x => x.label === TPL_BED), bed = pickedBed();
+    if (f && bed && f.input.value !== bed){ f.input.value = bed; if (autoBody) applyTpl(); }
+  };
+  const tplToBed = (v) => {
+    const m = /^(?:103\s*-?\s*)?0?(\d{1,2})호?\s*-\s*(\d)번?$/.exec(String(v).trim());
+    if (!linked()) return;
+    if (m && phValidBed(m[1], m[2])){ bedRoomSel.value = String(Number(m[1])); fillBeds(m[2]); }
+    else if (pickedBed()) fillBeds('');   /* 적은 병상과 고른 병상이 달라지면 다시 고르게 */
+    paintMode();
+  };
+  bedRoomSel.addEventListener('change', () => { fillBeds(''); paintMode(); saveDraft(); if (bedRoomSel.value === DIRECT) roomIn.focus(); });
+  bedSel.addEventListener('change', () => { paintBed(); bedToTpl(); saveDraft(); });
   const paintTplFields = () => {
     fieldBox.textContent = '';
     fieldInputs = [];
@@ -9892,13 +9930,14 @@ async function openReportForm(){
       const grid = el('div', {style:{display:'grid', gridTemplateColumns:'repeat(2,minmax(0,1fr))', gap:'6px'}});
       t.fields.forEach(label => {
         const input = el('input', {class:'field', style:{marginBottom:'0', fontSize:'12.5px', padding:'9px 10px'}, placeholder:(t.ph && t.ph[label]) || label, maxlength:'60'});
-        input.addEventListener('input', () => { if (autoBody) applyTpl(); });
+        input.addEventListener('input', () => { if (label === TPL_BED) tplToBed(input.value); if (autoBody) applyTpl(); });
         fieldInputs.push({label:label, input:input});
         grid.append(el('label', {style:{display:'block', minWidth:'0'}},
           el('span', {class:'hint', style:{display:'block', fontSize:'10.5px', margin:'0 0 2px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}, text:label}),
           input));
       });
       fieldBox.append(grid);
+      bedToTpl();
     }
     const row = el('div', {class:'row', style:{marginTop:'6px'}});
     row.append(el('button', {class:'btn ghost sm', type:'button', text:'↺ 본문에 다시 넣기',
@@ -9932,13 +9971,14 @@ async function openReportForm(){
   bodyIn.addEventListener('input', () => { autoBody = false; });
 
   const body = el('div', {},
-    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); titleIn.value=''; roomIn.value=''; patIn.value=''; bodyIn.value=''; dateIn.value=ymd(new Date()); urgentChk.checked=false; cat='VIP'; paintCats(); tplId=''; paintTplChips(); paintTplFields(); paintMode(); }) : null,
+    dr ? draftNoteNode(DKEY, () => { draftClear(DKEY); titleIn.value=''; roomIn.value=''; bedRoomSel.value=''; fillBeds(''); patIn.value=''; bodyIn.value=''; dateIn.value=ymd(new Date()); urgentChk.checked=false; cat='VIP'; paintCats(); tplId=''; paintTplChips(); paintTplFields(); paintMode(); }) : null,
     tplBox,
     el('span', {class:'lbl', text:'분류'}),
     catWrap,
     titleLbl,
     titleIn,
     roomLbl,
+    bedBox,
     roomIn,
     patLbl,
     patIn,
@@ -9961,7 +10001,9 @@ async function openReportForm(){
     const show = (node, on) => { if (node) node.style.display = on ? '' : 'none'; };
     show(tplBox, !free);
     show(titleLbl, free); show(titleIn, free);
-    show(roomLbl, !free); show(roomIn, !free);
+    show(roomLbl, !free); show(bedBox, linked()); show(roomIn, !free && (!linked() || bedRoomSel.value === DIRECT));
+    roomLbl.textContent = linked() ? '호실 · 병상' : '호실';
+    paintBed();
     show(patLbl, !free); show(patIn, !free);
     bodyIn.placeholder = free ? PH_BODY_ETC : PH_BODY_DEFAULT;
     hintNode.textContent = free ? HINT_ETC : HINT_DEFAULT;
@@ -9975,7 +10017,9 @@ async function openReportForm(){
       {label:'취소', onClick: () => { draftClear(DKEY); closeModal(); }},
       {label:'전달하기', kind:'primary', onClick: async () => {
         const free = (cat === '기타');
-        const room = free ? '' : roomIn.value.trim();
+        const bed = pickedBed(), c = cat, day = dateIn.value || todayKey();
+        if (linked() && !bed && bedRoomSel.value !== DIRECT){ toast('호실과 병상을 골라 주세요', 'err'); (bedRoomSel.value ? bedSel : bedRoomSel).focus(); return; }
+        const room = free ? '' : (bed ? phRoomText(bed) : roomIn.value.trim());
         const patient = free ? '' : patIn.value.trim();
         const ttl = free ? titleIn.value.trim() : '';
         const text = bodyIn.value.trim();
@@ -9989,7 +10033,11 @@ async function openReportForm(){
         }
         draftClear(DKEY);
         closeModal();
-        await write('addReport', {category:cat, room:room, patient:patient, body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked, rcat: cat === '청구물품' ? '청구물품' : '', rttl: ttl}), files), reporter:state.me}, '전달했어요');
+        await write('addReport', {category:cat, room:room, patient:patient, body:withFiles(composeBody({text:text, date:dateIn.value, urgent:urgentChk.checked, rcat: cat === '청구물품' ? '청구물품' : '', rttl: ttl}), files), reporter:state.me}, '전달했어요', (ok) => {
+          if (!ok || !bed) return;
+          phSetCheck(day, bed, c, true);
+          toast('🛏 환자 인계 ' + phBedLabel(bed) + '에 ' + c + ' V를 표시했어요', 'ok');
+        });
       }}
     ]
   });
@@ -12688,7 +12736,7 @@ function openFreshStart(){
 /* ═══════════════════════════════════════════════════════════
    🛏 v2.6.58 — 환자 인계 현황판
    · 병실·병상은 미리 적혀 있고, 옆 칸에 환자 상태를 자유롭게 적고 VIP·욕창·낙상은 V 표시만 해요 (이름·등록번호·나이·진단 칸 없음)
-   · 저장: 병상 한 개 = 한 달에 글 한 개. 제목 「PH_TAG 2026-12 1-2」, 본문 {days:{'2026-12-22':{t,c,by,at,out}}} (t 메모, c V 표시, out 퇴실한 기록)
+   · 저장: 병상 한 개 = 한 달에 글 한 개. 제목 「PH_TAG 2026-12 1-2」, 본문 {days:{'2026-12-22':{t,c,by,at,out}}} (t 메모, c V 표시, out 삭제한 내용)
      → 여러 선생님이 서로 다른 병상을 동시에 적어도 덮어쓰지 않아요
    · 0시 기준: 적은 날짜의 기록으로 저장돼요. 0시가 지나면 칸이 모두 비어 새로 쓰고,
      전날 내용은 전날 날짜(◀)에서 그대로 볼 수 있어요
@@ -12810,6 +12858,28 @@ function phDraftOf(day, bed){
   const k = day + '|' + bed, st = phStore();
   return st[k] || (st[k] = {day: day, bed: bed, t: null, c: {}});
 }
+/* ── v2.6.64 — 📝 전달·보고(VIP·욕창·낙상) ↔ 환자 인계 V 표시 ──
+   보고할 때 고른 병상은 호실 칸에 「103-05호 2번」 모양으로 남고, 그 보고 날짜의 표에 V가 떠요.
+   병상을 정확히 고른 보고만 이어져요 (호실만 적힌 보고는 어느 병상인지 알 수 없어 잇지 않아요) */
+function phValidBed(room, bed){ return Number(bed) >= 1 && Number(bed) <= (PH_ROOMS[Number(room) - 1] || 0); }
+function phRoomText(bed){ const a = bed.split('-'); return '103-' + pad(Number(a[0])) + '호 ' + a[1] + '번'; }
+function phBedOfReport(r){
+  const m = PH_CHECKS.indexOf(r.category) >= 0 && /^103-(\d{2})호 (\d)번$/.exec(String(r.room || '').trim());
+  return m && phValidBed(m[1], m[2]) ? Number(m[1]) + '-' + m[2] : '';
+}
+function phSetCheck(day, bed, name, on){
+  const x = phDraftOf(day, bed);
+  x.c[name] = on; x.ready = true;
+  phKeep(); phPump(); renderPatientView();
+}
+/* 보고를 지우면 V도 같이 지워요 (같은 병상에 같은 보고가 또 있으면 그대로) */
+function phUnlinkReport(r){
+  const bed = phBedOfReport(r), day = itemDate(r);
+  if (!bed || (state.data.reports || []).some(o => o.id !== r.id && o.category === r.category && phBedOfReport(o) === bed && itemDate(o) === day)) return;
+  if (phLook(phIndex()[bed], day).c.indexOf(r.category) < 0) return;
+  phSetCheck(day, bed, r.category, false);
+  toast('🛏 환자 인계 ' + phBedLabel(bed) + '의 ' + r.category + ' V도 지웠어요', 'ok');
+}
 /* V 표시 누르기 */
 function phToggle(day, bed, name){
   if (!opsNeedMe()) return;
@@ -12831,7 +12901,7 @@ function phType(ta){
 }
 function phFlush(){ const st = phStore(); Object.keys(st).forEach(k => { st[k].ready = true; }); phPump(); }
 function phGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.max(42, ta.scrollHeight) + 'px'; }
-/* 퇴실: 칸을 비우고, 적혀 있던 글은 그날 기록 아래에 흐리게 남겨요 (되돌리기 가능) */
+/* 삭제: 칸을 비우고, 적혀 있던 글은 그날 기록 아래에 흐리게 남겨요 (되돌리기 가능) */
 function phClear(day, bed){
   if (!opsNeedMe()) return;
   if (phStore()[day + '|' + bed] || phBlocked(bed)){ phFlush(); toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
@@ -12842,7 +12912,7 @@ function phRestore(day, bed, i){
   if (phStore()[day + '|' + bed] || phBlocked(bed)){ phFlush(); toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
   phSend(bed, day, cur => cur.t || cur.c.length || !cur.out[i] ? cur : {t: cur.out[i].t, c: cur.out[i].c || [], out: cur.out.filter((_, j) => j !== i)});
 }
-function phOutText(o){ return '퇴실 ' + fmtHm(o.at) + ' · ' + (o.c || []).concat(o.t ? [o.t] : []).join(' · '); }
+function phOutText(o){ return '삭제함 ' + fmtHm(o.at) + ' · ' + (o.c || []).concat(o.t ? [o.t] : []).join(' · '); }
 function phPaintRow(tr, index, seen){
   const bed = tr.dataset.bed, day = tr.dataset.day, ro = day !== todayKey();
   const cur = phLook((index || phIndex())[bed], day), k = day + '|' + bed, x = phStore()[k];
@@ -12860,11 +12930,11 @@ function phPaintRow(tr, index, seen){
   const filled = !!(cur.t || cur.c.length);
   cur.out.forEach((o, i) => extra.append(el('div', {class:'ph-out'}, phOutText(o),
     (!ro && !filled && !x) ? el('button', {type:'button', text:'되돌리기', onclick: () => phRestore(day, bed, i)}) : null)));
-  /* 시각과 적은 사람은 저절로 — 따로 칸을 두지 않고 글 아래 작게 */
+  /* 시각은 저절로 — 따로 칸을 두지 않고 글 아래 작게 (적은 사람 이름은 저장만 하고 보여 주지 않아요) */
   by.textContent = '';
   if (x && !x.err) by.append(el('span', {class:'ph-saving', text:'저장 중…'}));
-  else if (filled) by.append(phIsNew(cur, seen === undefined ? phSeen() : seen, day) ? el('span', {class:'ph-new', text:'새 글'}) : '', el('span', {text: fmtHm(cur.at) + ' ' + displayName(cur.by)}));
-  if (!ro && filled && !x) by.append(el('button', {class:'ph-clr', type:'button', text:'퇴실', title: phBedLabel(bed) + ' 비우기', onclick: () => phClear(day, bed)}));
+  else if (filled) by.append(phIsNew(cur, seen === undefined ? phSeen() : seen, day) ? el('span', {class:'ph-new', text:'새 글'}) : '', el('span', {text: fmtHm(cur.at)}));
+  if (!ro && filled && !x) by.append(el('button', {class:'ph-clr', type:'button', text:'삭제', title: phBedLabel(bed) + ' 내용 삭제', onclick: () => phClear(day, bed)}));
 }
 /* ── 아직 안 본 환자 인계 ──
    사람마다 「여기까지 봤어요」 시각 하나만 확인 기록(acks)의 답변 자리에 남겨요.
@@ -12924,7 +12994,7 @@ function phBuild(root, day){
   root.append(el('div', {class:'ph-top'}, el('b', {text:'🛏 환자 인계 · ' + fmtDateLong(day)}),
     ro ? el('span', {class:'ph-ro', text: day < today ? '지난 기록 (보기만)' : '아직 오지 않은 날 (보기만)'}) : null,
     el('span', {class:'ph-seen'})));
-  if (!ro) root.append(el('p', {class:'hint', style:{margin:'0 2px 8px'}, text:'옆 칸에 환자 상태를 적으면 저절로 저장돼요. 이름·등록번호는 적지 마세요. 0시가 지나면 칸이 비고, 전날 내용은 위쪽 ◀ 를 누르면 볼 수 있어요.'}));
+  if (!ro) root.append(el('p', {class:'hint', style:{margin:'0 2px 8px'}, text:'옆 칸에 환자 상태를 적으면 저절로 저장돼요. 이름·등록번호는 적지 마세요. 0시가 지나면 칸이 비고, 전날 내용은 위쪽 ◀ 를 누르면 볼 수 있어요. VIP·욕창·낙상은 전달·보고에서 병상을 골라 올리면 V가 저절로 떠요.'}));
   root.append(el('div', {class:'ph-left'}));
   const t = el('table', {class:'ph-t'}, el('thead', {}, el('tr', {},
     el('th', {class:'ph-no', text:'병실'}), el('th', {class:'ph-bed', text:'병상'}), el('th', {text:'환자 상태'}), PH_CHECKS.map(c => el('th', {class:'ph-ck', text: c})))));
