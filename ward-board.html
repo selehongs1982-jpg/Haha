@@ -3163,6 +3163,8 @@
   .ph-by:empty{display:none;}
   .ph-by .ph-clr{margin:0 0 0 auto;font-size:10.5px;padding:2px 7px;border-radius:7px;}
   .ph-by .ph-new{font-size:9.5px;padding:0 6px;}
+  .ph-ta.ph-adm,.phm-x.ph-adm,.ps-ph td.ph-adm{color:#1D5FD1;}
+  @media screen and (prefers-color-scheme: dark){ .ph-ta.ph-adm,.phm-x.ph-adm{color:#8DB9FF;} }
   .ph-ask{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--v221-pink-bg);border:1px solid var(--v221-pink-bd);}
   @media (max-width:899px){ .ph-ask .ph-ask-t{flex-basis:100%;} }
   .ph-ask-t{flex:1 1 230px;font-size:13px;font-weight:800;color:var(--text);}
@@ -3529,7 +3531,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.68";
+const APP_VERSION = "2.6.69";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12754,6 +12756,8 @@ let phDrafts = null;      /* 아직 저장이 안 끝난 글 { '날짜|1-2': {da
 let phMe = '';
 let phDrawn = '';
 function patientDay(){ return dutyDate(); }
+/* 「입원예정환자」(띄어 써도 됨)라고 적은 메모는 파란 글씨로 */
+function phAdm(t){ return /입원\s*예정\s*환자/.test(String(t || '')) ? ' ph-adm' : ''; }
 function phBedLabel(bed){ return bed; }   /* 병상은 「5-3」(5호 3번)으로 보여요 */
 /* 병상별 날짜 기록을 한 번에 모읍니다 (같은 달 글이 둘 생겼으면 나중에 적은 쪽) */
 function phIndex(){
@@ -12977,6 +12981,7 @@ function phPaintRow(tr, index, seen, vip){
   const ta = tr.querySelector('.ph-ta'), extra = tr.querySelector('.ph-extra'), by = tr.querySelector('.ph-by');
   const typed = x && x.t !== null, want = typed ? x.t : cur.t, c = x ? phApply(cur.c, x.c) : cur.c;
   if (typed ? ta.value !== want : ta.value.trim() !== want) ta.value = want;
+  ta.classList.toggle('ph-adm', !!phAdm(want));
   const show = phWithVip(c, (vip || phVipBeds(day))[bed]);
   tr.querySelectorAll('.ph-v').forEach(b => {
     const on = show.indexOf(b.dataset.c) >= 0;
@@ -13024,7 +13029,7 @@ function phMarkSeen(){
 function phLine(x, onclick){
   return el(onclick ? 'button' : 'div', {class:'phm-r', type: onclick ? 'button' : null, onclick: onclick || null},
     el('b', {text: phBedLabel(x.bed)}), x.cur.c.map(c => el('span', {class:'phm-c', text: c + ' V'})),
-    el('span', {class:'phm-x', text: x.cur.t.replace(/\n+/g, ' / ')}), x.isNew ? el('span', {class:'ph-new', text:'새 글'}) : null);
+    el('span', {class:'phm-x' + phAdm(x.cur.t), text: x.cur.t.replace(/\n+/g, ' / ')}), x.isNew ? el('span', {class:'ph-new', text:'새 글'}) : null);
 }
 /* 🏠 메인 화면 「최근 공지」 바로 위 칸 */
 function mainPatientBox(){
@@ -13117,7 +13122,7 @@ function buildPatientSheet(day){
       const bed = (r + 1) + '-' + b, cur = phLook(index[bed], day), x = phStore()[day + '|' + bed];
       const tr = el('tr');
       if (b === 1){ const td = el('td', {class:'k', text: (r + 1) + '호'}); td.rowSpan = n; tr.append(td); }
-      const m = el('td', {class:'m', text: x && x.t !== null ? x.t : cur.t});
+      const memo = x && x.t !== null ? x.t : cur.t, m = el('td', {class:'m' + phAdm(memo), text: memo});
       cur.out.forEach(o => m.append(el('div', {class:'o', text: phOutText(o)})));
       const c = phWithVip(x ? phApply(cur.c, x.c) : cur.c, vip[bed]);
       tr.append(el('td', {class:'k', text: String(b)}), m, ...PH_CHECKS.map(k => el('td', {class:'v', text: c.indexOf(k) >= 0 ? 'V' : ''})));
