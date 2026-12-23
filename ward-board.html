@@ -403,6 +403,11 @@
   .ops-contact .oc-l{font-size:12px;color:var(--muted);font-weight:700;}
   .ops-contact .oc-n{font-size:15px;font-weight:800;color:#1d4f86;}
   .ops-memo{margin-top:8px;}
+  /* v2.6.78 — 병동 정보 탭 */
+  .wi-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+  .wi-tab{min-height:42px;padding:8px 6px;border-radius:12px;border:1px solid #D6E8F8;background:#F3F9FF;color:#1d4f86;font:inherit;font-size:14px;font-weight:800;cursor:pointer;}
+  .wi-tab.on{background:#FFE4EC;border-color:#F5B3C8;color:#B4235A;}
+  .wi-rule-text{margin:4px 0 8px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
   .ops-duties{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
   .ops-duty{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;}
   .ops-duty b{font-size:16px;} .ops-duty span{font-size:11.5px;color:var(--muted);text-align:center;}
@@ -3536,7 +3541,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.77";
+const APP_VERSION = "2.6.78";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11743,6 +11748,8 @@ const PH_TAG = TALKA_TAG + ' @환자인계';
 /* v2.6.76 — ✓ 오늘 확인: 전날 이미 다 확인해서 오늘 누를 글이 없는 선생님용 (사람마다 한 달에 글 한 개, 앞머리는 위와 같은 이유) */
 const DAYOK_TAG = TALKA_TAG + ' @오늘확인';
 const RBED_TAG = TALKA_TAG + ' @보고병상';   /* 이미 올라온 보고에 나중에 골라 준 병상 {ids:{보고id:'9-2'}} ('0' = 병상 없음) */
+/* v2.6.78 — 📋 103병동 규칙: 규칙 하나 = 글 한 개, 본문 {text} + 첨부파일 (앞머리는 위와 같은 이유) */
+const RULE_TAG = TALKA_TAG + ' @병동규칙';
 const RDEL_TAG = '[보고지움]';   /* v2.6.55 — 파트장이 지운 VIP 보고 */
 const MUTE_TAG = '[알림끄기]';   /* v2.6.48 — 관리자가 끈 카운트 안 함 알림 */
 const PREF_TAG = '[근무선호]';   /* v2.6.27 — 선생님별 근무 선호 (한 사람 = 글 한 개라 서로 덮어쓰지 않아요) */
@@ -11782,6 +11789,7 @@ function extraKind(n){
   if (t === RBED_TAG) return 'rbed';
   if (t.indexOf(PH_TAG + ' ') === 0) return 'ph';   /* talka 보다 먼저 봐야 해요 */
   if (t.indexOf(DAYOK_TAG + ' ') === 0) return 'dayok';
+  if (t.indexOf(RULE_TAG + ' ') === 0) return 'rule';
   if (t.indexOf(TALKA_TAG + ' ') === 0) return 'talka';
   if (t.indexOf(TALK_TAG + ' ') === 0) return 'talk';
   return '';
@@ -11837,13 +11845,23 @@ function wardInfo(){
     memo: String(o.memo || '')
   };
 }
+/* v2.6.78 — 병동 정보 안의 탭: 기본 정보 / 103병동 규칙 */
+let wardInfoTab = 'info';
 function wardInfoCard(){
   const info = wardInfo();
+  const onRules = wardInfoTab === 'rule';
   const card = el('div', {class: 'card ops-card ops-info'});
   const head = el('div', {class: 'ops-head'},
     el('b', {text: '📞 병동 정보'}), el('span', {class: 'grow'}),
-    opsCanEditAdmin() ? el('button', {class: 'btn sm ghost', text: '✏️ 편집', onclick: openWardInfoEditor}) : null);
+    !opsCanEditAdmin() ? null : (onRules
+      ? el('button', {class: 'btn sm ghost', text: '＋ 규칙 추가', onclick: () => openRuleEditor(null)})
+      : el('button', {class: 'btn sm ghost', text: '✏️ 편집', onclick: openWardInfoEditor})));
   card.append(head);
+  const tab = (key, label) => el('button', {type: 'button', class: 'wi-tab' + (wardInfoTab === key ? ' on' : ''), role: 'tab',
+    'aria-selected': wardInfoTab === key ? 'true' : 'false', text: label,
+    onclick: () => { if (wardInfoTab === key) return; wardInfoTab = key; card.replaceWith(wardInfoCard()); }});
+  card.append(el('div', {class: 'wi-tabs', role: 'tablist'}, tab('info', '📞 연락처·인계시간'), tab('rule', '📋 103병동 규칙')));
+  if (onRules){ card.append(wardRulesBox()); return card; }
   card.append(el('div', {class: 'ops-times'},
     el('span', {class: 'ops-lbl', text: '인계시간'}),
     ...DUTIES3.map(d => el('span', {class: 'ops-pill d-' + d.toLowerCase()}, el('b', {text: d}), ' ' + (info.times[d] || '—')))));
@@ -11862,6 +11880,71 @@ function wardInfoCard(){
   if (info.memo) card.append(el('p', {class: 'hint ops-memo', text: info.memo}));
   /* v2.6.42 — 🎂 생일 등록 버튼은 뺐어요. 생일은 각자 「🙋 근무 선호」의 생년월일로만 받아요 */
   return card;
+}
+/* ── 📋 103병동 규칙 (모두 보기, 관리자만 추가·수정) ── */
+function ruleName(n){ return opsTitle(n).slice(RULE_TAG.length).trim() || '(제목 없음)'; }
+function wardRules(){   /* 적은 순서대로 */
+  return opsRecs('rule').sort((a, b) => (+(parseDate(a.createdAt) || 0)) - (+(parseDate(b.createdAt) || 0)));
+}
+function wardRulesBox(){
+  const recs = wardRules(), box = el('div', {class: 'wi-rules'});
+  if (!recs.length){
+    box.append(el('p', {class: 'hint', text: opsCanEditAdmin() ? '아직 적어 둔 규칙이 없어요. 위의 [＋ 규칙 추가]를 눌러 적어 주세요.' : '아직 적어 둔 규칙이 없어요.'}));
+    return box;
+  }
+  recs.forEach((n, i) => {
+    const text = String(opsJson(n, {}).text || ''), files = filesOf(n), key = 'rule-' + n.id;
+    const open = state.openPanels[key] === undefined ? recs.length === 1 : !!state.openPanels[key];
+    const det = el('details', {class: 'dept-item', open: open});
+    det.addEventListener('toggle', () => {   /* 저절로 펼쳐진 것은 기억하지 않아요 */
+      if (state.openPanels[key] !== undefined || det.open !== open) state.openPanels[key] = det.open;
+    });
+    det.append(el('summary', {}, el('b', {text: (i + 1) + '. ' + ruleName(n)}), files.length ? el('span', {class: 'hint', text: ' 📎 ' + files.length}) : null));
+    const inner = el('div', {class: 'dept-body'});
+    if (text) inner.append(el('p', {class: 'wi-rule-text', text: text}));
+    if (files.length) inner.append(fileChips(files));
+    inner.append(el('div', {class: 'row', style: {gap: '6px', alignItems: 'center'}},
+      el('span', {class: 'hint', text: fmtDateBadge(ymd(parseDate(n.updatedAt || n.createdAt) || new Date())) + ' 수정'}),
+      el('span', {class: 'grow'}),
+      opsCanEditAdmin() ? el('button', {class: 'btn sm ghost', text: '✏️ 고치기', onclick: () => openRuleEditor(n)}) : null));
+    det.append(inner);
+    box.append(det);
+  });
+  return box;
+}
+function openRuleEditor(rec){
+  if (!opsCanEditAdmin()){ toast('관리자 모드에서만 할 수 있어요', 'err'); return; }
+  const nameIn = el('input', {class: 'field', maxlength: '60', placeholder: '규칙 제목', value: rec ? ruleName(rec) : ''});
+  const bodyIn = el('textarea', {class: 'field', rows: '10', placeholder: '규칙 내용을 적어 주세요. 줄을 바꾼 그대로 보여요.'});
+  bodyIn.value = rec ? String(opsJson(rec, {}).text || '') : '';
+  const attach = attachBlock(rec ? filesOf(rec) : []);
+  const actions = [{label: '취소'}];
+  if (rec) actions.push({label: '삭제', kind: 'danger', onClick: () => {
+    openModal({title: '삭제할까요?', body: el('p', {class: 'help', text: '「' + ruleName(rec) + '」 규칙을 지울까요? 매일 밤 백업에는 남아 있어요.'}),
+      actions: [{label: '취소'}, {label: '삭제', kind: 'danger', onClick: async () => { closeModal(); await write('deleteNotice', {id: rec.id}, '규칙을 지웠어요'); }}]});
+  }});
+  let saving = false;   /* 파일 올리는 동안 두 번 눌러 두 개가 생기지 않게 */
+  actions.push({label: '저장', kind: 'primary', onClick: async () => {
+    if (saving) return;
+    const nm = nameIn.value.trim(), text = bodyIn.value.trim();
+    if (!nm){ toast('규칙 제목을 적어 주세요', 'err'); return; }
+    saving = true;
+    let files = [];
+    try { files = await attach.collect(); }
+    catch(e){ saving = false; attach.fail('파일을 올리지 못했어요: ' + (e && e.message ? e.message : '')); return; }
+    if (!text && !files.length){ saving = false; toast('규칙 내용을 적거나 파일을 넣어 주세요', 'err'); return; }
+    const p = {type: 'head', title: RULE_TAG + ' ' + nm, body: withFiles(JSON.stringify({text: text}), files), pinned: false};
+    closeModal();
+    if (rec) await write('updateNotice', Object.assign({id: rec.id}, p), '규칙을 고쳤어요');
+    else await write('addNotice', p, '규칙을 추가했어요');
+  }});
+  openModal({
+    title: '📋 103병동 규칙 ' + (rec ? '고치기' : '추가'),
+    body: el('div', {}, el('span', {class: 'lbl', text: '제목'}), nameIn,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '내용'}), bodyIn, attach.node,
+      el('p', {class: 'hint', text: '환자 이름·등록번호는 적지 않아요.'})),
+    actions: actions
+  });
 }
 function openWardInfoEditor(){
   const info = wardInfo();
