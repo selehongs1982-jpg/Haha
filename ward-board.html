@@ -3481,7 +3481,7 @@
         <button data-f="기타">📌 기타</button>
         <button data-f="open">⏳ 미처리</button>
       </div>
-      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">✅ 파트장이 확인(☑)하면 「파트장 확인함」이 뜨고, 그날 0시가 지나면 사라져요(다음 날로 안 넘어가요). 💎 VIP는 파트장이 🗑 지움(퇴원)을 눌러야 줄이 그어지고, 그날 0시가 지나면 사라져요. 지난 기록은 그 날짜로 인쇄하면 나와요.</p>
+      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">✅ 파트장이 ☑를 누른 글은 그날 0시가 지나면 사라져요(다음 날로 안 넘어가요). 💎 VIP는 파트장이 🗑 지움(퇴원)을 눌러야 줄이 그어지고, 그날 0시가 지나면 사라져요. 지난 기록은 그 날짜로 인쇄하면 나와요.</p>
       <div id="reportList"></div>
     </section>
 
@@ -3536,7 +3536,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.76";
+const APP_VERSION = "2.6.77";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3688,10 +3688,14 @@ const CATS = ['VIP','욕창','낙상','일혈','민원','청구물품','기타']
 const CAT_CLASS = {VIP:'b-vip','욕창':'b-pressure','낙상':'b-fall','일혈':'b-bleed','민원':'b-complain','청구물품':'b-claim','기타':'b-etc'};
 const CAT_ICON = {VIP:'💎','욕창':'🩹','낙상':'🩼','일혈':'🩸','민원':'💬','청구물품':'🧾','기타':'📌'};
 const STATUS_FLOW = ['접수','확인완료','처리완료'];
-const STATUS_CLASS = {'접수':'s-received','확인완료':'s-checked','처리완료':'s-checked'};
+const STATUS_CLASS = {'접수':'s-checked','확인완료':'s-checked','처리완료':'s-checked'};
 /* v2.4.7 — 화면에 보이는 상태 이름: 저장값 '확인완료'는 「확인함」으로 보여 줍니다(시트 값은 그대로) */
-const STATUS_LABEL = {'접수':'접수','확인완료':'✅ 파트장 확인함','처리완료':'✅ 파트장 확인함'};   /* v2.6.65 — 처리완료는 없애고 예전 처리완료도 「파트장 확인함」으로 보여요 */
+const STATUS_LABEL = {'접수':'✅ 파트장 확인함','확인완료':'✅ 파트장 확인함','처리완료':'✅ 파트장 확인함'};   /* v2.6.65 — 처리완료는 없애고 예전 처리완료도 「파트장 확인함」으로 보여요 */
 function statusLabel(st){ return STATUS_LABEL[st] || st || ''; }
+/* v2.6.77 — 「접수」라는 말은 화면에서 없애고 누가 올렸든 「파트장 확인함」으로 통일 (파트장 요청).
+   보이는 말만 바꿉니다: 0시에 사라지는 기준은 그대로 실제 확인 기록(ack)이고,
+   아직 확인(☐)을 안 누른 글은 「미처리 전달」 숫자와 [⏳ 미처리]에서 셉니다. 파트장(HN) 본인이 올린 글은 세지 않아요. */
+function isReportOpen(r){ return !!r && r.status === '접수' && roleOf(r.reporter) !== 'HN'; }
 /* 공지 = type 'head' (관리자만 작성) / 인수인계 = type 'part' (누구나 작성) — 구글 시트 스키마 그대로 사용 */
 const KIND = {notice:'head', handover:'part'};
 /* 🧰 물품관리 = type 'part' + 제목 앞 [물품:분류] 접두사 — 시트·Apps Script를 그대로 씁니다 */
@@ -5313,7 +5317,7 @@ function matchNotice(n, q){
 function matchReport(r, q){
   const t = String(q || '').toLowerCase().trim();
   if (!t) return true;
-  const hay = [r.category, reportTitleOf(r), r.room, r.patient, stripColor(splitFiles(itemBody(r)).body), r.reporter, r.status, statusLabel(r.status),
+  const hay = [r.category, reportTitleOf(r), r.room, r.patient, stripColor(splitFiles(itemBody(r)).body), r.reporter, statusLabel(r.status),
     fmtDateBadge(itemDate(r))].join('\n').toLowerCase();
   return hay.indexOf(t) >= 0;
 }
@@ -6231,7 +6235,7 @@ function stats(){
   let doneCells = 0;
   notices.forEach(n => { doneCells += Math.min(ackNames(n.id).length, nurseNames().length); });
   const rate = totalCells ? Math.round(doneCells / totalCells * 100) : 0;
-  const openReports = liveReports().filter(r => r.status === '접수').length;
+  const openReports = liveReports().filter(isReportOpen).length;
   const unreadHandovers = handovers.filter(n => state.me ? !iAcked(n.id) : false).length;
   const myUnread = unreadItems().length + (phUnread().length ? 1 : 0);
   const pendingCount = pendingNurses().length;
@@ -8086,7 +8090,7 @@ function pcFeed(s){
     .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
   box.append(pcPanel(selDs ? ('📝 ' + fmtDateBadge(selDs) + ' 전달·보고') : '📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
     title: reportTitleOf(r) || ((r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '') + ' · ' + r.category),
-    tag: el('span', {class:'pc-tag ' + (r.status !== '접수' ? 'ok' : 'wait'), text: statusLabel(r.status)})
+    tag: el('span', {class:'pc-tag ok', text: statusLabel(r.status)})
   })), 'report', '전달·보고 전체 →', selDs ? '이 날 전달된 보고가 없어요.' : '아직 전달된 보고가 없어요.'));
 
   return box;
@@ -8300,7 +8304,7 @@ function listRow(kind, n){
 
   if (kind === 'report'){
     const chk = reportCheckNode(n, {compact:true});
-    /* v2.4.7 — 상태 배지는 언제나 보입니다. 확인하면 「접수」 자리에 「확인함」이 붙고 ☑ 체크박스·가운데 줄과 함께 보입니다 */
+    /* v2.4.7 — 상태 배지는 언제나 보입니다. (v2.6.77 — 늘 「파트장 확인함」, 실제 확인 여부는 관리자 화면의 ☐/☑) */
     row.append(el('span', {class:'status-pill ' + (STATUS_CLASS[n.status] || 's-received'), text: statusLabel(n.status)}));
     if (chk) row.append(chk);
   } else if (!archived){
@@ -9688,7 +9692,7 @@ function renderReportList(){
   if (q) list = list.filter(r => matchReport(r, q));
   if (fd) list = list.filter(r => itemDate(r) === fd);
   const f = state.reportFilter;
-  if (f === 'open') list = list.filter(r => r.status === '접수');
+  if (f === 'open') list = list.filter(isReportOpen);
   else if (f !== 'all') list = list.filter(r => r.category === f);
   paintSearchSum($('#reportSearchSum'), q, list);
 
@@ -10503,7 +10507,7 @@ function renderSettings(){
     el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 글은 선생님 누구나 [✏️ 수정]으로 고칠 수 있어요(작성자 이름은 그대로 남아요). 보관·삭제는 쓴 사람과 관리자만 할 수 있습니다.'}),
-    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 파트장이 ☑ 확인하면 「파트장 확인함」으로 바뀌고 그날 0시에 화면에서 빠집니다.'}),
+    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 파트장이 ☑를 누르면 그날 0시에 화면에서 빠집니다.'}),
     el('p', {text:'• 「기타」는 병실·환자 정보 없이 제목·날짜·내용만 적는 자유형식입니다. 분실물품·일반 전달사항처럼 무엇이든 자유롭게 적어 두세요.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
