@@ -428,6 +428,8 @@
   .ops-hrow{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px;} .ops-hrow.bad{color:#be123c;}
   .ops-erow{display:grid;grid-template-columns:2fr 1.4fr .8fr .8fr auto;gap:6px;margin-bottom:6px;}
   @media (max-width:520px){ .ops-erow{grid-template-columns:1fr 1fr;} }
+  .ops-lib.tap{cursor:pointer;} .ops-lib.tap:hover{background:#F5FAFF;} .ops-lib.tap:focus-visible{outline:2px solid #9CC7EC;outline-offset:2px;}
+  .lib-open{font-size:12.5px;font-weight:700;color:#3b6e9c;margin-top:4px;}
   .ops-lib .ops-ul{margin:4px 0 6px 18px;padding:0;} .ops-lib .ops-ul li{margin:3px 0;line-height:1.45;}
   #archiveSeg .lib-seg{background:#F3F9FF;border-color:#D6E8F8;font-weight:800;}
   #archiveSeg .lib-seg.on{background:#DCEBFA;}
@@ -3531,7 +3533,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.74";
+const APP_VERSION = "2.6.75";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -13617,6 +13619,34 @@ function libArchivedBox(kind){
   list.forEach(x => wrap.append(listRow('arch', x.n)));
   return wrap;
 }
+/* v2.6.75 — 병동 지침 카드를 누르면 바로 원래 글이 열려요.
+   짝 찾기: 제목이 같은 글 → 같은 첨부파일 → 지침을 만든 직후(2분 안) 보관된 글이 하나뿐일 때 */
+function guideSource(rec){
+  const list = archivedItems(LIB_ARCH_CAT.guide).map(x => x.n);
+  const norm = t => stripColor(String(t || '')).replace(/\s+/g, '').toLowerCase();
+  const made = +(parseDate(rec.createdAt) || 0);
+  const gap = n => Math.abs(+(parseDate(n.updatedAt || n.createdAt) || 0) - made);
+  const name = norm(guideName(rec));
+  const same = list.filter(n => norm(baseTitle(n)) === name).sort((a, b) => gap(a) - gap(b));
+  if (same.length) return same[0];
+  const ids = splitFiles(String(rec.body || '')).files.map(f => f.fileId).filter(Boolean);
+  const byFile = ids.length ? list.find(n => filesOf(n).some(f => ids.indexOf(f.fileId) >= 0)) : null;
+  if (byFile) return byFile;
+  const near = made ? list.filter(n => gap(n) < 120000) : [];
+  return near.length === 1 ? near[0] : null;
+}
+function openGuide(rec){
+  const src = guideSource(rec);
+  if (src){ openItemDetail('arch', src); return; }
+  /* 처음부터 지침으로 적은 글은 원래 글이 없으니 지침 내용을 크게 보여 줘요 */
+  const sf = splitFiles(String(rec.body || ''));
+  const wrap = el('div', {class: 'detail-wrap'}, richNode('h2', 'detail-title', guideName(rec)));
+  if (sf.body.trim()) wrap.append(richNode('p', 'detail-body', sf.body));
+  if (sf.files.length) wrap.append(fileChips(sf.files));
+  openModal({title: '📘 병동 지침', body: wrap, actions: [{label: '닫기'}]});
+  const m = $('#modalRoot .modal');
+  if (m) m.classList.add('detail');
+}
 function renderLibrary(box, kind){
   setTimeout(() => { const lb = libArchivedBox(kind); if (lb && box.isConnected) box.append(lb); }, 0);
   const q = String(archiveView.q || '').trim().toLowerCase();
@@ -13662,7 +13692,15 @@ function renderLibrary(box, kind){
   }
   recs.forEach(n => {
     const sf = splitFiles(String(n.body || ''));
-    const card = el('div', {class: 'card ops-lib'});
+    const card = el('div', {class: 'card ops-lib tap', role: 'button', tabindex: '0', title: '누르면 글이 열려요'});
+    card.addEventListener('click', (e) => {
+      if (detailSkipTarget(e.target)) return;
+      if (String(window.getSelection ? window.getSelection() : '')) return;   /* 글자를 끌어서 고르는 중 */
+      openGuide(n);
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.target === card && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openGuide(n); }
+    });
     card.append(el('div', {class: 'ops-head'}, el('b', {text: (kind === 'dept' ? '🏥 ' + deptName(n) : '📘 ' + guideName(n))}), el('span', {class: 'grow'}),
       el('span', {class: 'hint', text: fmtDateBadge(ymd(parseDate(n.updatedAt || n.createdAt) || new Date())) + ' 수정'}),
       libCanEdit(kind) ? el('button', {class: 'btn sm ghost', text: '✏️', title: '수정', onclick: () => openLibEditor(kind, n)}) : null));
@@ -13675,6 +13713,7 @@ function renderLibrary(box, kind){
         onclick: () => { state.openPanels['lib-' + n.id] = !state.openPanels['lib-' + n.id]; renderArchiveList(); }}));
     }
     if (sf.files && sf.files.length) card.append(fileChips(sf.files));
+    card.append(el('div', {class: 'lib-open', text: '👆 눌러서 글 열기'}));
     box.append(card);
   });
 }
