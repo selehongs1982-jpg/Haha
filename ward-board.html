@@ -3545,7 +3545,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.79";
+const APP_VERSION = "2.6.80";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -11475,7 +11475,7 @@ function psCountSection(ds){
       const v = c ? countVal(c, nm) : '';
       if (v === '' || v === undefined || v === null){ tr.append(el('td', {class:'pc-e', text: c ? '—' : ''})); return; }
       const rp = (c.rep && c.rep[nm]) || 0;
-      const bad = it.expect !== null && Number(v) !== onHand(it.expect, rp);
+      const bad = !countValOk(it, c, v);
       tr.append(el('td', {class: bad ? 'pc-bad' : ''}, String(v) + (bad ? ' ⚠' : ''), rp ? el('span', {class:'pc-rp', text:' 수리' + rp}) : ''));
     });
     tb.append(tr);
@@ -12058,6 +12058,18 @@ function repShortName(itemName, n){
   return base + (m ? '(No' + m[1] + ')' : '');
 }
 function onHand(expect, rp){ return expect === null || expect === undefined ? null : Math.max(0, expect - (rp || 0)); }
+/* v2.6.80 — 혈압계는 수리를 보내면 의공실 대여가 들어와 총 개수에 같이 세요 → 수리 중이어도 총 개수 그대로가 맞음 (파트장 말씀) */
+function isLoanItem(name){ return String(name || '').indexOf('혈압계') >= 0; }
+function countWant(it, rp){ return onHand(it.expect, isLoanItem(it.name) ? 0 : rp); }
+/* 센 숫자가 맞는지 — 카드·자세히·기록·인쇄가 모두 이 기준을 같이 써요.
+   v2.6.80 전 기록(loan 표시 없음)은 그때 기준(수리만큼 뺀 수)도 맞음으로 봐서, 지난 ✅가 ⚠️로 바뀌지 않아요 */
+function countValOk(it, c, v){
+  if (it.expect === null || it.expect === undefined) return true;
+  if (v === '' || v === undefined || v === null) return false;
+  const rp = (c.rep && c.rep[it.name]) || 0;
+  return Number(v) === countWant(it, rp) || (!c.loan && Number(v) === onHand(it.expect, rp));
+}
+function countWrongNames(c){ return !c || !c.vals ? [] : countItems().filter(it => !countValOk(it, c, countVal(c, it.name))).map(it => it.name); }
 function countRepairNode(itemName){
   const list = countRepairs(itemName);
   if (!list.length) return null;
@@ -12131,11 +12143,9 @@ function countProblems(c){
   if (!c || !c.vals) return [];
   const out = [];
   countItems().forEach(it => {
-    if (it.expect === null) return;
     const v = countVal(c, it.name);
     const rp = (c.rep && c.rep[it.name]) || 0;
-    const want = onHand(it.expect, rp);
-    if (v === '' || v === undefined || v === null || Number(v) !== want) out.push(it.name + ' ' + (v === '' || v === undefined || v === null ? '?' : v) + '/' + totLabel(it.expect, rp));
+    if (!countValOk(it, c, v)) out.push(it.name + ' ' + (v === '' || v === undefined || v === null ? '?' : v) + '/' + totLabel(it.expect, rp));
   });
   return out;
 }
@@ -12169,7 +12179,8 @@ function countCard(){
     el('span', {class: 'hint', text: '🚨 ' + m.duty + ' 카운트 안 함'}), muteBtn(m))));
   const cur = countLatest(slot.date, slot.duty);
   const probs = countProblems(cur);
-  if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}));
+  if (probs.length) card.append(el('p', {class: 'hint ops-warn', text: '⚠️ ' + slot.duty + ' 개수 다름: ' + probs.join(', ')}),
+    el('button', {type: 'button', class: 'btn sm soft ops-wide', style: {justifyContent: 'center', marginTop: '6px'}, text: '🔁 틀린 것만 다시 세기', onclick: () => openCountForm(slot.date, slot.duty, true)}));
   /* v2.6.53 — 이번 근무를 이미 셌으면 「카운트 하기」 버튼이 안 보여요 */
   /* v2.6.54 — 이번 근무를 셌으면 큰 버튼은 숨겨요 (다시 셀 땐 D·E·N 칸을 눌러 「다시 세기」) */
   if (!cur) card.append(el('button', {class: 'btn primary ops-wide', text: '🔢 ' + slot.duty + ' 카운트 하기', onclick: () => openCountForm(slot.date, slot.duty)}));
@@ -12195,10 +12206,13 @@ function fmtHm(iso){
   if (!d) return '';
   return pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
-function openCountForm(date, duty){
+/* v2.6.80 — onlyWrong: 틀린 물품만 나오고, 나머지는 앞에서 센 숫자를 그대로 이어 저장해요 */
+function openCountForm(date, duty, onlyWrong){
   if (!opsNeedMe()) return;
-  const items = countItems();
   const prev = countLatest(date, duty);
+  const wrong = onlyWrong ? countWrongNames(prev) : [];
+  const part = wrong.length > 0;
+  const items = countItems().filter(it => !part || wrong.indexOf(it.name) >= 0);
   const dutySel = el('select', {class: 'field'}, ...DUTIES3.map(d => el('option', {value: d, text: d + ' 근무', selected: d === duty})));
   const dateIn = el('input', {class: 'field', type: 'date', value: date});
   const inputs = {};
@@ -12209,7 +12223,7 @@ function openCountForm(date, duty){
   items.forEach(it => {
     const pv = countVal(prev, it.name);
     const rp = repCount(it.name);
-    const want = () => onHand(it.expect, rp);
+    const want = () => countWant(it, rp);
     /* v2.6.17 — 「현재 보유」는 늘 빈칸으로 시작 (미리 숫자를 채우지 않아요) */
     const inp = el('input', {class: 'field', type: 'number', inputmode: 'numeric', min: '0', placeholder: '', value: ''});
     const mark = el('span', {class: 'oc-mark'});
@@ -12260,16 +12274,17 @@ function openCountForm(date, duty){
     paint();
   });
   const allBtn = el('button', {type: 'button', class: 'btn sm soft', text: '정해진 개수 모두 맞음', onclick: () => {
-    items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(onHand(it.expect, repCount(it.name))); inputs[it.name].dispatchEvent(new Event('input')); } });
+    items.forEach(it => { if (it.expect !== null){ inputs[it.name].value = String(countWant(it, repCount(it.name))); inputs[it.name].dispatchEvent(new Event('input')); } });
   }});
-  const memo = el('input', {class: 'field', placeholder: '이번 카운트 메모 (선택)'});
+  const memo = el('input', {class: 'field', placeholder: '이번 카운트 메모 (선택)', value: part ? (prev.memo || '') : ''});
   setTimeout(() => { const mm = $('#modalRoot .modal'); if (mm) mm.classList.add('cnt-modal'); }, 0);
   openModal({
-    title: '🔢 카운트 — ' + displayName(state.me),
+    title: (part ? '🔁 틀린 것만 다시 세기 — ' : '🔢 카운트 — ') + displayName(state.me),
     body: el('div', {},
-      el('div', {class: 'ops-grid2'}, el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '날짜'}), dateIn),
+      part ? el('p', {class: 'help', text: fmtDateBadge(date) + ' ' + duty + ' 근무 · 틀린 물품 ' + items.length + '가지만 나와요. 나머지는 앞에서 센 숫자 그대로 저장돼요.'})
+        : el('div', {class: 'ops-grid2'}, el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '날짜'}), dateIn),
         el('label', {class: 'ops-f'}, el('span', {class: 'lbl', text: '근무'}), dutySel)),
-      el('div', {style: {margin: '8px 0', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, allBtn,
+      el('div', {style: {margin: '8px 0', display: 'flex', gap: '6px', flexWrap: 'wrap'}}, part ? null : allBtn,
         el('span', {class: 'hint', style: {alignSelf: 'center'}, text: '「현재 보유」에 지금 센 개수 · 「총 보유」는 ✏️를 눌러야만 바뀌어요 · 물품 이름을 누르면 메모'})), grid,
       el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '이번 카운트 메모'}), memo,
       el('p', {class: 'hint', text: '저장하면 「누가 · 몇 시에」 센 기록이 남아요. 다시 세면 새 기록이 더해져요(앞 기록은 지워지지 않아요).'})),
@@ -12277,10 +12292,21 @@ function openCountForm(date, duty){
       const vals = {};
       items.forEach(it => { vals[it.name] = inputs[it.name].value === '' ? '' : Number(inputs[it.name].value); });
       if (!items.some(it => vals[it.name] !== '')){ toast('개수를 하나 이상 넣어 주세요', 'err'); return; }
+      if (part && items.some(it => vals[it.name] === '')){ toast('나온 물품의 개수를 모두 넣어 주세요', 'err'); return; }
       const d = dateIn.value || date, du = dutySel.value || duty;
       const repMap = {};
       countItems().forEach(it => { const r = repCount(it.name); if (r) repMap[it.name] = r; });
-      const obj = {date: d, duty: du, by: state.me, at: nowIso(), vals: vals, rep: repMap, memo: memo.value.trim()};
+      const obj = {date: d, duty: du, by: state.me, at: nowIso(), vals: vals, rep: repMap, memo: memo.value.trim(), loan: 1};
+      if (part){
+        /* 그사이 다른 선생님이 다시 셌을 수 있으니 가장 최근 기록에 이어 붙여요 */
+        const base = countLatest(date, duty) || prev;
+        const rep = Object.assign({}, base.rep || {});
+        items.forEach(it => { if (repMap[it.name]) rep[it.name] = repMap[it.name]; else delete rep[it.name]; });
+        obj.vals = Object.assign({}, base.vals, vals);
+        obj.rep = rep;
+        obj.re = items.map(it => it.name);
+        obj.reFrom = {by: base.by || '', at: base.at || ''};
+      }
       obj.ok = !countProblems(obj).length;
       closeModal();
       await write('addNotice', {type: 'head', title: CNT_TAG + ' ' + d + ' ' + du, body: JSON.stringify(obj), pinned: false},
@@ -12291,6 +12317,8 @@ function openCountForm(date, duty){
 function countDetailNode(c){
   const box = el('div', {class: 'ops-cview'});
   box.append(el('p', {class: 'hint', text: fmtDateBadge(c.date) + ' ' + c.duty + ' · ' + displayName(c.by || '') + ' · ' + fmtHm(c.at)}));
+  if (Array.isArray(c.re) && c.re.length) box.append(el('p', {class: 'hint', text: '🔁 다시 센 물품: ' + c.re.join(', ')
+    + (c.reFrom ? ' (나머지는 ' + fmtHm(c.reFrom.at) + ' ' + displayName(c.reFrom.by || '') + ' 기록 그대로)' : '')}));
   const items = countItems();
   const names = items.map(i => i.name);
   Object.keys(c.vals || {}).forEach(k => { if (names.indexOf(k) < 0 && names.indexOf(CNT_RENAME[k]) < 0) names.push(k); });
@@ -12298,21 +12326,23 @@ function countDetailNode(c){
     const it = items.find(i => i.name === nm) || {expect: null};
     const v = countVal(c, nm);
     const rp = (c.rep && c.rep[nm]) || 0;
-    const bad = it.expect !== null && v !== '' && v !== undefined && Number(v) !== onHand(it.expect, rp);
+    const bad = !countValOk(it, c, v);
     box.append(el('div', {class: 'ops-crow' + (bad ? ' bad' : '')}, el('span', {class: 'oc-name', text: nm}),
-      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + totLabel(it.expect, rp) + (rp ? ' (수리 ' + rp + ')' : '') : '')}), el('span', {text: bad ? '⚠️' : ''})));
+      el('b', {text: (v === '' || v === undefined ? '—' : String(v)) + (it.expect !== null ? ' / ' + totLabel(it.expect, rp) + (rp ? ' (수리 ' + rp + (isLoanItem(nm) ? ' · 의공실 대여 포함' : '') + ')' : '') : '')}), el('span', {text: bad ? '⚠️' : ''})));
   });
   if (c.memo) box.append(el('p', {class: 'hint ops-memo', text: '📝 ' + c.memo}));
   return box;
 }
 function openCountView(date, duty){
   const recs = countRecsOf(date, duty);
+  const hasWrong = countWrongNames(countLatest(date, duty)).length > 0;
   const body = el('div', {});
   recs.forEach((r, i) => { const c = opsJson(r, {}); body.append(el('div', {class: 'ops-cblock' + (i ? ' old' : '')}, i ? el('b', {class: 'hint', text: '이전 기록'}) : null, countDetailNode(c))); });
   body.append(countMemoSection(true));
   setTimeout(() => { const mm = $('#modalRoot .modal'); if (mm) mm.classList.add('cnt-modal'); }, 0);
   openModal({title: '🔢 ' + fmtDateBadge(date) + ' ' + duty + ' 카운트', body: body,
-    actions: [{label: '닫기'}, {label: '다시 세기', kind: 'primary', onClick: () => { closeModal(); openCountForm(date, duty); }}]});
+    actions: [{label: '닫기'}, {label: hasWrong ? '전체 다시 세기' : '다시 세기', kind: hasWrong ? undefined : 'primary', onClick: () => { closeModal(); openCountForm(date, duty); }}]
+      .concat(hasWrong ? [{label: '틀린 것만 다시 세기', kind: 'primary', onClick: () => { closeModal(); openCountForm(date, duty, true); }}] : [])});
 }
 function openCountHistory(){
   const all = opsRecs('cnt').map(r => opsJson(r, null)).filter(Boolean)
