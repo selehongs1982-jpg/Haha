@@ -3492,7 +3492,7 @@
         <button data-f="기타">📌 기타</button>
         <button data-f="open">⏳ 미처리</button>
       </div>
-      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">✅ 파트장이 ☑를 누른 글은 그날 0시가 지나면 사라져요(다음 날로 안 넘어가요). 💎 VIP는 파트장이 🗑 지움(퇴원)을 눌러야 줄이 그어지고, 그날 0시가 지나면 사라져요. 지난 기록은 그 날짜로 인쇄하면 나와요.</p>
+      <p class="hint" id="reportHint" style="margin:0 2px 8px;font-size:11.5px">📝 올린 글은 그날만 보이고 밤 0시가 지나면 사라져요(다음 날로 안 넘어가요). 💎 VIP는 파트장이 🗑 지움(퇴원)을 눌러야 줄이 그어지고, 그날 0시가 지나면 사라져요. 지난 기록은 위쪽 ◀ 로 그 날짜를 고르거나 인쇄하면 나와요. 파트장이 아직 ☑를 안 누른 글은 「⏳ 미처리」에 남아요.</p>
       <div id="reportList"></div>
     </section>
 
@@ -3547,7 +3547,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.84";
+const APP_VERSION = "2.6.85";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3704,9 +3704,11 @@ const STATUS_CLASS = {'접수':'s-checked','확인완료':'s-checked','처리완
 const STATUS_LABEL = {'접수':'✅ 파트장 확인함','확인완료':'✅ 파트장 확인함','처리완료':'✅ 파트장 확인함'};   /* v2.6.65 — 처리완료는 없애고 예전 처리완료도 「파트장 확인함」으로 보여요 */
 function statusLabel(st){ return STATUS_LABEL[st] || st || ''; }
 /* v2.6.77 — 「접수」라는 말은 화면에서 없애고 누가 올렸든 「파트장 확인함」으로 통일 (파트장 요청).
-   보이는 말만 바꿉니다: 0시에 사라지는 기준은 그대로 실제 확인 기록(ack)이고,
+   보이는 말만 바꿉니다: 실제 확인 여부는 확인 기록(ack)이고,
    아직 확인(☐)을 안 누른 글은 「미처리 전달」 숫자와 [⏳ 미처리]에서 셉니다. 파트장(HN) 본인이 올린 글은 세지 않아요. */
-function isReportOpen(r){ return !!r && r.status === '접수' && roleOf(r.reporter) !== 'HN'; }
+function isReportOpen(r){ return !!r && r.status === '접수' && roleOf(r.reporter) !== 'HN' && !isReportChecked(r); }
+/* v2.6.85 — 하루가 지나 화면에서 빠진 글도, 파트장이 ☑를 안 눌렀으면 「미처리」에서는 계속 보여요 (지움을 누른 VIP는 빼요) */
+function openReports(){ return (state.data.reports || []).filter(r => isReportOpen(r) && !(isVipReport(r) && isReportGone(r))); }
 /* 공지 = type 'head' (관리자만 작성) / 인수인계 = type 'part' (누구나 작성) — 구글 시트 스키마 그대로 사용 */
 const KIND = {notice:'head', handover:'part'};
 /* 🧰 물품관리 = type 'part' + 제목 앞 [물품:분류] 접두사 — 시트·Apps Script를 그대로 씁니다 */
@@ -3792,8 +3794,7 @@ function reportHeadText(r, roomFallback){
    내가 확인하면 확인함으로 뜨고 그날이 지나면 삭제되도록" — 확인은 관리자(수간호사)만.
    reports 시트에는 확인 칸이 없어서, 이미 있는 acks 시트에 「보고 id = 확인한 사람 · 확인 시각」
    한 줄로 남깁니다(noticeId 칸에 보고 id 를 넣는 방식 · 앱스 스크립트 재배포 없음).
-   · 확인한 날은 「✓ 확인함」으로 보이고, 그날 자정(0시)이 지나면 목록·검색·요약·인쇄에서
-     바로 빠지며, 관리자 화면이 열릴 때 시트에서도 정리됩니다. */
+   · 화면에서 빠지는 기준은 ☑가 아니라 날짜예요 → isReportGone (시트에서는 지우지 않습니다) */
 function reportAckRec(r){
   if (!r || !r.id || r.category === undefined) return null;   /* 보고에만 쓰는 확인 기록 */
   return (state.data.acks || []).find(a => a && a.noticeId === r.id) || null;
@@ -3808,7 +3809,7 @@ function reportDelRec(r){
   const at = reportDelMap()[r.id];
   return at ? {at: at} : null;
 }
-/* 사라지기 시작하는 기준 시각: VIP는 지운 때, 나머지는 파트장이 확인한 때 */
+/* VIP는 파트장이 지운 때, 나머지는 파트장이 확인한 때 */
 function reportHideBase(r){
   const a = isVipReport(r) ? reportDelRec(r) : reportAckRec(r);
   const d = a ? parseDate(a.at) : null;
@@ -3821,13 +3822,19 @@ function reportAckDate(r){
   return d ? ymd(d) : '';
 }
 function isReportChecked(r){ return !!reportAckRec(r); }
-/* 확인한 날이 오늘이 아니면(0시가 지났으면) → 사라집니다 */
-/* v2.6.56 — VIP가 아닌 보고: 확인한 날이 지나면(0시) 사라져요 → 다음 날로 넘어가지 않아요.
-   💎 VIP: 🗑 지움을 누른 뒤 24시간 동안 줄 그은 채 남아요. */
-function isReportGone(r){
-  if (isVipReport(r)){ const t = reportHideBase(r); return !!t && ymd(new Date(t)) < todayKey(); }   /* v2.6.57 — VIP도 지운 날 0시 기준 */
-  const d = reportAckDate(r); return !!d && d < todayKey();
+/* v2.6.85 — 파트장 요청(12/25): VIP가 아닌 전달·보고는 ☑와 상관없이 올린 날(지정 날짜가 더 늦으면 그 날)만 보이고,
+   밤 0시가 지나면 화면에서 빠져요. 저장소에서는 지우지 않아 그 날짜를 고르거나 인쇄하면 그대로 나와요.
+   💎 VIP는 파트장이 🗑 지움을 누른 날 0시에 빠져요 (v2.6.57). */
+function reportLastDay(r){
+  const made = itemDate(r), d = parseDate(r && r.createdAt), up = d ? ymd(d) : '';
+  return made > up ? made : up;
 }
+function isReportGone(r){
+  if (isVipReport(r)){ const t = reportHideBase(r); return !!t && ymd(new Date(t)) < todayKey(); }
+  const last = reportLastDay(r); return !!last && last < todayKey();
+}
+/* 📅 고른 날짜의 전달·보고 — 이미 화면에서 빠진 글도 그 날짜 기록에는 보여요 */
+function reportsOfDay(ds){ return (state.data.reports || []).filter(r => itemDate(r) === ds); }
 /* 🖨️ 고른 날짜에 화면에 있던 보고인지 (지난 날짜로 인쇄할 때 그날 기록이 그대로 나오게) */
 function reportOnDay(r, ds){
   if (!r || !ds) return false;
@@ -3837,8 +3844,7 @@ function reportOnDay(r, ds){
     const t = reportHideBase(r);
     return !t || ymd(new Date(t)) >= ds;
   }
-  const d = reportAckDate(r);
-  return !d || d >= ds;
+  return reportLastDay(r) >= ds;
 }
 function isReportStruck(r){ return isVipReport(r) && !!reportDelRec(r) && !isReportGone(r); }
 function reportSchedText(r){ return isVipReport(r) ? '🗑 지움 · 0시 후 사라져요' : '0시 후 사라져요'; }
@@ -6252,11 +6258,22 @@ function pendingNames(noticeId){
 /* ── 요약 타일을 눌러 바로 그 칸으로 이동 (v2.2.10) ──
    「📣 공지 · 🔄 인수인계 · 🧰 물품 · 공지 확인률 · 내 미확인 · 미처리 전달」 타일을
    버튼으로 만들어 누르면 해당 탭/모음으로 들어갑니다 (키보드·터치 모두 됨). */
+/* v2.6.85 — 「미처리 전달」 칸을 누르면 바로 「⏳ 미처리」 목록 (지난 날짜 글도 함께) */
+function setReportFilter(f){
+  state.reportFilter = f;
+  const seg = $('#reportSeg');
+  if (seg) Array.from(seg.children).forEach(x => x.classList.toggle('on', x.dataset.f === f));
+}
+function showOpenReports(){
+  setReportFilter('open');
+  state.dateFilter = 'all';
+  setView('report');
+}
 function sumCell(label, valNode, view, tip){
   const b = el('button', {class:'sum-cell click', type:'button',
     title: tip || label + ' 칸으로 이동',
     'aria-label': label + ' 칸으로 이동',
-    onclick: () => { if (view === 'status') state.sub = 'board'; setView(view); }});
+    onclick: () => { if (view === 'reportOpen'){ showOpenReports(); return; } if (view === 'status') state.sub = 'board'; setView(view); }});
   b.append(valNode, el('span', {text: label}));
   return b;
 }
@@ -6269,12 +6286,12 @@ function stats(){
   let doneCells = 0;
   notices.forEach(n => { doneCells += Math.min(ackNames(n.id).length, nurseNames().length); });
   const rate = totalCells ? Math.round(doneCells / totalCells * 100) : 0;
-  const openReports = liveReports().filter(isReportOpen).length;
+  const openCount = openReports().length;
   const unreadHandovers = handovers.filter(n => state.me ? !iAcked(n.id) : false).length;
   const myUnread = unreadItems().length + (phUnread().length ? 1 : 0);
   const pendingCount = pendingNurses().length;
   return {notices: notices.length, handovers: handovers.length, supplies: supplies,
-    unreadHandovers, myUnread, pendingCount, nurses: nurseNames().length, doneCells, totalCells, rate, openReports};
+    unreadHandovers, myUnread, pendingCount, nurses: nurseNames().length, doneCells, totalCells, rate, openReports: openCount};
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -6520,7 +6537,7 @@ function countOnDate(ds){
   let n = 0;
   activeNotices('head').forEach(x => { if (itemDate(x) === ds) n++; });
   activeNotices('part').forEach(x => { if (itemDate(x) === ds) n++; });
-  liveReports().forEach(x => { if (itemDate(x) === ds) n++; });
+  n += reportsOfDay(ds).length;
   return n;
 }
 function paintDateBar(){
@@ -7955,7 +7972,7 @@ function mainSumBox(){
     sumCell('🧰 물품', el('b', {text:String(s.supplies)}), 'supply'),
     sumCell('공지 확인률', el('b', {text:s.rate + '%'}), 'status'),
     sumCell('내 미확인', el('b', {text:String(s.myUnread), style:{color: s.myUnread ? 'var(--v221-imp-fg)' : 'var(--mint)'}}), 'unconfirmed'),
-    sumCell('미처리 전달', el('b', {text:String(s.openReports)}), 'report')
+    sumCell('미처리 전달', el('b', {text:String(s.openReports)}), 'reportOpen')
   );
 }
 
@@ -8104,7 +8121,7 @@ function pcFeed(s){
     sumCell('🧰 물품', el('b', {text:String(s.supplies)}), 'supply'),
     sumCell('공지 확인률', el('b', {text:s.rate + '%'}), 'status'),
     sumCell('내 미확인', el('b', {text:String(s.myUnread), style:{color: s.myUnread ? 'var(--v221-imp-fg)' : 'var(--mint)'}}), 'unconfirmed'),
-    sumCell('미처리 전달', el('b', {text:String(s.openReports)}), 'report')
+    sumCell('미처리 전달', el('b', {text:String(s.openReports)}), 'reportOpen')
   );
   box.append(sum);
   box.append(mainPatientBox());
@@ -8133,8 +8150,7 @@ function pcFeed(s){
     })), 'handover', '인수인계 전체 →', selDs ? '이 날 인수인계가 없어요.' : '아직 인수인계가 없어요.'));
 
   /* ④ 최근 전달·보고 (날짜를 고르면 그날 보고) */
-  const reps = liveReports().slice()
-    .filter(r => !selDs || itemDate(r) === selDs)
+  const reps = (selDs ? reportsOfDay(selDs) : liveReports()).slice()
     .sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0)).slice(0, 5);
   box.append(pcPanel(selDs ? ('📝 ' + fmtDateBadge(selDs) + ' 전달·보고') : '📝 최근 전달·보고', reps.map(r => pcRow('report', r, {
     title: reportTitleOf(r) || ((r.room || '호실 미기재') + (r.patient ? ' ' + r.patient : '') + ' · ' + r.category),
@@ -8231,7 +8247,7 @@ function postCountsByDate(monthStr){
   const add = (ds) => { if (ds && String(ds).slice(0, 7) === monthStr) map[ds] = (map[ds] || 0) + 1; };
   activeNotices('head').forEach(n => add(itemDate(n)));
   activeNotices('part').forEach(n => add(itemDate(n)));
-  liveReports().forEach(r => add(itemDate(r)));
+  (state.data.reports || []).forEach(r => add(itemDate(r)));
   return map;
 }
 function shiftMonthStr(ms, delta){
@@ -8371,7 +8387,7 @@ function currentDetailItem(){
   const id = detailCtx.id;
   if (detailCtx.kind === 'report'){
     const r = (state.data.reports || []).find(x => x.id === id) || null;
-    return (r && !isReportGone(r)) ? r : null;   /* 0시가 지난 보고는 상세도 열리지 않습니다 */
+    return r;   /* 지난 날짜 기록·미처리에서도 열어 볼 수 있어요 */
   }
   return state.data.notices.find(n => n.id === id) || null;
 }
@@ -9739,14 +9755,13 @@ function renderReportList(){
     for (let i=0;i<2;i++) root.append(el('div', {class:'skel'}));
     return;
   }
-  let list = liveReports().slice().sort((a,b) => (parseDate(b.createdAt)||0) - (parseDate(a.createdAt)||0));
   const q = String(state.reportQuery || '').trim();
-  const fd = filterDate();
+  const fd = filterDate(), f = state.reportFilter;
+  let list = (f === 'open' ? openReports() : (fd ? reportsOfDay(fd) : liveReports())).slice()
+    .sort((a,b) => (parseDate(b.createdAt)||0) - (parseDate(a.createdAt)||0));
   if (q) list = list.filter(r => matchReport(r, q));
   if (fd) list = list.filter(r => itemDate(r) === fd);
-  const f = state.reportFilter;
-  if (f === 'open') list = list.filter(isReportOpen);
-  else if (f !== 'all') list = list.filter(r => r.category === f);
+  if (f !== 'open' && f !== 'all') list = list.filter(r => r.category === f);
   paintSearchSum($('#reportSearchSum'), q, list);
 
   if (!list.length){
@@ -9763,13 +9778,13 @@ function renderReportList(){
 /* ✅ 전달·보고 확인 체크박스 (관리자만 누를 수 있어요 · 일반 간호사는 확인했을 때 배지만) */
 function reportCheckNode(r, opts){
   opts = opts || {};
-  if (!r || isReportGone(r)) return null;
+  if (!r || (isVipReport(r) && isReportGone(r))) return null;
   const on = isReportChecked(r);
   if (state.admin){
     const b = el('button', {class:'chk' + (on ? ' on' : '') + (opts.big ? ' big' : '') + (opts.compact ? ' compact' : ''), type:'button',
       'aria-pressed': on ? 'true' : 'false',
       'aria-label': on ? '확인함 — 누르면 확인을 풀어요' : '확인 체크 — 누르면 확인함으로 바뀌어요',
-      title: on ? '확인을 풀면 그대로 남아요' : (isVipReport(r) ? '파트장 확인 표시 — VIP는 🗑 지움을 눌러야 사라져요' : '파트장 확인 표시 — 오늘 0시가 지나면 사라져요'),
+      title: on ? '누르면 확인을 풀어요' : (isVipReport(r) ? '파트장 확인 표시 — VIP는 🗑 지움을 눌러야 사라져요' : '파트장 확인 표시 — 누르면 「미처리」에서 빠져요'),
       /* v2.4.7 — 체크박스는 ☐/☑ 아이콘만, 상태는 「확인함」 배지가 보여 줍니다(상세에 같은 글씨가 두 번 찍히지 않게) */
       text: opts.compact ? (on ? '☑' : '☐') : (on ? '☑' : '☐ 확인')});
     b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleReportCheck(r); });
@@ -9778,9 +9793,9 @@ function reportCheckNode(r, opts){
   /* v2.4.7 — 일반 간호사 화면에는 상태 배지(확인함)가 확인 여부를 보여 주므로 별도 배지를 겹치지 않습니다 */
   return null;
 }
-/* 확인 체크 / 해제 — 확인한 날은 그대로 보이고, 0시가 지나면 목록·시트에서 사라집니다 */
+/* 확인 체크 / 해제 — 누르면 「미처리」에서 빠집니다. 화면에서 사라지는 것은 ☑와 상관없이 올린 날 0시 (VIP는 지움) */
 async function toggleReportCheck(r){
-  if (!state.admin || !r || isReportGone(r)) return false;
+  if (!state.admin || !r || (isVipReport(r) && isReportGone(r))) return false;
   if (!state.me){ await ensureMe(); if (!state.me) return false; }
   /* 화면이 오래 열려 기준객체가 바뀌었을 수 있으니 최신 보고를 다시 찾는다 */
   const cur = (state.data.reports || []).find(x => x.id === r.id) || r;
@@ -9791,7 +9806,7 @@ async function toggleReportCheck(r){
     repaintReportDetailViews(cur.id);
     return true;
   }
-  write('ack', {noticeId: cur.id, name: state.me}, isVipReport(cur) ? '✓ 파트장 확인함 — VIP는 🗑 지움을 눌러야 사라져요' : '✓ 파트장 확인함 — 오늘 0시가 지나면 사라져요');
+  write('ack', {noticeId: cur.id, name: state.me}, isVipReport(cur) ? '✓ 파트장 확인함 — VIP는 🗑 지움을 눌러야 사라져요' : '✓ 파트장 확인함 — 「미처리」에서 빠졌어요');
   if (cur.status === '접수') write('setReportStatus', {id: cur.id, status:'확인완료'});
   repaintReportDetailViews(cur.id);
   return true;
@@ -9854,7 +9869,7 @@ function reportCard(r, opts){
         title:'보고 삭제',
         body: el('div', {},
           el('p', {class:'help', text:'이 보고를 저장소에서 지울까요? 되돌릴 수 없어요.'}),
-          el('p', {class:'hint', style:{marginTop:'6px'}, text:'잘못 올린 글(같은 글 여러 번 등)만 지워 주세요. 확인한 글은 ☑ 확인만 누르면 0시에 화면에서 빠지고 기록은 남아요.'})),
+          el('p', {class:'hint', style:{marginTop:'6px'}, text:'잘못 올린 글(같은 글 여러 번 등)만 지워 주세요. 올린 글은 밤 0시가 지나면 저절로 화면에서 빠지고 기록은 남아요(VIP는 🗑 지움).'})),
         actions:[{label:'취소'}, {label:'삭제', kind:'danger', onClick: async () => {
           closeModal(); await write('deleteReport', {id:r.id}, '보고를 삭제했어요', (ok) => { if (ok) phUnlinkReport(r); });
         }}]
@@ -10281,7 +10296,7 @@ function renderStatus(){
     sumCell('🧰 물품', el('b', {text:String(s.supplies), style:{color:'var(--amber)'}}), 'supply'),
     sumCell('공지 확인률', el('b', {text:s.rate + '%', style:{color:'var(--accent-deep)'}}), 'status'),
     sumCell('내 미확인', el('b', {text:String(s.myUnread), style:{color:s.myUnread ? 'var(--pink)' : 'var(--mint)'}}), 'unconfirmed'),
-    sumCell('미처리 전달', el('b', {text:String(s.openReports), style:{color:s.openReports ? 'var(--amber)' : 'var(--mint)'}}), 'report')
+    sumCell('미처리 전달', el('b', {text:String(s.openReports), style:{color:s.openReports ? 'var(--amber)' : 'var(--mint)'}}), 'reportOpen')
   );
   root.append(sum);
 
@@ -10560,7 +10575,7 @@ function renderSettings(){
     el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 글은 선생님 누구나 [✏️ 수정]으로 고칠 수 있어요(작성자 이름은 그대로 남아요). 보관·삭제는 쓴 사람과 관리자만 할 수 있습니다.'}),
-    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 파트장이 ☑를 누르면 그날 0시에 화면에서 빠집니다.'}),
+    el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 올린 글은 밤 0시가 지나면 화면에서 빠지고(VIP는 파트장이 지움을 눌러야 빠짐) 그 날짜 기록에 남습니다. 파트장이 아직 ☑를 안 누른 글은 「⏳ 미처리」에서 볼 수 있습니다.'}),
     el('p', {text:'• 「기타」는 병실·환자 정보 없이 제목·날짜·내용만 적는 자유형식입니다. 분실물품·일반 전달사항처럼 무엇이든 자유롭게 적어 두세요.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
     el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
