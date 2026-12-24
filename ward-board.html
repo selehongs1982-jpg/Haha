@@ -3547,7 +3547,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.83";
+const APP_VERSION = "2.6.84";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6203,6 +6203,29 @@ function ackedOnDay(nm, ds){
   if (dayOkOn(nm, ds)) return true;
   return (state.data.acks || []).some(a => { if (!a || normNameKey(a.name) !== k) return false; const d = parseDate(a.at); return !!d && ymd(d) === ds; });
 }
+/* v2.6.84 — 그 날짜에 「그때까지 올라온 글」을 모두 확인한 적이 있는지 (파트장 요청: 그 뒤에 새 글이 올라와도 ✓가 풀리지 않게)
+   그날 확인을 누른 시각마다, 그때 이미 올라와 있던 글을 그때까지 다 확인했는지 봅니다. 따로 저장하는 것은 없어요.
+   notes: 그날 인수인계 · 그때 인수인계가 하나도 없었으면 살아 있는 공지·인수인계 전체로 봐요 */
+function caughtUpOnDay(nm, ds, notes){
+  const k = normNameKey(nm);
+  if (!k || !ds) return false;
+  const ms = v => { const d = parseDate(v); return d ? +d : 0; };
+  const ackAt = {}, times = [];
+  (state.data.acks || []).forEach(a => {
+    if (!a || normNameKey(a.name) !== k) return;
+    const t = ms(a.at);
+    if (!ackAt[a.noticeId] || t < ackAt[a.noticeId]) ackAt[a.noticeId] = t;
+    if (t) times.push(t);
+  });
+  dayOkRecs(nm, ds).forEach(n => { const t = ms((opsJson(n, {}).days || {})[ds]); if (t) times.push(t); });
+  const all = activeNotices('head').concat(activeNotices('part').filter(n => !isSupply(n)));
+  return times.some(t => {
+    if (ymd(new Date(t)) !== ds) return false;
+    const then = list => list.filter(n => ms(n.createdAt) <= t);
+    const day = then(notes);
+    return (day.length ? day : then(all)).every(n => ackAt[n.id] && ackAt[n.id] <= t);
+  });
+}
 function onDay(n, ds){ return itemDate(n) === ds || isCarried(n, ds); }
 /* v2.5.2 — 명단 전원이 확인했는지 · 확인 숫자 칸 (100%면 「✅ 확인 완료」) */
 function ackAllDone(id){ const t = nurseNames().length; return t > 0 && ackNames(id).length >= t; }
@@ -6627,7 +6650,7 @@ function renderDuty(){
   const shift = uniq(d.D.concat(d.E, d.N));
   /* v2.6.62 — ✓는 그 날짜(오늘은 0시 이후)에 확인을 누른 사람만. 전날 확인은 새 날에 안 쳐요 */
   const readAll = (nm) => useDay ? (doneOf(nm) === dayNotes.length) : (allUnreadOf(nm) === 0);
-  const isChecked = (nm) => ackedOnDay(nm, ds) && readAll(nm);
+  const isChecked = (nm) => (ackedOnDay(nm, ds) && readAll(nm)) || caughtUpOnDay(nm, ds, dayNotes);
   const allDone = shift.filter(nm => isChecked(nm)).length;
 
   const DUTY_ICON = {d: ICONS.sun, e: ICONS.sunset, n: ICONS.moon};
@@ -6650,6 +6673,7 @@ function renderDuty(){
       if (useDay){
         if (ok){
           chip.append(svgIconSpan('chk chk-ok', ICONS.check, '확인 완료'));
+          if (got < dayNotes.length) chip.append(el('span', {class:'chk-n', title:'확인한 뒤에 새로 올라온 인수인계', text:'새 글 ' + (dayNotes.length - got)}));
         } else {
           chip.append(svgIconSpan('chk chk-wait', ICONS.clock, '아직 확인 전'));
           if (got && got < dayNotes.length) chip.append(el('span', {class:'chk-n', text: got + '/' + dayNotes.length}));
@@ -11523,7 +11547,8 @@ function dayHandoverStat(ds){
     const got = keys[normNameKey(nm)] || {};
     return notes.filter(n => got[n.id]).length;
   };
-  return {notes: notes, doneOf: doneOf};
+  const checked = (nm) => notes.length > 0 && ((doneOf(nm) === notes.length && ackedOnDay(nm, ds)) || caughtUpOnDay(nm, ds, notes));
+  return {notes: notes, doneOf: doneOf, checked: checked};
 }
 function buildPrintSheet(dateStr){
   const ds = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : dutyDate();
@@ -11566,7 +11591,7 @@ function buildPrintSheet(dateStr){
       const box = el('div', {class:'ps-names'});
       names.forEach(nm => {
         const got = hs.doneOf(nm);
-        const ok = hs.notes.length > 0 && got === hs.notes.length && ackedOnDay(nm, ds);
+        const ok = hs.checked(nm);
         const mark = hs.notes.length ? (ok ? '✅' : ('⏳' + (got ? ' ' + got + '/' + hs.notes.length : ''))) : '';
         box.append(psName(nm, mark, ok));
       });
@@ -11574,7 +11599,7 @@ function buildPrintSheet(dateStr){
       duty.append(row);
     });
   }
-  const doneN = shift.filter(nm => hs.notes.length && hs.doneOf(nm) === hs.notes.length && ackedOnDay(nm, ds)).length;
+  const doneN = shift.filter(hs.checked).length;
   duty.append(el('p', {class:'ps-foot', text:'📋 ' + (isTodayDs(ds) ? '오늘 근무자' : '근무자') + ' 인계 확인 ' + doneN + '/' + shift.length + '명 · 그날 인수인계 ' + hs.notes.length + '건'}));
   sheet.append(duty);
 
