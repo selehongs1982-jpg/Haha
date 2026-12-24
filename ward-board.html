@@ -2607,7 +2607,7 @@
 
   /* ═══════════════════════════════════════════════════════════
      v2.2.7 — ① 이름 칩 테두리선만 제거(색은 그대로)
-              ② 메인 화면에서 바로 [✓ 확인했어요]
+              ② 메인 화면 확인 단추 (v2.6.83부터 [📖 열어서 확인])
               ③ 상단 흘림 공지를 rAF로 확실하게 계속 흘리기
      ═══════════════════════════════════════════════════════════ */
 
@@ -3547,7 +3547,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.82";
+const APP_VERSION = "2.6.83";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4450,9 +4450,9 @@ function markCommentsSeen(id){
   if (!state.me) return;
   unreadCommentsOf(id).forEach(c => { write('ack', {noticeId: c.id, name: state.me}); });
 }
-function cmtSeenButton(item){
-  const b = el('button', {class:'m-ack', type:'button', title:'새 댓글을 봤어요로 표시', text:'💬 댓글 확인'});
-  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); markCommentsSeen(item.id); });
+function cmtSeenButton(kind, item){
+  const b = el('button', {class:'m-ack', type:'button', title:'글을 열면 새 댓글을 본 것으로 표시돼요', text:'💬 댓글 열기'});
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openItemDetail(kind, item); });
   return b;
 }
 function deleteComment(c){ return write('deleteNotice', {id:c.id}, '댓글을 지웠어요'); }
@@ -6728,27 +6728,42 @@ function hubButton(cls, iconKey, label, go, opts){
   return btn;
 }
 
-/* ── v2.2.7 — 메인에서 바로 확인: 상세 창에 들어가지 않고 한 번에 확인 처리
-   · 공지·인수인계만 해당 (전달·보고/물품은 확인 개념이 없음)
-   · 확인 질문이 달린 공지일 때만 질문 팝업으로 연결
-   · 이미 확인한 글은 「✔ 확인했어요」로 조용히 보여 줌 */
+/* ── v2.6.83 — 📖 내용을 열어 본 글만 확인 (파트장 요청)
+   · 메인·알림 창의 단추는 글을 열기만 하고, 「✅ 확인했어요」는 열린 글 안에서만 눌러요
+   · 어느 단추로 들어와도 doAck·openAnswerModal 이 한 번 더 막아요. 공용 PC라 사람마다 따로 기억해요 */
+const _openedItems = {};
+function markOpened(id){ if (state.me && id) _openedItems[state.me + '|' + id] = 1; }
+function wasOpened(id){ return !!_openedItems[state.me + '|' + id]; }
+/* 아직 안 열어 본 글이면 확인 대신 글을 열어 줘요 (true = 막았음) */
+function openBeforeAck(id){
+  if (wasOpened(id)) return false;
+  const n = (state.data.notices || []).find(x => x.id === id);
+  if (!n) return false;
+  openItemDetail(n.type === 'part' ? 'handover' : 'notice', n);
+  toast('내용을 읽고 아래 「확인」을 눌러 주세요');
+  return true;
+}
+/* 알림 창에서 연 글은 확인하면 남은 글 목록으로 돌아가요 */
+let _ackBackToPop = '';
+function backToUnreadPop(id){
+  if (!_ackBackToPop || _ackBackToPop !== id) return;
+  _ackBackToPop = '';
+  if (modalOpenNow() && !($('#detailHolder') && detailCtx && detailCtx.id === id)) return;   /* 그새 다른 창을 열었으면 그대로 */
+  closeModal();
+  unreadPopTick(true);
+}
+/* 공지·인수인계만 해당 (전달·보고/물품은 확인 개념이 없음) · 이미 확인한 글은 「✔ 확인했어요」로 조용히 */
 function mainAckButton(kind, item, opts){
   opts = opts || {};
   if (!item || kind === 'report' || kind === 'supply' || isArchived(item)) return null;
   const cls = 'm-ack' + (opts.big ? ' big' : '');
   if (state.me && iAcked(item.id)) return el('span', {class: cls + ' ok', text:'✔ 확인했어요'});
-  const hasQ = !!splitQuestion(itemBody(item)).question;
-  const b = el('button', {class: cls, type:'button',
-    title: hasQ ? '답변을 적어 확인' : '이 글을 확인했어요로 표시',
-    text: hasQ ? '✍️ 답변하고 확인' : '✓ 확인했어요'});
-  b.addEventListener('click', (e) => {
-    e.preventDefault(); e.stopPropagation();
-    if (hasQ) openAnswerModal(item); else doAck(item.id);
-  });
+  const b = el('button', {class: cls, type:'button', title:'글을 열어 내용을 읽은 뒤 확인해요', text:'📖 열어서 확인'});
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openItemDetail(kind, item); });
   return b;
 }
 
-/* 폰 메인: 내가 확인 안 한 글 — 줄마다 바로 [✓ 확인했어요] (v2.2.7) */
+/* 폰 메인: 내가 확인 안 한 글 — 줄마다 [📖 열어서 확인] */
 function mainAckBox(){
   if (!state.me) return null;
   const list = unreadItems();
@@ -6773,7 +6788,7 @@ function mainAckBox(){
     row.append(t);
     if (isUrgent(n)) row.append(el('span', {class:'lrow-ic', text:'🚨'}));
     if (x.cmts) row.append(el('span', {class:'lrow-cmt new', text:'💬 새 댓글 ' + x.cmts}));
-    const ab = (x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(n.id))) ? cmtSeenButton(n) : mainAckButton(x.kind, n);
+    const ab = (x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(n.id))) ? cmtSeenButton(x.kind, n) : mainAckButton(x.kind, n);
     if (ab) row.append(ab);
     box.append(row);
   });
@@ -6786,7 +6801,7 @@ function mainAckBox(){
 
 /* v2.4.2 — 폰 메인 📣 최근 공지 · 인수인계 (공지 + 인수인계를 최신순으로 합쳐 최대 5건)
    · 줄 앞에 「공지」(분홍) · 「인계」(하늘) 작은 배지로 한눈에 구분
-   · 제목(누르면 상세 창) · 날짜 · 인계는 쓴 사람 · 확인 상태 · [✓ 확인했어요] 또는 ✔ 확인 N/20
+   · 제목(누르면 상세 창) · 날짜 · 인계는 쓴 사람 · 확인 상태 · [📖 열어서 확인] 또는 ✔ 확인 N/20
    · 날짜를 골라 둔 때는 그날 공지·인수인계만 · 물품은 인수인계가 아니므로 뺍니다.
    · PC(900px 이상)는 오른쪽 「최근 공지」·「오늘 인수인계」 패널이 맡으므로 그리지 않습니다. */
 function mainNoticeBox(){
@@ -6887,7 +6902,6 @@ function urgentCard(kind, item){
     /* v2.2.4 — 물품은 확인하지 않으므로 확인 버튼 대신「정리」표시만 */
     foot.append(el('span', {class:'count', text: isSupplyDone(item) ? ('✓ ' + supplyDoneLabel(item)) : '진행 중'}));
   } else {
-    /* v2.2.7 — 메인에서 바로 확인 (질문이 있는 공지라도 팝업 한 번이면 끝) */
     const ackBtn = mainAckButton(kind, item, {big:true});
     if (ackBtn) foot.append(ackBtn);
     foot.append(ackCountNode(ackNames(item.id).length, nurseNames().length));
@@ -7985,7 +7999,7 @@ function renderMain(){
   /* 📣 최근 공지 · 인수인계 — 폰 메인에서도 (v2.4.2). PC는 오른쪽 패널이 맡습니다. */
   if (!pc) colL.append(mainPatientBox(), mainNoticeBox());
 
-  /* 🔔 내가 확인 안 한 글 — 메인에서 바로 [✓ 확인했어요] (v2.2.7, 폰 전용) */
+  /* 🔔 내가 확인 안 한 글 — 메인에서 [📖 열어서 확인] (폰 전용) */
   /* v2.6.22 — 🔔 내 미확인은 맨 아래 칸 대신 들어오자마자 팝업으로 (unreadPopTick) */
 
   /* ⏰ v2.6.19 — 「이틀 지난 공지 미확인자」 칸은 따로 두지 않고 「최근 공지」 줄에 ⏰ 표시로 합쳤어요 */
@@ -8038,7 +8052,6 @@ function pcRow(kind, item, opts){
   row.append(t);
   const right = el('div', {class:'pc-row-r'});
   if (opts.tag) right.append(opts.tag);
-  /* v2.2.7 — 목록에서 상세 창에 들어가지 않고 바로 확인 */
   const ab = opts.ack ? (opts.ackNode || mainAckButton(kind, item)) : null;
   if (ab) right.append(ab);
   row.append(right);
@@ -8050,7 +8063,7 @@ function pcUnreadPanel(){
   const list = state.me ? unreadItems() : [];
   const rows = list.slice(0, 8).map(x => pcRow(x.kind, x.item, {
     ack: true,
-    ackNode: (x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(x.item.id))) ? cmtSeenButton(x.item) : null,
+    ackNode: (x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(x.item.id))) ? cmtSeenButton(x.kind, x.item) : null,
     tag: el('span', {class:'pc-tag imp', text: (x.kind === 'notice' ? '공지' : (x.kind === 'supply' ? '물품' : (x.kind === 'report' ? '보고' : '인수인계'))) + (x.cmts ? ' · 💬 새 댓글 ' + x.cmts : '')})
   }));
   return pcPanel('🙋 내 미확인' + (list.length ? ' ' + list.length + '건' : ''), rows, 'unconfirmed', '모아 보기 →',
@@ -8340,7 +8353,7 @@ function currentDetailItem(){
 }
 function openItemDetail(kind, item){
   if (!item) return;
-  markCommentsSeen(item.id);
+  markCommentsSeen(item.id); markOpened(item.id);
   detailCtx = {kind: kind, id: item.id};
   if (kind !== 'report' && !isArchived(item)) state.openPanels[item.id] = true;
   const body = el('div', {class:'detail-wrap', id:'detailHolder'});
@@ -8598,9 +8611,12 @@ async function autoAckMine(){
 setInterval(() => { try { autoAckMine(); } catch(e){} }, 15000);
 async function doAck(noticeId){
   if (!state.me){ await ensureMe(); if (!state.me) return; }
+  if (openBeforeAck(noticeId)) return;
   const prev = ackRecord(noticeId, state.me);
   if (prev && prev.answer) await write('unack', {noticeId: noticeId, name: prev.raw});
-  await write('ack', {noticeId: noticeId, name: state.me}, displayName(state.me) + ' 님 확인 완료!');
+  const sent = write('ack', {noticeId: noticeId, name: state.me}, displayName(state.me) + ' 님 확인 완료!');
+  backToUnreadPop(noticeId);   /* 저장을 기다리지 않고 바로 목록으로 */
+  await sent;
   markCommentsSeen(noticeId);
 }
 
@@ -8637,6 +8653,7 @@ function answerList(noticeId){
 /* 답변 모달 → 답변을 적어야 확인 완료 */
 function openAnswerModal(n){
   if (!state.me){ ensureMe().then(() => { if (state.me) openAnswerModal(n); }); return; }
+  if (openBeforeAck(n.id)) return;
   const q = splitQuestion(n.body).question;
   const ta = el('textarea', {class:'field', placeholder:'답변을 적어주세요. (예: 3층 물품실 선반)', maxlength:String(ANSWER_MAX)});
   const prev = ackAnswerOf(n.id, state.me);
@@ -8657,6 +8674,7 @@ function openAnswerModal(n){
         if (!v){ toast('답변을 적어주세요', 'err'); ta.focus(); return; }
         closeModal();
         await ackWithAnswer(n.id, v);
+        backToUnreadPop(n.id);
       }}
     ]
   });
@@ -10514,7 +10532,7 @@ function renderSettings(){
   infoCard.append(el('div', {class:'help'},
     el('p', {text:'• 카톡으로 링크를 보내면 선생님들은 앱 설치 없이 바로 열 수 있어요. 폰 브라우저 메뉴에서 [홈 화면에 추가]를 하면 앱처럼 쓸 수 있습니다.'}),
     el('p', {text:'• [🏠 메인]에서는 오늘의 근무(D·E·N)와 인계 확인을 보고, 동그란 큰 아이콘으로 내 미확인·공지·인수인계·전달·보고·물품관리·확인현황으로 갈 수 있습니다.'}),
-    el('p', {text:'• [🔔 내 미확인]은 내 이름 기준으로 아직 확인하지 않은 공지·인수인계·물품만 한곳에 모아 보여줘요. 거기서 [✓ 확인]을 누르면 원래 글과 확인현황에도 똑같이 반영됩니다.'}),
+    el('p', {text:'• [🔔 내 미확인]은 내 이름 기준으로 아직 확인하지 않은 공지·인수인계·물품만 한곳에 모아 보여줘요. 글을 눌러 내용을 읽고 [✅ 확인했어요]를 눌러야 확인으로 세어지고, 확인현황에도 똑같이 반영됩니다.'}),
     el('p', {text:'• 🚨 긴급을 체크한 글은 메인 화면 맨 위 빨간 카드로 보입니다.'}),
     el('p', {text:'• [📣 공지] 탭은 관리자(수간호사)만 글을 올립니다. 선생님들은 읽고 [✅ 확인했어요]를 누르고, [📊 확인현황] 탭에서 누가 안 봤는지 이름으로 보입니다.'}),
     el('p', {text:'• [🔄 인수인계] 탭은 선생님 누구나 인계 내용을 적는 칸입니다. 내 이름으로 작성자가 기록되고, 글은 선생님 누구나 [✏️ 수정]으로 고칠 수 있어요(작성자 이름은 그대로 남아요). 보관·삭제는 쓴 사람과 관리자만 할 수 있습니다.'}),
@@ -12583,7 +12601,7 @@ setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
 
 /* ── 🔔 v2.6.22 — 내 미확인 팝업 ──
    · 내 이름으로 들어오면 바로, 그 뒤에도 확인 안 한 글이 남아 있으면 10분마다 다시 떠요
-   · 줄마다 [열기] [✓ 확인] — 다 확인하면 저절로 닫혀요 */
+   · 줄마다 [📖 열어서 확인] — 다 확인하면 저절로 닫혀요 */
 const UNREAD_POP_EVERY = 10 * 60000;
 let unreadPopAt = 0, unreadPopMe = '', unreadPopFill = null;   /* unreadPopFill: 떠 있는 창의 목록을 최신으로 다시 채우기 */
 function unreadPopTick(force){
@@ -12605,7 +12623,7 @@ function unreadPopTick(force){
     if (!cur.length && !ph.length){ closeModal(); toast('모두 확인했어요! 🎉', 'ok'); return; }
     body.textContent = '';
     body.append(el('p', {class: 'hint', style: {margin: '0 0 8px'}, text: displayName(state.me) + ' 선생님이 아직 확인하지 않은 글 ' + (cur.length + (ph.length ? 1 : 0)) + '건이에요.'}));
-    if (ph.length) body.append(phUnreadBox(ph, fill));
+    if (ph.length) body.append(phUnreadBox(ph));
     cur.forEach(x => {
       const n = x.item;
       const row = el('div', {class: 'unpop-row'});
@@ -12615,13 +12633,9 @@ function unreadPopTick(force){
       if (x.cmts) t.append(el('span', {class: 'lrow-cmt new', text: ' 💬 새 댓글 ' + x.cmts}));
       if (x.cmts){ const pv = cmtPreviewBox(n.id); if (pv) t.append(pv); }
       row.append(t);
-      row.append(el('button', {type: 'button', class: 'btn sm ghost', text: '열기', onclick: () => { closeModal(); openItemDetail(x.kind, n); }}));
       const onlyCmt = x.cmts && (x.kind === 'report' || x.kind === 'supply' || iAcked(n.id));
-      const hasQ = !onlyCmt && !!splitQuestion(itemBody(n)).question;
-      row.append(el('button', {type: 'button', class: 'btn sm primary', text: onlyCmt ? '💬 봤어요' : (hasQ ? '✍️ 답변' : '✓ 확인'), onclick: async () => {
-        if (onlyCmt){ markCommentsSeen(n.id); setTimeout(fill, 150); return; }
-        if (hasQ){ closeModal(); openAnswerModal(n); return; }
-        await doAck(n.id); setTimeout(fill, 150);
+      row.append(el('button', {type: 'button', class: 'btn sm primary', text: onlyCmt ? '💬 댓글 열기' : '📖 열어서 확인', onclick: () => {
+        closeModal(); _ackBackToPop = onlyCmt ? '' : n.id; openItemDetail(x.kind, n);
       }}));
       body.append(row);
     });
@@ -13475,8 +13489,7 @@ function mainPatientBox(){
   const go = () => setView('patient');
   const box = el('div', {class:'phm', id:'mainPatientBox'}, el('div', {class:'phm-h'},
     el('span', {text: '🛏 환자 인계' + (day === todayKey() ? '' : ' · ' + fmtDateBadge(day))}), nNew ? el('span', {class:'ph-new', text:'안 본 글 ' + nNew}) : null,
-    nNew ? el('button', {class:'btn sm primary', type:'button', text:'✓ 확인', onclick: phMarkSeen}) : null,
-    el('button', {class:'btn sm ghost', type:'button', text:'전체 보기', onclick: go})));
+    el('button', {class:'btn sm ' + (nNew ? 'primary' : 'ghost'), type:'button', text: nNew ? '📖 열어서 확인' : '전체 보기', onclick: go})));
   if (!list.length) box.append(el('div', {class:'phm-e', text: day === todayKey() ? '오늘 적은 환자 인계가 아직 없어요.' : '이 날 적은 환자 인계가 없어요.'}));
   const shown = list.slice(0, Math.max(MAX, nNew));
   shown.forEach(x => box.append(phLine(x, go)));
@@ -13484,10 +13497,9 @@ function mainPatientBox(){
   return box;
 }
 /* 「내 미확인」과 알림 창에 들어가는 묶음 */
-function phUnreadBox(list, after){
+function phUnreadBox(list){
   const box = el('div', {class:'phm in-pop'}, el('div', {class:'phm-h'}, el('span', {text:'🛏 환자 인계 ' + list.length + '칸'}),
-    el('button', {class:'btn sm ghost', type:'button', text:'열기', onclick: () => { closeModal(); setView('patient'); }}),
-    el('button', {class:'btn sm primary', type:'button', text:'✓ 확인', onclick: () => { phMarkSeen(); if (after) setTimeout(after, 150); }})));
+    el('button', {class:'btn sm primary', type:'button', text:'📖 열어서 확인', onclick: () => { closeModal(); if (patientDay() !== todayKey()) setDateFilter(''); setView('patient'); }})));
   list.forEach(x => box.append(phLine(x)));
   return box;
 }
@@ -14219,7 +14231,7 @@ function bindCardDetail(card, kind, item){
 }
 function openCardDetail(kind, item, back){
   if (!item) return;
-  markCommentsSeen(item.id);
+  markCommentsSeen(item.id); markOpened(item.id);
   const now = Date.now();
   if (now - lastDetailAt < 350) return;
   lastDetailAt = now;
@@ -14283,6 +14295,11 @@ function openCardDetail(kind, item, back){
       ackCountNode(done.length, nurseNames().length)));
     /* v2.6.1 — 모두 확인한 글은 보관함(과별 인계 · 병동 지침 · 보관함)으로 보내기 */
     { const ad = allDoneArchiveNode(item); if (ad) sec.append(ad); }
+    /* v2.6.83 — 크게 보기에서도 읽고 바로 확인 */
+    if (!archived && !(state.me && iAcked(item.id))){
+      sec.append(el('div', {class:'row', style:{marginBottom:'10px'}}, el('button', {class:'btn primary', type:'button', text: qa.question ? '✍️ 답변하고 확인' : '✅ 확인했어요',
+        onclick: () => { if (qa.question){ openAnswerModal(item); return; } if (state.me) closeModal(); doAck(item.id); }})));
+    }
     sec.append(el('div', {class:'ack-row'}, el('span', {class:'ack-label', text:'✅ 확인'}),
       el('div', {class:'chips'}, done.length ? done.map(nm => el('span', {class:'chip ok' + (nm === state.me ? ' me' : '')}, plainChipName(nm)))
         : [el('span', {class:'empty-note', text:'아직 없음'})])));
