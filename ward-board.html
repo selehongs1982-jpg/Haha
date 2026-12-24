@@ -389,6 +389,15 @@
   .pref-tbl th,.pref-tbl td{border-bottom:1px dashed #F3D3DE;padding:5px 6px;text-align:left;}
   .pref-tbl th{color:var(--muted);font-size:12px;}
   .pref-tbl tr.none td{color:#B0A0A8;}
+  /* 💌 v2.6.87 — 개인 메시지 */
+  .pm-people{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;max-height:30vh;overflow:auto;}
+  .pm-people .pref-opt small{font-size:11px;font-weight:700;color:var(--muted);margin-left:4px;}
+  .pm-text{white-space:pre-wrap;word-break:break-word;font-size:18px;font-weight:700;line-height:1.55;color:#3A2A32;background:linear-gradient(180deg,#FFF0F5,#EAF4FF);border-radius:14px;padding:16px 14px;margin:0;}
+  .pm-row{padding:9px 10px;border-radius:12px;background:#FFF7FA;margin-top:6px;}
+  .pm-row .pm-t{white-space:pre-wrap;word-break:break-word;font-weight:700;}
+  .pm-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;}
+  .pm-chip{border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;background:#FFE4EC;color:#B4235A;}
+  .pm-chip.ok{background:#E3F1FC;color:#2F6391;}
   .unpop{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;}
   .unpop-row{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:#FFF8FA;}
   .unpop-t{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;word-break:break-word;}
@@ -3550,7 +3559,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.86";
+const APP_VERSION = "2.6.87";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6210,7 +6219,8 @@ function ackedOnDay(nm, ds){
   const k = normNameKey(nm);
   if (!k || !ds) return false;
   if (dayOkOn(nm, ds)) return true;
-  return (state.data.acks || []).some(a => { if (!a || normNameKey(a.name) !== k) return false; const d = parseDate(a.at); return !!d && ymd(d) === ds; });
+  const pm = pmIds();   /* 개인 메시지를 확인한 것은 인계 확인으로 세지 않아요 */
+  return (state.data.acks || []).some(a => { if (!a || pm[a.noticeId] || normNameKey(a.name) !== k) return false; const d = parseDate(a.at); return !!d && ymd(d) === ds; });
 }
 /* v2.6.84 — 그 날짜에 「그때까지 올라온 글」을 모두 확인한 적이 있는지 (파트장 요청: 그 뒤에 새 글이 올라와도 ✓가 풀리지 않게)
    그날 확인을 누른 시각마다, 그때 이미 올라와 있던 글을 그때까지 다 확인했는지 봅니다. 따로 저장하는 것은 없어요.
@@ -6219,9 +6229,9 @@ function caughtUpOnDay(nm, ds, notes){
   const k = normNameKey(nm);
   if (!k || !ds) return false;
   const ms = v => { const d = parseDate(v); return d ? +d : 0; };
-  const ackAt = {}, times = [];
+  const ackAt = {}, times = [], pm = pmIds();
   (state.data.acks || []).forEach(a => {
-    if (!a || normNameKey(a.name) !== k) return;
+    if (!a || pm[a.noticeId] || normNameKey(a.name) !== k) return;
     const t = ms(a.at);
     if (!ackAt[a.noticeId] || t < ackAt[a.noticeId]) ackAt[a.noticeId] = t;
     if (t) times.push(t);
@@ -11818,6 +11828,8 @@ const DAYOK_TAG = TALKA_TAG + ' @오늘확인';
 const RBED_TAG = TALKA_TAG + ' @보고병상';   /* 이미 올라온 보고에 나중에 골라 준 병상 {ids:{보고id:'9-2'}} ('0' = 병상 없음) */
 /* v2.6.78 — 📋 103병동 규칙: 규칙 하나 = 글 한 개, 본문 {text} + 첨부파일 (앞머리는 위와 같은 이유) */
 const RULE_TAG = TALKA_TAG + ' @병동규칙';
+/* v2.6.87 — 💌 개인 메시지: 메시지 하나 = 글 한 개, 본문 {to:[이름], text, until, had, by, at, off} (앞머리는 위와 같은 이유) */
+const PM_TAG = TALKA_TAG + ' @개인메시지';
 const RDEL_TAG = '[보고지움]';   /* v2.6.55 — 파트장이 지운 VIP 보고 */
 const MUTE_TAG = '[알림끄기]';   /* v2.6.48 — 관리자가 끈 카운트 안 함 알림 */
 const PREF_TAG = '[근무선호]';   /* v2.6.27 — 선생님별 근무 선호 (한 사람 = 글 한 개라 서로 덮어쓰지 않아요) */
@@ -11858,6 +11870,7 @@ function extraKind(n){
   if (t.indexOf(PH_TAG + ' ') === 0) return 'ph';   /* talka 보다 먼저 봐야 해요 */
   if (t.indexOf(DAYOK_TAG + ' ') === 0) return 'dayok';
   if (t.indexOf(RULE_TAG + ' ') === 0) return 'rule';
+  if (t.indexOf(PM_TAG + ' ') === 0) return 'pm';
   if (t.indexOf(TALKA_TAG + ' ') === 0) return 'talka';
   if (t.indexOf(TALK_TAG + ' ') === 0) return 'talk';
   return '';
@@ -12649,6 +12662,7 @@ setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
 const UNREAD_POP_EVERY = 10 * 60000;
 let unreadPopAt = 0, unreadPopMe = '', unreadPopFill = null;   /* unreadPopFill: 떠 있는 창의 목록을 최신으로 다시 채우기 */
 function unreadPopTick(force){
+  if (pmPopTick()) return;   /* 파트장님 개인 메시지가 먼저 */
   if (!state.ready || !state.me || !state.data) return;
   /* v2.6.71 — 기기에 남아 있던 예전 내용으로는 띄우지 않아요 (이미 확인한 글이 다시 뜨던 문제). 최신 내용을 받은 뒤에만 */
   if (isRemote() && (state.fromCache || !state.connected)) return;
@@ -12689,6 +12703,153 @@ function unreadPopTick(force){
   openModal({title: '🔔 확인해 주세요', body: body, actions: [{label: '나중에 볼게요', onClick: () => { unreadPopAt = Date.now(); closeModal(); }}]});
 }
 setInterval(() => { try { unreadPopTick(false); } catch(e){} }, 30000);
+
+/* ── 💌 v2.6.87 — 개인 메시지 (파트장 → 고른 선생님) ──
+   · 고른 선생님이 자기 이름으로 들어오면 그 선생님 화면에만 창이 떠요. 「나중에」를 누르면 10분 뒤 다시 떠요
+   · until 'ack': [확인했어요]를 누르면 끝 (확인 기록 acks 에 남음) / 'pref': 근무 선호를 저장하면 끝
+     had = 보낼 때 이미 적혀 있던 근무 선호의 시각 (기기마다 시계가 달라도 「그 뒤에 새로 적었는지」 알 수 있게)
+   · 지우지 않고 off 표시만 남겨요 (기록 보존)
+   · 저장소는 모든 화면에 같은 자료를 보내므로, 화면에만 안 보일 뿐 완전한 비밀은 아니에요 → 보내는 창에 안내 */
+const PM_PREF_TEXT = '근무 선호를 아직 안 적으셨어요. 입력해 주세요 🙏';
+function pmCanSend(){ return state.admin || roleOf(state.me) === 'HN' || !isRemote(); }
+function pmIds(){ const o = {}; opsRecs('pm').forEach(n => { o[n.id] = 1; }); return o; }
+function pmList(){
+  return opsRecs('pm').map(r => Object.assign({}, opsJson(r, {}), {rec: r})).filter(m => Array.isArray(m.to) && m.to.length && m.text)
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+}
+function pmDone(m, name){
+  const k = normNameKey(name);
+  if (m.until === 'pref'){ const p = prefOf(name); return !!p && String(p.at || '') !== String((m.had || {})[name] || ''); }
+  return state.data.acks.some(a => a.noticeId === m.rec.id && normNameKey(a.name) === k);
+}
+function pmLeft(m){ return m.to.filter(n => !pmDone(m, n)); }
+function pmMine(){
+  const k = normNameKey(state.me);
+  if (!k) return [];
+  return pmList().filter(m => !m.off && !isTempId(m.rec.id) && m.to.some(n => normNameKey(n) === k && !pmDone(m, n))).reverse();
+}
+function pmNoPref(){ return approvedNurses().filter(n => roleOf(n) !== 'HN' && !prefOf(n)); }
+/* 그 선생님이 아직 확인 안 한 공지·인수인계 수 (자기가 쓴 글은 빼요) */
+function pmUnreadCount(name){
+  const k = normNameKey(name);
+  return activeNotices('head').concat(activeNotices('part').filter(n => !isSupply(n)))
+    .filter(n => normNameKey(handoverAuthor(n) || '') !== k && !ackNames(n.id).some(x => normNameKey(x) === k)).length;
+}
+let pmPopAt = 0, pmPopMe = '';
+/* 창을 띄웠으면 true */
+function pmPopTick(){
+  if (!state.ready || !state.me || !state.data || gateState() !== 'in') return false;
+  if (isRemote() && (state.fromCache || !state.connected || !state.authed)) return false;
+  if (document.querySelector('.modal-overlay')) return false;
+  const act = document.activeElement;
+  if (act && (act.tagName === 'TEXTAREA' || act.tagName === 'INPUT') && !act.readOnly) return false;
+  const list = pmMine();
+  if (!list.length) return false;
+  if (pmPopMe === state.me && Date.now() - pmPopAt < UNREAD_POP_EVERY) return false;
+  pmPopMe = state.me; pmPopAt = Date.now();
+  pmShow(list, 0);
+  return true;
+}
+function pmShow(list, i){
+  const m = list[i], pref = m.until === 'pref', who = state.me;
+  const next = () => {
+    closeModal();
+    if (list[i + 1]) pmShow(list, i + 1);
+    else setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 400);
+  };
+  const later = () => { pmPopAt = Date.now(); next(); };
+  const d = parseDate(m.at);
+  openModal({
+    title: '💌 파트장님 메시지' + (list.length > 1 ? ' (' + (i + 1) + '/' + list.length + ')' : ''),
+    body: el('div', {class: 'pm-pop'},
+      el('p', {class: 'hint', style: {margin: '0 0 8px'}, text: displayName(who) + ' 선생님께' + (d ? ' · ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '')}),
+      el('p', {class: 'pm-text', text: m.text}),
+      el('p', {class: 'hint', text: pref ? '근무 선호를 저장하면 이 창이 더 안 떠요.' : '[확인했어요]를 누르면 이 창이 더 안 떠요.'})),
+    onClose: later,
+    actions: [{label: '나중에 볼게요', onClick: later},
+      pref ? {label: '✍️ 지금 적기', kind: 'primary', onClick: () => { pmPopAt = Date.now(); closeModal(); openPrefForm(); }}
+        : {label: '✅ 확인했어요', kind: 'primary', onClick: () => { write('ack', {noticeId: m.rec.id, name: who}, '파트장님께 확인했다고 알렸어요'); next(); }}]
+  });
+}
+/* 메인의 보내는 칸 — 파트장(관리자 모드 또는 파트장 이름 로그인)에게만 보여요 */
+function pmCard(){
+  if (!pmCanSend()) return null;
+  const all = pmList(), today = todayKey();
+  const sentDay = m => { const d = parseDate(m.at); return d ? ymd(d) : ''; };
+  const live = all.filter(m => !m.off && (pmLeft(m).length || sentDay(m) === today)), past = all.filter(m => live.indexOf(m) < 0);
+  const card = el('div', {class: 'card ops-card pm-card'});
+  card.append(el('div', {class: 'ops-head'}, el('b', {text: '💌 개인 메시지'}), el('span', {class: 'grow'}),
+    el('button', {class: 'btn sm soft', type: 'button', text: '＋ 메시지 보내기', onclick: () => openPmForm('')})));
+  if (!live.length) card.append(el('p', {class: 'hint', text: '선생님을 골라 메시지를 보내면, 그 선생님이 들어올 때 창이 떠요.'}));
+  const row = m => {
+    const left = pmLeft(m), pref = m.until === 'pref';
+    return el('div', {class: 'pm-row'},
+      el('div', {class: 'pm-t', text: m.text}),
+      el('div', {class: 'pm-chips'}, ...m.to.map(n => { const ok = left.indexOf(n) < 0;
+        return el('span', {class: 'pm-chip' + (ok ? ' ok' : ''), text: displayName(n) + (ok ? (pref ? ' ✅ 적음' : ' ✅ 확인함') : (pref ? ' · 아직 안 적음' : ' · 아직 안 봄'))}); })),
+      el('div', {class: 'row', style: {gap: '6px', alignItems: 'center'}},
+        el('span', {class: 'hint', text: (fmtDateBadge(sentDay(m)) || '') + ' 보냄' + (m.off ? ' · 그만 띄움' : '')}), el('span', {class: 'grow'}),
+        !m.off && left.length ? el('button', {class: 'btn sm ghost', type: 'button', text: '⏹ 그만 띄우기', onclick: () => pmStop(m)}) : null));
+  };
+  live.forEach(m => card.append(row(m)));
+  if (past.length){
+    const det = el('details', {class: 'talk-past'}, el('summary', {text: '지난 메시지 ' + past.length + '개 (눌러서 보기)'}));
+    past.forEach(m => det.append(row(m)));
+    card.append(det);
+  }
+  return card;
+}
+function pmStop(m){
+  if (isTempId(m.rec.id)){ toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+  const obj = Object.assign({}, m, {off: true}); delete obj.rec;
+  write('updateNotice', {id: m.rec.id, type: 'head', title: opsTitle(m.rec), body: JSON.stringify(obj), pinned: false}, '이제 이 메시지는 안 떠요');
+}
+function openPmForm(preset){
+  if (!pmCanSend()){ toast('파트장님만 보낼 수 있어요', 'err'); return; }
+  const names = approvedNurses().filter(n => normNameKey(n) !== normNameKey(state.me) && roleOf(n) !== 'HN');
+  const noPref = pmNoPref(), unread = {}, on = {};
+  names.forEach(n => { unread[n] = pmUnreadCount(n); });
+  let until = 'ack';
+  const text = el('textarea', {class: 'field', rows: '4', maxlength: '300', placeholder: '예) 선호근무 입력해 주세요'});
+  const cnt = el('span', {class: 'lbl', style: {marginTop: '10px'}});
+  const people = el('div', {class: 'pm-people'});
+  const untilBox = el('div', {class: 'pref-pick'});
+  const quick = el('div', {class: 'pref-pick'});
+  const paint = () => {
+    people.querySelectorAll('button').forEach(b => { b.classList.toggle('on', !!on[b.dataset.v]); b.setAttribute('aria-pressed', on[b.dataset.v] ? 'true' : 'false'); });
+    untilBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === until));
+    cnt.textContent = '① 받을 선생님 (' + names.filter(n => on[n]).length + '명 골랐어요)';
+  };
+  const pickOnly = list => { names.forEach(n => { on[n] = list.indexOf(n) >= 0; }); };
+  const usePref = () => { pickOnly(noPref); until = 'pref'; if (!text.value.trim()) text.value = PM_PREF_TEXT; paint(); };
+  names.forEach(n => people.append(el('button', {type: 'button', class: 'pref-opt', 'data-v': n, onclick: () => { on[n] = !on[n]; paint(); }},
+    displayName(n), unread[n] ? el('small', {text: '안 본 글 ' + unread[n]}) : null)));
+  if (!names.length) people.append(el('p', {class: 'hint', text: '등록된 선생님이 아직 없어요.'}));
+  const late = names.filter(n => unread[n]);
+  if (noPref.length) quick.append(el('button', {type: 'button', class: 'btn sm soft', text: '🙋 근무 선호 안 적은 ' + noPref.length + '명', onclick: usePref}));
+  if (late.length) quick.append(el('button', {type: 'button', class: 'btn sm soft', text: '🔔 안 본 글 있는 ' + late.length + '명', onclick: () => { pickOnly(late); until = 'ack'; if (text.value === PM_PREF_TEXT) text.value = ''; paint(); }}));
+  quick.append(el('button', {type: 'button', class: 'btn sm ghost', text: '모두 풀기', onclick: () => { pickOnly([]); paint(); }}));
+  [['ack', '[확인했어요]를 누를 때까지'], ['pref', '근무 선호를 적을 때까지']].forEach(p =>
+    untilBox.append(el('button', {type: 'button', class: 'pref-opt', 'data-v': p[0], text: p[1], onclick: () => { until = p[0]; paint(); }})));
+  if (preset === 'pref') usePref();
+  paint();
+  openModal({
+    title: '💌 개인 메시지 보내기',
+    body: el('div', {}, cnt, quick, people,
+      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '② 보낼 말'}), text,
+      el('span', {class: 'lbl', style: {marginTop: '10px'}, text: '③ 언제까지 띄울까요?'}), untilBox,
+      el('p', {class: 'hint', text: '고른 선생님 화면에만 떠요. 다만 완전히 잠긴 비밀 편지는 아니니, 민감한 이야기나 환자 이름·등록번호·진단은 적지 마세요.'})),
+    actions: [{label: '취소'}, {label: '💌 보내기', kind: 'primary', onClick: () => {
+      const to = names.filter(n => on[n]), msg = text.value.trim();
+      if (!to.length){ toast('① 받을 선생님을 골라 주세요', 'err'); return; }
+      if (!msg){ toast('② 보낼 말을 적어 주세요', 'err'); return; }
+      const obj = {to: to, text: msg, until: until, by: state.me || '관리자', at: nowIso()};
+      if (until === 'pref'){ obj.had = {}; to.forEach(n => { const p = prefOf(n); if (p) obj.had[n] = String(p.at || ''); }); }
+      closeModal();
+      write('addNotice', {type: 'head', title: PM_TAG + ' ' + newId(), body: JSON.stringify(obj), pinned: false}, '💌 ' + to.length + '명에게 보냈어요');
+    }}]
+  });
+}
 
 /* ── 🕐 v2.6.24 — 날짜 줄 오른쪽: 지금 시각(1초마다) · 날씨(30분마다, Open-Meteo 무료 · 키 필요 없음) ──
    · 지역은 「📞 병동 정보 → ✏️ 편집 → 날씨 지역」에서 고를 수 있어요 (기본 서울)
@@ -13058,6 +13219,7 @@ function prefCard(){
     });
     tbl.append(tb);
     card.append(el('div', {class: 'pref-adm'}, el('div', {class: 'talk-qhead'}, el('b', {text: '📋 전체 보기 (관리자) · ' + done + '/' + names.length + '명 적음'}), el('span', {class: 'grow'}),
+      pmNoPref().length ? el('button', {class: 'btn sm primary', type: 'button', text: '💌 안 적은 사람에게 메시지', onclick: () => openPmForm('pref')}) : null,
       el('button', {class: 'btn sm soft', type: 'button', text: '📊 엑셀로 받기', onclick: () => prefExcel(names)})), tbl));
   }
   return card;
@@ -13960,7 +14122,7 @@ function wardOpsBox(){
   setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 1500);
   setTimeout(() => { try { talkPopTick(false); } catch(e){} }, 2500);
   setTimeout(() => { try { autoAckMine(); } catch(e){} }, 700);
-  box.append(...[talkCard(), infCard(), countCard(), inspCard(), wardInfoCard()].filter(Boolean));
+  box.append(...[pmCard(), talkCard(), infCard(), countCard(), inspCard(), wardInfoCard()].filter(Boolean));
   return box;
 }
 
