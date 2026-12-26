@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8F6">
+<meta name="format-detection" content="telephone=no">
+<title>엔화 계산 카메라</title>
+<style>
+  :root{
+    --bg:#FFF8F6;
+    --card:#FFFFFF;
+    --ink:#3B3540;
+    --muted:#8E8494;
+    --accent:#F2879F;
+    --accent-strong:#E2718F;
+    --accent-soft:#FFE7EC;
+    --sky:#EDF6FE;
+    --sky-ink:#2F6B99;
+    --lilac:#C7A9E9;
+    --line:#F4E9EC;
+    --shadow:0 10px 26px rgba(214,160,175,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:radial-gradient(120% 55% at 50% 0%, #FFF0F4 0%, #FFF8F6 46%, #FAF5FF 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
+
+  .app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 34px);}
+
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 4px 12px;}
+  .brand{font-size:17px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:6px;}
+  .brand .spark{color:var(--accent);font-size:15px;}
+  .tagline{font-size:11.5px;color:var(--muted);white-space:nowrap;}
+
+  /* ── 카메라 화면 ── */
+  .stage{
+    position:relative;width:100%;aspect-ratio:4/3;border-radius:26px;overflow:hidden;
+    background:#2E2735;box-shadow:0 12px 28px rgba(190,150,168,.24);isolation:isolate;
+  }
+  #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#2E2735;}
+
+  /* 가이드(ROI) 박스 */
+  .roi{
+    position:absolute;left:50%;top:50%;width:78%;height:34%;transform:translate(-50%,-50%);
+    border-radius:16px;border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 0 0 9999px rgba(34,25,40,.36);
+    pointer-events:none;transition:border-color .2s ease;
+  }
+  .roi i{position:absolute;width:18px;height:18px;border:3px solid #FFC6D5;}
+  .roi i:nth-of-type(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:12px 0 0 0;}
+  .roi i:nth-of-type(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-radius:0 12px 0 0;}
+  .roi i:nth-of-type(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-radius:0 0 0 12px;}
+  .roi i:nth-of-type(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 12px 0;}
+  .roi-tag{
+    position:absolute;left:50%;top:-32px;transform:translateX(-50%);
+    background:rgba(44,35,50,.72);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:-.2px;
+    padding:5px 11px;border-radius:999px;white-space:nowrap;line-height:1.2;
+  }
+  .roi[data-mode="paused"]{border-color:#F2879F;}
+  .roi[data-mode="paused"] .roi-tag{background:rgba(226,113,143,.94);}
+  .roi[data-mode="paused"] i{border-color:#F2879F;}
+  .roi[data-mode="idle"]{opacity:.9;}
+
+  .hud{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;
+    display:flex;align-items:center;gap:6px;max-width:92%;
+    background:rgba(40,32,46,.64);color:#fff;font-size:11px;font-weight:700;letter-spacing:-.1px;
+    padding:5px 11px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .hud .dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#7FE0A8;}
+  .hud[data-mode="loading"] .dot,.hud[data-mode="reading"] .dot{background:#FFD36E;animation:pulse 1s ease-in-out infinite;}
+  .hud[data-mode="paused"] .dot{background:#FF9EB6;}
+  .hud[data-mode="warn"] .dot{background:#FF9C7A;}
+  .hud[data-mode="off"]{display:none;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  /* 카메라 안내 / 오류 오버레이 */
+  .cam-msg{
+    position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:14px 20px;
+    background:linear-gradient(160deg,#FBEEF3 0%,#F4EEFB 58%,#EAF4FE 100%);
+  }
+  .cam-msg[hidden]{display:none !important;}
+  .cam-emoji{font-size:30px;line-height:1;margin-bottom:7px;}
+  .cam-msg h3{margin:0 0 5px;font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--ink);}
+  .cam-msg p{margin:0;font-size:11.5px;line-height:1.6;color:#7D7186;word-break:keep-all;max-width:276px;}
+  .cam-btns{display:flex;gap:8px;margin-top:11px;}
+  .cam-btns[hidden]{display:none;}
+  .cam-small{margin-top:7px !important;font-size:10px !important;color:#B0A4B7 !important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+
+  /* ── 결과 카드 ── */
+  .result{
+    position:relative;background:#fff;border:2px solid transparent;border-radius:26px;
+    padding:13px 16px 12px;box-shadow:var(--shadow);margin-top:10px;
+    transition:border-color .18s ease,background .18s ease;
+  }
+  .result.active{border-color:#FFCBD9;background:linear-gradient(180deg,#FFFFFF 0%,#FFF7FA 100%);}
+  .res-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .res-label{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:-.1px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rate-pill{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#7B62A3;background:#F5EFFC;padding:4px 9px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .res-yen{margin-top:5px;font-size:19px;font-weight:800;color:#A093A8;letter-spacing:-.2px;display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;}
+  .res-yen .sym{font-size:15px;color:#B9ACC0;}
+  .res-yen b{font-weight:800;display:inline-block;}
+  .res-krw{margin-top:1px;font-size:15px;font-weight:800;color:#6E6477;letter-spacing:-.2px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;line-height:1.1;}
+  .res-krw b{font-size:38px;font-weight:900;color:var(--ink);letter-spacing:-1.2px;line-height:1.15;display:inline-block;}
+  .res-tax{margin-top:8px;display:flex;align-items:center;gap:5px;background:var(--sky);color:var(--sky-ink);border-radius:14px;padding:8px 11px;font-size:12.5px;font-weight:700;letter-spacing:-.1px;flex-wrap:wrap;}
+  .res-tax b{font-weight:900;font-size:15.5px;letter-spacing:-.2px;font-variant-numeric:tabular-nums;}
+  .res-tax b span{display:inline-block;}
+  .res-note{margin:8px 2px 0;font-size:10.5px;color:#B3A8B9;letter-spacing:-.1px;word-break:keep-all;}
+  .bump{animation:bump .24s ease;transform-origin:left center;}
+  @keyframes bump{0%{transform:scale(1.07);}100%{transform:scale(1);}}
+
+  /* ── 공통 버튼 ── */
+  .btn{
+    border:0;border-radius:16px;font-size:14px;font-weight:800;letter-spacing:-.2px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .1s ease,opacity .15s ease,background .15s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:linear-gradient(135deg,#F89CB2,#E4718F);color:#fff;box-shadow:0 10px 22px rgba(228,113,143,.3);}
+  .btn.ghost{background:#fff;color:#6D6276;box-shadow:0 6px 16px rgba(206,160,178,.18);}
+  .btn.soft{background:#FBF1F4;color:#9C6E7E;}
+  .btn.sm{padding:11px 16px;font-size:13px;border-radius:14px;}
+  .btn.tiny{padding:8px 12px;font-size:12px;border-radius:12px;}
+
+  /* 일시정지 / 다시 스캔 토글 */
+  .pause-btn{
+    width:100%;height:50px;margin-top:10px;border:0;border-radius:18px;
+    font-size:15px;font-weight:800;letter-spacing:-.2px;
+    background:#fff;color:#5E5467;box-shadow:0 8px 18px rgba(206,160,178,.18);
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .1s ease,opacity .15s ease,background .15s ease;
+  }
+  .pause-btn:active{transform:scale(.98);}
+  .pause-btn:disabled{opacity:.45;}
+  .pause-btn.is-paused{background:linear-gradient(135deg,#F89CB2,#E4718F);color:#fff;box-shadow:0 12px 24px rgba(228,113,143,.32);}
+
+  /* ── 카드(직접 입력·환율) ── */
+  .card{background:var(--card);border-radius:24px;padding:14px 16px 12px;box-shadow:var(--shadow);margin-top:10px;}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .card-head h2{margin:0;font-size:13px;font-weight:800;letter-spacing:-.2px;word-break:keep-all;}
+  .card-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;}
+
+  .manual-row{display:flex;gap:8px;}
+  .yen-field{flex:1;min-width:0;display:flex;align-items:center;gap:5px;background:#FBF7F9;border:2px solid transparent;border-radius:16px;padding:0 12px;height:52px;transition:border-color .15s ease,background .15s ease;}
+  .yen-field:focus-within{border-color:#FFC9D7;background:#fff;}
+  .yen-field span{font-size:17px;font-weight:800;color:#B6A8BC;}
+  .yen-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-.3px;font-variant-numeric:tabular-nums;padding:0;}
+  .yen-field input::placeholder{font-size:14px;font-weight:700;color:#C2B7C8;letter-spacing:-.2px;}
+  #clearBtn{flex:0 0 auto;height:52px;padding:0 16px;border-radius:16px;}
+
+  .quick-row{display:flex;gap:8px;margin-top:8px;}
+  .btn.add{flex:1;height:44px;border-radius:14px;background:#FFF3F7;color:#B8567A;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1.5px #FFDCE7;}
+  .btn.add:active{background:#FFE7EF;}
+
+  .hint{margin:9px 2px 0;font-size:11px;line-height:1.55;color:#A79CAF;letter-spacing:-.1px;word-break:keep-all;}
+
+  .rate-row{display:flex;align-items:center;gap:8px;}
+  .rate-eq{font-size:14px;font-weight:800;color:#6E6477;white-space:nowrap;}
+  #rateInput{width:92px;height:44px;border:2px solid transparent;border-radius:13px;background:#FBF7F9;text-align:right;padding:0 10px;font-size:18px;font-weight:900;color:var(--ink);outline:0;font-variant-numeric:tabular-nums;}
+  #rateInput:focus{border-color:#FFC9D7;background:#fff;}
+  #rateInput.bad{border-color:#F2879F;background:#FFF4F7;}
+  .rate-unit{font-size:14px;font-weight:800;color:#6E6477;}
+  .rate-row .btn.tiny{margin-left:auto;}
+
+  .privacy{margin:16px 6px 0;font-size:10.5px;line-height:1.7;color:#B0A5B7;text-align:center;letter-spacing:-.1px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translate(-50%,8px);
+    background:rgba(48,40,52,.9);color:#fff;font-size:12.5px;font-weight:600;
+    padding:10px 16px;border-radius:999px;z-index:70;opacity:0;pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease;max-width:86vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span class="spark">✧</span>엔화 계산 카메라</div>
+    <div class="tagline">비추면 바로 원화로</div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="카메라 화면">
+    <video id="video" playsinline muted autoplay aria-label="후면 카메라 영상"></video>
+
+    <div class="roi" id="roi" data-mode="idle" aria-hidden="true">
+      <span class="roi-tag" id="roiTag">여기에 엔화 가격표를 맞춰 주세요</span>
+      <i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="hud" id="hud" data-mode="off" aria-live="off">
+      <span class="dot"></span><span id="hudText">카메라 준비 중…</span>
+    </div>
+
+    <div class="cam-msg" id="camMsg">
+      <div class="cam-emoji" id="camEmoji">📷</div>
+      <h3 id="camTitle">카메라를 켜는 중…</h3>
+      <p id="camDesc">처음 한 번만 크롬 위에 뜨는 ‘허용’을 눌러 주세요.</p>
+      <div class="cam-btns" id="camBtns" hidden>
+        <button type="button" class="btn primary sm" id="retryBtn">다시 시도</button>
+        <button type="button" class="btn ghost sm" id="manualJumpBtn">직접 입력하기</button>
+      </div>
+      <p class="cam-small" id="camErr" hidden></p>
+    </div>
+  </section>
+
+  <section class="result" id="resCard" aria-label="계산 결과">
+    <div class="res-top">
+      <span class="res-label" id="resLabel">가격표를 비추면 여기에 표시돼요</span>
+      <span class="rate-pill" id="ratePill">100엔 = 826.8원</span>
+    </div>
+    <div class="res-yen"><span class="sym">¥</span><b id="yenOut">—</b></div>
+    <div class="res-krw">약 <b id="krwOut">—</b>원</div>
+    <div class="res-tax">면세 10% 환급 시 <b>약 <span id="taxOut">—</span>원</b></div>
+    <p class="res-note">세금 포함 가격 기준 · 면세가는 세액(10%)을 뺀 금액(÷1.1)</p>
+  </section>
+
+  <button type="button" class="pause-btn" id="pauseBtn" disabled>⏸ 멈추고 확인하기</button>
+
+  <section class="card">
+    <div class="card-head"><h2>직접 입력 · 빠른 더하기</h2></div>
+    <div class="manual-row">
+      <label class="yen-field" for="yenInput">
+        <span>¥</span>
+        <input id="yenInput" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="숫자 입력" aria-label="엔화 금액 직접 입력">
+      </label>
+      <button type="button" class="btn soft" id="clearBtn">지우기</button>
+    </div>
+    <div class="quick-row">
+      <button type="button" class="btn add" data-add="100">+100엔</button>
+      <button type="button" class="btn add" data-add="500">+500엔</button>
+      <button type="button" class="btn add" data-add="1000">+1000엔</button>
+    </div>
+    <p class="hint">직접 입력하거나 더하기를 누르면 카메라 읽기가 잠시 멈춰요.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>기준 환율</h2><span class="card-sub">바꾼 값은 이 폰에 저장돼요</span></div>
+    <div class="rate-row">
+      <span class="rate-eq">100엔 =</span>
+      <input id="rateInput" type="text" inputmode="decimal" autocomplete="off" aria-label="100엔당 원화 환율" value="826.8">
+      <span class="rate-unit">원</span>
+      <button type="button" class="btn soft tiny" id="rateReset">기본값</button>
+    </div>
+    <p class="hint">기본값은 2026-12-26 기준 826.8원이에요.</p>
+  </section>
+
+  <p class="privacy">🔒 카메라 영상은 이 폰 밖으로 나가지 않아요.<br>글자를 읽는 프로그램만 처음 한 번 내려받아요.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ───────── 설정값 ───────── */
+  var DEFAULTS = { rate: 826.8, taxDiv: 1.1 };
+  var KEYS = { rate: 'jpycam_rate_v1' };
+  var OCR_GAP_MS = 450;        // OCR 한 번 끝나고 다음까지 쉬는 시간 (총 0.8~1.2초 간격)
+  var STALE_MS = 4200;         // 마지막으로 숫자를 읽은 뒤 이만큼 지나면 안내 문구 전환
+  var MIN_CONTRAST = 16;       // 이보다 평평한 화면은 글자가 없다고 보고 건너뜀
+
+  var TESS = {
+    script: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',
+    langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int',
+    gzip: true
+  };
+
+  /* ───────── DOM ───────── */
+  function $(id) { return document.getElementById(id); }
+  var els = {
+    stage: $('stage'), video: $('video'), roi: $('roi'), roiTag: $('roiTag'),
+    hud: $('hud'), hudText: $('hudText'),
+    camMsg: $('camMsg'), camEmoji: $('camEmoji'), camTitle: $('camTitle'), camDesc: $('camDesc'),
+    camBtns: $('camBtns'), camErr: $('camErr'), retryBtn: $('retryBtn'), manualJumpBtn: $('manualJumpBtn'),
+    resCard: $('resCard'), resLabel: $('resLabel'), ratePill: $('ratePill'),
+    yenOut: $('yenOut'), krwOut: $('krwOut'), taxOut: $('taxOut'),
+    pauseBtn: $('pauseBtn'),
+    yenInput: $('yenInput'), clearBtn: $('clearBtn'),
+    rateInput: $('rateInput'), rateReset: $('rateReset'),
+    toast: $('toast')
+  };
+
+  /* ───────── 상태 ───────── */
+  var state = {
+    rate: DEFAULTS.rate,
+    yen: null,              // 현재 엔화 금액 (number | null)
+    source: null,           // 'ocr' | 'manual' | null
+    userPaused: false,      // 사용자가 멈춤(고정) 상태
+    camState: 'idle',       // idle | starting | on | error
+    ocrState: 'idle',       // idle | loading | ready | failed
+    ocrProgress: 0,
+    busy: false,
+    lastGoodAt: 0,
+    lastOcrMs: 0,
+    lastOcrErrors: 0,
+    lastOcrError: null,
+    lastReadText: '',
+    lastConf: 0,
+    lastBlankAt: 0
+  };
+
+  var worker = null;
+  var stream = null;
+  var lastOcrDoneAt = 0;
+  var pending = null;       // 연속으로 같은 숫자가 잡히는지 확인용 {v, hits}
+  var lastCropCanvas = null;
+  var lastOcrData = null;
+  var workCanvas = document.createElement('canvas');
+
+  /* ───────── 숫자·환율 표시 ───────── */
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function fmtRate(v) { return Number(v.toFixed(2)).toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+
+  function renderResult() {
+    var y = state.yen;
+    if (y == null) {
+      els.resCard.classList.remove('active');
+      els.yenOut.textContent = '—';
+      els.krwOut.textContent = '—';
+      els.taxOut.textContent = '—';
+      els.resLabel.textContent = state.camState === 'on' ? '가격표를 비추면 여기에 표시돼요' : '아래에서 직접 입력해도 돼요';
+      return;
+    }
+    var krw = y * state.rate / 100;
+    var tax = krw / DEFAULTS.taxDiv;
+    els.resCard.classList.add('active');
+    els.yenOut.textContent = fmt(y);
+    els.krwOut.textContent = fmt(krw);
+    els.taxOut.textContent = fmt(tax);
+    els.resLabel.textContent = state.source === 'manual' ? '직접 입력한 금액' : '카메라로 읽은 금액';
+  }
+
+  function setResLabel(text) {
+    if (els.resLabel.textContent !== text) els.resLabel.textContent = text;
+  }
+
+  function setYen(v, source) {
+    state.yen = (v == null) ? null : v;
+    state.source = state.yen == null ? null : source;
+    if (source !== 'manual' || document.activeElement !== els.yenInput) {
+      els.yenInput.value = state.yen == null ? '' : String(state.yen);
+    }
+    renderResult();
+  }
+
+  function setRate(v, opts) {
+    opts = opts || {};
+    var save = opts.save !== false, syncInput = opts.syncInput !== false;
+    if (!isFinite(v) || v <= 0 || v > 5000) return false;
+    state.rate = v;
+    if (save) { try { localStorage.setItem(KEYS.rate, String(v)); } catch (e) {} }
+    if (syncInput) els.rateInput.value = String(v);
+    els.ratePill.textContent = '100엔 = ' + fmtRate(v) + '원';
+    renderResult();
+    return true;
+  }
+
+  function bumpResult() {
+    [els.krwOut, els.taxOut, els.yenOut].forEach(function (el) {
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    });
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 1900);
+  }
+
+  /* ───────── 상태 표시(HUD·가이드·버튼) ───────── */
+  function updatePauseUi() {
+    if (state.userPaused) {
+      els.pauseBtn.textContent = '▶ 다시 스캔';
+      els.pauseBtn.classList.add('is-paused');
+    } else {
+      els.pauseBtn.textContent = '⏸ 멈추고 확인하기';
+      els.pauseBtn.classList.remove('is-paused');
+    }
+  }
+
+  function updateHud() {
+    if (state.camState !== 'on') {
+      els.hud.dataset.mode = 'off';
+      els.roi.dataset.mode = 'idle';
+      els.roiTag.textContent = '여기에 엔화 가격표를 맞춰 주세요';
+      return;
+    }
+    var mode, text;
+    if (state.userPaused) {
+      mode = 'paused';
+      text = '고정됨 · ‘다시 스캔’을 누르면 이어서 읽어요';
+    } else if (state.ocrState === 'failed') {
+      mode = 'warn';
+      text = '자동 인식 준비 실패 · 아래 직접 입력을 써 주세요';
+    } else if (state.ocrState !== 'ready') {
+      mode = 'loading';
+      text = '글자 읽기 준비 중… ' + Math.round((state.ocrProgress || 0) * 100) + '%';
+    } else if (state.busy) {
+      mode = 'reading';
+      text = '읽는 중…';
+    } else {
+      mode = 'scan';
+      text = '가격표를 비추면 자동으로 읽어요';
+    }
+    els.hud.dataset.mode = mode;
+    if (els.hudText.textContent !== text) els.hudText.textContent = text;
+    els.roi.dataset.mode = state.userPaused ? 'paused' : (state.ocrState === 'ready' ? 'scan' : 'idle');
+    els.roiTag.textContent = state.userPaused ? '고정됨 — 다시 스캔하면 이어서 읽어요' : '여기에 엔화 가격표를 맞춰 주세요';
+  }
+
+  /* ───────── 카메라 ───────── */
+  var CAM_ATTEMPTS = [
+    { video: { facingMode: { exact: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+    { video: { facingMode: 'environment' }, audio: false },
+    { video: true, audio: false }
+  ];
+
+  var CAM_ERRORS = {
+    insecure: { emoji: '🔒', title: '카메라를 쓸 수 없는 주소예요', desc: 'https:// 주소로 열어야 카메라가 켜져요. 크롬에서 https 링크로 다시 열어 주세요.' },
+    denied: { emoji: '📷', title: '카메라가 막혀 있어요', desc: '주소창 왼쪽 자물쇠(ⓘ) → ‘카메라’를 ‘허용’으로 바꾸고 [다시 시도]를 눌러 주세요. 직접 입력으로도 계산돼요.' },
+    notfound: { emoji: '🔍', title: '카메라를 찾지 못했어요', desc: '이 기기에 카메라가 없거나 다른 앱이 쓰고 있을 수 있어요. 아래 직접 입력으로 계산해 주세요.' },
+    busy: { emoji: '📷', title: '카메라를 켤 수 없어요', desc: '카메라·줌 같은 다른 앱을 닫고 [다시 시도]를 눌러 주세요.' },
+    constraint: { emoji: '📷', title: '후면 카메라를 열지 못했어요', desc: '[다시 시도]를 눌러 주세요. 아래 직접 입력으로도 계산할 수 있어요.' },
+    unknown: { emoji: '📷', title: '카메라를 켜지 못했어요', desc: '잠시 뒤 [다시 시도]를 눌러 주세요. 아래 직접 입력으로도 계산할 수 있어요.' }
+  };
+
+  function stopStream() {
+    if (stream) {
+      try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      stream = null;
+    }
+    try { els.video.pause(); } catch (e) {}
+    try { els.video.srcObject = null; } catch (e) {}
+  }
+
+  function showCamLoading() {
+    els.camEmoji.textContent = '📷';
+    els.camTitle.textContent = '카메라를 켜는 중…';
+    els.camDesc.textContent = '처음 한 번만 크롬 위에 뜨는 ‘허용’을 눌러 주세요.';
+    els.camBtns.hidden = true;
+    els.camErr.hidden = true;
+    els.camMsg.hidden = false;
+  }
+
+  function classifyCamError(err) {
+    var n = err && err.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return 'denied';
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return 'notfound';
+    if (n === 'NotReadableError' || n === 'TrackStartError') return 'busy';
+    if (n === 'OverconstrainedError') return 'constraint';
+    return 'unknown';
+  }
+
+  function showCamError(kind, err) {
+    var info = CAM_ERRORS[kind] || CAM_ERRORS.unknown;
+    els.camEmoji.textContent = info.emoji;
+    els.camTitle.textContent = info.title;
+    els.camDesc.textContent = info.desc;
+    els.camBtns.hidden = false;
+    if (kind === 'unknown' && err) {
+      els.camErr.hidden = false;
+      els.camErr.textContent = (err.name || 'Error') + (err.message ? ' · ' + String(err.message).slice(0, 60) : '');
+    } else {
+      els.camErr.hidden = true;
+    }
+    els.camMsg.hidden = false;
+  }
+
+  function hideCamMsg() { els.camMsg.hidden = true; }
+
+  function waitVideoReady(timeoutMs) {
+    return new Promise(function (resolve) {
+      if (els.video.videoWidth > 0) { resolve(true); return; }
+      var done = false, tm = null;
+      function cleanup() {
+        els.video.removeEventListener('loadedmetadata', onMeta);
+        els.video.removeEventListener('resize', onMeta);
+        if (tm) clearTimeout(tm);
+      }
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(ok);
+      }
+      function onMeta() { if (els.video.videoWidth > 0) finish(true); }
+      els.video.addEventListener('loadedmetadata', onMeta);
+      els.video.addEventListener('resize', onMeta);
+      tm = setTimeout(function () { finish(els.video.videoWidth > 0); }, timeoutMs || 5000);
+      try { var p = els.video.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    });
+  }
+
+  async function startCamera() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      state.camState = 'error';
+      showCamError('insecure', null);
+      updateHud();
+      renderResult();
+      return;
+    }
+    state.camState = 'starting';
+    stopStream();
+    showCamLoading();
+    updateHud();
+    var got = null, err = null;
+    for (var i = 0; i < CAM_ATTEMPTS.length; i++) {
+      try { got = await navigator.mediaDevices.getUserMedia(CAM_ATTEMPTS[i]); break; }
+      catch (e) {
+        err = e;
+        var name = e && e.name;
+        if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'NotFoundError' || name === 'NotReadableError') break;
+        /* OverconstrainedError 등은 다음(fallback) 제약으로 재시도 */
+      }
+    }
+    if (!got) {
+      state.camState = 'error';
+      els.pauseBtn.disabled = true;
+      showCamError(classifyCamError(err), err);
+      updateHud();
+      renderResult();
+      return;
+    }
+    stream = got;
+    els.video.srcObject = got;
+    try { els.video.muted = true; } catch (e) {}
+    try { await els.video.play(); } catch (e) {}
+    await waitVideoReady(5000);
+
+    state.camState = 'on';
+    hideCamMsg();
+    els.pauseBtn.disabled = false;
+    if (state.userPaused) { try { els.video.pause(); } catch (e) {} }
+    lastOcrDoneAt = 0;
+    updateHud();
+    renderResult();
+    if (state.ocrState === 'idle' || state.ocrState === 'failed') ensureOcr();
+  }
+
+  async function togglePause() {
+    if (state.camState !== 'on') return;
+    state.userPaused = !state.userPaused;
+    pending = null;
+    if (state.userPaused) {
+      try { els.video.pause(); } catch (e) {}
+    } else {
+      if (document.activeElement === els.yenInput) { try { els.yenInput.blur(); } catch (e) {} }
+      try { await els.video.play(); } catch (e) {}
+      lastOcrDoneAt = 0;
+    }
+    updatePauseUi();
+    updateHud();
+  }
+
+  function holdScan() {
+    if (state.camState === 'on' && !state.userPaused) {
+      state.userPaused = true;
+      pending = null;
+      try { els.video.pause(); } catch (e) {}
+      updatePauseUi();
+      updateHud();
+    }
+  }
+
+  /* ───────── 글자 읽기 (Tesseract.js v5) ───────── */
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('script load failed')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureOcr() {
+    if (state.ocrState === 'loading' || state.ocrState === 'ready') return;
+    state.ocrState = 'loading';
+    state.ocrProgress = 0;
+    updateHud();
+    try {
+      if (typeof window.Tesseract === 'undefined') await loadScriptOnce(TESS.script);
+      if (!window.Tesseract) throw new Error('Tesseract unavailable');
+      worker = await window.Tesseract.createWorker('eng', 1, {
+        workerPath: TESS.workerPath,
+        corePath: TESS.corePath,
+        langPath: TESS.langPath,
+        gzip: TESS.gzip,
+        logger: function (m) {
+          if (m && typeof m.progress === 'number') {
+            var p = Math.max(0, Math.min(1, m.progress));
+            state.ocrProgress = p;
+            if (state.ocrState === 'loading' && p < 1) updateHud();
+          }
+        }
+      });
+      await worker.setParameters({
+        tessedit_pageseg_mode: '6',
+        tessedit_char_whitelist: '0123456789.,',
+        preserve_interword_spaces: '1',
+        user_defined_dpi: '300'
+      });
+      if (state.ocrState === 'loading') {
+        state.ocrState = 'ready';
+        state.ocrProgress = 1;
+        lastOcrDoneAt = 0;
+        updateHud();
+      }
+    } catch (e) {
+      console.warn('[jpy-cam] OCR init failed:', e);
+      state.ocrState = 'failed';
+      state.lastOcrError = String((e && e.message) || e);
+      updateHud();
+    }
+  }
+
+  /* ROI(가이드 박스) 영역만 잘라 흑백·대비 보정한 캔버스를 만든다 */
+  function grabRoiCanvas() {
+    var vw = els.video.videoWidth, vh = els.video.videoHeight;
+    if (!vw || !vh) return null;
+    var sr = els.stage.getBoundingClientRect();
+    var rr = els.roi.getBoundingClientRect();
+    if (!sr.width || !sr.height || !rr.width || !rr.height) return null;
+
+    /* video 는 object-fit:cover → 화면에 꽉 차게 확대·중앙 정렬된 상태 */
+    var scale = Math.max(sr.width / vw, sr.height / vh);
+    var offX = (sr.width - vw * scale) / 2;
+    var offY = (sr.height - vh * scale) / 2;
+    var sx = (rr.left - sr.left - offX) / scale;
+    var sy = (rr.top - sr.top - offY) / scale;
+    var sw = rr.width / scale;
+    var sh = rr.height / scale;
+    sx = Math.max(0, Math.min(vw - 24, sx));
+    sy = Math.max(0, Math.min(vh - 24, sy));
+    sw = Math.max(24, Math.min(sw, vw - sx));
+    sh = Math.max(24, Math.min(sh, vh - sy));
+
+    var innerW = Math.max(360, Math.min(960, Math.round(sw * 1.5)));
+    var innerH = Math.max(48, Math.round(innerW * sh / sw));
+    var pad = Math.max(10, Math.round(innerH * 0.14));
+
+    var cv = workCanvas;
+    cv.width = innerW + pad * 2;
+    cv.height = innerH + pad * 2;
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    try { ctx.drawImage(els.video, sx, sy, sw, sh, pad, pad, innerW, innerH); }
+    catch (e) { return null; }
+
+    var img;
+    try { img = ctx.getImageData(pad, pad, innerW, innerH); } catch (e) { return null; }
+    var d = img.data;
+    var n = innerW * innerH;
+    var lum = new Uint8Array(n);
+    var hist = new Uint32Array(256);
+    var sum = 0, p, i;
+    for (p = 0, i = 0; p < n; p++, i += 4) {
+      var l = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+      lum[p] = l; hist[l]++; sum += l;
+    }
+    var mean = sum / n;
+
+    /* 2.5%~97.5% 분위수로 밝기 범위를 펴서 대비를 살린다 */
+    var acc = 0, lo = 0, hi = 255;
+    var loT = n * 0.025, hiT = n * 0.975;
+    for (var v = 0; v < 256; v++) { acc += hist[v]; if (acc >= loT) { lo = v; break; } }
+    acc = 0;
+    for (var v2 = 0; v2 < 256; v2++) { acc += hist[v2]; if (acc >= hiT) { hi = v2; break; } }
+    var contrast = hi - lo;
+    if (contrast < MIN_CONTRAST) return { canvas: null, blank: true, contrast: contrast };
+
+    var invert = mean < 92; /* 어두운 바탕에 밝은 글씨면 반전 */
+    var span = Math.max(1, contrast);
+    for (p = 0, i = 0; p < n; p++, i += 4) {
+      var g = ((lum[p] - lo) * 255) / span;
+      g = g < 0 ? 0 : (g > 255 ? 255 : g);
+      if (invert) g = 255 - g;
+      d[i] = d[i + 1] = d[i + 2] = g; d[i + 3] = 255;
+    }
+    ctx.putImageData(img, pad, pad);
+    lastCropCanvas = cv;
+    return { canvas: cv, blank: false, contrast: contrast, invert: invert, rect: { sx: sx, sy: sy, sw: sw, sh: sh } };
+  }
+
+  /* OCR 결과 글자에서 엔화 금액 뽑기 */
+  function parseToken(s) {
+    if (s == null) return null;
+    s = String(s).trim().replace(/^[.,\s]+|[.,\s]+$/g, '');
+    if (!s || !/\d/.test(s)) return null;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return parseInt(s.replace(/[.,]/g, ''), 10); /* 1,280 · 1.280 */
+    var m = s.match(/^(\d+)([.,]\d{1,2})?$/);
+    if (m) return parseInt(m[1], 10);                                              /* 1280 · 1280.00 */
+    var digits = s.replace(/[^\d]/g, '');
+    if (digits.length >= 1 && digits.length <= 7) return parseInt(digits, 10);
+    return null;
+  }
+
+  function pickYen(data) {
+    if (!data) return null;
+    var words = Array.isArray(data.words) ? data.words : [];
+    var wordC = [], w, k;
+    for (k = 0; k < words.length; k++) {
+      w = words[k];
+      var raw = String(w.text || '').trim();
+      if (!/\d/.test(raw)) continue;
+      var conf = Number(w.confidence) || 0;
+      var bb = w.bbox || {};
+      var h = Math.max(1, (bb.y1 || 0) - (bb.y0 || 0));
+      var wd = Math.max(1, (bb.x1 || 0) - (bb.x0 || 0));
+      var val = parseToken(raw.replace(/[^\d.,]/g, ''));
+      if (val == null || val < 10 || val > 2000000) continue;
+      wordC.push({ v: val, conf: conf, h: h, wd: wd, text: raw });
+    }
+    var pool = wordC;
+    if (!pool.length) {
+      /* 단어가 안 잡히면 줄 단위로 한 번 더 시도 */
+      var lines = Array.isArray(data.lines) ? data.lines : [];
+      var lineC = [], ln, m;
+      for (k = 0; k < lines.length; k++) {
+        ln = lines[k];
+        var t = String(ln.text || '').trim();
+        if (!/\d/.test(t)) continue;
+        var lbb = ln.bbox || {};
+        var lh = Math.max(1, (lbb.y1 || 0) - (lbb.y0 || 0));
+        var lwd = Math.max(1, (lbb.x1 || 0) - (lbb.x0 || 0));
+        var re = /[¥￥]?\d[\d.,]*\d|[¥￥]?\d/g;
+        while ((m = re.exec(t))) {
+          var lv = parseToken(m[0].replace(/[¥￥\s]/g, ''));
+          if (lv == null || lv < 10 || lv > 2000000) continue;
+          lineC.push({ v: lv, conf: Number(ln.confidence) || 0, h: lh, wd: lwd, text: m[0].trim() });
+        }
+      }
+      pool = lineC;
+    }
+    if (!pool.length) return null;
+
+    var strong = pool.filter(function (c) { return c.conf >= 40; });
+    if (strong.length) pool = strong;
+    pool.forEach(function (c) {
+      /* 큰 글씨(가격표의 메인 가격)를 우선, 신뢰도와 자릿수를 함께 반영 */
+      c.score = c.h * (0.35 + c.conf / 100) + Math.min(String(c.v).length, 5) * 2;
+    });
+    pool.sort(function (a, b) { return b.score - a.score; });
+    return pool[0];
+  }
+
+  function handleOcrData(data) {
+    var text = String((data && data.text) || '').replace(/\s+/g, ' ').trim();
+    state.lastReadText = text.slice(0, 80);
+    state.lastConf = Number(data && data.confidence) || 0;
+    var best = pickYen(data);
+    if (!best) return;
+    var now = performance.now();
+
+    if (state.source === 'ocr' && state.yen === best.v) {
+      state.lastGoodAt = now;
+      pending = null;
+      setResLabel('카메라로 읽은 금액');
+      return;
+    }
+    if (!pending || pending.v !== best.v) pending = { v: best.v, hits: 1, conf: best.conf };
+    else pending.hits += 1;
+
+    var fresh = (state.yen == null);
+    /* 처음 잡힌 숫자는 바로 보여 주고(신뢰도 0으로 오는 경우가 있어도),
+       다른 숫자로 바뀔 때는 두 번 연속 잡히거나 신뢰도가 높아야 바꾼다 */
+    var accept = fresh || best.conf >= 80 || pending.hits >= 2;
+    if (!accept) return;
+
+    pending = null;
+    setYen(best.v, 'ocr');
+    state.lastGoodAt = now;
+    bumpResult();
+  }
+
+  async function runOcr() {
+    if (state.busy || !worker) return;
+    state.busy = true;
+    updateHud();
+    try {
+      var grab = grabRoiCanvas();
+      if (grab && grab.canvas) {
+        var t0 = performance.now();
+        var res = await worker.recognize(grab.canvas);
+        state.lastOcrMs = Math.round(performance.now() - t0);
+        lastOcrData = (res && res.data) || null;
+        handleOcrData(lastOcrData);
+      } else if (grab && grab.blank) {
+        state.lastBlankAt = performance.now();
+      }
+    } catch (e) {
+      state.lastOcrErrors += 1;
+      state.lastOcrError = String((e && e.message) || e);
+      console.warn('[jpy-cam] OCR run failed:', e);
+    } finally {
+      state.busy = false;
+      lastOcrDoneAt = performance.now();
+      updateHud();
+    }
+  }
+
+  function ocrTick() {
+    if (state.userPaused || state.camState !== 'on' || state.ocrState !== 'ready' || state.busy || document.hidden) return;
+    if (performance.now() - lastOcrDoneAt < OCR_GAP_MS) return;
+    runOcr();
+  }
+
+  function statusTick() {
+    if (state.camState !== 'on' || state.userPaused) return;
+    if (state.source !== 'ocr' || state.yen == null) return;
+    var stale = performance.now() - state.lastGoodAt > STALE_MS;
+    setResLabel(stale ? '가격표가 잘 안 보여요 — 가이드 칸에 맞춰 주세요' : '카메라로 읽은 금액');
+  }
+
+  /* ───────── 직접 입력 · 빠른 더하기 ───────── */
+  function bind() {
+    els.pauseBtn.addEventListener('click', togglePause);
+
+    els.yenInput.addEventListener('focus', holdScan);
+    els.yenInput.addEventListener('input', function () {
+      var digits = els.yenInput.value.replace(/\D/g, '').slice(0, 8);
+      if (digits !== els.yenInput.value) els.yenInput.value = digits;
+      holdScan();
+      if (digits === '') { setYen(null, null); return; }
+      setYen(parseInt(digits, 10), 'manual');
+    });
+    els.yenInput.addEventListener('blur', function () {
+      els.yenInput.value = state.yen == null ? '' : String(state.yen);
+    });
+    els.yenInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); els.yenInput.blur(); }
+    });
+
+    els.clearBtn.addEventListener('click', function () {
+      holdScan();
+      setYen(null, null);
+    });
+
+    var addBtns = document.querySelectorAll('[data-add]');
+    for (var i = 0; i < addBtns.length; i++) {
+      addBtns[i].addEventListener('click', function () {
+        var add = parseInt(this.getAttribute('data-add'), 10) || 0;
+        var base = state.yen == null ? 0 : state.yen;
+        holdScan();
+        setYen(Math.min(base + add, 99999999), 'manual');
+      });
+    }
+
+    els.rateInput.addEventListener('input', function () {
+      var s = els.rateInput.value.replace(/[^\d.]/g, '');
+      var parts = s.split('.');
+      if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+      if (s !== els.rateInput.value) els.rateInput.value = s;
+      var v = parseFloat(s);
+      if (isFinite(v) && v > 0 && v <= 5000) {
+        els.rateInput.classList.remove('bad');
+        setRate(v, { save: true, syncInput: false });
+      } else {
+        els.rateInput.classList.add('bad');
+      }
+    });
+    els.rateInput.addEventListener('blur', function () {
+      els.rateInput.classList.remove('bad');
+      els.rateInput.value = String(state.rate);
+    });
+    els.rateInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); els.rateInput.blur(); }
+    });
+    els.rateReset.addEventListener('click', function () {
+      els.rateInput.classList.remove('bad');
+      setRate(DEFAULTS.rate);
+      toast('기본 환율 826.8원으로 되돌렸어요');
+    });
+
+    els.retryBtn.addEventListener('click', function () { startCamera(); });
+    els.manualJumpBtn.addEventListener('click', function () {
+      try { els.yenInput.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      setTimeout(function () { try { els.yenInput.focus({ preventScroll: true }); } catch (e) { els.yenInput.focus(); } }, 320);
+    });
+  }
+
+  /* ───────── 시작 ───────── */
+  function init() {
+    try {
+      var saved = localStorage.getItem(KEYS.rate);
+      if (saved != null) {
+        var v = parseFloat(saved);
+        if (isFinite(v) && v > 0 && v <= 5000) state.rate = v;
+      }
+    } catch (e) {}
+    els.rateInput.value = String(state.rate);
+    els.ratePill.textContent = '100엔 = ' + fmtRate(state.rate) + '원';
+
+    bind();
+    updatePauseUi();
+    updateHud();
+    renderResult();
+
+    ensureOcr();     /* 카메라 권한을 기다리는 동안 글자 읽기 프로그램을 미리 받는다 */
+    startCamera();
+
+    setInterval(ocrTick, 120);
+    setInterval(statusTick, 500);
+  }
+
+  /* 테스트·디버그용 훅 */
+  window.__jpycam = {
+    state: state,
+    els: els,
+    setYen: setYen,
+    setRate: setRate,
+    parseToken: parseToken,
+    pickYen: pickYen,
+    grabRoiCanvas: grabRoiCanvas,
+    handleOcrData: handleOcrData,
+    startCamera: startCamera,
+    togglePause: togglePause,
+    ensureOcr: ensureOcr,
+    get lastCanvas() { return lastCropCanvas; },
+    get lastData() { return lastOcrData; },
+    get worker() { return worker; }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
