@@ -300,8 +300,12 @@
   .ops-red .orb-h{font-weight:800;font-size:15px;margin-bottom:4px;}
   .ops-red .orb-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed #FCA5A5;font-size:13px;font-weight:700;}
   .ops-red .orb-row .btn{background:#EF4444;color:#fff;border-color:#EF4444;flex-shrink:0;}
-  .ops-pop p{font-weight:700;color:#991B1B;margin:6px 0;}
-  .ops-pop p.hint{color:inherit;font-weight:400;}
+  /* 🗓 v2.6.89 — 점검 당일 창 */
+  .insp-pop-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#FFF0F5,#EAF4FF);border-radius:14px;padding:14px;margin-top:8px;}
+  .insp-pop-row .ip-t{flex:1 1 150px;min-width:0;}
+  .insp-pop-row .ip-t b{display:block;font-size:20px;font-weight:800;color:#B4235A;word-break:break-word;}
+  .insp-pop-row .ip-t span{font-size:14px;font-weight:700;color:#3A2A32;}
+  .insp-pop-row .btn{padding:12px 16px;font-size:15px;}
   @keyframes opsBlink{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}50%{box-shadow:0 0 0 6px rgba(239,68,68,.25)}}
   .arch-suggest{border:1px solid #F9C6D6;background:#FFF7FA;}
   .arch-suggest .as-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
@@ -3559,7 +3563,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.88";
+const APP_VERSION = "2.6.89";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12646,34 +12650,61 @@ function opsRedBox(){
   opsRedFill(box, opsMissing());
   return box;
 }
-/* 새로 생긴 경고는 한 번 빨간 창으로 띄워요 (컴퓨터마다, 같은 경고는 한 번만) */
-const OPS_POP_KEY = 'ward103_opspop_v1';
-let opsPopOpen = false;
+/* 메인의 빨간 칸을 시간에 맞춰 다시 채워요 (창은 아래 「점검 당일 창」에서만 띄워요) */
 function opsAlertTick(){
   if (!state.data || !(state.me || state.admin)) return;
-  const list = opsMissing().filter(m => m.kind !== 'cnt');   /* v2.6.22 — 카운트는 팝업 없이 D·E·N 칸만 */
-  const box = $('#opsRedAlert'); if (box) opsRedFill(box, list);
-  let seen = {}; try { seen = JSON.parse(lsGet(OPS_POP_KEY) || '{}') || {}; } catch(e){ seen = {}; }
-  const fresh = list.filter(m => !seen[m.key]);
-  if (!fresh.length || opsPopOpen || document.querySelector('.modal-overlay')) return;
-  fresh.forEach(m => { seen[m.key] = Date.now(); });
-  const keep = {}; Object.keys(seen).forEach(k => { if (Date.now() - seen[k] < 7 * 86400000) keep[k] = seen[k]; });
-  lsSet(OPS_POP_KEY, JSON.stringify(keep));
-  opsPopOpen = true;
-  const first = fresh[0];
-  openModal({
-    title: '🚨 확인해 주세요!',
-    body: el('div', {class: 'ops-pop'}, ...fresh.map(m => el('p', {text: m.text})),
-      el('p', {class: 'hint', text: '하고 나면 저절로 사라져요.'})),
-    actions: [{label: '나중에', onClick: () => { opsPopOpen = false; closeModal(); }},
-      {label: first.kind === 'cnt' ? '🔢 지금 카운트' : '✔ 점검 완료', kind: 'danger', onClick: () => {
-        opsPopOpen = false; closeModal();
-        first.kind === 'cnt' ? openCountForm(first.date, first.duty) : openInspDone(first.id);
-      }}]
-  });
-  setTimeout(() => { opsPopOpen = false; }, 1500);
+  const box = $('#opsRedAlert'); if (box) opsRedFill(box, opsMissing());
 }
 setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
+
+/* ── 🗓 v2.6.89 — 점검 당일 창 ──
+   · 점검일 당일 아침 6시부터 오후 3시 전까지만, 내 이름으로 들어온 사람에게 떠요 (날이 지난 점검은 메인 빨간 칸에만)
+   · 닫으면 같은 사람에게는 1시간 뒤 다시, [점검 완료]를 저장하면 모두에게 더 안 떠요 */
+const INSP_POP_FROM = 6, INSP_POP_TO = 15, INSP_POP_EVERY = 60 * 60000;
+const INSP_POP_KEY = 'ward103_insppop_v1';
+let inspPopBody = null;   /* 지금 떠 있는 창의 내용 */
+function inspPopItems(){
+  const h = new Date().getHours();
+  if (h < INSP_POP_FROM || h >= INSP_POP_TO) return [];
+  return inspItems().filter(it => daysUntil(it.next) === 0);
+}
+function inspPopSeen(){ try { return JSON.parse(lsGet(INSP_POP_KEY) || '{}') || {}; } catch(e){ return {}; } }
+function inspPopMark(){
+  const now = Date.now(), seen = inspPopSeen(), keep = {};
+  Object.keys(seen).forEach(k => { if (now - seen[k] < INSP_POP_EVERY) keep[k] = seen[k]; });
+  keep[normNameKey(state.me)] = now;
+  lsSet(INSP_POP_KEY, JSON.stringify(keep));
+}
+function inspPopFill(){
+  if (!inspPopBody) return;
+  if (!inspPopBody.isConnected){ inspPopBody = null; return; }
+  const list = inspPopItems();
+  if (!list.length){ inspPopBody = null; closeModal(); return; }   /* 오후 3시가 됐으면 저절로 닫혀요 */
+  inspPopBody.textContent = '';
+  inspPopBody.append(el('p', {class: 'hint', style: {margin: '0'}, text: fmtDateBadge(todayKey()) + ' · 아직 완료하지 않은 점검이에요.'}));
+  list.forEach(it => inspPopBody.append(el('div', {class: 'insp-pop-row'},
+    el('div', {class: 'ip-t'}, el('b', {text: it.name}), el('span', {text: '오늘' + (it.duty ? ' ' + it.duty + '번' : '') + ' 점검이에요'})),
+    el('button', {type: 'button', class: 'btn primary', text: '✔ 점검 완료', onclick: () => { inspPopMark(); closeModal(); openInspDone(it.id); }}))));
+  inspPopBody.append(el('p', {class: 'hint', style: {margin: '10px 0 0'}, text: '점검을 마치고 [✔ 점검 완료]를 누르면 더 안 떠요.'}));
+}
+/* 창을 띄웠으면 true */
+function inspPopTick(){
+  if (!state.ready || !state.me || !state.data || gateState() !== 'in') return false;
+  if (isRemote() && (state.fromCache || !state.connected || !state.authed)) return false;
+  if (document.querySelector('.modal-overlay')) return false;
+  const act = document.activeElement;
+  if (act && (act.tagName === 'TEXTAREA' || act.tagName === 'INPUT') && !act.readOnly) return false;
+  if (!inspPopItems().length) return false;
+  const at = inspPopSeen()[normNameKey(state.me)];
+  if (at && Date.now() - at < INSP_POP_EVERY) return false;
+  inspPopMark();
+  const later = () => { inspPopMark(); closeModal(); setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 400); };
+  inspPopBody = el('div', {class: 'insp-pop'});
+  openModal({title: '🗓 오늘은 점검하는 날이에요!', body: inspPopBody, onClose: later,
+    actions: [{label: '나중에 볼게요', onClick: later}]});
+  inspPopFill();
+  return true;
+}
 
 /* ── 🔔 v2.6.22 — 내 미확인 팝업 ──
    · 내 이름으로 들어오면 바로, 그 뒤에도 확인 안 한 글이 남아 있으면 10분마다 다시 떠요
@@ -12681,7 +12712,8 @@ setInterval(() => { try { opsAlertTick(); } catch(e){} }, 60000);
 const UNREAD_POP_EVERY = 10 * 60000;
 let unreadPopAt = 0, unreadPopMe = '', unreadPopFill = null;   /* unreadPopFill: 떠 있는 창의 목록을 최신으로 다시 채우기 */
 function unreadPopTick(force){
-  if (pmPopTick()) return;   /* 파트장님 개인 메시지가 먼저 */
+  inspPopFill();
+  if (pmPopTick() || inspPopTick()) return;   /* 파트장님 개인 메시지 → 오늘 점검 → 안 본 글 순서 */
   if (!state.ready || !state.me || !state.data) return;
   /* v2.6.71 — 기기에 남아 있던 예전 내용으로는 띄우지 않아요 (이미 확인한 글이 다시 뜨던 문제). 최신 내용을 받은 뒤에만 */
   if (isRemote() && (state.fromCache || !state.connected)) return;
