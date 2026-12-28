@@ -3135,6 +3135,8 @@
   .cmt-b.emo{font-size:28px;line-height:1.25;}
   .cmt-emos{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px;}
   .cmt-emo{border:1px solid var(--v221-pink-bd,#F7C6D4);background:var(--v221-pink-bg,#FFF5F8);color:var(--text);border-radius:999px;padding:5px 11px;min-height:36px;font-size:13px;font-weight:800;line-height:1.2;font-family:inherit;cursor:pointer;}
+  .cmt-ck{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 13l6 6.5L21 4.5' fill='none' stroke='%23DC2626' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .cmt-b.ckonly{font-size:17px;}
   .cmt-emo.one{font-size:19px;padding:3px 10px;}
   .cmt-emo:active,.cmt-rx:active{transform:scale(.95);}
   .cmt-rxs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
@@ -3581,7 +3583,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.93";
+const APP_VERSION = "2.6.94";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4471,16 +4473,30 @@ const CMT_NEW_MS = 3650 * 24 * 3600 * 1000;   /* v2.6.38 — 날짜 상관없이
    · 댓글 쓰는 칸 위 단추: 누르면 쓰는 칸에 들어가고 [등록]을 눌러야 올라가요
    · 남의 댓글 아래 단추: 누르면 바로 표시, 다시 누르면 취소. 「[댓글] <댓글 id>」 줄로 저장해서 예전 화면·집계·인쇄에는 안 나와요
    · 이모티콘·감사 인사만 있는 댓글은 「새 댓글」 알림을 띄우지 않아요 */
-const CMT_EMOS = ['❤️', '👍', '😊', '👏', '🙏 감사합니다', '💪 수고하셨어요'];
-const CMT_RX = [{e:'❤️', t:'하트'}, {e:'🙏', t:'감사합니다'}, {e:'👍', t:'최고예요'}];
+const CMT_EMOS = ['❤️', '👍', '😊', '👏', '🙏 감사합니다', '✔ 확인했습니다', '💪 수고하셨어요'];
+const CMT_RX = [{e:'❤️', t:'하트'}, {e:'🙏', t:'감사합니다'}, {e:'👍', t:'최고예요'}, {e:'✔', t:'확인했습니다'}];
+/* 빨간 체크 — ✔ 는 기기마다 모양·색이 달라서 빨간 체크 그림으로 바꿔 보여 줘요 (저장은 글자 그대로) */
+function redCheck(node){
+  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), ts = [];
+  while (w.nextNode()) if (w.currentNode.nodeValue.indexOf('✔') >= 0) ts.push(w.currentNode);
+  ts.forEach(t => {
+    const f = document.createDocumentFragment();
+    t.nodeValue.split(/✔[\uFE0E\uFE0F]?/).forEach((x, i) => {
+      if (i) f.append(el('span', {class:'cmt-ck', role:'img', 'aria-label':'체크'}));
+      if (x) f.append(x);
+    });
+    t.replaceWith(f);
+  });
+  return node;
+}
 const cmtDraft = {};   /* 쓰던 댓글 — 화면이 다시 그려져도 남게 */
 function emojiOnly(t){
   const s = String(t || '').trim();
-  return !!s && /\p{Extended_Pictographic}/u.test(s) && !s.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]/gu, '');
+  return !!s && /\p{Extended_Pictographic}/u.test(s) && !s.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0E\uFE0F\u200D\s]/gu, '');
 }
 function isGreetingOnly(t){
   const s = stripColor(String(t || '')).trim();
-  return !!s && !s.replace(/감사합니다|감사해요|고맙습니다|수고하셨어요|수고하셨습니다/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s.!~♡♥]/gu, '');
+  return !!s && !s.replace(/감사합니다|감사해요|고맙습니다|수고하셨어요|수고하셨습니다|확인했습니다|확인했어요/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0E\uFE0F\u200D\s.!~♡♥]/gu, '');
 }
 function reactionBox(c){
   const box = el('div', {class:'cmt-rxs'});
@@ -4494,10 +4510,10 @@ function reactionBox(c){
       all.forEach(r => { const a = commentAuthor(r); if (a && splitAuthor(r.body).body.trim() === x.e && names.indexOf(a) < 0) names.push(a); });
       if (!names.length && !canTap) return;
       const on = names.indexOf(state.me) >= 0;
-      const label = x.e + (x.e === '🙏' ? ' ' + x.t : '') + (names.length ? ' ' + names.length : '');
+      const label = x.e + (x.e === '🙏' || x.e === '✔' ? ' ' + x.t : '') + (names.length ? ' ' + names.length : '');
       if (names.length) who.push(x.e + ' ' + names.map(displayName).join(', '));
-      if (!canTap){ box.append(el('span', {class:'cmt-rx ro', text:label})); return; }
-      box.append(el('button', {class:'cmt-rx' + (on ? ' on' : ''), type:'button', 'aria-pressed': on ? 'true' : 'false',
+      if (!canTap){ box.append(redCheck(el('span', {class:'cmt-rx ro'}, el('span', {text:label})))); return; }
+      box.append(redCheck(el('button', {class:'cmt-rx' + (on ? ' on' : ''), type:'button', 'aria-pressed': on ? 'true' : 'false',
         title: on ? '다시 누르면 취소돼요' : x.t, 'aria-label': x.t + (names.length ? ' ' + names.length + '명' : ''), text:label,
         onclick: (e) => {
           e.stopPropagation();
@@ -4505,9 +4521,9 @@ function reactionBox(c){
           if (my.length) my.forEach(r => write('deleteNotice', {id:r.id}));
           else write('addNotice', {type:'head', title: COMMENT_TAG + ' ' + String(c.id), body: composeBody({author: state.me, text: x.e}), pinned:false});
           paint();
-        }}));
+        }})));
     });
-    if (who.length) box.append(el('div', {class:'cmt-rx-who', text: who.join('  ·  ')}));
+    if (who.length) box.append(redCheck(el('div', {class:'cmt-rx-who', text: who.join('  ·  ')})));
   };
   paint();
   return box.childNodes.length ? box : null;
@@ -4589,7 +4605,7 @@ function commentBox(n){
       line.append(el('span', {class:'cmt-at', text: fmtTime(c.createdAt)}));
       tx.append(line);
       const cText = splitAuthor(c.body).body;
-      tx.append(richNode('div', 'cmt-b' + (emojiOnly(cText) ? ' emo' : ''), cText));
+      tx.append(redCheck(richNode('div', 'cmt-b' + (emojiOnly(cText) ? ' emo' : (/^✔\s*확인했습니다$/.test(cText.trim()) ? ' ckonly' : '')), cText)));
       const rx = reactionBox(c);
       if (rx) tx.append(rx);
       row.append(tx);
@@ -4636,7 +4652,7 @@ function commentBox(n){
         try { inp.setSelectionRange(at + add.length, at + add.length); } catch(err){}
       }});
     b.addEventListener('mousedown', (e) => e.preventDefault());
-    emos.append(b);
+    emos.append(redCheck(b));
   });
   box.append(emos);
   box.append(el('div', {class:'cmt-form'}, inp,
