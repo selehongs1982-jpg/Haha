@@ -3581,7 +3581,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.92";
+const APP_VERSION = "2.6.93";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -12995,9 +12995,9 @@ function pmShow(list, i){
 /* 메인의 보내는 칸 — 파트장(관리자 모드 또는 파트장 이름 로그인)에게만 보여요 */
 function pmCard(){
   if (!pmCanSend()) return null;
-  const all = pmList(), today = todayKey();
+  /* v2.6.93 — 다 끝난 메시지는 [✔ 확인했어요, 치우기]를 누를 때까지 남고, 누르면 화면에서만 빠져요 (seen 표시, 기록은 남음) */
+  const live = pmList().filter(m => !m.seen);
   const sentDay = m => { const d = parseDate(m.at); return d ? ymd(d) : ''; };
-  const live = all.filter(m => !m.off && (pmLeft(m).length || sentDay(m) === today)), past = all.filter(m => live.indexOf(m) < 0);
   const card = el('div', {class: 'card ops-card pm-card'});
   card.append(el('div', {class: 'ops-head'}, el('b', {text: '💌 개인 메시지'}), el('span', {class: 'grow'}),
     el('button', {class: 'btn sm soft', type: 'button', text: '＋ 메시지 보내기', onclick: () => openPmForm('')})));
@@ -13010,20 +13010,16 @@ function pmCard(){
         return el('span', {class: 'pm-chip' + (ok ? ' ok' : ''), text: displayName(n) + (ok ? (pref ? ' ✅ 적음' : ' ✅ 확인함') : (pref ? ' · 아직 안 적음' : ' · 아직 안 봄'))}); })),
       el('div', {class: 'row', style: {gap: '6px', alignItems: 'center'}},
         el('span', {class: 'hint', text: (fmtDateBadge(sentDay(m)) || '') + ' 보냄' + (m.off ? ' · 그만 띄움' : '')}), el('span', {class: 'grow'}),
-        !m.off && left.length ? el('button', {class: 'btn sm ghost', type: 'button', text: '⏹ 그만 띄우기', onclick: () => pmStop(m)}) : null));
+        !m.off && left.length ? el('button', {class: 'btn sm ghost', type: 'button', text: '⏹ 그만 띄우기', onclick: () => pmMark(m, {off: true}, '이제 이 메시지는 안 떠요')})
+          : el('button', {class: 'btn sm primary', type: 'button', text: '✔ 확인했어요, 치우기', onclick: () => pmMark(m, {seen: nowIso()}, '목록에서 치웠어요')})));
   };
   live.forEach(m => card.append(row(m)));
-  if (past.length){
-    const det = el('details', {class: 'talk-past'}, el('summary', {text: '지난 메시지 ' + past.length + '개 (눌러서 보기)'}));
-    past.forEach(m => det.append(row(m)));
-    card.append(det);
-  }
   return card;
 }
-function pmStop(m){
+function pmMark(m, patch, msg){
   if (isTempId(m.rec.id)){ toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
-  const obj = Object.assign({}, m, {off: true}); delete obj.rec;
-  write('updateNotice', {id: m.rec.id, type: 'head', title: opsTitle(m.rec), body: JSON.stringify(obj), pinned: false}, '이제 이 메시지는 안 떠요');
+  const obj = Object.assign({}, m, patch); delete obj.rec;
+  write('updateNotice', {id: m.rec.id, type: 'head', title: opsTitle(m.rec), body: JSON.stringify(obj), pinned: false}, msg);
 }
 function openPmForm(preset){
   if (!pmCanSend()){ toast('파트장님만 보낼 수 있어요', 'err'); return; }
