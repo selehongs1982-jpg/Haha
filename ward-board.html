@@ -2419,6 +2419,13 @@
   .fp-row .fp-s{font-size:10.5px;color:var(--muted);font-weight:600;}
   .fp-del{flex:0 0 auto;width:24px;height:24px;border-radius:6px;border:1px solid var(--v221-imp-bd);background:var(--v221-imp-bg);color:var(--v221-imp-fg);font-size:12px;font-weight:800;}
 
+  /* 📷 v2.6.90 — 내용에 붙인 캡처 그림 */
+  .shotbox{position:relative;margin:4px 0;}
+  .shotimg{display:block;max-width:100%;min-height:60px;height:auto;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:zoom-in;}
+  .shot-row{align-items:flex-start;}
+  .shot-pre{flex:1 1 auto;min-width:0;max-width:100%;max-height:260px;object-fit:contain;object-position:left top;border-radius:8px;}
+  .attach .paste-tip{margin:0 0 8px;font-size:13px;font-weight:700;color:#B4235A;line-height:1.5;}
+
   .imgview{display:flex;flex-direction:column;align-items:center;}
   .imgview-img{max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--border);}
   .ps-files{color:#334155;font-weight:700;}
@@ -3563,7 +3570,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.89";
+const APP_VERSION = "2.6.90";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5147,11 +5154,52 @@ function filesNode(n, opts){
   if (!files.length) return null;
   return fileChips(files, opts);
 }
+/* 📷 v2.6.90 — 캡처해서 붙여넣은 그림은 이름으로 알아보고 글 안에 크게 보여요 */
+const SHOT_PREFIX = '캡처그림_';
+function isShotFile(f){ return !!f && String(f.name || '').indexOf(SHOT_PREFIX) === 0 && isImageFile(f); }
+let _shotSeq = 0;
+function shotFile(blob){
+  const d = new Date(), ext = {'image/jpeg':'jpg', 'image/gif':'gif', 'image/webp':'webp', 'image/bmp':'bmp'}[blob.type] || 'png';
+  _shotSeq++;
+  return new File([blob], SHOT_PREFIX + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + '_' + _shotSeq + '.' + ext,
+    {type: blob.type || 'image/png'});
+}
+function shotNode(f){
+  const src = fileThumbUrl(f).replace('sz=w480', 'sz=w1600');
+  const box = el('div', {class:'shotbox'});
+  const img = el('img', {class:'shotimg', alt:'붙인 캡처 그림', title:'누르면 크게 보여요', loading:'lazy', src: src});
+  let tries = 0;
+  img.addEventListener('click', (e) => { e.stopPropagation(); openFileViewer(f); });
+  /* 올린 직후에는 드라이브가 그림을 준비하는 중일 수 있어 조금 뒤 다시 불러와요 */
+  img.addEventListener('error', () => {
+    if (f.fileId && !f.previewUrl && tries < 3){ tries++; setTimeout(() => { img.src = src + '&r=' + tries; }, tries * 2500); return; }
+    img.replaceWith(f.viewUrl
+      ? el('a', {class:'fileact', href: f.viewUrl, target:'_blank', rel:'noopener noreferrer', text:'📷 캡처 그림 열기'})
+      : el('span', {class:'hint', text:'📷 캡처 그림을 불러오지 못했어요'}));
+  });
+  box.append(img);
+  return box;
+}
+/* 그림만 복사된 때에만 가져와요. 엑셀·한글처럼 글자가 같이 있으면 글자 붙여넣기를 그대로 둬요 */
+function clipImages(dt){
+  if (!dt || String(dt.getData('text/plain') || '').trim()) return [];
+  return Array.from(dt.items || []).filter(i => i.kind === 'file' && /^image\//.test(i.type)).map(i => i.getAsFile()).filter(Boolean);
+}
+document.addEventListener('paste', (e) => {
+  const modals = document.querySelectorAll('#modalRoot .modal'), top = modals[modals.length - 1];
+  const spot = top && Array.from(top.querySelectorAll('*')).find(x => x._pasteImages);
+  if (!spot) return;
+  const imgs = clipImages(e.clipboardData);
+  if (!imgs.length) return;
+  e.preventDefault();
+  spot._pasteImages(imgs.map(shotFile));
+});
 /* 파일 칩 — 사진은 작은 썸네일(누르면 크게 보기), 문서는 아이콘 + 열기/다운로드 */
 function fileChips(files, opts){
   const o = opts || {};
   const box = el('div', {class:'filerow' + (o.compact ? ' compact' : '')});
   (files || []).forEach(f => {
+    if (!o.compact && isShotFile(f) && fileThumbUrl(f)){ box.append(shotNode(f)); return; }
     const row = el('div', {class:'filechip'});
     if (isImageFile(f) && fileThumbUrl(f)){
       const thumb = el('img', {class:'filethumb', alt:'', title: f.name, loading:'lazy', src: fileThumbUrl(f)});
@@ -5272,6 +5320,16 @@ function attachBlock(existingFiles){
   };
   const pickRow = (f, tagText, onRemove) => {
     const row = el('div', {class:'fp-row'});
+    if (isShotFile(f)){
+      if (f instanceof File && !f._url) f._url = URL.createObjectURL(f);
+      const src = f._url || fileThumbUrl(f);
+      if (src){
+        row.classList.add('shot-row');
+        row.append(el('img', {class:'shot-pre', alt:'붙인 캡처 그림', src: src}));
+        row.append(el('button', {type:'button', class:'fp-del', title:'빼기', text:'✕', onclick: (e) => { e.preventDefault(); onRemove(); }}));
+        return row;
+      }
+    }
     row.append(el('span', {class:'fp-ic2', text: fileIconFor(f)}));
     const t = el('div', {class:'fp-t'});
     t.append(el('span', {class:'fp-n', text: f.name}));
@@ -5313,20 +5371,36 @@ function attachBlock(existingFiles){
     const fl = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
     if (fl.length) addFiles(fl);
   });
-  wrap.append(label, pick, list, msg);
+  /* 📷 v2.6.90 — 캡처한 뒤 Ctrl+V */
+  wrap._pasteImages = (files) => {
+    if (st.busy) return;
+    const before = st.picked.length;
+    addFiles(files);
+    if (st.picked.length > before){ toast('📷 캡처 그림을 붙였어요', 'ok'); list.scrollIntoView({block:'nearest'}); }
+  };
+  const tip = el('p', {class:'paste-tip', text:'📷 화면을 캡처한 뒤 여기서 Ctrl + V 를 누르면 그림이 붙어요. (환자 이름·등록번호가 보이는 그림은 안 돼요)'});
+  wrap.append(tip, list, label, pick, msg);
   return {
     node: wrap,
+    hasShot: () => st.existing.concat(st.picked).some(isShotFile),
     count: () => st.existing.length + st.picked.length,
     /* 파일 올리기가 실패하면 폼 안에 이유를 남긴다(토스트는 잠깐이라) */
     fail: (text) => { msg.classList.add('fp-err'); msg.textContent = String(text || '파일을 올리지 못했어요'); },
     collect: async () => {
+      /* 올리는 동안 [올리기]를 또 눌러도 글이 두 개 생기지 않게 */
+      if (st.busy){ toast('파일을 올리는 중이에요. 잠시만 기다려 주세요'); return new Promise(() => {}); }
+      st.busy = true;
       const out = st.existing.slice();
       const todo = st.picked.slice();
-      for (let i = 0; i < todo.length; i++){
-        if (isRemote()) toast('파일 올리는 중… (' + (i + 1) + '/' + todo.length + ') ' + todo[i].name);
-        const meta = await apiUpload(todo[i]);
-        out.push(meta);
-      }
+      try {
+        for (let i = 0; i < todo.length; i++){
+          if (isRemote()) toast('파일 올리는 중… (' + (i + 1) + '/' + todo.length + ') ' + todo[i].name);
+          const meta = await apiUpload(todo[i]);
+          /* 저장소가 이름을 바꿔 돌려줘도 캡처 그림인 것은 알아보게 */
+          if (isShotFile(todo[i])) meta.name = todo[i].name;
+          out.push(meta);
+        }
+      } finally { st.busy = false; }
       if (todo.length && !isRemote()) toast('미리보기 모드라 파일은 이 화면에서만 보여요');
       st.picked = [];
       paint();
@@ -7377,9 +7451,7 @@ function openRosterNoticeForm(month){
       thumbs.append(cell);
     });
   };
-  input.addEventListener('change', async () => {
-    const files = Array.from(input.files || []);
-    try { input.value = ''; } catch(e){}
+  const addImgs = async (files) => {
     const imgs = files.filter(f => /^image\//.test(String(f.type || '')) || /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(String(f.name || '')));
     if (!imgs.length){ msg.textContent = '사진 파일만 넣을 수 있어요 (JPG·PNG 등).'; return; }
     for (const f of imgs){
@@ -7395,7 +7467,13 @@ function openRosterNoticeForm(month){
         msg.textContent = '⚠️ 사진을 올리지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
       }
     }
+  };
+  input.addEventListener('change', () => {
+    const files = Array.from(input.files || []);
+    try { input.value = ''; } catch(e){}
+    addImgs(files);
   });
+  thumbs._pasteImages = addImgs;   /* v2.6.90 — 캡처한 뒤 Ctrl+V */
   paint();
 
   openModal({
@@ -7404,7 +7482,7 @@ function openRosterNoticeForm(month){
       el('p', {class:'help', style:{marginTop:0}, text:'근무표 칸 맨 위에 그대로 보입니다. 줄을 바꿔 쓰면 그 줄 그대로 나와요. 선생님들은 [✅ 근무표 확인했어요]로 이 달 근무표를 봤다고 남길 수 있어요.'}),
       ta,
       el('p', {class:'hint', style:{marginTop:'5px'}, text:ROSTER_MEMO_MAX + '자까지 적을 수 있어요. 비우고 저장하면 공지 글이 지워져요.'}),
-      el('span', {class:'lbl', style:{display:'block', marginTop:'10px'}, text:'📷 근무표 캡처 사진 (' + ROSTER_IMAGES_MAX + '장까지)'}),
+      el('span', {class:'lbl', style:{display:'block', marginTop:'10px'}, text:'📷 근무표 캡처 사진 (' + ROSTER_IMAGES_MAX + '장까지) — 캡처한 뒤 Ctrl + V 로도 붙어요'}),
       el('div', {class:'row', style:{marginBottom:'6px'}}, pick),
       input,
       thumbs,
@@ -9355,8 +9433,8 @@ async function openHandoverForm(existing){
     actions:[
       {label:'취소', onClick: () => { if (!existing) draftClear(DKEY); closeModal(); }},
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
-        const text = bodyIn.value.trim();
         const typedTitle = titleIn.value.trim();
+        const text = bodyIn.value.trim() || (!typedTitle && attach.hasShot() ? '📷 캡처 그림' : '');
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         const title = typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)';
         let files = [];
@@ -9702,8 +9780,8 @@ async function openSupplyForm(existing, catHint){
     actions:[
       {label:'취소'},
       {label: existing ? '저장' : '올리기', kind:'primary', onClick: async () => {
-        const text = bodyIn.value.trim();
         const typedTitle = titleIn.value.trim();
+        const text = bodyIn.value.trim() || (!typedTitle && attach.hasShot() ? '📷 캡처 그림' : '');
         if (!text && !typedTitle){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         const title = buildPartTitle(typedTitle || firstLine(stripColor(text), 60) || '(제목 없음)', cat, existing ? archivePrefixOf(existing) : '');
         let files = [];
@@ -10242,7 +10320,7 @@ async function openReportForm(){
         const room = free ? '' : (bed ? phBedLabel(bed) : roomIn.value.trim());
         const patient = free ? '' : patIn.value.trim();
         const ttl = free ? titleIn.value.trim() : '';
-        const text = bodyIn.value.trim();
+        const text = bodyIn.value.trim() || (attach.hasShot() ? '📷 캡처 그림' : '');
         if (!free && !room){ toast('호실을 적어주세요', 'err'); roomIn.focus(); return; }
         if (!text){ toast('내용을 적어주세요', 'err'); bodyIn.focus(); return; }
         let files = [];
