@@ -3131,6 +3131,17 @@
   .cmt-form{display:flex;gap:5px;align-items:center;}
   .cmt-form .cmt-in{flex:1 1 auto;min-width:0;font-size:12.5px;padding:7px 9px;}
   .cmt-form .btn{flex:0 0 auto;}
+  /* v2.6.92 — 댓글 이모티콘 (❤️ · 🙏 감사합니다) */
+  .cmt-b.emo{font-size:28px;line-height:1.25;}
+  .cmt-emos{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px;}
+  .cmt-emo{border:1px solid var(--v221-pink-bd,#F7C6D4);background:var(--v221-pink-bg,#FFF5F8);color:var(--text);border-radius:999px;padding:5px 11px;min-height:36px;font-size:13px;font-weight:800;line-height:1.2;font-family:inherit;cursor:pointer;}
+  .cmt-emo.one{font-size:19px;padding:3px 10px;}
+  .cmt-emo:active,.cmt-rx:active{transform:scale(.95);}
+  .cmt-rxs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+  .cmt-rx{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 10px;min-height:30px;font-size:12px;font-weight:800;line-height:1.2;font-family:inherit;cursor:pointer;}
+  .cmt-rx.on{background:var(--v221-sky-bg,#EDF6FF);border-color:var(--v221-sky-bd,#BFDDF6);color:var(--v221-sky-fg,#4A89C8);}
+  .cmt-rx.ro{cursor:default;display:inline-flex;align-items:center;}
+  .cmt-rx-who{flex:1 1 100%;font-size:11px;font-weight:700;color:var(--muted);line-height:1.45;}
   .lrow .lrow-cmt{font-size:10.5px;font-weight:800;color:var(--muted);}
   .lrow-cmt.new{font-size:10.5px;font-weight:900;color:#DC2626;white-space:nowrap;}
 
@@ -3570,7 +3581,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.91";
+const APP_VERSION = "2.6.92";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -4456,10 +4467,56 @@ function addComment(targetId, text){
 /* v2.6.12 — 🆕 남이 단 새 댓글은 「내 미확인」에도 떠요 (최근 3일)
    · 글을 열어 보면(자세히·크게 보기) 저절로 「봤어요」로 바뀌어요 — 확인 기록은 저장소(acks)에 댓글 id로 남아서 어느 컴퓨터에서나 같아요 */
 const CMT_NEW_MS = 3650 * 24 * 3600 * 1000;   /* v2.6.38 — 날짜 상관없이 안 본 댓글은 모두 알려요 */
+/* v2.6.92 — 댓글 이모티콘
+   · 댓글 쓰는 칸 위 단추: 누르면 쓰는 칸에 들어가고 [등록]을 눌러야 올라가요
+   · 남의 댓글 아래 단추: 누르면 바로 표시, 다시 누르면 취소. 「[댓글] <댓글 id>」 줄로 저장해서 예전 화면·집계·인쇄에는 안 나와요
+   · 이모티콘·감사 인사만 있는 댓글은 「새 댓글」 알림을 띄우지 않아요 */
+const CMT_EMOS = ['❤️', '👍', '😊', '👏', '🙏 감사합니다', '💪 수고하셨어요'];
+const CMT_RX = [{e:'❤️', t:'하트'}, {e:'🙏', t:'감사합니다'}, {e:'👍', t:'최고예요'}];
+const cmtDraft = {};   /* 쓰던 댓글 — 화면이 다시 그려져도 남게 */
+function emojiOnly(t){
+  const s = String(t || '').trim();
+  return !!s && /\p{Extended_Pictographic}/u.test(s) && !s.replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]/gu, '');
+}
+function isGreetingOnly(t){
+  const s = stripColor(String(t || '')).trim();
+  return !!s && !s.replace(/감사합니다|감사해요|고맙습니다|수고하셨어요|수고하셨습니다/g, '').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s.!~♡♥]/gu, '');
+}
+function reactionBox(c){
+  const box = el('div', {class:'cmt-rxs'});
+  const mineCmt = !!state.me && commentAuthor(c) === state.me;
+  const canTap = !!state.me && !mineCmt && !isTempId(c.id) && !isGreetingOnly(splitAuthor(c.body).body);   /* 이모티콘만 쓴 댓글에는 단추를 안 붙여 화면을 단순하게 */
+  const paint = () => {
+    box.textContent = '';
+    const all = commentsOf(c.id), who = [];
+    CMT_RX.forEach(x => {
+      const names = [];
+      all.forEach(r => { const a = commentAuthor(r); if (a && splitAuthor(r.body).body.trim() === x.e && names.indexOf(a) < 0) names.push(a); });
+      if (!names.length && !canTap) return;
+      const on = names.indexOf(state.me) >= 0;
+      const label = x.e + (x.e === '🙏' ? ' ' + x.t : '') + (names.length ? ' ' + names.length : '');
+      if (names.length) who.push(x.e + ' ' + names.map(displayName).join(', '));
+      if (!canTap){ box.append(el('span', {class:'cmt-rx ro', text:label})); return; }
+      box.append(el('button', {class:'cmt-rx' + (on ? ' on' : ''), type:'button', 'aria-pressed': on ? 'true' : 'false',
+        title: on ? '다시 누르면 취소돼요' : x.t, 'aria-label': x.t + (names.length ? ' ' + names.length + '명' : ''), text:label,
+        onclick: (e) => {
+          e.stopPropagation();
+          const my = commentsOf(c.id).filter(r => commentAuthor(r) === state.me && splitAuthor(r.body).body.trim() === x.e);
+          if (my.length) my.forEach(r => write('deleteNotice', {id:r.id}));
+          else write('addNotice', {type:'head', title: COMMENT_TAG + ' ' + String(c.id), body: composeBody({author: state.me, text: x.e}), pinned:false});
+          paint();
+        }}));
+    });
+    if (who.length) box.append(el('div', {class:'cmt-rx-who', text: who.join('  ·  ')}));
+  };
+  paint();
+  return box.childNodes.length ? box : null;
+}
 function unreadCommentsOf(id){
   if (!state.me || !id) return [];
   const lim = Date.now() - CMT_NEW_MS;
-  return commentsOf(id).filter(c => commentAuthor(c) !== state.me && !isTempId(c.id) && (parseDate(c.createdAt) || 0) >= lim && !iAcked(c.id));
+  return commentsOf(id).filter(c => commentAuthor(c) !== state.me && !isTempId(c.id) && (parseDate(c.createdAt) || 0) >= lim && !iAcked(c.id)
+    && !isGreetingOnly(splitAuthor(c.body).body));
 }
 /* v2.6.38 — 미확인 목록·팝업에 안 본 댓글 내용을 그대로 보여 줘요 */
 function cmtPreviewBox(id){
@@ -4484,7 +4541,11 @@ function cmtSeenButton(kind, item){
   b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openItemDetail(kind, item); });
   return b;
 }
-function deleteComment(c){ return write('deleteNotice', {id:c.id}, '댓글을 지웠어요'); }
+function deleteComment(c){
+  /* 이 댓글에 눌린 이모티콘 줄도 같이 정리 (지울 수 있는 것만) */
+  if (!isTempId(c.id)) commentsOf(c.id).filter(r => canManageComment(r) && !isTempId(r.id)).forEach(r => write('deleteNotice', {id:r.id}));
+  return write('deleteNotice', {id:c.id}, '댓글을 지웠어요');
+}
 function repaintCommentAreas(){
   if (modalOpenNow() && bigDetailCtx && !$('#detailHolder') && document.querySelector('#modalRoot .detail-wrap .cmt-box')){
     /* v2.6.11 — 크게 보기 창에서 단 댓글도 바로 보이게 다시 그려요 */
@@ -4527,7 +4588,10 @@ function commentBox(n){
       line.append(el('b', {class:'cmt-who'}, plainChipName(who)));
       line.append(el('span', {class:'cmt-at', text: fmtTime(c.createdAt)}));
       tx.append(line);
-      tx.append(richNode('div', 'cmt-b', splitAuthor(c.body).body));
+      const cText = splitAuthor(c.body).body;
+      tx.append(richNode('div', 'cmt-b' + (emojiOnly(cText) ? ' emo' : ''), cText));
+      const rx = reactionBox(c);
+      if (rx) tx.append(rx);
       row.append(tx);
       if (canManageComment(c)){
         row.append(el('button', {class:'cmt-del', type:'button', title:'댓글 지우기', 'aria-label':'댓글 지우기', text:'✕',
@@ -4546,15 +4610,35 @@ function commentBox(n){
   }
   const inp = el('input', {class:'field cmt-in', type:'text', maxlength:String(COMMENT_MAX), autocomplete:'off',
     placeholder:'댓글 남기기...', 'aria-label':'댓글 남기기'});
+  if (cmtDraft[id]) inp.value = cmtDraft[id];
+  inp.addEventListener('input', () => { cmtDraft[id] = inp.value; });
   const send = () => {
     const v = inp.value.trim();
     if (!v){ toast('댓글을 적어주세요', 'err'); inp.focus(); return; }
-    addComment(id, v);
-    inp.value = '';
+    if (addComment(id, v) === false) return;   /* 못 올렸으면 쓰던 글을 남겨 둬요 */
+    inp.value = ''; delete cmtDraft[id];
     /* 화면은 이미 바뀌었(낙관적 UI) — 목록도 바로 보여 줍니다 */
     setTimeout(repaintCommentAreas, 60);
   };
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); send(); } });
+  const emos = el('div', {class:'cmt-emos'});
+  CMT_EMOS.forEach(t => {
+    const b = el('button', {class:'cmt-emo' + (emojiOnly(t) ? ' one' : ''), type:'button', title:'누르면 댓글 칸에 들어가요', text:t,
+      onclick: (e) => {
+        e.stopPropagation();
+        const v = inp.value, at = inp.selectionStart === null || document.activeElement !== inp ? v.length : inp.selectionStart;
+        const to = document.activeElement === inp ? inp.selectionEnd : at;
+        const pre = v.slice(0, at), add = (pre && !/\s$/.test(pre) && !emojiOnly(t) ? ' ' : '') + t;
+        if (v.length - (to - at) + add.length > COMMENT_MAX){ toast('댓글은 ' + COMMENT_MAX + '자까지 쓸 수 있어요', 'err'); return; }
+        inp.value = pre + add + v.slice(to);
+        cmtDraft[id] = inp.value;
+        if (isDesktop()) inp.focus();   /* 휴대폰은 자판이 갑자기 올라오지 않게 */
+        try { inp.setSelectionRange(at + add.length, at + add.length); } catch(err){}
+      }});
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    emos.append(b);
+  });
+  box.append(emos);
   box.append(el('div', {class:'cmt-form'}, inp,
     el('button', {class:'btn primary sm', type:'button', text:'등록', onclick: send})));
   return box;
@@ -9119,6 +9203,7 @@ function openPurgeConfirm(n, after){
       {label:'완전 삭제', kind:'danger', onClick: async () => {
         /* 이 글에 달린 💬 댓글 줄도 함께 정리 (댓글은 notices 시트의 별도 한 줄) */
         const cs = commentsOf(n.id);
+        cs.slice().forEach(c => commentsOf(c.id).forEach(x => cs.push(x)));   /* 댓글에 눌린 이모티콘도 */
         closeModal();
         await write('deleteNotice', {id:n.id}, '🗑 완전히 지웠어요');
         cs.forEach(c => write('deleteNotice', {id:c.id}));
@@ -10704,7 +10789,7 @@ function renderSettings(){
     el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기 · 📅 달력)으로 그날 것만 모아 볼 수 있어요. 달력에서 점이 있는 날을 누르면 그날 글로 바로 이동합니다.'}),
     el('p', {text:'• [🗓 월간 근무표 등록]에 엑셀을 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보입니다.'}),
     el('p', {text:'• [🗓 근무표] 칸에서는 달을 골라 📅 내 근무 달력(D·E·N·OFF·F·연차)과 📊 전체 근무표(엑셀처럼 이름·1~31일 가로 표, 아래에 날짜별 D·E·N 인원수)를 보고, 맨 위 「이달의 근무 공지」 글과 근무표 캡처 사진을 확인한 뒤 [✅ 근무표 확인했어요]를 누릅니다. 관리자는 이 칸에서 바로 [📤 엑셀 근무표 올리기]와 [✏️ 공지 쓰기]를 할 수 있어요.'}),
-    el('p', {text:'• 공지·인수인계를 크게 열면 맨 아래에 💬 댓글·추가 메모 한 줄을 남길 수 있어요. 내 댓글은 직접 지우고, 관리자는 모두 지울 수 있습니다.'}),
+    el('p', {text:'• 공지·인수인계를 크게 열면 맨 아래에 💬 댓글·추가 메모 한 줄을 남길 수 있어요. ❤️·🙏 감사합니다 같은 이모티콘은 단추로 넣고, 다른 선생님 댓글 아래 단추를 누르면 바로 표시돼요. 내 댓글은 직접 지우고, 관리자는 모두 지울 수 있습니다.'}),
     el('p', {text:'• 🏷️ 팀(A~E)은 관리자 없이 누구나 정할 수 있어요. 위쪽 [🏷️ 팀] 버튼으로 내 팀을, 근무 배너에서 이름을 눌러 동료 팀을 바로 바꿀 수 있습니다.'}),
     el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
     el('p', {text:'• 글자는 카드에서 길게 눌러 선택·복사할 수 있고, 카드마다 [📋 복사] 버튼으로 내용을 통째로 복사해 카톡에 붙여넣을 수 있어요.'}),
