@@ -3603,7 +3603,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.99";
+const APP_VERSION = "2.6.100";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5202,10 +5202,19 @@ function archiveKindOf(n){
 function archiveCatEffective(n){
   return archiveCatOf(n) || (schedOf(n) || {}).cat || archiveKindOf(n) || '기타';
 }
+/* v2.6.100 — 직접 적은 이름(예: 휴물린)은 단추를 따로 만들지 않고 모두 「기타」 칸에 모아요 */
+function archiveGroup(c){ return (ARCHIVE_CATS.indexOf(c) >= 0 || c === '과별' || c === '지침') ? c : '기타'; }
+function archiveCustomOf(n){
+  const c = archiveCatEffective(n);
+  return archiveGroup(c) === c ? '' : c;
+}
+function archiveLabelOf(n){
+  const c = archiveCatEffective(n), g = archiveGroup(c);
+  return archiveIcon(g) + ' ' + g + (g === c ? '' : ' · ' + c);
+}
 function archiveIcon(cat){ return ARCHIVE_ICON[cat] || '📌'; }
 function archiveBadgeOf(n){
-  const c = archiveCatEffective(n);
-  return el('span', {class:'badge b-etc arch-badge', text: archiveIcon(c) + ' ' + c});
+  return el('span', {class:'badge b-etc arch-badge', text: archiveLabelOf(n)});
 }
 function archivePrefixOf(n){
   const m = ARCHIVE_RE.exec(String((n && n.title) || ''));
@@ -5606,7 +5615,7 @@ function matchNotice(n, q){
   const hay = [stripColor(baseTitle(n)), stripColor(splitFiles(itemBody(n)).body), meta.author,
     fmtDateBadge(itemDate(n)),
     cat ? (SUPPLY_META[cat] ? SUPPLY_META[cat].label : cat) : '',
-    isArchived(n) ? archiveCatEffective(n) : ''].join('\n').toLowerCase();
+    isArchived(n) ? archiveCatEffective(n) + ' ' + archiveGroup(archiveCatEffective(n)) : ''].join('\n').toLowerCase();
   return hay.indexOf(t) >= 0;
 }
 function matchReport(r, q){
@@ -8653,6 +8662,8 @@ function listRow(kind, n){
     row.append(el('span', {class:'badge ' + (CAT_CLASS[n.category] || 'b-etc'), text:(CAT_ICON[n.category] || '📌') + ' ' + n.category}));
   } else if (archived){
     row.append(el('span', {class:'badge b-etc', text:'🗄'}));
+    const nm = archiveCustomOf(n), sq = t => stripColor(String(t || '')).replace(/\s+/g, '').toLowerCase();
+    if (nm && sq(rowTitle(n)).indexOf(sq(nm)) < 0) row.append(el('span', {class:'badge b-etc arch-badge', text: nm}));
   } else if (kind === 'notice'){
     row.append(el('span', {class:'badge b-head', text:'📣'}));
   } else if (kind === 'supply'){
@@ -8744,7 +8755,7 @@ function archivedDetailNode(n){
   const card = el('div', {class:'card'});
   const head = el('div', {class:'card-head'});
   head.append(el('span', {class:'badge b-etc', text:'🗄 보관됨'}));
-  head.append(el('span', {class:'badge b-etc', text: archiveIcon(archiveCatEffective(n)) + ' ' + archiveCatEffective(n)}));
+  head.append(el('span', {class:'badge b-etc', text: archiveLabelOf(n)}));
   head.append(dateBadge(n));
   head.append(el('span', {class:'grow'}));
   head.append(el('span', {class:'time', text: fmtTime(n.updatedAt || n.createdAt)}));
@@ -9062,14 +9073,15 @@ function openArchiveModal(n, suggested){
   const def = String(suggested || archiveCatOf(n) || defaultArchiveCat(n) || '기타');
   let cat = ARCHIVE_CATS.indexOf(def) >= 0 ? def : '기타';
   const chips = el('div', {class:'opt-sel'});
-  const customIn = el('input', {class:'field', id:'arcCustom', placeholder:'직접 입력 (선택) — 예) 교육, 감염관리', maxlength:'10', style:{marginTop:'8px', marginBottom:'0'}});
+  const customIn = el('input', {class:'field', id:'arcCustom', placeholder:'「기타」 안에서 보일 이름 (안 적어도 돼요) — 예) 휴물린', maxlength:'10', style:{marginTop:'8px', marginBottom:'0'}});
   if (ARCHIVE_CATS.indexOf(def) < 0){ customIn.value = def; }
   const paint = () => {
     chips.textContent = '';
-    ARCHIVE_CATS.forEach(c => chips.append(el('button', {type:'button', class:(cat === c && !customIn.value.trim()) ? 'on' : '',
-      text: archiveIcon(c) + ' ' + c, onclick: () => { cat = c; customIn.value = ''; paint(); }})));
+    ARCHIVE_CATS.forEach(c => chips.append(el('button', {type:'button', class: cat === c ? 'on' : '',
+      text: archiveIcon(c) + ' ' + c, onclick: () => { cat = c; paint(); }})));
+    customIn.hidden = cat !== '기타';   /* 이름은 「기타」일 때만 적어요 */
+    customIn.style.display = cat === '기타' ? '' : 'none';
   };
-  customIn.addEventListener('input', paint);
   paint();
   openModal({
     title:'📦 중요사항 보관',
@@ -9080,10 +9092,10 @@ function openArchiveModal(n, suggested){
       el('span', {class:'lbl', text:'말머리 (종류)'}),
       chips,
       customIn,
-      el('p', {class:'hint', text:'기본으로 「' + defaultArchiveCat(n) + '」을(를) 골라 두었어요. 그대로 [📦 보관하기]를 누르면 돼요.'})
+      el('p', {class:'hint', text:'기본으로 「' + defaultArchiveCat(n) + '」을(를) 골라 두었어요. 그대로 [📦 보관하기]를 누르면 돼요. 따로 모을 글은 [📌 기타]를 누르세요.'})
     ),
     actions:[{label:'취소'}, {label:'📦 보관하기', kind:'primary', onClick: async () => {
-      const finalCat = customIn.value.trim() || cat || '기타';
+      const finalCat = (cat === '기타' && customIn.value.replace(/[\[\]\n]/g, '').trim()) || cat || '기타';
       closeModal();
       await archiveNotice(n, finalCat);
     }}]
@@ -9183,7 +9195,7 @@ function withCarriedSched(body, oldItem){
 async function archiveNotice(n, cat){
   const c = String(cat === undefined || cat === null ? '' : cat).trim() || '기타';
   return write('updateNotice', {id:n.id, type:n.type, title: archiveTitle(n.title, c), body: withSchedBody(n.body, null), pinned:false},
-    '📦 ' + c + '으로 보관했어요 — 중요사항 보관함에서 볼 수 있어요');
+    '📦 ' + (archiveGroup(c) === c ? c : '기타(' + c + ')') + '으로 보관했어요 — 중요사항 보관함에서 볼 수 있어요');
 }
 async function restoreNotice(n){
   return write('updateNotice', {id:n.id, type:n.type, title: stripArchive(n.title), body: withSchedBody(n.body, null), pinned:false}, '♻️ 다시 목록에 올렸어요');
@@ -10907,7 +10919,7 @@ function renderSettings(){
     el('p', {text:'• 처음 들어오는 선생님은 입장 화면에서 이름을 적어 승인 요청을 보내고, 관리자 화면 【🙋 입장 승인 대기】에서 [✅ 수락]을 누르면 들어옵니다.'}),
     el('p', {text:'• 글자는 카드에서 길게 눌러 선택·복사할 수 있고, 카드마다 [📋 복사] 버튼으로 내용을 통째로 복사해 카톡에 붙여넣을 수 있어요.'}),
     el('p', {text:'• 📎 글을 쓸 때 PDF·한글·엑셀·사진 파일을 붙일 수 있어요(한 파일 10MB까지, 최대 5개). 올린 파일은 구글 드라이브 ‘103병동 전달사항 첨부파일’ 폴더에 저장되고, 카드에서 [열기]·[다운로드]로 열람합니다. 사진은 작은 미리보기로 보이고 누르면 크게 볼 수 있어요.'}),
-    el('p', {text:'• [📦 보관함] 탭은 보관한 중요 기록을 모아 보는 곳이에요. 말머리(공지·과별·인계사항·물품·기타)로 골라 보거나 검색할 수 있고, [♻️ 원래 자리로 되돌리기]·[🗑 완전 삭제]는 관리자 또는 글쓴이만 할 수 있어요.'}),
+    el('p', {text:'• [📦 보관함] 탭은 보관한 중요 기록을 모아 보는 곳이에요. 말머리(공지·인계사항·물품·기타)로 골라 보거나 검색할 수 있고, 보관할 때 따로 이름을 적은 글은 모두 「기타」에 모여요. [♻️ 원래 자리로 되돌리기]·[🗑 완전 삭제]는 관리자 또는 글쓴이만 할 수 있어요.'}),
     el('p', {style:{color:'var(--danger)', fontWeight:'700'}, text:'• 환자 성함·등록번호·상세 진단명은 적지 마세요.'}),
     el('p', {text:'• 링크를 아는 사람은 내용을 볼 수 있으니 병동 밖으로 공유하지 마세요.'}),
     el('p', {style:{marginTop:'8px', color:'var(--muted)'}, text:'103병동 전달사항 v' + APP_VERSION})
@@ -14745,16 +14757,11 @@ function archivedItems(cat){
   const out = [];
   state.data.notices.forEach(n => {
     if (!isArchived(n) || isRoster(n) || isTeamSetting(n) || isTicker(n) || isReportFormRec(n) || isCommentRec(n) || isExtraRec(n)) return;
-    const c = archiveCatEffective(n);
+    const c = archiveGroup(archiveCatEffective(n));
     if (want !== 'all' && want !== c) return;
     out.push({n: n, cat: c, kind: supplyCatOf(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice')});
   });
   return out.sort((a, b) => (parseDate(b.n.updatedAt || b.n.createdAt) || 0) - (parseDate(a.n.updatedAt || a.n.createdAt) || 0));
-}
-function archiveCatsPresent(){
-  const out = [];
-  archivedItems('all').forEach(x => { if (out.indexOf(x.cat) < 0) out.push(x.cat); });
-  return out;
 }
 /* 보관함에서 복구·완전 삭제는 관리자 또는 글쓴이만 */
 function canManageArchived(n){
@@ -14790,7 +14797,6 @@ function paintArchiveSeg(){
   Object.keys(LIB_CATS).forEach(c => seg.append(el('button', {type:'button', 'data-c': c, class: 'lib-seg' + (archiveView.cat === c ? ' on' : ''),
     text: LIB_CATS[c].icon + ' ' + LIB_CATS[c].label})));
   const cats = ['all'].concat(ARCHIVE_CATS);
-  archiveCatsPresent().forEach(c => { if (cats.indexOf(c) < 0 && c !== '과별' && c !== '지침') cats.push(c); });
   cats.forEach(c => {
     const label = c === 'all' ? '전체' : (archiveIcon(c) + ' ' + c);
     seg.append(el('button', {type:'button', 'data-c': c, class: archiveView.cat === c ? 'on' : '', text: label}));
