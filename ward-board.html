@@ -437,6 +437,10 @@
   .ops-warn{color:#be123c;font-weight:700;}
   .ops-wide{width:100%;}
   .b-safe{background:#FFF3D6;color:#8A5A00;}
+  .safe-sec{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #F6D3DF;background:#FFF5F8;}
+  .safe-sec.act{border-color:#CFE4F7;background:#F1F8FF;}
+  .safe-sec > b{display:block;font-size:14px;margin-bottom:4px;}
+  .safe-sec .body{margin:0;}
   .safe-ok{align-items:flex-start;margin-top:10px;padding:10px;border-radius:12px;background:#FFF5F8;border:1px solid var(--border);}
   .ops-irow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);}
   .ops-irow .oi-t{flex:1;display:flex;flex-direction:column;}
@@ -3606,7 +3610,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.103";
+const APP_VERSION = "2.6.104";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -14533,6 +14537,19 @@ function renderSafeView(){
   }
   recs.forEach(n => box.append(listRow('safe', n)));
 }
+/* v2.6.104 — 내용은 「사건 내용 요약」과 「개선활동」 두 칸. 저장은 소제목(■)을 붙인 보통 글이라 검색·예전 화면에서도 그대로 읽혀요.
+   소제목이 없는 예전 글은 null → 적힌 그대로 보여 줘요 */
+const SAFE_H1 = '■ 사건 내용 요약', SAFE_H2 = '■ 개선활동';
+function safeParts(text){
+  const t = String(text || '').replace(/\r/g, '').trim();
+  if (t.indexOf(SAFE_H2 + '\n') === 0) return {ev: '', act: t.slice(SAFE_H2.length).trim()};
+  if (t.indexOf(SAFE_H1 + '\n') !== 0) return null;
+  const rest = t.slice(SAFE_H1.length), i = rest.indexOf('\n' + SAFE_H2 + '\n');
+  return i < 0 ? {ev: rest.trim(), act: ''} : {ev: rest.slice(0, i).trim(), act: rest.slice(i + SAFE_H2.length + 1).trim()};
+}
+function safeJoin(ev, act){
+  return [ev ? SAFE_H1 + '\n' + ev : '', act ? SAFE_H2 + '\n' + act : ''].filter(Boolean).join('\n\n');
+}
 function safeCard(n){
   const card = el('div', {class: 'card'}), who = handoverAuthor(n), text = itemBody(n);
   const head = el('div', {class: 'card-head'}, itemKindBadge('safe', n));
@@ -14541,7 +14558,11 @@ function safeCard(n){
   card.append(head, richNode('h3', 'title', safeName(n)));
   if (who) card.append(el('div', {class: 'who'}, el('span', {class: 'lbl-mini', text: '작성'}),
     el('span', {class: 'chip author'}, '🙋 ', plainChipName(who), who === state.me ? ' (나)' : '')));
-  if (text.trim()) card.append(richNode('p', 'body', text));
+  const parts = safeParts(text);
+  if (parts) [['📋 사건 내용 요약', parts.ev, 'ev'], ['✅ 개선활동', parts.act, 'act']].forEach(x => {
+    if (x[1]) card.append(el('div', {class: 'safe-sec ' + x[2]}, el('b', {text: x[0]}), richNode('p', 'body', x[1])));
+  });
+  else if (text.trim()) card.append(richNode('p', 'body', text));
   const fp = filesNode(n); if (fp) card.append(fp);
   const done = ackNames(n.id), pend = pendingNames(n.id);
   card.append(el('div', {class: 'card-foot'},
@@ -14568,24 +14589,27 @@ function openSafeEditor(rec){
   if (rec && !canManageHandover(rec)){ toast('쓴 사람과 관리자만 고칠 수 있어요', 'err'); return; }
   const DKEY = 'safe:new:' + state.me, dr = rec ? null : draftLoad(DKEY);
   const nameIn = el('input', {class: 'field', maxlength: '80', placeholder: '예) 낙상 예방 개선활동', value: rec ? safeName(rec) : String((dr && dr.title) || '')});
-  const bodyIn = el('textarea', {class: 'field', rows: '7', maxlength: '4000', placeholder: '무엇을 어떻게 바꿨는지 적어 주세요. 파일만 올려도 돼요.'});
-  bodyIn.value = rec ? itemBody(rec) : String((dr && dr.body) || '');
+  const old = rec ? (safeParts(itemBody(rec)) || {ev: '', act: itemBody(rec)}) : {ev: String((dr && dr.ev) || ''), act: String((dr && dr.body) || '')};
+  const evIn = el('textarea', {class: 'field', rows: '4', maxlength: '3000', placeholder: '어떤 일이 있었는지 짧게 적어 주세요. 환자 이름·등록번호·나이·진단은 빼 주세요.'});
+  const bodyIn = el('textarea', {class: 'field', rows: '5', maxlength: '4000', placeholder: '무엇을 어떻게 바꿨는지 적어 주세요.'});
+  evIn.value = old.ev; bodyIn.value = old.act;
   const attach = attachBlock(rec ? filesOf(rec) : []);
   const okChk = el('input', {type: 'checkbox'});
-  const keep = draftDebounce(() => { if (!rec && nameIn.isConnected) draftSave(DKEY, {title: nameIn.value, body: bodyIn.value}); }, 450);
-  [nameIn, bodyIn].forEach(f => f.addEventListener('input', keep));
+  const keep = draftDebounce(() => { if (!rec && nameIn.isConnected) draftSave(DKEY, {title: nameIn.value, ev: evIn.value, body: bodyIn.value}); }, 450);
+  [nameIn, evIn, bodyIn].forEach(f => f.addEventListener('input', keep));
   let saving = false;
   openModal({
     title: '⚠️ 안전사고 개선활동 ' + (rec ? '고치기' : '올리기'),
     body: el('div', {},
-      dr && (dr.title || dr.body) ? draftNoteNode(DKEY, () => { nameIn.value = ''; bodyIn.value = ''; }) : null,
+      dr && (dr.title || dr.ev || dr.body) ? draftNoteNode(DKEY, () => { nameIn.value = ''; evIn.value = ''; bodyIn.value = ''; }) : null,
       el('span', {class: 'lbl', text: '제목'}), nameIn,
-      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '내용'}), bodyIn, attach.node,
-      el('p', {class: 'hint', text: 'PDF·한글·엑셀 파일은 [파일 고르기]로 넣거나, 이 칸에 끌어다 놓거나, 파일을 복사(Ctrl+C)한 뒤 여기서 Ctrl+V 를 눌러도 돼요.'}),
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '📋 사건 내용 요약'}), evIn,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '✅ 개선활동'}), bodyIn, attach.node,
+      el('p', {class: 'hint', text: '글 없이 파일만 올려도 돼요. PDF·한글·엑셀 파일은 [파일 고르기]로 넣거나, 이 칸에 끌어다 놓거나, 파일을 복사(Ctrl+C)한 뒤 여기서 Ctrl+V 를 눌러도 돼요.'}),
       el('label', {class: 'check-row safe-ok'}, okChk, el('span', {text: '글·그림·파일 안에 환자 이름·등록번호·나이·진단이 없어요. (파일은 링크를 아는 사람이면 누구나 볼 수 있어요)'}))),
     actions: [{label: '취소'}, {label: rec ? '저장' : '올리기', kind: 'primary', onClick: async () => {
       if (saving) return;
-      const nm = nameIn.value.replace(/\s+/g, ' ').trim(), text = bodyIn.value.trim();
+      const nm = nameIn.value.replace(/\s+/g, ' ').trim(), text = safeJoin(evIn.value.trim(), bodyIn.value.trim());
       if (!nm){ toast('제목을 적어 주세요', 'err'); nameIn.focus(); return; }
       if (!text && !attach.count()){ toast('내용을 적거나 파일을 넣어 주세요', 'err'); return; }
       if (!okChk.checked){ toast('환자 정보가 없는지 확인하고 맨 아래 네모를 눌러 주세요', 'err'); okChk.scrollIntoView({block: 'center'}); return; }
