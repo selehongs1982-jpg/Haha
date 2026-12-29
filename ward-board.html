@@ -436,6 +436,11 @@
   .ops-duty.now{box-shadow:0 0 0 2px #F5C6D3 inset;}
   .ops-warn{color:#be123c;font-weight:700;}
   .ops-wide{width:100%;}
+  .b-safe{background:#E3F4EC;color:#2F7D5B;}
+  .safe-main{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;}
+  .safe-main b{font-size:15px;}
+  .safe-main .safe-new{background:#FFE3EC;color:#C2185B;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap;}
+  .safe-ok{align-items:flex-start;margin-top:10px;padding:10px;border-radius:12px;background:#FFF5F8;border:1px solid var(--border);}
   .ops-irow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);}
   .ops-irow .oi-t{flex:1;display:flex;flex-direction:column;}
   .ops-irow .oi-b{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#F3F4F6;}
@@ -3586,7 +3591,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.96";
+const APP_VERSION = "2.6.97";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5217,7 +5222,7 @@ function supplyCatOf(n){
 }
 function isSupply(n){ return !!supplyCatOf(n); }
 function supplyBaseTitle(n){ return stripArchive(n.title).replace(SUPPLY_TAG_RE, '').trim(); }
-function baseTitle(n){ return isSupply(n) ? supplyBaseTitle(n) : stripArchive(n.title); }
+function baseTitle(n){ if (isSafe(n)) return safeName(n); return isSupply(n) ? supplyBaseTitle(n) : stripArchive(n.title); }
 function buildPartTitle(base, cat, archivePrefix){
   let t = String(base || '').trim();
   if (cat) t = '[물품:' + cat + '] ' + t;
@@ -5345,6 +5350,9 @@ function clipImages(dt){
 document.addEventListener('paste', (e) => {
   const modals = document.querySelectorAll('#modalRoot .modal'), top = modals[modals.length - 1];
   const spot = top && Array.from(top.querySelectorAll('*')).find(x => x._pasteImages);
+  /* v2.6.97 — 폴더에서 복사(Ctrl+C)한 PDF·한글·엑셀 파일도 Ctrl+V 로 붙여요 */
+  const docs = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(f => !/^image\//.test(f.type));
+  if (docs.length && spot){ e.preventDefault(); spot._pasteFiles(Array.from(e.clipboardData.files)); return; }
   const imgs = clipImages(e.clipboardData);
   if (!imgs.length) return;
   if (!spot){
@@ -5539,6 +5547,12 @@ function attachBlock(existingFiles){
     const before = st.picked.length;
     addFiles(files);
     if (st.picked.length > before){ toast('📷 캡처 그림을 붙였어요', 'ok'); list.scrollIntoView({block:'nearest'}); }
+  };
+  wrap._pasteFiles = (files) => {
+    if (st.busy) return;
+    const before = st.picked.length;
+    addFiles(files);
+    if (st.picked.length > before){ toast('📎 파일 ' + (st.picked.length - before) + '개를 붙였어요', 'ok'); list.scrollIntoView({block:'nearest'}); }
   };
   const tip = el('p', {class:'paste-tip', text:'📷 화면을 캡처한 뒤 여기서 Ctrl + V 를 누르면 그림이 붙어요. (환자 이름·등록번호가 보이는 그림은 안 돼요)'});
   wrap.append(tip, list, label, pick, msg);
@@ -6579,6 +6593,7 @@ function unreadItems(){
     if (isSupply(n)) return;   /* v2.2.4 — 물품관리 글은 확인 대상이 아니에요 */
     if (!iAcked(n.id) && !mine(n)) out.push({kind:'handover', item:n});
   });
+  opsRecs('safe').forEach(n => { if (!iAcked(n.id) && !mine(n)) out.push({kind:'safe', item:n}); });   /* v2.6.97 */
   /* v2.6.12 — 새 댓글이 달린 글 (공지·인수인계·물품·전달보고) */
   const addC = (kind, n) => {
     const k = unreadCommentsOf(n.id).length;
@@ -6648,6 +6663,7 @@ function itemKindBadge(kind, item){
     return el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label});
   }
   if (kind === 'handover') return el('span', {class:'badge b-part', text:'🔄 인수인계'});
+  if (kind === 'safe') return el('span', {class:'badge b-safe', text:'🛡 안전사고'});
   return el('span', {class:'badge b-head', text:'📣 공지'});
 }
 
@@ -7052,7 +7068,7 @@ function openBeforeAck(id){
   if (wasOpened(id)) return false;
   const n = (state.data.notices || []).find(x => x.id === id);
   if (!n) return false;
-  openItemDetail(n.type === 'part' ? 'handover' : 'notice', n);
+  openItemDetail(isSafe(n) ? 'safe' : (n.type === 'part' ? 'handover' : 'notice'), n);
   toast('내용을 읽고 아래 「확인」을 눌러 주세요');
   return true;
 }
@@ -7247,6 +7263,7 @@ function mainSearchResults(q){
     if (!matchNotice(n, t)) return;
     out.push({kind: isSupply(n) ? 'supply' : (n.type === 'part' ? 'handover' : 'notice'), item:n, ds: itemDate(n) || ''});
   });
+  opsRecs('safe').forEach(n => { if (matchNotice(n, t)) out.push({kind:'safe', item:n, ds: itemDate(n) || ''}); });
   liveReports().forEach(r => {
     if (!matchReport(r, t)) return;
     out.push({kind:'report', item:r, ds: itemDate(r) || ''});
@@ -7274,7 +7291,7 @@ function mainSearchPanel(q){
   const kinds = {};
   hits.forEach(h => { kinds[h.kind] = (kinds[h.kind] || 0) + 1; });
   const kline = el('div', {class:'ms-kinds', style:{flex:'1 1 100%'}});
-  [['notice', '📣 공지'], ['handover', '🔄 인수인계'], ['report', '📝 전달·보고'], ['supply', '🧰 물품']].forEach(k => {
+  [['notice', '📣 공지'], ['handover', '🔄 인수인계'], ['report', '📝 전달·보고'], ['supply', '🧰 물품'], ['safe', '🛡 안전사고']].forEach(k => {
     if (kinds[k[0]]) kline.append(el('span', {text: k[1] + ' ' + kinds[k[0]]}));
   });
   head.append(kline);
@@ -8621,6 +8638,8 @@ function listRow(kind, n){
   } else if (kind === 'supply'){
     const mm = SUPPLY_META[supplyCatOf(n)] || {icon:'🧰'};
     row.append(el('span', {class:'badge b-etc', text: mm.icon}));
+  } else if (kind === 'safe'){
+    row.append(el('span', {class:'badge b-safe', text:'🛡'}));
   } else {
     row.append(el('span', {class:'badge b-part', text:'🔄'}));
   }
@@ -8688,6 +8707,7 @@ function buildDetailNode(){
   const it = currentDetailItem();
   if (!it) return el('p', {class:'help', text:'이 글은 지금 볼 수 없어요. 삭제되었거나 보관이 풀렸을 수 있어요.'});
   if (isArchived(it)) return archivedDetailNode(it);
+  if (isSafe(it)) return safeCard(it);
   if (detailCtx.kind === 'report') return reportCard(it, {plain:true});
   if (detailCtx.kind === 'supply' || isSupply(it)) return supplyDetailNode(it);
   if (detailCtx.kind === 'notice' || it.type !== 'part') return noticeCard(it, {plain:true});
@@ -8920,7 +8940,7 @@ const _autoAckSent = {};
 async function autoAckMine(){
   if (!state.ready || !state.me || !state.data) return;
   const me = state.me;
-  const todo = sortedNotices('head').concat(sortedNotices('part')).filter(n => !isArchived(n) && !isTempId(n.id) && !isSupply(n)
+  const todo = sortedNotices('head').concat(sortedNotices('part'), opsRecs('safe')).filter(n => !isArchived(n) && !isTempId(n.id) && !isSupply(n)
     && splitAuthor(n.body).author === me && !state.data.acks.some(a => a.noticeId === n.id && a.name === me) && !_autoAckSent[n.id + '|' + me]).slice(0, 20);
   for (const n of todo){ _autoAckSent[n.id + '|' + me] = 1; await write('ack', {noticeId: n.id, name: me}); }
 }
@@ -12096,6 +12116,8 @@ const RBED_TAG = TALKA_TAG + ' @보고병상';   /* 이미 올라온 보고에 �
 const RULE_TAG = TALKA_TAG + ' @병동규칙';
 /* v2.6.87 — 💌 개인 메시지: 메시지 하나 = 글 한 개, 본문 {to:[이름], text, until, had, by, at, off} (앞머리는 위와 같은 이유) */
 const PM_TAG = TALKA_TAG + ' @개인메시지';
+/* v2.6.97 — 🛡 안전사고 개선활동: 글 하나 = 글 한 개, 본문은 공지와 같은 모양(작성자 줄 + 내용 + 첨부), 확인은 acks (앞머리는 위와 같은 이유) */
+const SAFE_TAG = TALKA_TAG + ' @안전사고';
 const RDEL_TAG = '[보고지움]';   /* v2.6.55 — 파트장이 지운 VIP 보고 */
 const MUTE_TAG = '[알림끄기]';   /* v2.6.48 — 관리자가 끈 카운트 안 함 알림 */
 const PREF_TAG = '[근무선호]';   /* v2.6.27 — 선생님별 근무 선호 (한 사람 = 글 한 개라 서로 덮어쓰지 않아요) */
@@ -12137,6 +12159,7 @@ function extraKind(n){
   if (t.indexOf(DAYOK_TAG + ' ') === 0) return 'dayok';
   if (t.indexOf(RULE_TAG + ' ') === 0) return 'rule';
   if (t.indexOf(PM_TAG + ' ') === 0) return 'pm';
+  if (t.indexOf(SAFE_TAG + ' ') === 0) return 'safe';
   if (t.indexOf(TALKA_TAG + ' ') === 0) return 'talka';
   if (t.indexOf(TALK_TAG + ' ') === 0) return 'talk';
   return '';
@@ -13026,7 +13049,7 @@ function pmNoPref(){ return approvedNurses().filter(n => roleOf(n) !== 'HN' && !
 /* 그 선생님이 아직 확인 안 한 공지·인수인계 수 (자기가 쓴 글은 빼요) */
 function pmUnreadCount(name){
   const k = normNameKey(name);
-  return activeNotices('head').concat(activeNotices('part').filter(n => !isSupply(n)))
+  return activeNotices('head').concat(activeNotices('part').filter(n => !isSupply(n)), opsRecs('safe'))
     .filter(n => normNameKey(handoverAuthor(n) || '') !== k && !ackNames(n.id).some(x => normNameKey(x) === k)).length;
 }
 let pmPopAt = 0, pmPopMe = '';
@@ -14412,12 +14435,116 @@ function wardOpsBox(){
   setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 1500);
   setTimeout(() => { try { talkPopTick(false); } catch(e){} }, 2500);
   setTimeout(() => { try { autoAckMine(); } catch(e){} }, 700);
-  box.append(...[pmCard(), talkCard(), infCard(), countCard(), inspCard(), wardInfoCard()].filter(Boolean));
+  box.append(...[pmCard(), talkCard(), infCard(), countCard(), inspCard(), safeMainCard(), wardInfoCard()].filter(Boolean));
   return box;
 }
 
+/* ── 🛡 v2.6.97 — 안전사고 개선활동 폴더 (보관함 안 서랍 + 메인 바로가기) ──
+   · 올리기: 내 이름으로 들어온 선생님 누구나 / 고치기·삭제: 쓴 사람과 관리자만
+   · 모든 선생님이 열어 읽고 [✅ 확인했어요]. 안 본 글은 「내 미확인」과 알림 창에도 떠요. 날짜가 지나도 사라지지 않아요
+   · 첨부는 링크만 알면 보이므로, 환자정보를 지웠다고 표시해야 올라가요 */
+function isSafe(n){ return extraKind(n) === 'safe'; }
+function safeName(n){ return opsTitle(n).slice(SAFE_TAG.length).trim() || '(제목 없음)'; }
+function safeList(){
+  return opsRecs('safe').sort((a, b) => (parseDate(b.createdAt) || 0) - (parseDate(a.createdAt) || 0));
+}
+function safeMainCard(){
+  const list = opsRecs('safe'), left = unreadItems().filter(x => x.kind === 'safe').length;
+  return el('button', {type: 'button', class: 'card ops-card safe-main', id: 'safeMainCard', onclick: () => {
+      const inp = $('#archiveSearch'), clr = $('#archiveSearchClear');
+      if (inp) inp.value = ''; if (clr) clr.hidden = true; state.archiveQuery = '';
+      openArchiveBox({cat: '#safe', q: ''});
+    }},
+    el('b', {text: '🛡 안전사고 개선활동'}), el('span', {class: 'hint', text: list.length + '건'}), el('span', {class: 'grow'}),
+    left ? el('span', {class: 'safe-new', text: '안 본 글 ' + left}) : null, el('span', {class: 'hint', text: '열기 ›'}));
+}
+function renderSafeFolder(box){
+  const q = String(archiveView.q || '').trim();
+  const recs = safeList().filter(n => matchNotice(n, q));
+  const nEl = $('#archiveHeadN'); if (nEl) nEl.textContent = String(recs.length);
+  const sub = $('#archiveHeadSub'); if (sub) sub.textContent = '안전사고 개선활동을 올리고 모두 확인해요';
+  const sum = $('#archiveSum'); if (sum) sum.textContent = '🛡 안전사고 개선활동 ' + recs.length + '건 · 누구나 올리기 · 고치기·삭제는 쓴 사람과 관리자';
+  box.append(el('button', {class: 'btn primary ops-wide', type: 'button', text: '＋ 개선활동 올리기', onclick: () => openSafeEditor(null)}));
+  if (!recs.length){
+    box.append(el('div', {class: 'card center'}, el('div', {style: {fontSize: '30px'}, text: '🛡'}),
+      el('p', {class: 'body muted', text: q ? '「' + q + '」에 맞는 글이 없어요.' : '아직 올라온 개선활동이 없어요.'})));
+    return;
+  }
+  const wrap = el('div', {style: {marginTop: '10px'}});
+  recs.forEach(n => wrap.append(listRow('safe', n)));
+  box.append(wrap);
+}
+function safeCard(n){
+  const card = el('div', {class: 'card'}), who = handoverAuthor(n), text = itemBody(n);
+  const head = el('div', {class: 'card-head'}, itemKindBadge('safe', n));
+  appendPending(head, n);
+  head.append(dateBadge(n), el('span', {class: 'grow'}), el('span', {class: 'time', text: fmtTime(n.createdAt)}));
+  card.append(head, richNode('h3', 'title', safeName(n)));
+  if (who) card.append(el('div', {class: 'who'}, el('span', {class: 'lbl-mini', text: '작성'}),
+    el('span', {class: 'chip author'}, '🙋 ', plainChipName(who), who === state.me ? ' (나)' : '')));
+  if (text.trim()) card.append(richNode('p', 'body', text));
+  const fp = filesNode(n); if (fp) card.append(fp);
+  const done = ackNames(n.id), pend = pendingNames(n.id);
+  card.append(el('div', {class: 'card-foot'},
+    iAcked(n.id) ? el('button', {class: 'btn done', type: 'button', text: '✔ 확인했어요', onclick: () => toast('이미 확인하셨어요. 감사합니다!')})
+      : el('button', {class: 'btn primary', type: 'button', text: '✅ 확인했어요', onclick: () => doAck(n.id)}),
+    ackCountNode(done.length, nurseNames().length)));
+  if (canManageHandover(n)) card.append(el('div', {class: 'card-actions'},
+    el('button', {class: 'btn ghost sm', type: 'button', text: '✏️ 고치기', onclick: () => openSafeEditor(n)}),
+    el('button', {class: 'btn ghost sm', type: 'button', text: '🗑 삭제', onclick: () => askSafeDelete(n)})));
+  const row = (label, names, cls, none) => el('div', {class: 'ack-row'}, el('span', {class: 'ack-label', text: label}),
+    el('div', {class: 'chips'}, ...(names.length ? names.map(nm => el('span', {class: 'chip ' + cls + (nm === state.me ? ' me' : '')}, plainChipName(nm))) : [el('span', {class: 'empty-note', text: none})])));
+  card.append(el('div', {class: 'ack-panel open'}, row('확인', done, 'ok', '아직 아무도 확인하지 않았어요'), row('미확인', pend, 'no', '모두 확인했어요 🎉')));
+  return card;
+}
+function askSafeDelete(n){
+  if (isTempId(n.id)){ toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+  openModal({title: '삭제할까요?',
+    body: el('p', {class: 'help', text: '「' + safeName(n) + '」 글과 확인 기록을 지울까요? 바로 지워져요. 첨부한 파일은 구글 드라이브에 그대로 남아요.'}),
+    actions: [{label: '취소'}, {label: '삭제', kind: 'danger', onClick: () => { closeModal(); write('deleteNotice', {id: n.id}, '개선활동을 지웠어요'); }}]});
+}
+function openSafeEditor(rec){
+  if (!opsNeedMe()) return;
+  if (rec && isTempId(rec.id)){ toast('저장 중이에요. 잠시 후 다시 눌러 주세요'); return; }
+  if (rec && !canManageHandover(rec)){ toast('쓴 사람과 관리자만 고칠 수 있어요', 'err'); return; }
+  const DKEY = 'safe:new:' + state.me, dr = rec ? null : draftLoad(DKEY);
+  const nameIn = el('input', {class: 'field', maxlength: '80', placeholder: '예) 낙상 예방 개선활동', value: rec ? safeName(rec) : String((dr && dr.title) || '')});
+  const bodyIn = el('textarea', {class: 'field', rows: '7', maxlength: '4000', placeholder: '무엇을 어떻게 바꿨는지 적어 주세요. 파일만 올려도 돼요.'});
+  bodyIn.value = rec ? itemBody(rec) : String((dr && dr.body) || '');
+  const attach = attachBlock(rec ? filesOf(rec) : []);
+  const okChk = el('input', {type: 'checkbox'});
+  const keep = draftDebounce(() => { if (!rec && nameIn.isConnected) draftSave(DKEY, {title: nameIn.value, body: bodyIn.value}); }, 450);
+  [nameIn, bodyIn].forEach(f => f.addEventListener('input', keep));
+  let saving = false;
+  openModal({
+    title: '🛡 안전사고 개선활동 ' + (rec ? '고치기' : '올리기'),
+    body: el('div', {},
+      dr && (dr.title || dr.body) ? draftNoteNode(DKEY, () => { nameIn.value = ''; bodyIn.value = ''; }) : null,
+      el('span', {class: 'lbl', text: '제목'}), nameIn,
+      el('span', {class: 'lbl', style: {marginTop: '8px'}, text: '내용'}), bodyIn, attach.node,
+      el('p', {class: 'hint', text: 'PDF·한글·엑셀 파일은 [파일 고르기]로 넣거나, 이 칸에 끌어다 놓거나, 파일을 복사(Ctrl+C)한 뒤 여기서 Ctrl+V 를 눌러도 돼요.'}),
+      el('label', {class: 'check-row safe-ok'}, okChk, el('span', {text: '글·그림·파일 안에 환자 이름·등록번호·나이·진단이 없어요. (파일은 링크를 아는 사람이면 누구나 볼 수 있어요)'}))),
+    actions: [{label: '취소'}, {label: rec ? '저장' : '올리기', kind: 'primary', onClick: async () => {
+      if (saving) return;
+      const nm = nameIn.value.replace(/\s+/g, ' ').trim(), text = bodyIn.value.trim();
+      if (!nm){ toast('제목을 적어 주세요', 'err'); nameIn.focus(); return; }
+      if (!text && !attach.count()){ toast('내용을 적거나 파일을 넣어 주세요', 'err'); return; }
+      if (!okChk.checked){ toast('환자 정보가 없는지 확인하고 맨 아래 네모를 눌러 주세요', 'err'); okChk.scrollIntoView({block: 'center'}); return; }
+      saving = true;
+      let files = [];
+      try { files = await attach.collect(); }
+      catch(e){ saving = false; attach.fail('파일을 올리지 못했어요: ' + ((e && e.message) || '')); return; }
+      const p = {type: 'head', title: SAFE_TAG + ' ' + nm, pinned: false,
+        body: withFiles(composeBody({author: rec ? handoverAuthor(rec) : state.me, text: text, date: rec ? splitDateMeta(splitAuthor(rec.body).body).date : ''}), files)};
+      if (nameIn.isConnected) closeModal();
+      if (rec) write('updateNotice', Object.assign({id: rec.id}, p), '개선활동을 고쳤어요');
+      else write('addNotice', p, '🛡 개선활동을 올렸어요. 선생님들께 확인 알림이 떠요', (ok) => { if (ok) draftClear(DKEY); });
+    }}]
+  });
+}
+
 /* ── 📦 보관함 안: 🏥 과별 인계 · 📘 병동 지침 ── */
-const LIB_CATS = {'#dept': {icon: '🏥', label: '과별 인계'}, '#guide': {icon: '📘', label: '병동 지침'}};
+const LIB_CATS = {'#safe': {icon: '🛡', label: '안전사고 개선활동'}, '#dept': {icon: '🏥', label: '과별 인계'}, '#guide': {icon: '📘', label: '병동 지침'}};
 function deptName(n){ return opsTitle(n).slice(DEPT_TAG.length).trim() || '(과 이름 없음)'; }
 function guideName(n){ return opsTitle(n).slice(GUIDE_TAG.length).trim() || '(제목 없음)'; }
 function libCanEdit(kind){ return kind === 'dept' ? !!(state.me || state.admin || !isRemote()) : opsCanEditAdmin(); }
@@ -14634,7 +14761,8 @@ function renderArchiveList(){
   if (LIB_CATS[archiveView.cat]){
     const inp0 = $('#archiveSearch');
     if (inp0 && document.activeElement !== inp0 && inp0.value !== String(archiveView.q || '')) inp0.value = String(archiveView.q || '');
-    renderLibrary(box, archiveView.cat === '#dept' ? 'dept' : 'guide');
+    if (archiveView.cat === '#safe') renderSafeFolder(box);
+    else renderLibrary(box, archiveView.cat === '#dept' ? 'dept' : 'guide');
     return;
   }
   const q = String(archiveView.q || '').trim();
@@ -15657,7 +15785,7 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   openCardDetail: openCardDetail,
   /* v2.0 */
   roleOf: roleOf, displayName: displayName, isUrgent: isUrgent, urgentItems: urgentItems,
-  unreadItems: unreadItems, oldMissedNotices: oldMissedNotices,
+  unreadItems: unreadItems, openSafeEditor: openSafeEditor, oldMissedNotices: oldMissedNotices,
   /* v2.2.4 물품관리 3창 */
   APP_VERSION: APP_VERSION, supplyDoneDate: supplyDoneDate, isSupplyDone: isSupplyDone,
   isSupplyDonePast: isSupplyDonePast, supplyDoneLabel: supplyDoneLabel, toggleSupplyDone: toggleSupplyDone,
