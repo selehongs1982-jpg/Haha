@@ -3615,7 +3615,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.107";
+const APP_VERSION = "2.6.108";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6058,9 +6058,36 @@ async function remoteLoad(){
   }
 }
 
+/* v2.6.108 — 한 번 보낸 글이 2개 저장되지 않게
+   저장소가 글을 저장하고도 답이 늦거나 끊기면, 예전에는 같은 글을 바로 한 번 더 보내서 2개가 됐어요.
+   이제 새 글(addNotice·addReport)은 다시 보내기 전에 저장소에 이미 들어갔는지 먼저 봐요 */
+const SAVED_CHECK_WAITS = [0, 4000, 8000];   /* 늦게 저장되는 경우가 있어 몇 번 나눠 봐요 */
+const SAVED_CLOCK_SLACK = 10 * 60 * 1000;    /* 기기와 저장소의 시계 차이 */
+function savedFinder(action, payload){
+  const kind = action === 'addNotice' ? 'notices' : (action === 'addReport' ? 'reports' : '');
+  if (!kind) return null;
+  const known = {}, from = Date.now() - SAVED_CLOCK_SLACK;
+  state.data[kind].forEach(x => { known[x.id] = 1; });   /* 보내기 전부터 있던 글은 내 글이 아니에요 */
+  const t = v => String(v === undefined || v === null ? '' : v).replace(/\r\n?/g, '\n').trim();
+  const same = kind === 'notices'
+    ? x => t(x.title) === t(payload.title) && t(x.body) === t(payload.body)
+    : x => t(x.body) === t(payload.body) && t(x.reporter) === t(payload.reporter) && t(x.room) === t(roomFromStore(payload.room));
+  /* true = 이미 저장됨, false = 없음 (저장소에 닿지 못하면 throw) */
+  return async (waits) => {
+    for (const ms of waits){
+      if (ms) await new Promise(ok => setTimeout(ok, ms));
+      const res = await remoteLoad();
+      if (!res || !res.data) return false;
+      const hit = normalize(res.data)[kind].some(x => !known[x.id] && same(x) && +(parseDate(x.createdAt) || 0) >= from);
+      if (hit) return true;
+    }
+    return false;
+  };
+}
 async function remoteWrite(action, payload){
   if (action === 'addReport') payload = Object.assign({}, payload, {room: roomToStore(payload.room)});
   const body = Object.assign({action: action}, payload || {}, authParams(), {lite: 1});
+  const findSaved = savedFinder(action, payload || {});
   // 1순위: POST text/plain (CORS 사전요청 없음) → 2순위: GET(JSONP)
   try {
     const obj = await fetchJson(remoteUrl(), {
@@ -6072,7 +6099,25 @@ async function remoteWrite(action, payload){
     return {ok:true};
   } catch(e1){
     if (e1 && e1.res && e1.res.error) throw e1;   /* 저장소가 거절(충돌·로그인 필요 등) — 다시 보내지 않음 */
-    const res = await jsonpGet(Object.assign({action: action, payload: JSON.stringify(payload || {})}, authParams(), {lite: 1}), 20000);
+    if (findSaved){
+      let saved;
+      try { saved = await findSaved(SAVED_CHECK_WAITS); }
+      catch(e2){
+        const err = new Error('인터넷이 끊겨 저장됐는지 확인하지 못했어요. 목록에 글이 있는지 먼저 봐 주세요');
+        err.res = {error: err.message};   /* 「다시 눌러 주세요」 안내가 붙지 않게 */
+        throw err;
+      }
+      if (saved){ state.rev = -1; return {ok:true}; }
+    }
+    let res;
+    try { res = await jsonpGet(Object.assign({action: action, payload: JSON.stringify(payload || {})}, authParams(), {lite: 1}), 20000); }
+    catch(e3){
+      /* 다시 보낸 것도 답만 못 받았을 수 있어요 */
+      let saved = false;
+      if (findSaved) try { saved = await findSaved([0, 4000]); } catch(e4){}
+      if (saved){ state.rev = -1; return {ok:true}; }
+      throw e3;
+    }
     if (!res || res.ok !== true){
       const err = new Error((res && res.error) || (e1 && e1.message) || '저장 실패');
       err.res = res || {};
@@ -13206,6 +13251,11 @@ function openPmForm(preset){
       const to = names.filter(n => on[n]), msg = text.value.trim();
       if (!to.length){ toast('① 받을 선생님을 골라 주세요', 'err'); return; }
       if (!msg){ toast('② 보낼 말을 적어 주세요', 'err'); return; }
+      /* v2.6.108 — 같은 선생님들께 같은 말이 아직 떠 있으면 또 보내지 않아요 */
+      const key = l => l.map(normNameKey).sort().join('|');
+      if (pmList().some(m => !m.off && m.text === msg && key(m.to) === key(to) && pmLeft(m).length)){
+        toast('이미 보낸 메시지예요. 아직 떠 있어서 또 보내지 않았어요', 'err'); return;
+      }
       const obj = {to: to, text: msg, until: until, by: state.me || '관리자', at: nowIso()};
       if (until === 'pref'){ obj.had = {}; to.forEach(n => { const p = prefOf(n); if (p) obj.had[n] = String(p.at || ''); }); }
       closeModal();
