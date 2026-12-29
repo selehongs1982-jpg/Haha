@@ -436,7 +436,7 @@
   .ops-duty.now{box-shadow:0 0 0 2px #F5C6D3 inset;}
   .ops-warn{color:#be123c;font-weight:700;}
   .ops-wide{width:100%;}
-  .b-safe{background:#E3F4EC;color:#2F7D5B;}
+  .b-safe{background:#FFF3D6;color:#8A5A00;}
   .safe-ok{align-items:flex-start;margin-top:10px;padding:10px;border-radius:12px;background:#FFF5F8;border:1px solid var(--border);}
   .ops-irow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line);}
   .ops-irow .oi-t{flex:1;display:flex;flex-direction:column;}
@@ -3326,7 +3326,7 @@
     <button data-v="patient">🛏 환자 인계</button>
     <button data-v="report">📝 전달·보고</button>
     <button data-v="supply">🧰 물품관리</button>
-    <button data-v="safe"><span class="nav2"><span>🛡</span><span>안전사고<br>개선활동</span></span></button>
+    <button data-v="safe"><span class="nav2"><span>⚠️</span><span>안전사고<br>개선활동</span></span></button>
     <button data-v="archive">📦 보관함</button>
     <button data-v="roster">🗓 근무표</button>
     <button data-v="status">📊 확인현황</button>
@@ -3493,7 +3493,7 @@
       </div>
     </section>
 
-    <!-- 🛡 안전사고 개선활동 (v2.6.98 — 보관함 안에서 꺼내 정식 탭으로) -->
+    <!-- ⚠️ 안전사고 개선활동 (v2.6.98 — 보관함 안에서 꺼내 정식 탭으로) -->
     <section class="view" id="view-safe">
       <div class="searchbar">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
@@ -3569,7 +3569,7 @@
     <button data-v="patient"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5V19M3.5 16h17M20.5 19v-5a3 3 0 0 0-3-3H10v5"/><circle cx="6.8" cy="12" r="1.8"/></svg></span><span class="tl">환자인계</span><span class="tab-badge" id="badgePatient" hidden>0</span></button>
     <button data-v="report"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="3"/><rect x="9" y="2.8" width="6" height="3.4" rx="1.4" fill="currentColor" stroke="none"/><path d="M8.5 11h7M8.5 15h7M8.5 18.5h4"/></svg></span><span class="tl">전달·보고</span></button>
     <button data-v="supply"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11.5" rx="3"/><path d="M8.5 8V6.5A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.5 1.5V8"/><path d="M3.5 12.5h17"/><rect x="10.3" y="10.8" width="3.4" height="3.4" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="tl">물품관리</span><span class="tab-badge" id="badgeSupply" hidden>0</span></button>
-    <button data-v="safe"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6.1z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span><span class="tl">안전사고<br>개선활동</span><span class="tab-badge" id="badgeSafe" hidden>0</span></button>
+    <button data-v="safe"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3.2 19.2h17.6z"/><path d="M12 10v4.2M12 16.8v.1"/></svg></span><span class="tl">안전사고<br>개선활동</span><span class="tab-badge" id="badgeSafe" hidden>0</span></button>
     <button data-v="archive"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.8"/><path d="M5 9v8.2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 12.6h4"/></svg></span><span class="tl">보관함</span><span class="tab-badge" id="badgeArchive" hidden>0</span></button>
     <button data-v="status"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6.5"/></svg></span><span class="tl">확인현황</span></button>
   </nav>
@@ -3603,7 +3603,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.100";
+const APP_VERSION = "2.6.101";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6685,7 +6685,7 @@ function itemKindBadge(kind, item){
     return el('span', {class:'badge ' + mm.cls, text: mm.icon + ' ' + mm.label});
   }
   if (kind === 'handover') return el('span', {class:'badge b-part', text:'🔄 인수인계'});
-  if (kind === 'safe') return el('span', {class:'badge b-safe', text:'🛡 안전사고'});
+  if (kind === 'safe') return el('span', {class:'badge b-safe', text:'⚠️ 안전사고'});
   return el('span', {class:'badge b-head', text:'📣 공지'});
 }
 
@@ -7319,7 +7319,7 @@ function mainSearchPanel(q){
   const kinds = {};
   hits.forEach(h => { kinds[h.kind] = (kinds[h.kind] || 0) + 1; });
   const kline = el('div', {class:'ms-kinds', style:{flex:'1 1 100%'}});
-  [['notice', '📣 공지'], ['handover', '🔄 인수인계'], ['report', '📝 전달·보고'], ['supply', '🧰 물품'], ['safe', '🛡 안전사고']].forEach(k => {
+  [['notice', '📣 공지'], ['handover', '🔄 인수인계'], ['report', '📝 전달·보고'], ['supply', '🧰 물품'], ['safe', '⚠️ 안전사고']].forEach(k => {
     if (kinds[k[0]]) kline.append(el('span', {text: k[1] + ' ' + kinds[k[0]]}));
   });
   head.append(kline);
@@ -8670,7 +8670,7 @@ function listRow(kind, n){
     const mm = SUPPLY_META[supplyCatOf(n)] || {icon:'🧰'};
     row.append(el('span', {class:'badge b-etc', text: mm.icon}));
   } else if (kind === 'safe'){
-    row.append(el('span', {class:'badge b-safe', text:'🛡'}));
+    row.append(el('span', {class:'badge b-safe', text:'⚠️'}));
   } else {
     row.append(el('span', {class:'badge b-part', text:'🔄'}));
   }
@@ -12148,7 +12148,7 @@ const RBED_TAG = TALKA_TAG + ' @보고병상';   /* 이미 올라온 보고에 �
 const RULE_TAG = TALKA_TAG + ' @병동규칙';
 /* v2.6.87 — 💌 개인 메시지: 메시지 하나 = 글 한 개, 본문 {to:[이름], text, until, had, by, at, off} (앞머리는 위와 같은 이유) */
 const PM_TAG = TALKA_TAG + ' @개인메시지';
-/* v2.6.97 — 🛡 안전사고 개선활동: 글 하나 = 글 한 개, 본문은 공지와 같은 모양(작성자 줄 + 내용 + 첨부), 확인은 acks (앞머리는 위와 같은 이유) */
+/* v2.6.97 — ⚠️ 안전사고 개선활동: 글 하나 = 글 한 개, 본문은 공지와 같은 모양(작성자 줄 + 내용 + 첨부), 확인은 acks (앞머리는 위와 같은 이유) */
 const SAFE_TAG = TALKA_TAG + ' @안전사고';
 const RDEL_TAG = '[보고지움]';   /* v2.6.55 — 파트장이 지운 VIP 보고 */
 const MUTE_TAG = '[알림끄기]';   /* v2.6.48 — 관리자가 끈 카운트 안 함 알림 */
@@ -14472,7 +14472,7 @@ function wardOpsBox(){
   return box;
 }
 
-/* ── 🛡 v2.6.97 — 안전사고 개선활동 탭 (v2.6.98 — 보관함 서랍에서 메뉴 탭으로, 메인 목록에도 표시) ──
+/* ── ⚠️ v2.6.97 — 안전사고 개선활동 탭 (v2.6.98 — 보관함 서랍에서 메뉴 탭으로, 메인 목록에도 표시) ──
    · 올리기: 내 이름으로 들어온 선생님 누구나 / 고치기·삭제: 쓴 사람과 관리자만
    · 모든 선생님이 열어 읽고 [✅ 확인했어요]. 안 본 글은 「내 미확인」과 알림 창에도 떠요. 날짜가 지나도 사라지지 않아요
    · 첨부는 링크만 알면 보이므로, 환자정보를 지웠다고 표시해야 올라가요 */
@@ -14488,7 +14488,7 @@ function safeMainList(){
 }
 /* 메인 목록 칸 — 글이 있을 때만 떠요 */
 function mainSafeBox(pc){
-  const all = safeMainList(), list = all.slice(0, 5), title = '🛡 안전사고 개선활동' + (all.length > 5 ? ' ' + all.length + '건' : '');
+  const all = safeMainList(), list = all.slice(0, 5), title = '⚠️ 안전사고 개선활동' + (all.length > 5 ? ' ' + all.length + '건' : '');
   if (!list.length) return null;
   const tagOf = (n, cls) => {
     const mine = !!state.me && iAcked(n.id);
@@ -14523,7 +14523,7 @@ function renderSafeView(){
   box.append(el('button', {class: 'btn primary ops-wide', type: 'button', text: '＋ 개선활동 올리기', onclick: () => openSafeEditor(null)}),
     el('p', {class: 'hint', style: {margin: '8px 2px'}, text: '개선활동 ' + recs.length + '건 · 누구나 올릴 수 있고, 고치기·삭제는 쓴 사람과 관리자만 돼요.'}));
   if (!recs.length){
-    box.append(el('div', {class: 'card center'}, el('div', {style: {fontSize: '30px'}, text: '🛡'}),
+    box.append(el('div', {class: 'card center'}, el('div', {style: {fontSize: '30px'}, text: '⚠️'}),
       el('p', {class: 'body muted', text: q ? '「' + q + '」에 맞는 글이 없어요.' : '아직 올라온 개선활동이 없어요.'})));
     return;
   }
@@ -14572,7 +14572,7 @@ function openSafeEditor(rec){
   [nameIn, bodyIn].forEach(f => f.addEventListener('input', keep));
   let saving = false;
   openModal({
-    title: '🛡 안전사고 개선활동 ' + (rec ? '고치기' : '올리기'),
+    title: '⚠️ 안전사고 개선활동 ' + (rec ? '고치기' : '올리기'),
     body: el('div', {},
       dr && (dr.title || dr.body) ? draftNoteNode(DKEY, () => { nameIn.value = ''; bodyIn.value = ''; }) : null,
       el('span', {class: 'lbl', text: '제목'}), nameIn,
@@ -14593,7 +14593,7 @@ function openSafeEditor(rec){
         body: withFiles(composeBody({author: rec ? handoverAuthor(rec) : state.me, text: text, date: rec ? splitDateMeta(splitAuthor(rec.body).body).date : ''}), files)};
       if (nameIn.isConnected) closeModal();
       if (rec) write('updateNotice', Object.assign({id: rec.id}, p), '개선활동을 고쳤어요');
-      else write('addNotice', p, '🛡 개선활동을 올렸어요. 선생님들께 확인 알림이 떠요', (ok) => { if (ok) draftClear(DKEY); });
+      else write('addNotice', p, '⚠️ 개선활동을 올렸어요. 선생님들께 확인 알림이 떠요', (ok) => { if (ok) draftClear(DKEY); });
     }}]
   });
 }
