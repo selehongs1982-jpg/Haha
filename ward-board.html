@@ -2347,6 +2347,8 @@
     background:var(--v221-sky-bg);border:1px solid var(--v221-sky-bd);color:var(--v221-sky-fg);
     font-size:11.5px;font-weight:800;display:grid;place-items:center;
   }
+  .arc-folder{border:1px solid var(--v221-sky-bd);background:var(--v221-sky-bg);border-radius:9px;padding:9px 11px;margin:0 0 9px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;line-height:1.5;}
+  .arc-folder .t{flex:1 1 220px;} .arc-folder .warn{color:#B4235A;font-weight:800;}
   .arc-sum{font-size:11.5px;color:var(--muted);font-weight:600;margin:0 2px 7px;}
   .arc-card{
     background:var(--surface);border:1px solid var(--border);border-radius:9px;
@@ -3521,6 +3523,7 @@
         <button class="x" id="archiveSearchClear" hidden>✕</button>
       </div>
       <div class="seg wrap" id="archiveSeg"></div>
+      <div id="archiveFolder"></div>
       <div class="arc-sum" id="archiveSum"></div>
       <div id="archiveList"></div>
     </section>
@@ -3603,7 +3606,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.100";
+const APP_VERSION = "2.6.101";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -6147,6 +6150,7 @@ async function refresh(silent){
       if (state._dayKey !== todayKey()){ state._dayKey = todayKey(); changed = true; }
       /* 관리자 화면이면 0시 지난 예약을 뒤에서 시트에도 반영 */
       try { cleanupSoon(1200); } catch(e){}
+      try { arcFolderSoon(); } catch(e){}
       if (changed || !state._drawnOnce){
         state._drawnOnce = true;
         renderAll();
@@ -14862,6 +14866,188 @@ function renderArchiveList(){
 }
 
 /* ═══════════════════════════════════════════════════════════
+   11-D2. 📁 보관함 → 컴퓨터 폴더 (103병동 챗봇이 읽는 곳)
+   · 고른 폴더(「103병동 챗봇」) 안의 「보관함 내용」에 글 하나를 글자 파일(.txt) 하나로 저장해요.
+   · 폴더를 연결한 이 컴퓨터의 크롬에서만 돌아요. 새 내용을 받을 때마다 달라진 글만 저장해요.
+   · 같은 내용을 「챗봇보관함.js」에도 모아 적어요. 챗봇이 1분마다 이 파일을 읽어 답에 써요.
+   · 우리가 만든 파일만 고치거나 치워요(목록은 폴더 안 「보관함목록.ini」). 사람이 넣은 파일은 건드리지 않아요.
+   · 작성자 이름은 넣지 않아요. 첨부 파일은 이름만 적어요.
+   ═══════════════════════════════════════════════════════════ */
+const ARC_DIR = '보관함 내용', ARC_LIST = '보관함목록.ini', ARC_BOT = '챗봇보관함.js';
+const arcFolder = {root: null, perm: '', busy: false, again: false, sig: '', at: 0, count: 0, err: '', timer: 0, asked: false};
+function arcFolderDb(){
+  return new Promise((ok, no) => {
+    const q = indexedDB.open('ward103-archive-folder', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+  });
+}
+async function arcFolderKv(key, val){
+  const db = await arcFolderDb();
+  try {
+    return await new Promise((ok, no) => {
+      const t = db.transaction('kv', val === undefined ? 'readonly' : 'readwrite'), s = t.objectStore('kv');
+      const q = val === undefined ? s.get(key) : s.put(val, key);
+      t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error);
+    });
+  } finally { db.close(); }
+}
+function arcFileName(s){
+  return String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f\u200b\ufeff]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.~$]+/, '').slice(0, 60).replace(/[\s.]+$/, '') || '제목 없음';
+}
+/* 보관함에 보이는 모든 글 → [{id, name, text}] */
+function arcFolderDocs(){
+  const raw = [];
+  const add = (n, cat, title, body, own) => {
+    const t = stripColor(title).replace(/\s+/g, ' ').trim(), fs = filesOf(n), b = stripColor(body).trim();
+    if (own && t.replace(/\s+/g, '').toLowerCase().indexOf(own.replace(/\s+/g, '').toLowerCase()) >= 0) own = '';   /* 직접 적은 이름도 찾을 수 있게 */
+    const name = [own, t].filter(Boolean).join(' ') || firstLine(b, 40) || '제목 없음';
+    const x = [b || (fs.length ? '글 없이 첨부만 있어요. 전달사항 보관함에서 봐 주세요.' : '제목만 있는 글이에요.')]
+      .concat(fs.length ? ['첨부(전달사항 보관함에서 열기): ' + fs.map(f => f.name).join(', ')] : [])
+      .concat(['(전달사항 보관함 · ' + (cat || '기타') + ' · ' + (itemDate(n) || '날짜 없음') + ')']).join('\n');
+    raw.push({id: String(n.id), made: String(n.createdAt || ''), base: arcFileName(name), body: b, x: x, text: name + '\n\n' + x + '\n'});
+  };
+  opsRecs('dept').forEach(n => add(n, '과별', '과별 인계 ' + deptName(n), splitFiles(String(n.body || '')).body));
+  opsRecs('guide').forEach(n => add(n, '지침', guideName(n), splitFiles(String(n.body || '')).body));
+  const lib = raw.map(x => x.body.replace(/\s+/g, ''));
+  archivedItems('all').forEach(x => {
+    const qa = splitQuestion(itemBody(x.n)), body = [qa.body, qa.question].filter(Boolean).join('\n');
+    const key = stripColor(body).replace(/\s+/g, '');
+    /* 과별·지침 카드에 똑같이 들어 있는 원래 글은 두 번 저장하지 않아요 */
+    if (key && (x.cat === '과별' || x.cat === '지침') && lib.some(b => b.indexOf(key) >= 0)) return;
+    add(x.n, x.cat, baseTitle(x.n), body, archiveCustomOf(x.n));
+  });
+  raw.sort((a, b) => a.made < b.made ? -1 : a.made > b.made ? 1 : (a.id < b.id ? -1 : 1));
+  const used = {};
+  return raw.map(x => {
+    let nm = x.base, i = 2;
+    while (used[nm.toLowerCase()]) nm = x.base + ' (' + (i++) + ')';
+    used[nm.toLowerCase()] = 1;
+    return {id: x.id, name: nm + '.txt', text: x.text, x: x.x};
+  });
+}
+function arcHash(s){ let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return s.length + '-' + h.toString(36); }
+function arcFolderReady(){
+  /* 저장소에서 방금 받은 진짜 내용일 때만 (기기에 남은 예전 내용·저장 중에는 하지 않음) */
+  return !!arcFolder.root && isRemote() && state.ready && state.connected && !state.fromCache && !(state.pendingWrites > 0)
+    && (state.legacy || state.authed || state.admin);
+}
+async function arcWrite(dir, name, text){
+  const h = await dir.getFileHandle(name, {create: true}), w = await h.createWritable();
+  try { await w.write(text); await w.close(); } catch(e){ try { await w.abort(); } catch(e2){} throw e; }
+}
+function arcFolderSoon(){
+  if (!arcFolder.root) return;
+  clearTimeout(arcFolder.timer);
+  arcFolder.timer = setTimeout(() => { arcFolderSync(false); }, 800);
+}
+async function arcFolderSync(manual){
+  if (!arcFolderReady()){ if (manual) toast('아직 새 내용을 받는 중이에요. 잠시 뒤에 다시 눌러 주세요', 'err'); return false; }
+  if (arcFolder.busy){ arcFolder.again = true; return false; }
+  const docs = arcFolderDocs();
+  if (!docs.length){ if (manual) toast('보관함에 저장할 글이 없어요', 'err'); return false; }   /* 빈 내용으로 폴더를 비우지 않아요 */
+  const sig = arcHash(docs.map(d => d.id + d.name + arcHash(d.text)).join('\n'));
+  if (!manual && sig === arcFolder.sig && !arcFolder.err) return true;
+  arcFolder.busy = true;
+  try {
+    arcFolder.perm = await arcFolder.root.queryPermission({mode: 'readwrite'});
+    if (arcFolder.perm !== 'granted') return false;
+    const root = arcFolder.root, dir = root.name === ARC_DIR ? root : await root.getDirectoryHandle(ARC_DIR, {create: true});
+    const here = {};
+    for await (const n of dir.keys()) here[n.normalize('NFC').toLowerCase()] = 1;
+    let old = {};
+    if (here[ARC_LIST]) try { old = JSON.parse(await (await (await dir.getFileHandle(ARC_LIST)).getFile()).text()) || {}; } catch(e){ old = {}; }
+    const ours = {}; Object.keys(old).forEach(id => { ours[String(old[id].f).toLowerCase()] = 1; });
+    const now = {}, keep = {}; let wrote = 0;
+    for (const d of docs){
+      /* 사람이 넣은 같은 이름의 파일은 덮어쓰지 않아요 */
+      let nm = d.name;
+      if (here[nm.toLowerCase()] && !ours[nm.toLowerCase()]) nm = nm.replace(/\.txt$/, '') + ' (보관함).txt';
+      const h = arcHash(d.text), was = old[d.id];
+      if (!was || was.f !== nm || was.h !== h || !here[nm.toLowerCase()]){ await arcWrite(dir, nm, d.text); wrote++; }
+      now[d.id] = {f: nm, h: h}; keep[nm.toLowerCase()] = 1;
+    }
+    /* 보관함에서 빠진 글 · 이름이 바뀐 글의 예전 파일 치우기.
+       한꺼번에 많이 빠졌으면 저절로는 치우지 않고, 사람이 [지금 저장]을 눌렀을 때만 치워요 */
+    const gone = Object.keys(old).filter(id => !now[id]), many = !manual && gone.length >= 5 && gone.length * 2 > Object.keys(old).length;
+    for (const id of Object.keys(old)){
+      const f = String(old[id].f);
+      if (keep[f.toLowerCase()] || !here[f.normalize('NFC').toLowerCase()]) continue;
+      if (many && !now[id]){ now[id] = old[id]; continue; }
+      try { await dir.removeEntry(f); wrote++; } catch(e){ now['x' + id] = old[id]; }
+    }
+    if (wrote || !here[ARC_BOT]) await arcWrite(dir, ARC_BOT, 'window.WARD103_ARC=' + JSON.stringify({v: 1, at: Date.now(),
+      files: docs.map(d => ({id: ARC_DIR + '/' + now[d.id].f, hash: now[d.id].h, x: d.x}))}) + ';\n');
+    await arcWrite(dir, ARC_LIST, JSON.stringify(now));
+    arcFolder.sig = sig; arcFolder.at = Date.now(); arcFolder.count = docs.length; arcFolder.err = '';
+    try { await arcFolderKv('last', {sig: sig, at: arcFolder.at, count: docs.length}); } catch(e){}
+    if (manual) toast('📁 보관함 글 ' + docs.length + '건이 폴더에 저장되어 있어요');
+    return true;
+  } catch(e){
+    arcFolder.err = '폴더에 저장하지 못했어요. 폴더가 옮겨지거나 지워지지 않았는지 확인해 주세요.';
+    if (manual) toast(arcFolder.err, 'err');
+    return false;
+  } finally {
+    arcFolder.busy = false; paintArcFolder();
+    if (arcFolder.again){ arcFolder.again = false; arcFolderSoon(); }
+  }
+}
+async function arcFolderPick(){
+  let h;
+  try { h = await window.showDirectoryPicker({id: 'ward103-chatbot', mode: 'readwrite', startIn: 'desktop'}); }
+  catch(e){ if (!e || e.name !== 'AbortError') toast('이 폴더는 쓸 수 없어요. 바탕화면의 「103병동 챗봇」 폴더를 골라 주세요', 'err'); return; }
+  arcFolder.root = h; arcFolder.sig = ''; arcFolder.err = ''; arcFolder.at = 0;
+  try { await arcFolderKv('root', h); } catch(e){ toast('이 컴퓨터에 기억해 두지 못했어요. 다음에 다시 골라야 해요', 'err'); }
+  await arcFolderSync(true); paintArcFolder();
+}
+async function arcFolderAllow(){
+  if (!arcFolder.root) return;
+  arcFolder.asked = true;
+  try { arcFolder.perm = await arcFolder.root.requestPermission({mode: 'readwrite'}); } catch(e){ return; }
+  if (arcFolder.perm === 'granted') await arcFolderSync(false);
+  paintArcFolder();
+}
+function paintArcFolder(){
+  const box = $('#archiveFolder');
+  if (!box) return;
+  box.textContent = '';
+  if (!window.showDirectoryPicker || !isDesktop() || !(arcFolder.root || canCheckReport())) return;
+  const card = el('div', {class: 'arc-folder'}), t = el('div', {class: 't'});
+  if (!arcFolder.root){
+    t.append(el('b', {text: '📁 챗봇 폴더에 저절로 저장하기'}), el('div', {text: '바탕화면의 「103병동 챗봇」 폴더를 한 번만 골라 주세요.'}));
+    card.append(t, el('button', {class: 'btn sm primary', type: 'button', text: '폴더 고르기', onclick: arcFolderPick}));
+  } else if (arcFolder.perm !== 'granted'){
+    t.append(el('b', {class: 'warn', text: '📁 폴더 저장이 잠시 멈췄어요'}), el('div', {text: '「이어서 저장」을 누르고, 물어보면 「방문할 때마다 허용」을 눌러 주세요.'}));
+    card.append(t, el('button', {class: 'btn sm primary', type: 'button', text: '이어서 저장', onclick: arcFolderAllow}));
+  } else {
+    const d = arcFolder.at ? new Date(arcFolder.at) : null;
+    t.append(el('b', {text: '📁 「' + arcFolder.root.name + '」 폴더에 저절로 저장 중'}),
+      arcFolder.err ? el('div', {class: 'warn', text: arcFolder.err})
+        : el('div', {text: d ? '글 ' + arcFolder.count + '건 · 마지막 저장 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '저장할 준비가 됐어요.'}));
+    card.append(t, el('button', {class: 'btn sm soft', type: 'button', text: '지금 저장', onclick: () => arcFolderSync(true)}),
+      el('button', {class: 'btn sm ghost', type: 'button', text: '폴더 바꾸기', onclick: arcFolderPick}));
+  }
+  box.append(card);
+}
+async function arcFolderInit(){
+  if (!window.showDirectoryPicker || !window.indexedDB) return;
+  try {
+    const h = await arcFolderKv('root'), last = await arcFolderKv('last');
+    if (!h || arcFolder.root) return;
+    if (last){ arcFolder.sig = last.sig; arcFolder.at = last.at; arcFolder.count = last.count; }
+    arcFolder.perm = await h.queryPermission({mode: 'readwrite'});
+    arcFolder.root = h;
+  } catch(e){ return; }
+  paintArcFolder(); arcFolderSoon();
+  /* 크롬을 새로 열면 허용을 다시 물어야 해요. 새로 저장할 글이 있을 때만, 화면을 처음 누를 때 한 번 물어요 */
+  document.addEventListener('click', () => {
+    if (arcFolder.asked || arcFolder.perm === 'granted' || !arcFolderReady()) return;
+    const docs = arcFolderDocs();
+    if (docs.length && arcHash(docs.map(d => d.id + d.name + arcHash(d.text)).join('\n')) !== arcFolder.sig) arcFolderAllow();
+  }, true);
+}
+
+/* ═══════════════════════════════════════════════════════════
    11-E. 🔎 카드 크게 보기 (더블클릭 · 모바일 더블탭)
    ═══════════════════════════════════════════════════════════ */
 let lastDetailAt = 0;
@@ -15471,6 +15657,7 @@ function renderAll(){
   renderMain();
   paintArchiveSeg();
   renderArchiveList();
+  paintArcFolder();
   renderUnconfirmedList();
   renderNoticeList();
   renderHandoverList();
@@ -15798,6 +15985,7 @@ async function init(){
     checkLock();
     renderAll();
   }
+  arcFolderInit();
   startAutoRefresh();
   startPatientSaver();
   startMidnightTick();   /* v2.4.6 — 0시에 예약 글·확인한 보고가 화면에서 바로 빠지게 */
@@ -15830,6 +16018,7 @@ window.__ward = {state: state, api: api, refresh: refresh, setView: setView, wri
   teamOf: teamOf, teamMap: teamMap, teamWrite: teamWrite, isTeamSetting: isTeamSetting,
   isArchived: isArchived, stripArchive: stripArchive, archiveCatOf: archiveCatOf,
   archiveCatEffective: archiveCatEffective, archiveTitle: archiveTitle,
+  arcFolderDocs: arcFolderDocs, arcFolderSync: arcFolderSync, arcFolder: arcFolder,
   archivedItems: archivedItems, openArchiveBox: openArchiveBox, openArchiveModal: openArchiveModal,
   renderArchiveList: renderArchiveList, paintArchiveSeg: paintArchiveSeg, isDesktop: isDesktop,
   buildPrintSheet: buildPrintSheet, openPrintPreview: openPrintPreview, print: doPrint,
