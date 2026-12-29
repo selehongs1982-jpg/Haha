@@ -2550,6 +2550,14 @@
     border-radius:7px;font-size:15px;font-weight:900;line-height:1;
   }
   .sup-add-btn:active{transform:scale(.94);}
+  /* v2.6.106 — 수리 내려간 날짜 */
+  .sup-fixday{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .sup-fixday .field{margin:0;flex:1 1 auto;width:auto;min-width:0;padding:5px 8px;font-size:12px;border-radius:7px;}
+  .sup-day{
+    display:inline-block;margin-right:5px;font-size:10.8px;font-weight:800;line-height:1.6;white-space:nowrap;
+    color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:0 4px;
+  }
+  .sup-edit-day{margin-bottom:4px;}
   /* 종이 목록처럼 촘촘한 1줄 */
   .sup-list{display:flex;flex-direction:column;}
   .sup-item{
@@ -3476,6 +3484,7 @@
             <b class="sup-panel-t">수리 내려간 물품</b>
             <span class="sup-panel-n" id="supNFix">0</span>
           </div>
+          <label class="sup-fixday"><span>내려간 날</span><input class="field sup-in-date" id="supDateFix" type="date" aria-label="수리 내려간 날짜" /></label>
           <div class="sup-add">
             <input class="field sup-in-name" id="supNameFix" maxlength="120" placeholder="예) 53W) 침상 모니터" autocomplete="off" />
             <button class="sup-add-btn" type="button" data-add="수리필요" aria-label="수리 물품에 추가" title="추가">＋</button>
@@ -3606,7 +3615,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.105";
+const APP_VERSION = "2.6.106";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -3787,6 +3796,28 @@ const SUPPLY_PANEL = {
   '빌려준물품': {list:'supListLend',   count:'supNLend',   empty:'빌려준 물품이 없어요'},
   '수리필요':   {list:'supListFix',    count:'supNFix',    empty:'수리 내려간 물품이 없어요'}
 };
+/* 🔧 v2.6.106 — 수리 내려간 날짜. 원래 있던 날짜 꼬리표 [[D:]]를 그대로 써서 예전 화면·예전 글과도 맞아요 */
+function hasSentDay(cat){ return cat === '수리필요'; }
+/* 앞날이나, 연도를 치다 만 날짜(0002년 등)는 받지 않아요 */
+function okSentDay(d){ return !!parseYmd(d) && d >= '2020-01-01' && d <= todayKey(); }
+function sentDayOf(n){ return hasSentDay(supplyCatOf(n)) ? itemDate(n) : ''; }
+/* 날짜 꼬리표만 바꿔요 — 작성자 줄·수리완료·긴급·첨부는 그대로 */
+function withSentDay(raw, ds){
+  const s = String(raw === undefined || raw === null ? '' : raw);
+  if (!parseYmd(ds)) return s;
+  const tag = '[[D:' + ds + ']]';
+  if (DATE_META_RE.test(s)) return s.replace(DATE_META_RE, (m) => m.replace(/\[\[D:[^\]]*\]\]/, tag));
+  const nl = s.indexOf('\n'), first = nl >= 0 ? s.slice(0, nl) : s;
+  if (AUTHOR_RE.test(first)) return first + '\n' + tag + (nl >= 0 ? '\n' + s.slice(nl + 1) : '');
+  return tag + (s ? '\n' + s : '');
+}
+/* 입력 칸의 날짜 — 손대지 않았으면 늘 오늘 (밤새 켜 둔 컴퓨터에서 어제 날짜로 올라가지 않게) */
+function freshSentDay(){
+  const d = $('#supDateFix');
+  if (!d) return;
+  d.max = todayKey();
+  if (!d.dataset.picked || !d.value) d.value = todayKey();
+}
 function supplyDoneLabel(n){ const c = supplyCatOf(n); return (SUPPLY_META[c] && SUPPLY_META[c].done) || '완료'; }
 const SUPPLY_TAG_RE = /^\s*\[물품:([^\]]*)\]\s*/;
 
@@ -9671,6 +9702,7 @@ function supplyOpenCount(){
   return n;
 }
 function renderSupplyList(){
+  freshSentDay();
   const q = String(state.supplyQuery || '').trim();
   const fd = filterDate();
   const all = [];
@@ -9767,6 +9799,8 @@ function supplyItem(n){
 
   /* 이름만 한 줄 — 예전에 적어 둔 메모가 있으면 이름 뒤에 연하게 붙여 보여 줌 */
   const tx = el('span', {class:'sup-tx'});
+  const sent = sentDayOf(n);
+  if (sent) tx.append(el('span', {class:'sup-day', title:'수리 내려간 날', text: fmtDateBadge(sent)}));
   tx.append(el('span', {class:'sup-name', text: baseTitle(n) || '(이름 없음)'}));
   const memo = restOfBody(baseTitle(n), itemBody(n)).replace(/\s+/g, ' ').trim();
   if (memo) tx.append(el('span', {class:'sup-memo', text:' · ' + memo}));
@@ -9799,20 +9833,29 @@ function startSupplyEdit(n, row){
   const before = baseTitle(n) || '';
   tx.textContent = '';
   const inp = el('input', {class:'sup-edit-in', type:'text', maxlength:'120', value: before, 'aria-label':'물품 이름 고치기'});
+  const dayBefore = sentDayOf(n);
+  const dayIn = hasSentDay(supplyCatOf(n))
+    ? el('input', {class:'sup-edit-in sup-edit-day', type:'date', value: dayBefore, max: todayKey(), 'aria-label':'수리 내려간 날짜 고치기'}) : null;
+  if (dayIn) tx.append(dayIn);
   tx.append(inp);
   let closed = false;
   const finish = async (save) => {
     if (closed) return;
     closed = true;
+    row.dataset.editing = '0';
     const val = String(inp.value || '').replace(/\s+/g, ' ').trim();
-    if (!save || !val || val === before){ renderSupplyList(); return; }
-    await write('updateNotice', {id:n.id, type:'part', title: buildPartTitle(val, supplyCatOf(n), ''), body:n.body, pinned:!!n.pinned}, '고쳤어요');
+    const day = dayIn && parseYmd(dayIn.value) ? dayIn.value : dayBefore;
+    if (day !== dayBefore && !okSentDay(day)){ toast('내려간 날을 다시 골라 주세요 (오늘까지만 돼요)', 'err'); renderSupplyList(); return; }
+    if (!save || !val || (val === before && day === dayBefore)){ renderSupplyList(); return; }
+    const body = day !== dayBefore ? withSentDay(n.body, day) : n.body;
+    await write('updateNotice', {id:n.id, type:'part', title: buildPartTitle(val, supplyCatOf(n), ''), body:body, pinned:!!n.pinned}, '고쳤어요');
   };
-  inp.addEventListener('keydown', (e) => {
+  tx.addEventListener('keydown', (e) => {
     if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); finish(true); }
     else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); finish(false); }
   });
-  inp.addEventListener('blur', () => { if (!closed) finish(true); });
+  /* 날짜 칸 ↔ 이름 칸을 오갈 때는 저장하지 않고, 줄 밖을 누를 때만 저장 */
+  tx.addEventListener('focusout', () => setTimeout(() => { if (!closed && !tx.contains(document.activeElement)) finish(true); }, 0));
   setTimeout(() => { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){} }, 30);
 }
 
@@ -9860,13 +9903,22 @@ async function quickAddSupply(cat){
     nameEl.focus();
     return;
   }
+  const dayEl = hasSentDay(cat) ? panel.querySelector('.sup-in-date') : null;
+  if (dayEl) freshSentDay();
+  const day = dayEl ? dayEl.value : todayKey();
+  if (dayEl && !okSentDay(day)){
+    toast('내려간 날을 다시 골라 주세요 (오늘까지만 돼요)', 'err');
+    dayEl.focus();
+    return;
+  }
   if (!state.me){
     await ensureMe();
     if (!state.me) return;
   }
   const title = buildPartTitle(name, cat, '');
-  const body = composeBody({text:'', date: todayKey()});
+  const body = composeBody({text:'', date: day});
   nameEl.value = '';
+  if (dayEl){ delete dayEl.dataset.picked; freshSentDay(); }
   await write('addNotice', {type:'part', title:title, body:body, pinned:false},
     '＋ ' + SUPPLY_META[cat].label + '에 올렸어요');
   nameEl.focus();
@@ -9885,6 +9937,9 @@ function initSupplyPanels(){
       });
     });
   });
+  const dayEl = $('#supDateFix');
+  if (dayEl) dayEl.addEventListener('change', () => { if (dayEl.value) dayEl.dataset.picked = '1'; else delete dayEl.dataset.picked; freshSentDay(); });
+  freshSentDay();
   const head = $('#supDoneHead');
   if (head) head.addEventListener('click', () => {
     state.supplyDoneOpen = !state.supplyDoneOpen;
@@ -10870,7 +10925,7 @@ function renderSettings(){
     el('p', {text:'• [📝 전달·보고] 탭은 선생님들이 VIP·욕창·낙상·일혈·민원·청구물품·기타를 파트장님께 전달하는 칸입니다. 위 칩으로 분류별로 골라 볼 수 있고, 「확인 전」 글은 파트장이 확인할 때까지 남고, 파트장이 ☑를 누르면 「파트장 확인함」으로 바뀐 뒤 그날 밤 0시에 화면에서 빠집니다(VIP는 파트장이 지움을 눌러야 빠짐). 지난 글은 그 날짜 기록에 남습니다.'}),
     el('p', {text:'• 「기타」는 병실·환자 정보 없이 제목·날짜·내용만 적는 자유형식입니다. 분실물품·일반 전달사항처럼 무엇이든 자유롭게 적어 두세요.'}),
     el('p', {text:'• 🔍 검색창에 단어를 넣으면 제목·내용·호실·분류·작성자에서 찾아 줍니다. 카드의 [🗑]는 완전히 지우지 않고 「보관」으로 옮기기 때문에, 나중에 검색하면 다시 볼 수 있고 관리자 모드에서 복구·완전 삭제도 됩니다.'}),
-    el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 필요를 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요.'}),
+    el('p', {text:'• [🧰 물품관리] 탭은 빌린 물품 · 빌려준 물품 · 수리 내려간 물품을 적는 칸입니다. 선생님 누구나 적고 확인할 수 있어요. 수리 내려간 물품은 「내려간 날」도 같이 적혀요(오늘로 채워져 있고, 다른 날이면 눌러서 바꾸세요).'}),
     el('p', {text:'• 글을 쓸 때 [🗓 날짜]를 고를 수 있고, 보드 위 날짜 버튼(전체/오늘/날짜 고르기 · 📅 달력)으로 그날 것만 모아 볼 수 있어요. 달력에서 점이 있는 날을 누르면 그날 글로 바로 이동합니다.'}),
     el('p', {text:'• [🗓 월간 근무표 등록]에 엑셀을 올려 두면 보드 맨 위에 그날 ☀️D · 🌆E · 🌙N 근무자가 자동으로 보입니다.'}),
     el('p', {text:'• [🗓 근무표] 칸에서는 달을 골라 📅 내 근무 달력(D·E·N·OFF·F·연차)과 📊 전체 근무표(엑셀처럼 이름·1~31일 가로 표, 아래에 날짜별 D·E·N 인원수)를 보고, 맨 위 「이달의 근무 공지」 글과 근무표 캡처 사진을 확인한 뒤 [✅ 근무표 확인했어요]를 누릅니다. 관리자는 이 칸에서 바로 [📤 엑셀 근무표 올리기]와 [✏️ 공지 쓰기]를 할 수 있어요.'}),
@@ -12019,7 +12074,7 @@ function buildPrintSheet(dateStr){
       const done = isSupplyDone(n);
       col.append(el('div', {class:'ps-sup3-row' + (done ? ' done' : '')},
         el('span', {class:'ps-sup3-box', text: done ? '☑' : '☐'}),
-        el('span', {text: (baseTitle(n) || '(제목 없음)') + (done ? ' (' + supplyDoneLabel(n) + ')' : '')})));
+        el('span', {text: (sentDayOf(n) ? fmtDateBadge(sentDayOf(n)) + ' ' : '') + (baseTitle(n) || '(제목 없음)') + (done ? ' (' + supplyDoneLabel(n) + ')' : '')})));
     });
     cols.append(col);
   });
@@ -15649,7 +15704,7 @@ function renderAll(){
   renderUnconfirmedList();
   renderNoticeList();
   renderHandoverList();
-  renderSupplyList();
+  if (!document.querySelector('.sup-item[data-editing="1"]')) renderSupplyList();   /* ✏️로 고치는 중이면 자동 새로고침이 칸을 지우지 않게 */
   renderReportList();
   renderRosterView();
   renderPatientView();
