@@ -3290,6 +3290,47 @@
   .dept-item > summary b{font-size:13.5px;}
   .dept-body{padding:0 6px 10px 20px;font-size:12.5px;}
   .dept-body .ops-ul li{font-size:12.5px;}
+
+  /* ── 🐑 v2.6.110 — 2027 새해 인사 (아기 양 영상) 팝업 ── */
+  .modal-overlay.ny-ov{
+    z-index:104;align-items:center;justify-content:center;padding:16px;
+    background:rgba(61,43,56,.46);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  @media (min-width:640px){ .modal-overlay.ny-ov{padding:24px;} }
+  .ny-card{
+    position:relative;width:100%;max-width:460px;overflow:hidden;border-radius:24px;
+    background:#fdf4e3;border:1.5px solid #fbdcc6;
+    box-shadow:0 22px 54px rgba(122,74,58,.30);
+    animation:nyPop .24s ease-out;
+  }
+  @keyframes nyPop{from{transform:translateY(14px) scale(.97);opacity:.5}to{transform:none;opacity:1}}
+  .ny-vwrap{position:relative;width:100%;height:0;padding-top:56.25%;background:#fdf4e3;overflow:hidden;}
+  .ny-video{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:contain;background:#fdf4e3;}
+  .ny-vmsg{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:18px;font-size:13px;font-weight:700;color:#8a6a5c;line-height:1.6;white-space:pre-line;}
+  .ny-body{padding:12px 14px 14px;background:linear-gradient(180deg,#fff8ec,#fdf4e3);}
+  .ny-head{text-align:center;font-size:14px;font-weight:800;letter-spacing:-.2px;color:#8a5a44;margin:0 0 10px;}
+  .ny-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .ny-btn{
+    border:1px solid transparent;border-radius:13px;padding:11px 10px;font-family:inherit;
+    font-size:13.5px;font-weight:800;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    cursor:pointer;transition:.14s;-webkit-tap-highlight-color:transparent;
+  }
+  .ny-btn:active{transform:scale(.97);}
+  .ny-sound{background:#e6f6fe;color:#0369a1;border-color:#bae6fd;}
+  .ny-close{background:#fda4bd;color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(251,113,133,.30);}
+  .ny-today{grid-column:1 / -1;background:transparent;color:#a08395;font-weight:700;font-size:12.5px;padding:8px 10px;}
+  .ny-today:active{background:rgba(255,255,255,.55);}
+
+  /* ── 📋 v2.6.110 — 「카톡 글 바로 붙이기」 버튼 (쓰기 창 안) ── */
+  .kakao-paste-row{display:flex;gap:6px;align-items:center;margin:0 0 6px;}
+  .kakao-paste{
+    width:100%;justify-content:center;border:1px solid #bae6fd;border-radius:12px;padding:11px 12px;
+    background:linear-gradient(135deg,#e6f6fe,#fff0f6);color:#0369a1;font-family:inherit;font-weight:800;font-size:13.5px;
+    display:inline-flex;align-items:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .kakao-paste:active{transform:scale(.98);}
+  .kakao-paste:disabled{opacity:.55;}
 </style>
 </head>
 <body>
@@ -3613,7 +3654,7 @@
    0. 설정값
    ═══════════════════════════════════════════════════════════ */
 const FIXED_GAS_URL = "https://script.google.com/macros/s/AKfycbwRCxL38DRevf-N_jOBarxq588WHgJj-OvnyeiG488UNx29fGK3MCtuN3VgmorsZD60/exec";   // 구글 앱스 스크립트 웹앱 URL이 확정되면 여기에 넣고 재배포하면 선생님들이 설정 없이 바로 사용
-const APP_VERSION = "2.6.109";
+const APP_VERSION = "2.6.110";
 const AUTO_REFRESH_MS = 15000;
 const TMP_PREFIX = 'tmp-';   // 아직 서버에 저장이 끝나지 않은 항목의 임시 id
 
@@ -5132,6 +5173,57 @@ function bodyTools(fields, primary){
     emojiBar(fields, primary)
   );
   return wrap;
+}
+/* ── 📋 v2.6.110 — 「카톡 글 바로 붙이기」 (공지·인수인계·전달·보고 쓰기 창) ──
+   · 카톡에서 복사한 글을 클립보드에서 읽어 본문 칸에 그대로 넣어요 (이미 적은 글이 있으면 아래에 이어 붙여요)
+   · 제목 칸이 비어 있으면 첫 번째 비어 있지 않은 줄(40자까지)을 제목에 넣고 제목 칸에 커서를 둬요
+   · 첫 줄이 40자보다 길면 제목은 비워 두고(본문에만 남김) 제목 칸에 커서를 둬요
+   · 클립보드 읽기를 막아 둔 브라우저(카톡 인앱 등)에서는 안내만 하고 본문 칸에 커서를 둬요 */
+const KAKAO_NO_READ = '브라우저에서 직접 붙여넣기를 막아 두었어요. 본문 칸을 꾹 눌러 붙여넣기 해 주세요!';
+function kakaoPasteButton(titleIn, bodyIn){
+  let busy = false;
+  const btn = el('button', {type:'button', class:'kakao-paste', text:'📋 카톡 글 바로 붙이기',
+    title:'복사해 둔 카톡 글을 본문에 그대로 넣어요'});
+  const caretEnd = (f) => { try { f.focus(); const n = String(f.value || '').length; if (f.setSelectionRange) f.setSelectionRange(n, n); } catch(e){} };
+  btn.addEventListener('click', async () => {
+    if (busy || !bodyIn || !bodyIn.isConnected) return;
+    busy = true; btn.disabled = true;
+    let txt = '';
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('unsupported');
+      txt = await navigator.clipboard.readText();
+    } catch(e) {
+      toast(KAKAO_NO_READ, 'err');
+      caretEnd(bodyIn);
+      busy = false; btn.disabled = false;
+      return;
+    }
+    busy = false; btn.disabled = false;
+    txt = String(txt === undefined || txt === null ? '' : txt).replace(/\r\n?/g, '\n');
+    if (!txt.trim()){
+      toast('클립보드가 비어 있어요. 카톡에서 글을 복사한 뒤 다시 눌러 주세요', 'err');
+      caretEnd(bodyIn);
+      return;
+    }
+    const cur = String(bodyIn.value || '');
+    bodyIn.value = cur.trim() ? (cur.replace(/\s+$/, '') + '\n' + txt) : txt;
+    try { bodyIn.dispatchEvent(new Event('input', {bubbles:true})); } catch(e){}
+    const titleVisible = !!titleIn && titleIn.isConnected && titleIn.offsetParent !== null;
+    if (titleVisible && !String(titleIn.value || '').trim()){
+      const first = (txt.split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean)[0] || '');
+      const fits = !!first && first.length <= 40;
+      if (fits){
+        titleIn.value = first;
+        try { titleIn.dispatchEvent(new Event('input', {bubbles:true})); } catch(e){}
+      }
+      caretEnd(titleIn);
+      toast(fits ? '카톡 내용을 불러왔어요! 제목만 확인하고 등록해 주세요.' : '카톡 내용을 불러왔어요! 첫 줄이 길어 제목은 직접 적어 주세요.', 'ok');
+    } else {
+      caretEnd(bodyIn);
+      toast('카톡 내용을 불러왔어요! 내용을 확인하고 등록해 주세요.', 'ok');
+    }
+  });
+  return el('div', {class:'kakao-paste-row'}, btn);
 }
 /* 입력한 내용이 카드에서 어떻게 보이는지 미리 보여 줌 (색 태그 반영) */
 function bodyPreview(field){
@@ -9408,6 +9500,7 @@ function openNoticeForm(existing){
     dateFieldRow(dateIn),
     el('span', {class:'lbl', text:'내용'}),
     bodyTools([titleIn, bodyIn], bodyIn),
+    kakaoPasteButton(titleIn, bodyIn),
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
@@ -9671,6 +9764,7 @@ async function openHandoverForm(existing){
     dateFieldRow(dateIn),
     el('span', {class:'lbl', text:'내용'}),
     bodyTools([titleIn, bodyIn], bodyIn),
+    kakaoPasteButton(titleIn, bodyIn),
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
@@ -10561,6 +10655,8 @@ async function openReportForm(){
     dateFieldRow(dateIn),
     el('span', {class:'lbl', text:'내용'}),
     bodyTools([bodyIn], bodyIn),
+    /* v2.6.110 — 「기타」 자유형식(제목 칸이 보일 때)이면 제목 칸으로 커서를 옮겨요 */
+    kakaoPasteButton(titleIn, bodyIn),
     bodyIn,
     bodyPreview(bodyIn),
     attach.node,
@@ -13414,6 +13510,102 @@ function bdayPopTick(){
 }
 setInterval(() => { try { bdayPopTick(); } catch(e){} }, 30000);
 
+/* ── 🐑 v2.6.110 — 2027 새해 인사 (아기 양 영상) 팝업 ──
+   · 입장 잠금·입장 비밀번호를 통과해 보드에 들어오면 화면 가운데에 떠요
+   · 2027-01-01 23:59:59(한국시간)까지 자동으로 떠요. 2027-01-02 00:00(한국시간)부터는 저절로 안 떠요
+   · [오늘 하루 안 보기]를 누르면 그날 하루는 다시 안 떠요 (기기마다 저장)
+   · [닫기]·어두운 바깥 칸·ESC 로 닫으면 영상도 멈춰요. 소리는 [🔊 소리 켜기]를 눌러야 나와요
+   · 저장소에는 아무것도 적지 않아요 */
+const NY_UNTIL_MS = Date.parse('2027-01-02T00:00:00+09:00');   /* 2027-01-01 23:59:59 KST 까지 */
+const NY_HIDE_KEY = 'ward103_newyear2027_hide_v1';
+const NY_SOURCES = [
+  './assets/sheep-newyear-2027.mp4',
+  'https://raw.githubusercontent.com/selehongs1982-jpg/Haha/main/assets/sheep-newyear-2027.mp4',
+  'https://cdn.jsdelivr.net/gh/selehongs1982-jpg/Haha@main/assets/sheep-newyear-2027.mp4'
+];
+let _nyShown = false, _nyVideo = null, _nyShift = 0, _nyEsc = false;
+function nyKstDay(ms){ return new Date(Number(ms || Date.now()) + 9 * 3600000).toISOString().slice(0, 10); }
+function nyOpen(){ return !!document.getElementById('nyOverlay'); }
+function nyHiddenToday(){ return lsGet(NY_HIDE_KEY) === nyKstDay(); }
+function nyOnEsc(e){
+  if (e.key !== 'Escape' && e.key !== 'Esc') return;
+  e.preventDefault(); e.stopPropagation();
+  nyClose(false);
+}
+function nyClose(hideToday){
+  if (hideToday) lsSet(NY_HIDE_KEY, nyKstDay());
+  if (_nyVideo){ try { _nyVideo.pause(); } catch(e){} }
+  const ov = document.getElementById('nyOverlay');
+  if (ov) ov.remove();
+  _nyVideo = null;
+  if (_nyEsc){ document.removeEventListener('keydown', nyOnEsc, true); _nyEsc = false; }
+}
+function nyFail(v){
+  const wrap = v && v.parentNode;
+  if (!wrap || wrap.querySelector('.ny-vmsg')) return;
+  try { v.remove(); } catch(e){}
+  wrap.append(el('div', {class:'ny-vmsg', text:'영상을 불러오지 못했어요.\n잠시 뒤 다시 열어 주세요 🐑'}));
+}
+function nySetSrc(){
+  const v = _nyVideo;
+  if (!v) return;
+  if (_nyShift >= NY_SOURCES.length){ nyFail(v); return; }
+  v.src = NY_SOURCES[_nyShift];
+  try { v.load(); const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch(e){}
+}
+function showNewyearPop(){
+  if (nyOpen()) return;
+  const v = el('video', {class:'ny-video', autoplay:true, muted:true, playsinline:true, loop:true, preload:'auto',
+    'webkit-playsinline':'true', 'x5-playsinline':'true'});
+  v.muted = true; v.defaultMuted = true; v.playsInline = true;
+  _nyVideo = v; _nyShift = 0;
+  const soundBtn = el('button', {type:'button', class:'ny-btn ny-sound', text:'🔊 소리 켜기'});
+  v.addEventListener('error', () => { _nyShift++; nySetSrc(); });
+  v.addEventListener('volumechange', () => { soundBtn.textContent = v.muted ? '🔊 소리 켜기' : '🔇 소리 끄기'; });
+  soundBtn.addEventListener('click', () => {
+    if (v.muted){
+      v.muted = false;
+      try { v.currentTime = 0; } catch(e){}   /* 처음부터 귀여운 목소리·배경음이 나와요 */
+      try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch(e){}
+    } else {
+      v.muted = true;
+    }
+    soundBtn.textContent = v.muted ? '🔊 소리 켜기' : '🔇 소리 끄기';
+  });
+  const card = el('div', {class:'ny-card', role:'dialog', 'aria-modal':'true', 'aria-label':'2027 새해 인사'},
+    el('div', {class:'ny-vwrap'}, v),
+    el('div', {class:'ny-body'},
+      el('div', {class:'ny-head', text:'🐑 2027 새해 복 많이 받으세요!'}),
+      el('div', {class:'ny-acts'},
+        soundBtn,
+        el('button', {type:'button', class:'ny-btn ny-close', text:'닫기', onclick: () => nyClose(false)}),
+        el('button', {type:'button', class:'ny-btn ny-today', text:'오늘 하루 안 보기', onclick: () => nyClose(true)})
+      )
+    )
+  );
+  const ov = el('div', {class:'modal-overlay ny-ov', id:'nyOverlay'}, card);
+  ov.addEventListener('click', (e) => { if (e.target === ov) nyClose(false); });
+  document.body.append(ov);
+  if (!_nyEsc){ document.addEventListener('keydown', nyOnEsc, true); _nyEsc = true; }
+  nySetSrc();
+}
+/* 새해 팝업을 띄울 때가 됐으면 띄워요 (1.5초마다 살펴봄) */
+function newyearPopTick(){
+  if (_nyShown || nyOpen()) return;
+  if (Date.now() >= NY_UNTIL_MS) return;      /* 2027-01-02 00:00 KST 부터는 안 떠요 */
+  if (nyHiddenToday()) return;
+  if (!state.ready || !state.me || !state.data) return;
+  if (state.unlocked !== true) return;          /* 입장 비밀번호 잠금을 통과한 뒤에만 */
+  if (gateState() !== 'in') return;             /* 입장 잠금(명단·승인)을 통과한 뒤에만 */
+  if (document.querySelector('.modal-overlay')) return;   /* 다른 창을 다 닫은 뒤에 떠요 */
+  const act = document.activeElement;
+  if (act && (act.tagName === 'TEXTAREA' || act.tagName === 'INPUT') && !act.readOnly) return;
+  if (document.hidden) return;
+  _nyShown = true;
+  showNewyearPop();
+}
+setInterval(() => { try { newyearPopTick(); } catch(e){} }, 1500);
+
 /* ── 🎅 v2.6.82 — 춤추는 산타 (2026년 12월 24일·25일만, 26일 0시부터 저절로 안 나와요) ──
    · 선생님마다 하루에 한 번. 다른 창(안 읽은 글 등)을 다 닫고 글을 적지 않을 때만 나와요
    · 화면을 가리는 창이 아니라서 춤추는 동안에도 뒤의 버튼이 눌려요. 저장소에는 아무것도 적지 않아요 */
@@ -14519,6 +14711,7 @@ function wardOpsBox(){
   const box = el('div', {class: 'ops-box', id: 'wardOpsBox'});
   setTimeout(() => { try { opsAlertTick(); } catch(e){} }, 800);
   setTimeout(() => { try { bdayPopTick(); } catch(e){} }, 1200);
+  setTimeout(() => { try { newyearPopTick(); } catch(e){} }, 3000);
   setTimeout(() => { try { unreadPopTick(false); } catch(e){} }, 1500);
   setTimeout(() => { try { talkPopTick(false); } catch(e){} }, 2500);
   setTimeout(() => { try { autoAckMine(); } catch(e){} }, 700);
